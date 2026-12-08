@@ -1,0 +1,6 @@
+[project]
+name = "flight-anatomy"
+version = "0.1.0"
+description = "Ingestión y análisis de los vuelos del piloto de Anatomía de un vuelo"
+requires-python = ">=3.13,<3.14"
+dependencies = ["duckdb==2.0.1"]

@@ -274,7 +274,30 @@ El objetivo de 0 €/mes se basa en procesar localmente y publicar en GitHub Pag
 
 ### Versiones de referencia
 
-La prueba sintética local reportada para el 7 de diciembre de 2026 usó **DuckDB 2.0.1 LTS**, **DuckLake 1.1** y **DuckDB-Wasm 1.32.0**. Son la referencia inicial del MVP. La versión del paquete Wasm y la del motor nativo se registran por separado, junto con la versión del motor embebido que informa el navegador. La prueba sintética cubre compatibilidad local. La validación con OPDI real y con el artefacto servido por Pages sigue pendiente. Python con `uv`, TypeScript, Vite y Plotly.js forman parte del diseño propuesto. Sus versiones concretas se fijarán al implementar el proyecto. [DuckDB 2.0.1 LTS](https://duckdb.org/2026/11/20/announcing-duckdb-201) · [DuckLake 1.1](https://www.ducklake.select/2026/10/21/ducklake-11/) · [DuckDB-Wasm 1.32.0](https://github.com/duckdb/duckdb-wasm/releases/tag/v1.32.0)
+La prueba sintética local reportada para el 7 de diciembre de 2026 usó **DuckDB 2.0.1 LTS**, **DuckLake 1.1** y **DuckDB-Wasm 1.32.0**. Son la referencia inicial del MVP. La versión del paquete Wasm y la del motor nativo se registran por separado, junto con la versión del motor embebido que informa el navegador. La paridad con una exportación de OPDI real y la validación del artefacto servido por Pages siguen pendientes. La ingesta usa Python 3.13 con `uv`. Las versiones de TypeScript, Vite y Plotly.js se fijarán al implementar la interfaz. [DuckDB 2.0.1 LTS](https://duckdb.org/2026/11/20/announcing-duckdb-201) · [DuckLake 1.1](https://www.ducklake.select/2026/10/21/ducklake-11/) · [DuckDB-Wasm 1.32.0](https://github.com/duckdb/duckdb-wasm/releases/tag/v1.32.0)
+
+### Ingesta y primer perfil con OPDI real
+
+Desde la raíz, con Python 3.13 y `uv`:
+
+```powershell
+uv sync --locked --no-python-downloads
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot
+uv run --locked --no-python-downloads python -m unittest discover -s tests -v
+```
+
+La primera ejecución descarga los cuatro Parquet del piloto (1,15 GiB) y los guarda en `data/raw/v0.0.2/<nombre>/<sha256>.parquet`. Cada ejecución verifica el esquema y el SHA-256 de los originales que reutiliza y deja el inventario y los recuentos en `data/pilot/perfil.json`. En los archivos descargados, `DOF` y `event_time` son texto y los instantes de `EVENT` tienen precisión de segundos. El SQL conserva el denominador de `FLIGHT` y cuenta la presencia de cada tipo en los tres bloques de `EVENT`. Estos recuentos miden candidatos por tipo antes de aplicar la asociación geográfica y la validación temporal.
+
+El 8 de diciembre de 2026, con DuckDB 2.0.1, los **156 vuelos elegibles** de `LEMD → LEBL` en `[2026-09-17, 2026-09-27)` tenían al menos un evento. Los cuatro tipos existen en los Parquet consultados. El cruce por ID dio los siguientes resultados para la ruta. [Inventario FLIGHT](https://www.opdi.aero/flight-list-data.html) · [Inventario EVENT](https://www.opdi.aero/flight-event-data.html)
+
+| Tipo de hito | Vuelos con candidatos |
+| --- | ---: |
+| Salida de estacionamiento de vuelos que salen de LEMD (`exit-parking_position`) | 0 de 156 |
+| Despegue (`take-off`) | 0 de 156 |
+| Aterrizaje (`landing`) | 3 de 156 |
+| Entrada en estacionamiento de vuelos que llegan a LEBL (`entry-parking_position`) | 0 de 156 |
+
+Ningún vuelo reúne los cuatro tipos. Esta ventana no cumple el requisito de dos vuelos completos con las definiciones de la sección 4. El SHA-256 de `perfil.json` fue `81327363c011a13e83b4fd67abd3068373fb8d1bcc36b156cfde5e0c2ec49419` tanto en la primera ejecución como al reutilizar los originales.
 
 ### Pruebas de aceptación
 
@@ -289,6 +312,6 @@ La prueba sintética local reportada para el 7 de diciembre de 2026 usó **DuckD
 
 ### Decisiones que requieren datos del piloto
 
-- Medir por separado la detección de `exit-parking_position` en LEMD y `entry-parking_position` en LEBL. Revisar una muestra de candidatos y ausencias para validar la asociación por aeropuerto y cuantificar los casos ambiguos. Verificar cuántos vuelos cumplen las tres fases antes de elegir el par inicial. La cobertura de tierra es una incógnita del MVP. [Vista preliminar de OPDI](https://www.opdi.aero/data-preview)
+- Resolver la falta de candidatos antes de elegir el par inicial. Cuando haya candidatos de estacionamiento para la ruta, revisar muestras para validar la asociación por aeropuerto y cuantificar los casos ambiguos. [Vista preliminar de OPDI](https://www.opdi.aero/data-preview)
 - Si se incorpora el desglose, revisar trayectorias con varias entradas o salidas de pista y vuelos en los que no se identifique un crucero. Aplicar las comprobaciones de cobertura, suma y paridad descritas en la sección 4. [Metodología de eventos de OPDI](https://www.opdi.aero/methodology)
-- Confirmar el esquema físico, la precisión de los instantes y los tamaños de las entradas y de la proyección pública. Medir tiempos de descarga y consulta con la web servida desde Pages para decidir si el navegador puede cargar los Parquet completos o conviene que los lea por rangos. Registrar qué revisiones, versiones y hashes se usaron en la prueba real.
+- Confirmar el contrato y el tamaño de la proyección pública. Medir tiempos de descarga y consulta con la web servida desde Pages para decidir si el navegador puede cargar los Parquet completos o conviene que los lea por rangos. Registrar las revisiones, versiones y hashes de la exportación.
