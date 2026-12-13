@@ -1,0 +1,284 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createDuckDB, NODE_RUNTIME, PACKAGE_VERSION, VoidLogger } from "@duckdb/duckdb-wasm/blocking";
+
+const raiz = fileURLToPath(new URL("../../", import.meta.url));
+
+function comprobarLote(manifiesto, vuelos, hitos) {
+    const ids = new Set(vuelos.map(({ id_vuelo }) => id_vuelo));
+    assert(!ids.has(null) && ids.size === vuelos.length, "IDs de vuelo nulos o repetidos");
+    const { ruta, ventana } = manifiesto;
+    assert(vuelos.every(({ origen, destino, dof }) => origen === ruta.origen && destino === ruta.destino
+        && dof >= ventana.inicio_inclusivo && dof < ventana.fin_exclusivo), "Vuelos fuera de la ruta o ventana");
+    const tipos = new Set(manifiesto.fases.flatMap(({ inicio, fin }) => [inicio, fin]));
+    assert.equal(manifiesto.fases.length, 3);
+    assert.equal(tipos.size, 4);
+    const claveHito = (id, tipo) => JSON.stringify([id, tipo]);
+    const porHito = new Map();
+    for (const hito of hitos) {
+        const { id_vuelo, tipo_hito } = hito;
+        const clave = claveHito(id_vuelo, tipo_hito);
+        assert(ids.has(id_vuelo) && tipos.has(tipo_hito) && !porHito.has(clave), "Hito huérfano, inválido o repetido");
+        porHito.set(clave, hito);
+    }
+    assert.equal(hitos.length, 4 * vuelos.length, "Cuatro hitos por vuelo");
+    const recuentos = manifiesto.recuentos;
+    assert.equal(vuelos.length, recuentos.vuelos);
+    for (const [estado, campo] of [["completado", "operados"], ["cancelado", "cancelados"], ["desviado", "desviados"]]) {
+        assert.equal(vuelos.filter(({ estado_operacion }) => estado_operacion === estado).length, recuentos[campo]);
+    }
+    assert.equal(vuelos.length, recuentos.operados + recuentos.cancelados + recuentos.desviados);
+    let comparables = 0;
+    for (const vuelo of vuelos) {
+        let validas = 0;
+        let suma = 0n;
+        for (const { fase, inicio, fin } of manifiesto.fases) {
+            const estado = vuelo[`estado_${fase}`];
+            const tiempo = vuelo[`${fase}_us`];
+            assert.equal(estado === "no_aplica", vuelo.estado_operacion !== "completado");
+            if (estado !== "ok") {
+                assert.equal(tiempo, null);
+                continue;
+            }
+            const desde = porHito.get(claveHito(vuelo.id_vuelo, inicio));
+            const hasta = porHito.get(claveHito(vuelo.id_vuelo, fin));
+            assert(desde?.estado === "ok" && hasta?.estado === "ok", vuelo.id_vuelo);
+            const duracion = BigInt(tiempo);
+            assert(duracion >= 0n && duracion === BigInt(hasta.instante_utc_us) - BigInt(desde.instante_utc_us), vuelo.id_vuelo);
+            validas++;
+            suma += duracion;
+        }
+        if (validas === 3) {
+            comparables++;
+            if (vuelo.total_reportado_min !== null) {
+                assert.equal(
+                    suma, BigInt(vuelo.total_reportado_min) * 60_000_000n,
+                    `Total BTS incoherente en ${vuelo.id_vuelo}`,
+                );
+            }
+        }
+    }
+    assert.equal(comparables, recuentos.vuelos_comparables);
+    for (const { fase } of manifiesto.fases) {
+        const cobertura = recuentos.cobertura_fases[fase];
+        assert.equal(cobertura.elegibles, recuentos.operados);
+        for (const [estado, cantidad] of Object.entries(cobertura.estados)) {
+            assert.equal(vuelos.filter((vuelo) => vuelo[`estado_${fase}`] === estado).length, cantidad);
+        }
+        assert.equal(cobertura.validas, cobertura.estados.ok);
+        assert.equal(Object.values(cobertura.estados).reduce((a, b) => a + b, 0), vuelos.length);
+    }
+}
+
+async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm) {
+    const fuente = new URL("../src/dl752.csv", import.meta.url);
+    db.registerFileText("dl752.csv", await readFile(fuente, "utf8"));
+    const sql = (nombre) => readFile(new URL(`../src/sql/lab-${nombre}.sql`, import.meta.url), "utf8");
+    const [ingesta, validar, fases, cambio] = await Promise.all(["ingesta", "validar", "fases", "corregir"].map(sql));
+    const rutaCsv = fileURLToPath(fuente).replaceAll("'", "''");
+    function comparar(sentencia) {
+        const resultado = conexion.query(sentencia);
+        const filas = resultado.toArray().map((fila) => resultado.schema.fields.map(({ name }) =>
+            typeof fila[name] === "bigint" ? Number(fila[name]) : fila[name]));
+        consultas.push([sentencia.replace("'dl752.csv'", `'${rutaCsv}'`), []]);
+        wasm.push(filas);
+        return filas;
+    }
+    const taller = await readFile(new URL("../src/sql/taller.sql", import.meta.url), "utf8");
+    const retos = JSON.parse(await readFile(new URL("../src/retos-dl752.json", import.meta.url), "utf8"));
+    for (const reto of retos) {
+        comparar(taller + "\n" + reto.inicio);
+        assert.deepEqual(comparar(taller + "\n" + reto.solucion), reto.esperado, reto.titulo);
+    }
+    const varianteLargo = await readFile(new URL("../src/sql/variante-largo.sql", import.meta.url), "utf8");
+    const comprobarMayor = (sql) => comparar(taller + "\n" + varianteLargo + " SELECT * FROM (\n" + sql.replace(/;\s*$/, "") + "\n) AS respuesta;");
+    assert.deepEqual(comprobarMayor(retos[4].solucion), [[18, 442]]);
+    assert.notDeepEqual(comprobarMayor("SELECT dia, date_diff('minute', salida, llegada) FROM vuelos WHERE dia=25"), [[18, 442]]);
+    const filtros = JSON.parse(await readFile(new URL("../src/casos-filtro.json", import.meta.url), "utf8"));
+    for (const [i, caso] of filtros.entries()) {
+        const preparar = taller + "\n" + caso.cambio + "\n";
+        const consulta = (sql) => comparar(preparar + "SELECT * FROM (" + sql + ") AS respuesta ORDER BY 1, 2;");
+        const ordenar = (filas) => [...filas].sort((a, b) => a[0].localeCompare(b[0]));
+        const referencia = ordenar(caso.esperado);
+        assert.deepEqual(ordenar(consulta("SELECT vuelo, dia FROM vuelos WHERE dia = 18")), referencia);
+        assert.deepEqual(ordenar(consulta("FROM vuelos SELECT vuelo, dia WHERE 18 = dia")), referencia);
+        if (i === 1) assert.notDeepEqual(consulta("SELECT vuelo, dia FROM vuelos LIMIT 1"), referencia);
+        if (i === 2) assert.notDeepEqual(consulta("SELECT 'DL752' AS vuelo, 18 AS dia"), referencia);
+        if (i === 3) assert.notDeepEqual(consulta("SELECT vuelo, dia FROM vuelos WHERE dia <> 25"), referencia);
+    }
+    const practica = JSON.parse(await readFile(new URL("../src/laboratorio-ducklake.json", import.meta.url), "utf8"));
+    const anterior = practica.versiones[2].tabla.filas;
+    const posterior = practica.versiones[3].tabla.filas;
+    assert.deepEqual(anterior.filter((f, i) => f[3] !== posterior[i][3]), [[1, "2026-09", "DL752", 10]]);
+    assert.equal(posterior[0][3], 14);
+    db.registerFileText("salidas.csv", practica.csv);
+    for (const [vuelo, total] of [["DL752", 16], ["DL810", 4], ["", 20]]) {
+        const sql = "SELECT sum(minutos) AS total FROM 'salidas.csv'" + (vuelo ? " WHERE vuelo = '" + vuelo + "'" : "");
+        const suma = Number(conexion.query(sql).get(0).total);
+        assert.equal(suma, total);
+        consultas.push([sql, []]);
+        wasm.push([[suma]]);
+    }
+    const vistaViajes = await readFile(new URL("../src/sql/viajes.sql", import.meta.url), "utf8");
+    const variante = await readFile(new URL("../src/sql/variante-viajes.sql", import.meta.url), "utf8");
+    assert.deepEqual(comparar(vistaViajes + "\nSELECT count(*), count(DISTINCT (vuelo, dia)) FROM viajes"), [[869, 869]]);
+    const fechas = comparar("SELECT vuelo, dia FROM viajes WHERE vuelo = 'AA171' ORDER BY dia");
+    assert.deepEqual(fechas.filter(([, d]) => [8, 15].includes(d)), [["AA171", 8], ["AA171", 15]]);
+    const compararPar = `SELECT vuelo, dia, date_diff('minute', salida, despegue),
+        date_diff('minute', despegue, aterrizaje), date_diff('minute', aterrizaje, llegada)
+        FROM viajes WHERE vuelo = 'AA171' AND dia IN (8, 15) ORDER BY dia`;
+    assert.deepEqual(comparar(compararPar), [["AA171", 8, 21, 302, 10], ["AA171", 15, 19, 310, 33]]);
+    assert.deepEqual(comparar(variante + "SELECT * FROM (" + compararPar + ") AS resultado ORDER BY dia"),
+        [["AA171", 8, 22, 304, 13], ["AA171", 15, 20, 312, 36]]);
+    const relojes = comparar(ingesta + "\nSELECT dia::VARCHAR, salida_us, despegue_us, aterrizaje_us, llegada_us FROM vuelos ORDER BY dia");
+    const reales = porArchivo["vuelos.parquet"].filter((v) => v.aerolinea === "DL" && v.numero === "752"
+        && ["2026-09-18", "2026-09-25"].includes(v.dof)).sort((a, b) => a.dof.localeCompare(b.dof));
+    assert.equal(reales.length, 2);
+    const prueba = porArchivo["vuelos.parquet"].filter((v) => v.aerolinea === "DL" && v.numero === "752"
+        && ["2026-09-04", "2026-09-11"].includes(v.dof)).sort((a, b) => a.dof.localeCompare(b.dof));
+    assert.deepEqual(prueba.map((v) => [v.tierra_salida_us, v.aire_us, v.tierra_llegada_us]
+        .map((us) => Number(us) / 60_000_000)), [[38, 317, 7], [31, 313, 10]]);
+    assert.deepEqual(relojes, reales.map((v) => [v.dof, ...porArchivo["hitos.parquet"]
+        .filter((h) => h.id_vuelo === v.id_vuelo).map((h) => Number(h.instante_utc_us)).sort((a, b) => a - b)]));
+    assert.deepEqual(comparar(validar), [[true]]);
+    const inicial = comparar(fases);
+    assert.deepEqual(inicial, [["2026-09-18", "01:29", 13, 299, 10], ["2026-09-25", "02:18", 105, 306, 8]]);
+    const corregir = (minutos) => "BEGIN;\n" + cambio.replace("$minutos", String(minutos)) + "\n" + validar;
+    assert.deepEqual(comparar(corregir(-5)), [[false]]);
+    assert.deepEqual(comparar("ROLLBACK;\n" + fases), inicial);
+    assert.deepEqual(comparar(corregir(90)), [[true]]);
+    assert.deepEqual(comparar("COMMIT;\n" + fases), [inicial[0], ["2026-09-25", "02:03", 90, 321, 8]]);
+    assert.deepEqual(comparar(corregir(85)), [[true]]);
+    assert.deepEqual(comparar("COMMIT;\n" + fases), [inicial[0], ["2026-09-25", "01:58", 85, 326, 8]]);
+}
+
+async function comprobar(ruta, mes) {
+    const manifiesto = JSON.parse(await readFile(join(ruta, "manifest.json"), "utf8"));
+    assert.equal(manifiesto.version, 3);
+    if (mes) {
+        const inicio = mes + "-01";
+        const fin = new Date(inicio + "T00:00:00Z");
+        fin.setUTCMonth(fin.getUTCMonth() + 1);
+        assert.deepEqual(manifiesto.ruta, { origen: "JFK", destino: "LAX" });
+        assert.equal(manifiesto.ventana.inicio_inclusivo, inicio);
+        assert.equal(manifiesto.ventana.fin_exclusivo, fin.toISOString().slice(0, 10));
+        console.log("JFK–LAX", mes);
+    }
+    const orden = {
+        "vuelos.parquet": "id_vuelo",
+        "hitos.parquet": "id_vuelo, tipo_hito",
+        "adsb.parquet": "id_vuelo, fase, subfase",
+    };
+    const archivos = Object.keys(manifiesto.archivos);
+    assert(archivos.includes("vuelos.parquet") && archivos.includes("hitos.parquet"));
+    const mainModule = fileURLToPath(import.meta.resolve("@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm"));
+    const db = await createDuckDB({ mvp: { mainModule, mainWorker: null } }, new VoidLogger(), NODE_RUNTIME);
+    await db.instantiate();
+    const conexion = db.connect();
+    try {
+        const consultas = [];
+        const wasm = [];
+        const porArchivo = {};
+        for (const nombre of archivos) {
+            assert(Object.hasOwn(orden, nombre), nombre);
+            const bytes = await readFile(join(ruta, nombre));
+            const esperado = manifiesto.archivos[nombre];
+            assert.equal(createHash("sha256").update(bytes).digest("hex"), esperado.sha256, nombre);
+            db.registerFileBuffer(nombre, new Uint8Array(bytes));
+            const describir = `DESCRIBE FROM read_parquet('${nombre}')`;
+            const esquema = conexion.query(describir).toArray();
+            const nombres = esquema.map((columna) => columna.column_name);
+            const seleccion = nombres.map((n) => `CAST("${n}" AS VARCHAR) AS "${n}"`).join(", ");
+            const leer = `SELECT ${seleccion} FROM read_parquet('${nombre}') ORDER BY ${orden[nombre]}`;
+            const filas = conexion.query(leer).toArray();
+            assert.equal(filas.length, esperado.filas, nombre);
+            consultas.push([describir, []], [leer, []]);
+            wasm.push(esquema.map((r) => [r.column_name, r.column_type]),
+                      filas.map((r) => nombres.map((n) => r[n])));
+            porArchivo[nombre] = filas;
+        }
+        const vuelos = porArchivo["vuelos.parquet"];
+        comprobarLote(manifiesto, vuelos, porArchivo["hitos.parquet"]);
+        const [idA, idB] = manifiesto.par_inicial;
+        if (idA && idB) {
+            const a = vuelos.find((v) => v.id_vuelo === idA);
+            const b = vuelos.find((v) => v.id_vuelo === idB);
+            assert(a && b, "El par inicial debe estar en vuelos.parquet");
+            const fases = manifiesto.fases.map(({ fase }) => fase);
+            const diferencias = fases.map((fase) => BigInt(b[`${fase}_us`]) - BigInt(a[`${fase}_us`]));
+            console.log("B − A por fase, en microsegundos:", diferencias.map(String).join(", "));
+        }
+        for (const nombre of ["vuelos", "hitos", "adsb"]) {
+            if (!archivos.includes(nombre + ".parquet")) continue;
+            const sql = await readFile(new URL(`../src/sql/${nombre}.sql`, import.meta.url), "utf8");
+            const parametros = nombre === "vuelos" ? [] : [
+                idA ?? vuelos[0]?.id_vuelo ?? null,
+                idB ?? vuelos[1]?.id_vuelo ?? null,
+            ];
+            const consulta = conexion.prepare(sql);
+            try {
+                const tabla = consulta.query(...parametros);
+                const columnas = tabla.schema.fields.map(({ name }) => name);
+                consultas.push([sql, parametros]);
+                wasm.push(tabla.toArray().map((fila) => columnas.map((columna) => fila[columna])));
+            } finally {
+                consulta.close();
+            }
+        }
+        if (mes === "2026-09") await comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm);
+        const nativo = leerNativo(ruta, consultas);
+        assert.equal(wasm.length, nativo.resultados.length);
+        wasm.forEach((filas, i) => assert.deepEqual(filas, nativo.resultados[i], consultas[i][0]));
+        const [motorWasm] = conexion.query("SELECT version() AS version").toArray();
+        console.log(`Paridad de ${archivos.length} Parquet y del SQL web. DuckDB ${nativo.version} y DuckDB-Wasm ${PACKAGE_VERSION} (motor ${motorWasm.version}).`);
+    } finally {
+        conexion.close();
+    }
+}
+
+function leerNativo(ruta, consultas) {
+    const codigo = [
+        "import json, os, sys, duckdb",
+        "from pathlib import Path",
+        "from tempfile import TemporaryDirectory",
+        "csv = json.loads(Path('web/src/laboratorio-ducklake.json').read_text(encoding='utf-8'))['csv']",
+        "os.chdir(sys.argv[1])",
+        "with TemporaryDirectory() as carpeta, duckdb.connect() as c:",
+        "    salidas = Path(carpeta) / 'salidas.csv'",
+        "    salidas.write_text(csv, encoding='utf-8', newline='')",
+        "    version = c.execute('SELECT version()').fetchone()[0]",
+        "    resultados = []",
+        "    for consulta, parametros in json.load(sys.stdin):",
+        `        consulta = consulta.replace("salidas.csv", salidas.as_posix().replace("'", "''"))`,
+        "        filas = c.execute(consulta, parametros).fetchall()",
+        "        resultados.append([fila[:2] for fila in filas] if consulta.startswith('DESCRIBE ') else filas)",
+        "print(json.dumps({'version': version, 'resultados': resultados}))",
+    ].join("\n");
+    const nativo = spawnSync(
+        "uv", ["run", "--locked", "--no-python-downloads", "python", "-c", codigo, ruta],
+        { cwd: raiz, input: JSON.stringify(consultas), encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
+    );
+    if (nativo.error || nativo.status !== 0) {
+        throw new Error(nativo.stderr || String(nativo.error));
+    }
+    return JSON.parse(nativo.stdout);
+}
+
+const ruta = process.argv[2];
+if (ruta) {
+    await comprobar(resolve(ruta));
+} else {
+    const { predeterminado, entregas } = JSON.parse(await readFile(new URL("../src/periodos.json", import.meta.url), "utf8"));
+    const meses = new Set(entregas.map(({ mes }) => mes));
+    assert(meses.has(predeterminado) && meses.size === entregas.length, "Periodo por defecto ausente o meses duplicados");
+    const base = fileURLToPath(new URL("../public/datos/", import.meta.url));
+    for (const { mes, carpeta } of entregas) {
+        assert.match(mes, /^\d{4}-(0[1-9]|1[0-2])$/);
+        assert.equal(carpeta, mes === predeterminado ? "" : mes);
+        await comprobar(join(base, carpeta), mes);
+    }
+}

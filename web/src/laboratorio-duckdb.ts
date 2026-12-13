@@ -1,0 +1,609 @@
+import varianteLargo from "./sql/variante-largo.sql?raw";
+import { AsyncDuckDB, VoidLogger, selectBundle, type AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
+import wasmMvp from "@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url";
+import workerMvp from "@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url";
+import wasmEh from "@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url";
+import workerEh from "@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url";
+import { elemento, nodo } from "./formato";
+import guia from "./retos-dl752.json";
+import dl752 from "./dl752.csv?raw";
+import prepararTaller from "./sql/taller.sql?raw";
+import { leerCsv, retos as adicionales } from "./laboratorio-retos";
+import { resaltarSql } from "./resaltado-sql";
+import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
+
+type Tabla = { columnas: readonly string[]; filas: readonly (readonly unknown[])[] };
+
+export function tablaLaboratorio(
+  { columnas, filas }: Tabla, nombre: string,
+  marcas: { borradas?: readonly number[]; enConflicto?: readonly number[] } = {},
+): HTMLElement {
+  const region = nodo("div", undefined, "lab-tabla-scroll");
+  if (!columnas.length || !filas.length) {
+    region.append(nodo("p", "La consulta no devolvió filas.", "nota"));
+    return region;
+  }
+  region.tabIndex = 0;
+  region.setAttribute("role", "region");
+  region.setAttribute("aria-label", nombre);
+  const tabla = nodo("table");
+  const cabecera = tabla.createTHead().insertRow();
+  for (const columna of columnas) {
+    const celda = nodo("th", columna);
+    celda.scope = "col";
+    cabecera.append(celda);
+  }
+  const cuerpo = tabla.createTBody();
+  for (const [posicion, fila] of filas.entries()) {
+    const tr = cuerpo.insertRow();
+    if (marcas.borradas?.includes(posicion)) tr.className = "lab-fila-borrada";
+    if (marcas.enConflicto?.includes(posicion)) tr.className = "lab-fila-conflicto";
+    for (const valor of fila) {
+      const celda = tr.insertCell();
+      celda.textContent = valor == null ? "NULL" : String(valor);
+      if (valor == null) celda.className = "nota";
+    }
+  }
+  region.append(tabla);
+  return region;
+}
+
+const ejemplos = [
+  {
+    titulo: "Leer el CSV",
+    ayuda: "DuckDB abre el archivo y devuelve filas. SELECT * pide todas las columnas.",
+    sql: `SELECT *\nFROM ${leerCsv}\nORDER BY id;`,
+  },
+  {
+    titulo: "Agrupar por vuelo",
+    ayuda: "GROUP BY reúne las salidas del mismo vuelo y SUM suma sus minutos.",
+    sql: `SELECT vuelo, sum(minutos) AS total_minutos\nFROM ${leerCsv}\nGROUP BY vuelo\nORDER BY vuelo;`,
+  },
+  {
+    titulo: "Inspeccionar los tipos",
+    ayuda: "DESCRIBE muestra los nombres y los tipos de columna que DuckDB ha inferido.",
+    sql: `DESCRIBE SELECT * FROM ${leerCsv};`,
+  },
+  {
+    titulo: "Crear una tabla temporal",
+    ayuda: "CREATE TABLE AS guarda las filas en una tabla. Edita el CSV después y consulta la tabla en el siguiente ejemplo.",
+    sql: `CREATE OR REPLACE TEMP TABLE salidas AS\nSELECT * FROM ${leerCsv};\n\nSELECT * FROM salidas ORDER BY id;`,
+  },
+  {
+    titulo: "Consultar la tabla temporal",
+    ayuda: "Ejecuta primero «Crear una tabla temporal». Las filas quedan en memoria hasta reiniciar la sesión.",
+    sql: "SELECT * FROM salidas ORDER BY id;",
+  },
+  {
+    titulo: "Escribir y leer un Parquet",
+    ayuda: "COPY crea un Parquet en la memoria del navegador. La última consulta abre ese archivo y lee solo dos columnas.",
+    sql: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;`,
+  },
+  {
+    titulo: "Ver el plan de una consulta Parquet",
+    ayuda: "Ejecuta primero «Escribir y leer un Parquet». Busca en el plan las columnas proyectadas y el filtro que recibe el lector.",
+    sql: "EXPLAIN SELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;",
+  },
+];
+
+export async function abrirMotor() {
+  const { mainModule, mainWorker } = await selectBundle({
+    mvp: { mainModule: wasmMvp, mainWorker: workerMvp },
+    eh: { mainModule: wasmEh, mainWorker: workerEh },
+  });
+  if (!mainWorker) throw new Error("No se encontró un worker compatible con este navegador.");
+  const motor = new AsyncDuckDB(new VoidLogger(), new Worker(mainWorker));
+  try {
+    await motor.instantiate(mainModule);
+    return { motor, conexion: await motor.connect() };
+  } catch (error) {
+    await motor.terminate();
+    throw error;
+  }
+}
+
+type EntradaSql = { sql: string; csv: string };
+type BorradorSql = EntradaSql & { anterior?: EntradaSql };
+type ModoSql = "retos" | "libre";
+
+const retos = [...guia.map((reto) => ({ ...reto, csv: dl752.trimEnd() })), ...adicionales];
+const claveSql = "flight-anatomy-playground-sql-v2";
+
+function esEntradaSql(valor: unknown): valor is EntradaSql {
+  return esRegistro(valor) && typeof valor.sql === "string" && typeof valor.csv === "string";
+}
+
+function restaurarBorrador(valor: unknown, porDefecto: EntradaSql): BorradorSql {
+  const anterior = esRegistro(valor) ? valor.anterior : undefined;
+  if (!esEntradaSql(valor)) return { ...porDefecto };
+  const { sql, csv } = valor;
+  return { sql, csv, anterior: esEntradaSql(anterior) ? anterior : undefined };
+}
+
+export function mensajeSql(error: unknown, motorIniciado: boolean) {
+  const detalle = error instanceof Error ? error.message : String(error);
+  if (!motorIniciado) return { mensaje: "DuckDB no pudo iniciarse. Pulsa «Ejecutar SQL» para reintentar.", detalle };
+  const numeroLinea = detalle.match(/\bLINE (\d+):/)?.[1];
+  const ubicacion = numeroLinea ? ` en la línea ${numeroLinea}` : "";
+  let mensaje = "DuckDB no pudo ejecutar esta consulta. Revisa las tablas y expresiones que usas o abre el diagnóstico.";
+  if (detalle.includes("Parser Error")) {
+    mensaje = `Hay un error de sintaxis${ubicacion}. Revisa la expresión, las comas y las comillas cerca del punto indicado.`;
+  } else if (detalle.includes("Catalog Error") || detalle.includes("IO Error")) {
+    mensaje = `DuckDB no encuentra una tabla, un archivo o una función${ubicacion}. Revisa el nombre. Si es una tabla temporal o un Parquet de esta sesión, ejecuta primero la sentencia que lo crea.`;
+  } else if (detalle.includes("Binder Error")) {
+    mensaje = `DuckDB no reconoce una columna o el tipo de una expresión${ubicacion}. Comprueba los nombres, alias y tipos de la consulta.`;
+  } else if (detalle.includes("Conversion Error") || detalle.includes("Invalid Input Error")) {
+    mensaje = `Hay un valor o un formato que DuckDB no puede leer${ubicacion}. Revisa el CSV y las conversiones de la consulta.`;
+  }
+  return { mensaje, detalle };
+}
+
+export function montarConsola(csvInicial: string) {
+  const csvBase = csvInicial.trimEnd();
+  const csv = elemento<HTMLTextAreaElement>("lab-csv");
+  const sql = elemento<HTMLTextAreaElement>("lab-sql");
+  const color = elemento("lab-sql-color");
+  // El textarea mantiene la edición nativa, el cursor y la selección.
+  // La capa de color replica su área útil, descontando las barras de desplazamiento.
+  function alinearCodigo() {
+    color.style.width = sql.clientWidth + "px";
+    color.style.height = sql.clientHeight + "px";
+    color.scrollTop = sql.scrollTop;
+    color.scrollLeft = sql.scrollLeft;
+  }
+  function pintarCodigo() {
+    resaltarSql(color, sql.value);
+    alinearCodigo();
+  }
+  new ResizeObserver(alinearCodigo).observe(sql);
+  sql.addEventListener("scroll", alinearCodigo);
+  sql.addEventListener("input", pintarCodigo);
+  const selector = elemento<HTMLSelectElement>("lab-ejemplo");
+  const ejecutar = elemento<HTMLButtonElement>("lab-ejecutar");
+  const irHerramientas = elemento<HTMLButtonElement>("lab-ir-herramientas");
+  const deshacer = elemento<HTMLButtonElement>("lab-deshacer");
+  const reiniciar = elemento<HTMLButtonElement>("lab-reiniciar");
+  const restablecer = elemento<HTMLButtonElement>("lab-restablecer");
+  const cargarEjemplo = elemento<HTMLButtonElement>("lab-cargar-ejemplo");
+  const estado = elemento("lab-sql-estado");
+  const resultados = elemento("lab-sql-resultados");
+  const objetivo = elemento("lab-sql-objetivo");
+  const errorSql = elemento("lab-error-sql");
+  const guardado = elemento("lab-guardado");
+  const retoSelector = elemento<HTMLSelectElement>("lab-reto");
+  const retoCargar = elemento<HTMLButtonElement>("lab-cargar-reto");
+  const retoSolucion = elemento<HTMLButtonElement>("lab-usar-solucion");
+  const retoSiguiente = elemento<HTMLButtonElement>("lab-reto-siguiente");
+  const retoEstado = elemento("lab-reto-estado");
+  const panelRetos = elemento<HTMLDetailsElement>("lab-opciones-reto");
+  const panelLibre = elemento<HTMLDetailsElement>("lab-opciones-libre");
+  const enlaceRetos = elemento("lab-modo-retos");
+  const enlaceLibre = elemento("lab-modo-libre");
+
+  const defectoLibre = { sql: ejemplos[0].sql, csv: csvBase };
+  const defectosRetos = retos.map((reto) => ({ sql: reto.inicio, csv: reto.csv ?? csvBase }));
+  const leido = leerEstadoLocal(claveSql);
+  // Solo la guía del DL752 comparte datos con la versión anterior del taller.
+  const antiguo = leido === undefined ? leerEstadoLocal("flight-anatomy-playground-sql-v1") : undefined;
+  const previo: Record<string, unknown> = esRegistro(leido) ? leido
+    : esRegistro(antiguo) && antiguo.guia ? {
+      guia: true, activo: antiguo.activo,
+      retos: Array.isArray(antiguo.retos) ? antiguo.retos.slice(0, guia.length) : [],
+      comprobados: Array.isArray(antiguo.comprobados)
+        ? antiguo.comprobados.filter((i) => typeof i === "number" && i < guia.length) : [],
+    } : {};
+  const guardados = Array.isArray(previo.retos) ? previo.retos : [];
+  const libre = restaurarBorrador(previo.libre, defectoLibre);
+  const borradores = defectosRetos.map((defecto, i) => restaurarBorrador(guardados[i], defecto));
+  const retoValido = (indice: unknown): indice is number =>
+    typeof indice === "number" && Number.isInteger(indice) && indice >= 0 && indice < retos.length;
+  const retosVerificados = new Set<number>(
+    Array.isArray(previo.comprobados) ? previo.comprobados.filter(retoValido) : [],
+  );
+  if (!previo.verificoDuraciones) retosVerificados.delete(4);
+  let retoActivo = previo.guia && retoValido(previo.activo) && previo.activo < guia.length ? previo.activo : 0;
+  let archivo = "";
+  let modo: ModoSql = location.hash === "#sql-libre" ? "libre" : "retos";
+  let sesion: Awaited<ReturnType<typeof abrirMotor>> | undefined;
+  let csvRegistrado: string | undefined;
+
+  function borradorActual() {
+    return modo === "libre" ? libre : borradores[retoActivo];
+  }
+
+  function guardar() {
+    const disponible = guardarEstadoLocal(claveSql, {
+      guia: true, verificoDuraciones: true, activo: retoActivo, libre, retos: borradores, comprobados: [...retosVerificados],
+    });
+    guardado.textContent = disponible
+      ? "Este navegador guarda tu SQL, tu copia del CSV y los ejercicios comprobados. El archivo publicado queda intacto."
+      : "El navegador no pudo guardar los borradores. Permanecen disponibles mientras esta página siga abierta.";
+  }
+
+  function editarBorrador() {
+    if (!retoEstado.hidden) limpiarResultado("Ejecuta de nuevo para comprobar los cambios.");
+    Object.assign(borradorActual(), { sql: sql.value, csv: csv.value });
+    guardar();
+  }
+
+  function actualizarProgreso() {
+    const completados = guia.filter((_, i) => retosVerificados.has(i)).length;
+    elemento("lab-reto-progreso").textContent = "Paso 2 de 6 · SQL con DuckDB · " + completados + " de " + guia.length + " ejercicios comprobados";
+  }
+
+  elemento("lab-ver-tabla").addEventListener("click", () => {
+    elemento("lab-origen").focus({ preventScroll: true });
+    elemento("lab-origen").scrollIntoView({ block: "start" });
+  });
+  elemento("lab-volver-sql").addEventListener("click", () => {
+    sql.focus({ preventScroll: true });
+    objetivo.scrollIntoView({ block: "start" });
+  });
+  const muestra = elemento("lab-muestra");
+  const edicion = elemento<HTMLDetailsElement>("lab-editar-csv");
+  const [campos, dia18, dia25] = dl752.trimEnd().split(/\r?\n/).map((fila) => fila.split(","));
+  const columnas = ["vuelo", ...campos];
+  const filas = [dia18, dia25].map(([fecha, ...horas]) =>
+    ["DL752", Number(fecha.slice(-2)), ...horas.map((hora) => hora.slice(11, 16))]);
+  muestra.append(nodo("strong", "Tabla vuelos · horas UTC"),
+    tablaLaboratorio({ columnas, filas }, "Muestra original del DL752"),
+    nodo("p", "Se resaltan los campos usados en SELECT. Cada fila es un viaje.", "nota"));
+  const intermedia = elemento("lab-intermedia");
+  intermedia.append(nodo("strong", "Ejemplo de referencia · tiempos"),
+    tablaLaboratorio({ columnas: ["dia", "total"], filas: [dia18, dia25].map((fila) => [
+      Number(fila[0].slice(-2)), (Date.parse(fila[4].replace(" ", "T") + "Z") - Date.parse(fila[1].replace(" ", "T") + "Z")) / 60000,
+    ]) }, "Totales de la muestra original"),
+    nodo("p", "En el ejemplo, el primer SELECT pide dia y total. El segundo trabaja sobre estas dos filas. Esta referencia es fija.", "nota"));
+
+  function resaltarColumnas() {
+    const aviso = elemento("lab-borrador-aviso");
+    aviso.hidden = intermedia.hidden || sql.value === guia[5].inicio || sql.value === guia[5].solucion;
+    aviso.textContent = "Tu borrador difiere del ejemplo. La tabla tiempos de referencia no se recalcula al editar. Compara los campos del primer SELECT o restablece el borrador en «Borrador y motor SQL».";
+    const seleccion = sql.value.match(/\bselect\b([\s\S]*?)\bfrom\b/i)?.[1].toLowerCase() ?? "";
+    const campos: string[] = seleccion.match(/\w+/g) ?? [];
+    for (const celda of muestra.querySelectorAll<HTMLTableCellElement>("td, th")) {
+      celda.classList.toggle("campo-sql", seleccion.trim() === "*" || campos.includes(columnas[celda.cellIndex]));
+    }
+  }
+  sql.addEventListener("input", resaltarColumnas);
+
+  function mostrarMuestra() {
+    muestra.hidden = modo !== "retos" || retoActivo >= guia.length || csv.value.trimEnd() !== dl752.trimEnd().replaceAll("\r", "");
+    intermedia.hidden = muestra.hidden || retoActivo !== guia.length - 1;
+    elemento("lab-ver-tabla").hidden = elemento("lab-deslizar").hidden = muestra.hidden;
+    elemento("lab-borrador-aviso").hidden = true;
+    if (muestra.hidden) edicion.open = true;
+    else resaltarColumnas();
+  }
+
+  function cargarBorrador() {
+    const enGuia = modo === "retos" && retoActivo < guia.length;
+    elemento("lab-archivo").textContent = enGuia ? "dl752.csv" : "salidas.csv";
+    elemento("lab-vista").hidden = !enGuia;
+    elemento("lab-contexto").hidden = !enGuia;
+    elemento("lab-extra").hidden = enGuia;
+    enlaceRetos.textContent = enGuia ? "Ejercicios guiados" : "Volver a los ejercicios del DL752";
+    elemento("lab-reto-progreso").hidden = !enGuia;
+    elemento("duckdb-titulo").textContent = enGuia ? "2. Tu primera consulta con DuckDB" : "Práctica adicional de SQL";
+    const actual = borradorActual();
+    sql.value = actual.sql;
+    pintarCodigo();
+    csv.value = actual.csv;
+    edicion.open = false;
+    mostrarMuestra();
+    deshacer.hidden = actual.anterior === undefined;
+  }
+
+  function limpiarResultado(mensaje: string) {
+    resultados.replaceChildren();
+    estado.textContent = mensaje;
+    errorSql.hidden = true;
+    retoEstado.hidden = true;
+    elemento("lab-sql-continuar").hidden = true;
+  }
+
+  function rellenarReto() {
+    const reto = retos[retoActivo];
+    retoSelector.value = String(retoActivo);
+    for (const id of ["lab-reto-pista", "lab-reto-esperado", "lab-reto-solucion"]) {
+      elemento<HTMLDetailsElement>(id).open = false;
+    }
+    elemento("lab-pista-texto").textContent = reto.pista;
+    resaltarSql(elemento("lab-solucion-sql"), reto.solucion);
+    elemento("lab-reto-resultados").replaceChildren(tablaLaboratorio(
+      { columnas: reto.columnas, filas: reto.esperado }, "Filas esperadas para el ejercicio",
+    ));
+    const prefijo = retoActivo < guia.length ? "Ejercicio " + (retoActivo + 1) + " de " + guia.length + (retoActivo < 2 ? " · Aprendo · " : " · Practico · ") : "Práctica extra · ";
+    const titulo = nodo("strong", prefijo + reto.titulo + ". ");
+    objetivo.replaceChildren(titulo, document.createTextNode(reto.objetivo));
+  }
+
+  function mostrarModo() {
+    const conReto = modo === "retos";
+    irHerramientas.textContent = conReto ? "Ejercicios y pistas" : "Ver ejemplos de SQL";
+    panelRetos.hidden = !conReto;
+    panelLibre.hidden = conReto;
+    if (conReto) {
+      enlaceRetos.setAttribute("aria-current", "location");
+      enlaceLibre.removeAttribute("aria-current");
+      rellenarReto();
+    } else {
+      enlaceLibre.setAttribute("aria-current", "location");
+      enlaceRetos.removeAttribute("aria-current");
+      objetivo.textContent = "Escribe SQL o abre un ejemplo. La consulta en esta consola tiene su propio borrador.";
+    }
+    cargarBorrador();
+    limpiarResultado(conReto ? "Ejecuta la consulta y compara sus filas con el objetivo del ejercicio." : "Ejecuta la consulta para ver sus resultados.");
+  }
+
+  function abrirReto(indice: number) {
+    if (!retoValido(indice)) return;
+    retoActivo = indice;
+    panelRetos.open = false;
+    rellenarReto();
+    cargarBorrador();
+    limpiarResultado("Ejercicio listo. Ejecuta la consulta para comprobar las filas.");
+    guardar();
+    objetivo.focus({ preventScroll: true });
+    objetivo.closest(".lab-sql-barra")!.scrollIntoView({ block: "start" });
+  }
+
+  function sustituirBorrador(entrada: EntradaSql, mensaje: string) {
+    const actual = borradorActual();
+    if (actual.sql === entrada.sql && actual.csv === entrada.csv) {
+      limpiarResultado("El editor ya contiene esa consulta y ese CSV.");
+      sql.focus();
+      return;
+    }
+    actual.anterior = { sql: actual.sql, csv: actual.csv };
+    Object.assign(actual, entrada);
+    cargarBorrador();
+    guardar();
+    limpiarResultado(mensaje);
+    sql.focus();
+  }
+
+  function bloquearEdicion(bloqueado: boolean) {
+    for (const control of [ejecutar, deshacer, reiniciar, restablecer, selector, cargarEjemplo, retoSelector, retoCargar, retoSolucion, retoSiguiente]) {
+      control.disabled = bloqueado;
+    }
+    sql.readOnly = csv.readOnly = bloqueado;
+    resultados.setAttribute("aria-busy", String(bloqueado));
+  }
+
+  resaltarSql(elemento("lab-vista-sql"), prepararTaller);
+  selector.replaceChildren(...ejemplos.map(({ titulo }, indice) => new Option(titulo, String(indice))));
+  function mostrarEjemplo() {
+    elemento("lab-ejemplo-ayuda").textContent = ejemplos[Number(selector.value)].ayuda;
+  }
+  mostrarEjemplo();
+  selector.addEventListener("change", mostrarEjemplo);
+  irHerramientas.addEventListener("click", () => {
+    const panel = modo === "retos" ? panelRetos : panelLibre;
+    panel.open = true;
+    panel.querySelector("summary")?.focus();
+  });
+  cargarEjemplo.addEventListener("click", () => sustituirBorrador(
+    { sql: ejemplos[Number(selector.value)].sql, csv: csv.value },
+    "Ejemplo listo. Puedes deshacer el cambio para recuperar tu consulta.",
+  ));
+
+  const grupo = nodo("optgroup"), extras = nodo("optgroup");
+  grupo.label = "Guía del DL752";
+  extras.label = "Práctica adicional con salidas";
+  retos.forEach(({ titulo }, i) => (i < guia.length ? grupo : extras).append(new Option(titulo, String(i))));
+  retoSelector.replaceChildren(grupo, extras);
+  enlaceRetos.addEventListener("click", () => {
+    if (modo === "retos" && retoActivo >= guia.length) abrirReto(0);
+  });
+  retoCargar.addEventListener("click", () => abrirReto(Number(retoSelector.value)));
+  retoSiguiente.addEventListener("click", () => abrirReto(retoActivo + 1));
+  retoSolucion.addEventListener("click", () => sustituirBorrador(
+    { sql: retos[retoActivo].solucion, csv: csv.value },
+    "Solución en el editor. Ejecútala o deshaz el cambio para volver a tu consulta.",
+  ));
+  restablecer.addEventListener("click", () => sustituirBorrador(
+    modo === "libre" ? defectoLibre : defectosRetos[retoActivo],
+    "Borrador restablecido a sus valores iniciales. Puedes deshacer el cambio.",
+  ));
+  deshacer.addEventListener("click", () => {
+    const actual = borradorActual();
+    if (!actual.anterior) return;
+    Object.assign(actual, actual.anterior);
+    actual.anterior = undefined;
+    cargarBorrador();
+    guardar();
+    limpiarResultado("Recuperaste la consulta y el CSV anteriores.");
+    sql.focus();
+  });
+  csv.addEventListener("input", mostrarMuestra);
+  csv.addEventListener("input", editarBorrador);
+  sql.addEventListener("input", editarBorrador);
+  sql.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter" && (evento.ctrlKey || evento.metaKey)) {
+      evento.preventDefault();
+      ejecutar.click();
+    }
+  });
+  window.addEventListener("hashchange", () => {
+    const hash = location.hash;
+    if (hash !== "#duckdb" && hash !== "#sql-libre") return;
+    const siguienteModo = hash === "#sql-libre" ? "libre" : "retos";
+    if (hash === "#duckdb" && retoActivo >= guia.length) {
+      retoActivo = 0;
+      modo = siguienteModo;
+      mostrarModo();
+    } else if (modo !== siguienteModo) {
+      modo = siguienteModo;
+      mostrarModo();
+    }
+  });
+
+  ejecutar.addEventListener("click", async () => {
+    const consulta = sql.value.trim();
+    if (!consulta) {
+      estado.textContent = "Escribe una consulta o usa un ejemplo de SQL.";
+      sql.focus();
+      return;
+    }
+    const entrada = csv.value;
+    const modoEjecutado = modo;
+    const retoEjecutado = retoActivo;
+    const alMismoModo = () => modoEjecutado === modo && (modo === "libre" || retoEjecutado === retoActivo);
+    bloquearEdicion(true);
+    limpiarResultado(sesion ? "Ejecutando la consulta…" : "Iniciando DuckDB en el navegador…");
+    try {
+      sesion ??= await abrirMotor();
+      const { motor, conexion } = sesion;
+      const enGuia = modoEjecutado === "retos" && retoEjecutado < guia.length;
+      const nombre = enGuia ? "dl752.csv" : "salidas.csv";
+      if (entrada !== csvRegistrado || nombre !== archivo) {
+        if (csvRegistrado !== undefined) await motor.dropFile(archivo);
+        csvRegistrado = undefined;
+        await motor.registerFileText(nombre, entrada);
+        archivo = nombre;
+        csvRegistrado = entrada;
+      }
+      if (enGuia) await conexion.query(prepararTaller);
+      const tabla = await conexion.query(consulta);
+      let comparaDuraciones = true;
+      if (enGuia && retoEjecutado === 4) {
+        // La variante queda aislada en una consulta de lectura. El día 18 dura 442 minutos.
+        comparaDuraciones = false;
+        const lectura = consulta.replace(/;\s*$/, "");
+        if (!lectura.includes(";")) {
+          try {
+            const variante = await conexion.query(`${varianteLargo} SELECT * FROM (\n${lectura}\n) AS respuesta`);
+            const campos = variante.schema.fields;
+            const fila = variante.get(0);
+            comparaDuraciones = variante.numRows === 1 && campos.length === 2 &&
+              Number(fila?.[campos[0].name]) === 18 && Number(fila?.[campos[1].name]) === 442;
+          } catch { /* Una sentencia que no sea una consulta no supera la variante. */ }
+        }
+      }
+      if (alMismoModo()) {
+        mostrarResultado(tabla, comparaDuraciones);
+      } else {
+        estado.textContent = "La consola está lista para ejecutar la consulta.";
+      }
+    } catch (error) {
+      if (alMismoModo()) {
+        const { mensaje, detalle } = mensajeSql(error, Boolean(sesion));
+        estado.textContent = "";
+        const diagnostico = elemento("lab-error-detalle");
+        diagnostico.textContent = detalle;
+        errorSql.querySelector("details")!.open = false;
+        errorSql.hidden = false;
+        elemento("lab-error-mensaje").textContent = mensaje;
+      }
+    } finally {
+      bloquearEdicion(false);
+    }
+  });
+
+  function comprobarReto(filas: readonly (readonly unknown[])[], total: number, comparaDuraciones = true) {
+    if (modo !== "retos") return;
+    const reto = retos[retoActivo];
+    const resultado = filas.map((fila) => JSON.stringify(fila.map(String))).sort();
+    const esperado = reto.esperado.map((fila) => JSON.stringify(fila.map(String))).sort();
+    const coincide = total === esperado.length && resultado.length === esperado.length
+      && resultado.every((fila, i) => fila === esperado[i]);
+    const correcto = coincide && comparaDuraciones;
+    retoEstado.hidden = false;
+    retoEstado.dataset.resultado = correcto ? "correcto" : "pendiente";
+    if (correcto) {
+      retosVerificados.add(retoActivo);
+      actualizarProgreso();
+      guardar();
+      retoEstado.textContent = `Las filas coinciden. ${reto.explicacion}`;
+      const finGuia = retoActivo + 1 === guia.length;
+      elemento("lab-sql-continuar").hidden = retoActivo + 1 === retos.length;
+      retoSiguiente.hidden = finGuia;
+      elemento("lab-comparar").hidden = !finGuia;
+    } else if (coincide && !comparaDuraciones) {
+      retosVerificados.delete(retoActivo);
+      actualizarProgreso();
+      guardar();
+      retoEstado.textContent = "Con estos datos aciertas, pero en la segunda muestra el 18 dura 442 minutos. Escribe una única consulta que compare duraciones aunque cambie el día ganador.";
+    } else if (csv.value.trimEnd() !== (reto.csv ?? csvBase).replaceAll("\r", "")) {
+      retoEstado.textContent = "El CSV ha cambiado. Puedes volver a los datos del ejercicio con «Restablecer este borrador».";
+    } else if (retoActivo === 1 && resultado[0] === JSON.stringify(["DL752", "18"]) && total === 1) {
+      retoEstado.textContent = "Has aislado el 18. Ahora cambia la condición para que quede solo el 25.";
+    } else if (retoActivo === 1 && total === 2) {
+      retoEstado.textContent = "Aún aparecen dos viajes. Queremos una sola fila, la del 25. ¿Qué condición excluirá el día 18?";
+    } else if (retoActivo === 2 && total === 2 && filas.every((fila) => Number(fila[1]) === (Number(fila[0]) === 18 ? 322 : 419))) {
+      retoEstado.textContent = "Has medido el viaje completo. AS tierra solo da nombre a la columna. La espera empieza en la puerta y termina al despegar. ¿Qué hora debe sustituir a llegada?";
+    } else if (retoActivo === 2 && filas.some((fila) => Number(fila[1]) < 0)) {
+      retoEstado.textContent = "Tu duración es negativa. En date_diff escribe primero el instante inicial y después el final.";
+    } else if (retoActivo === 3 && filas[0]?.length === 3) {
+      retoEstado.textContent = "Ya están el día y dos tramos. ¿Qué dos relojes delimitan el recorrido desde la pista hasta la puerta de llegada?";
+    } else if (retoActivo === 4 && total > 1) {
+      retoEstado.textContent = "Aún hay más de un viaje. Ordena por total de mayor a menor y limita el resultado a la primera fila.";
+    } else if (retoActivo === 4 && Number(filas[0]?.[0]) === 18) {
+      retoEstado.textContent = "Has elegido el viaje corto. Revisa en qué dirección ordenaste los minutos antes de aplicar LIMIT.";
+    } else if (retoActivo === 5 && Number(filas[0]?.[0]) === 419) {
+      retoEstado.textContent = "419 es el viaje más largo. ¿Qué cifra de la tabla tiempos tienes que restarle para medir la distancia entre ambos?";
+    } else if (retoActivo === guia.length && sql.value.trim() === reto.inicio && total === 3) {
+      retoEstado.textContent = "La consulta de partida devuelve las tres salidas. Añade un filtro para quedarte con las dos del DL752. Puedes abrir «Ver pista».";
+    } else if (total !== esperado.length) {
+      retoEstado.textContent = `El ejercicio pide ${esperado.length} ${esperado.length === 1 ? "fila" : "filas"} y tu consulta devolvió ${total}.`;
+    } else {
+      retoEstado.textContent = "El número de filas coincide. Compara los valores y el orden de las columnas con el resultado esperado.";
+    }
+    if (!correcto) {
+      const ver = nodo("button", "Ver resultado esperado", "lab-enlace-control");
+      ver.type = "button";
+      ver.addEventListener("click", () => {
+        panelRetos.open = true;
+        const esperado = elemento<HTMLDetailsElement>("lab-reto-esperado");
+        esperado.open = true;
+        esperado.querySelector("summary")!.focus({ preventScroll: true });
+        esperado.scrollIntoView({ block: "nearest" });
+      });
+      retoEstado.append(" ", ver);
+    }
+  }
+
+  function mostrarResultado(tabla: Awaited<ReturnType<AsyncDuckDBConnection["query"]>>, comparaDuraciones: boolean) {
+    const columnas = tabla.schema.fields.map(({ name }) => name);
+    if (columnas.includes("explain_value")) {
+      estado.textContent = "Plan de ejecución";
+      const plan = nodo("pre", tabla.toArray().map((fila) => String(fila.explain_value)).join("\n"), "lab-codigo");
+      plan.tabIndex = 0;
+      resultados.append(plan);
+      comprobarReto([], 0);
+      return;
+    }
+    const filas = tabla.slice(0, 40).toArray().map((fila) => columnas.map((columna) => fila[columna]));
+    estado.textContent = tabla.numRows > filas.length
+      ? `Mostrando ${filas.length} de ${tabla.numRows} filas de la última sentencia.`
+      : `${tabla.numRows} ${tabla.numRows === 1 ? "fila devuelta" : "filas devueltas"} por la última sentencia.`;
+    resultados.append(tablaLaboratorio({ columnas, filas }, "Resultado de DuckDB"));
+    comprobarReto(filas, tabla.numRows, comparaDuraciones);
+    const cabecera = document.querySelector(".masthead")!.getBoundingClientRect().bottom;
+    const fin = resultados.closest(".lab-resultado")!.getBoundingClientRect().bottom;
+    const inicio = objetivo.closest(".lab-sql-barra")!.getBoundingClientRect().top;
+    if (fin > innerHeight && inicio > cabecera + 12) {
+      window.scrollBy(0, Math.min(fin - innerHeight + 8, inicio - cabecera - 12));
+    }
+  }
+
+  reiniciar.addEventListener("click", async () => {
+    bloquearEdicion(true);
+    try {
+      await sesion?.motor.terminate();
+      sesion = undefined;
+      csvRegistrado = undefined;
+      limpiarResultado("Motor reiniciado. Ejecuta la consulta para volver a cargar sus archivos y tablas.");
+    } catch (error) {
+      limpiarResultado("No se pudo reiniciar el motor de SQL.");
+      resultados.replaceChildren(nodo("pre", String(error), "lab-codigo"));
+    } finally {
+      bloquearEdicion(false);
+    }
+  });
+
+  mostrarModo();
+  actualizarProgreso();
+  guardar();
+}

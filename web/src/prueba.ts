@@ -1,0 +1,227 @@
+import { elemento, nodo } from "./formato";
+import { montarProgreso, type Marcar, type Sesion } from "./progreso";
+import { montarInvestigacion } from "./investigacion";
+import casos from "./casos-filtro.json";
+import grabacion from "./laboratorio-ducklake.json";
+import csv from "./dl752.csv?raw";
+import prepararTaller from "./sql/taller.sql?raw";
+
+const preguntas = [
+  {
+    texto: "¿Qué ejecuta el SQL para calcular las duraciones de cientos de vuelos?",
+    opciones: ["Parquet", "DuckDB", "DuckLake"], correcta: 1,
+    explicacion: "SQL expresa la pregunta y DuckDB ejecuta los cálculos.",
+  },
+  {
+    texto: "Vuelve al DL752 del paso 5. ¿Cómo recuperarías el despegue de las 02:18 sin perder la corrección de las 01:58?",
+    opciones: ["Consultar el snapshot 1 de DuckLake", "Intercambiar A y B", "Borrar el archivo corregido"], correcta: 0,
+    explicacion: "El catálogo identifica las filas que corresponden a cada versión conservada.",
+  },
+  {
+    texto: "Adelantas el despegue 15 minutos en el paso 4, confirmas y recargas. ¿Qué ocurre?",
+    opciones: ["El comparador pasa a 90 min", "La grabación cambia a 90 min", "La copia se pierde y el comparador sigue en 105 min"], correcta: 2,
+    explicacion: "La tabla de la simulación vive en memoria. En la pestaña puede quedar un resumen. La grabación mantiene su adelanto de 20 minutos y los archivos publicados siguen intactos.",
+  },
+];
+
+export function montarPrueba() {
+  const sesion = montarProgreso();
+  const partes = new Map(Object.entries(sesion.estado.partes).filter(([id]) => id !== "vuelos"));
+  const informe = elemento("informe-reto");
+  const descarga = elemento<HTMLAnchorElement>("descargar-reto");
+  function marcar(parte: string, acierto: boolean, contenido = "") {
+    if (acierto) {
+      partes.set(parte, contenido);
+      sesion.estado.partes[parte] = contenido;
+    } else {
+      partes.delete(parte);
+      delete sesion.estado.partes[parte];
+    }
+    sesion.guardar();
+    actualizarInforme();
+  }
+  function actualizarInforme() {
+    if (descarga.hasAttribute("href")) {
+      URL.revokeObjectURL(descarga.href);
+      descarga.removeAttribute("href");
+    }
+    informe.hidden = partes.size !== 4;
+    if (!informe.hidden) {
+      const texto = [
+        "Anatomía de un vuelo · Investigación de JFK a LAX · Septiembre de 2026",
+        "1. Práctica independiente · Filtro del 18 en cuatro muestras\n" + partes.get("sql"),
+        "2. Investigación reproducible · Vuelos elegidos y consultas DuckDB\n" + partes.get("vuelos"),
+        "3. DuckLake · Comparación de los snapshots 2 y 3 de salidas (datos ficticios)\n" + partes.get("historia"),
+        "4. Decisiones sobre el DL752\n" + partes.get("conceptos"),
+      ].join("\n\n");
+      elemento("informe-texto").textContent = texto;
+      descarga.href = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
+    }
+    elemento("prueba-fin").textContent = partes.size === 4
+      ? "Has resuelto las cuatro partes. Has filtrado datos, comparado vuelos y reconstruido un cambio de versión. Abre tu pareja y contrasta los tiempos con las observaciones disponibles."
+      : partes.size + " de 4 partes resueltas.";
+  }
+
+  const sql = elemento<HTMLTextAreaElement>("consulta-final");
+  const respuesta = elemento("respuesta-sql");
+  const formulario = elemento<HTMLFormElement>("prueba-sql");
+  const boton = formulario.querySelector("button")!;
+  const resultados = elemento("casos-sql");
+  function reiniciarSql() {
+    respuesta.textContent = "";
+    resultados.replaceChildren();
+    marcar("sql", false);
+  }
+  sql.addEventListener("input", reiniciarSql);
+  formulario.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    if (boton.disabled) return;
+    reiniciarSql();
+    const consulta = sql.value.trim().replace(/;\s*$/, "");
+    if (!consulta || consulta.includes(";")) {
+      respuesta.textContent = "Escribe una sola consulta. Si usas punto y coma, déjalo al final.";
+      return;
+    }
+    boton.disabled = sql.readOnly = true;
+    respuesta.textContent = "Abriendo la muestra en DuckDB…";
+    try {
+      const { abrirMotor, mensajeSql } = await import("./laboratorio-duckdb");
+      const { motor, conexion } = await abrirMotor();
+      try {
+        await motor.registerFileText("dl752.csv", csv);
+        for (const caso of casos) {
+          await conexion.query(prepararTaller);
+          if (caso.cambio) await conexion.query(caso.cambio);
+          const tabla = await conexion.query("SELECT * FROM (\n" + consulta + "\n) AS respuesta;");
+          const columnas = tabla.schema.fields.map((campo) => campo.name);
+          const filas = tabla.slice(0, 3).toArray().map((f) => columnas.map((c) => String(f[c])).join(" · "));
+          const esperado = caso.esperado.map((f) => f.join(" · "));
+          const valores = [...esperado].sort();
+          const correcto = columnas.length === 2 && tabla.numRows === esperado.length &&
+            [...filas].sort().every((fila, i) => fila === valores[i]);
+          const detalle = nodo("li", caso.nombre + " — " + (correcto ? "Correcto" : "Revisa este caso"));
+          detalle.dataset.estado = correcto ? "bien" : "revisar";
+          detalle.append(nodo("span", "Tu consulta devuelve " + (filas.join(", ") || "cero filas") +
+            (tabla.numRows > filas.length ? "…" : "") + (correcto ? "." : ". Esperamos " + (esperado.join(", ") || "cero filas") + ".")));
+          resultados.append(detalle);
+          if (!correcto) {
+            respuesta.textContent = columnas.length !== 2 ? "Devuelve únicamente el número de vuelo y el día, en ese orden." : caso.pista;
+            return;
+          }
+        }
+        respuesta.textContent = "Tu consulta supera las cuatro muestras. Selecciona las filas del día pedido aunque cambien el orden y la cantidad de viajes.";
+        marcar("sql", true, sql.value.trim());
+      } catch (error) {
+        respuesta.textContent = mensajeSql(error, true).mensaje;
+      } finally {
+        await motor.terminate();
+      }
+    } catch {
+      respuesta.textContent = "No se pudo abrir DuckDB. Vuelve a intentarlo.";
+    } finally {
+      boton.disabled = sql.readOnly = false;
+    }
+  });
+
+
+  const conceptos = elemento<HTMLFormElement>("prueba-conceptos");
+  const grupos = preguntas.map(({ texto, opciones }, i) => {
+    const grupo = nodo("fieldset");
+    grupo.append(nodo("legend", texto));
+    for (const [j, opcion] of opciones.entries()) {
+      const etiqueta = nodo("label");
+      const radio = nodo("input");
+      radio.type = "radio";
+      radio.name = "pregunta-" + i;
+      radio.value = String(j);
+      radio.required = true;
+      etiqueta.append(radio, opcion);
+      grupo.append(etiqueta);
+    }
+    const nota = nodo("p");
+    grupo.append(nota);
+    grupo.addEventListener("change", () => {
+      nota.textContent = elemento("respuesta-conceptos").textContent = "";
+      marcar("conceptos", false);
+    });
+    elemento("preguntas").append(grupo);
+    return { grupo, nota };
+  });
+  conceptos.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    let aciertos = 0;
+    grupos.forEach(({ grupo, nota }, i) => {
+      const pregunta = preguntas[i];
+      const bien = grupo.querySelector<HTMLInputElement>(":checked")?.value === String(pregunta.correcta);
+      if (bien) aciertos++;
+      nota.textContent = (bien ? "Correcto. " : "Inténtalo de nuevo. ") + pregunta.explicacion;
+    });
+    elemento("respuesta-conceptos").textContent = aciertos + " de " + preguntas.length + " respuestas correctas.";
+    marcar("conceptos", aciertos === preguntas.length,
+      preguntas.map((p) => p.texto + "\n" + p.opciones[p.correcta]).join("\n\n"));
+  });
+  sesion.recuperar();
+  if (partes.has("sql")) respuesta.textContent = "Consulta comprobada en las cuatro muestras. Puedes volver a ejecutarla.";
+  if (partes.has("conceptos")) conceptos.requestSubmit();
+  montarHistorial(marcar, sesion);
+  actualizarInforme();
+  void montarInvestigacion(marcar, sesion).then(() => {
+    const destino = location.hash.slice(1);
+    if (destino === "prueba-fin" || destino === "interpretar") {
+      const ancla = elemento(destino);
+      const visible = ancla.hidden ? elemento("prueba-vuelos") : ancla;
+      visible.scrollIntoView();
+      visible.focus({ preventScroll: true });
+    }
+  });
+}
+
+function montarHistorial(marcar: Marcar, sesion: Sesion) {
+  const selector = elemento<HTMLSelectElement>("version-reto");
+  const historial = grabacion.versiones;
+  const vistas = new Set<number>(sesion.estado.versiones);
+  const respuesta = elemento("respuesta-historia");
+  const campos = ["id-cambio", "antes-lago", "ahora-lago", "id-estable", "total-antes", "total-ahora"].map((id) => elemento<HTMLInputElement>(id));
+  function mostrar() {
+    const version = Number(selector.value) as 2 | 3;
+    vistas.add(version);
+    sesion.estado.versiones = [...vistas];
+    sesion.guardar();
+    elemento("sql-historia").textContent = "SELECT * FROM lago.salidas AT (VERSION => " + version + ") ORDER BY id;";
+    elemento("filas-historia").replaceChildren(...historial[version].tabla.filas.map((fila) => {
+      const tr = nodo("tr");
+      fila.forEach((v) => tr.append(nodo("td", String(v))));
+      return tr;
+    }));
+  }
+  selector.addEventListener("change", mostrar);
+  mostrar();
+  campos.forEach((campo) => campo.addEventListener("input", () => {
+    respuesta.textContent = "";
+    marcar("historia", false);
+  }));
+  function leer(version: 2 | 3, id: number) {
+    return historial[version].tabla.filas.find((fila) => fila[0] === id)?.[3];
+  }
+  function sumar(version: 2 | 3) {
+    return historial[version].tabla.filas.reduce((total, f) =>
+      f[1] === "2026-09" && f[2] === "DL752" ? total + Number(f[3]) : total, 0);
+  }
+  const form = elemento<HTMLFormElement>("prueba-historia");
+  form.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const [id, antes, ahora, estable, previo, actual] = campos.map((campo) => campo.valueAsNumber);
+    let pista = "";
+    if (vistas.size < 2) pista = "Consulta también el informe anterior y sigue el mismo ID en los dos estados.";
+    else if (leer(2, id) === leer(3, id)) pista = "Busca un ID que tenga minutos distintos entre la versión 2 y la 3.";
+    else if (antes !== leer(2, id) || ahora !== leer(3, id)) pista = "Has encontrado el registro. Compara los minutos de ese ID en el orden anterior y actual.";
+    else if (leer(2, estable) === undefined || leer(2, estable) !== leer(3, estable)) pista = "La corrección es correcta. Busca otro ID que conserve sus minutos.";
+    else if (previo !== sumar(2) || actual !== sumar(3)) pista = "Filtra las filas que cumplen a la vez mes 2026-09 y vuelo DL752. Suma sus minutos por separado en cada versión.";
+    const resumen = "El ID " + id + " pasó de " + antes + " a " + ahora + " minutos. El ID " + estable +
+      " conserva sus " + leer(2, estable) + " minutos. Consultar el snapshot anterior permite repetir el informe sin deshacer la corrección." +
+      "\nDL752 de septiembre · " + previo + " min en el snapshot 2 y " + actual + " min en el snapshot 3.";
+    marcar("historia", !pista, resumen);
+    respuesta.textContent = pista || "Correcto. " + resumen;
+  });
+  if (sesion.estado.partes.historia) form.requestSubmit();
+}

@@ -1,0 +1,52 @@
+{
+  "duckdb": "2.0.1",
+  "carga": "CREATE TABLE lago.vuelos AS SELECT * FROM vuelos ORDER BY dia;",
+  "cambio": "UPDATE lago.vuelos\nSET despegue_us = salida_us + 85 * 60000000::BIGINT\nWHERE dia = DATE '2026-09-25';",
+  "capturas": [
+    {
+      "version": 1,
+      "filas": [
+        [
+          "datos-1.parquet",
+          0,
+          "2026-09-18",
+          "01:29",
+          false
+        ],
+        [
+          "datos-1.parquet",
+          1,
+          "2026-09-25",
+          "02:18",
+          false
+        ]
+      ]
+    },
+    {
+      "version": 2,
+      "filas": [
+        [
+          "datos-1.parquet",
+          0,
+          "2026-09-18",
+          "01:29",
+          false
+        ],
+        [
+          "datos-1.parquet",
+          1,
+          "2026-09-25",
+          "02:18",
+          true
+        ],
+        [
+          "datos-2.parquet",
+          0,
+          "2026-09-25",
+          "01:58",
+          false
+        ]
+      ]
+    }
+  ]
+}

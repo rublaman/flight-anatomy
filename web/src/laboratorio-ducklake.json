@@ -1,0 +1,824 @@
+{
+  "duckdb": "2.0.1",
+  "ducklake": "1.1",
+  "csv": "id,mes,vuelo,minutos\n1,2026-09,DL752,10\n2,2026-09,DL810,4\n3,2026-09,DL752,6\n",
+  "preparacion": "INSTALL ducklake;\nLOAD ducklake;\nATTACH 'ducklake:catalogo.duckdb' AS lago (\n  DATA_PATH 'parquet/', DUCKLAKE_VERSION '1.1',\n  DATA_INLINING_ROW_LIMIT 0\n);",
+  "versiones": {
+    "0": {
+      "tabla": null,
+      "archivos": []
+    },
+    "1": {
+      "tabla": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            10
+          ],
+          [
+            2,
+            "2026-09",
+            "DL810",
+            4
+          ],
+          [
+            3,
+            "2026-09",
+            "DL752",
+            6
+          ]
+        ]
+      },
+      "archivos": [
+        {
+          "datos": "datos-01.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                10
+              ],
+              [
+                2,
+                "2026-09",
+                "DL810",
+                4
+              ],
+              [
+                3,
+                "2026-09",
+                "DL752",
+                6
+              ]
+            ]
+          },
+          "posiciones": []
+        }
+      ]
+    },
+    "2": {
+      "tabla": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            10
+          ],
+          [
+            2,
+            "2026-09",
+            "DL810",
+            4
+          ],
+          [
+            3,
+            "2026-09",
+            "DL752",
+            6
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12
+          ]
+        ]
+      },
+      "archivos": [
+        {
+          "datos": "datos-01.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                10
+              ],
+              [
+                2,
+                "2026-09",
+                "DL810",
+                4
+              ],
+              [
+                3,
+                "2026-09",
+                "DL752",
+                6
+              ]
+            ]
+          },
+          "posiciones": []
+        },
+        {
+          "datos": "datos-02.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                4,
+                "2026-08",
+                "DL810",
+                8
+              ],
+              [
+                5,
+                "2026-08",
+                "DL752",
+                12
+              ]
+            ]
+          },
+          "posiciones": []
+        }
+      ]
+    },
+    "3": {
+      "tabla": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14
+          ],
+          [
+            2,
+            "2026-09",
+            "DL810",
+            4
+          ],
+          [
+            3,
+            "2026-09",
+            "DL752",
+            6
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12
+          ]
+        ]
+      },
+      "archivos": [
+        {
+          "datos": "datos-01.parquet",
+          "borrados": "borrados-01.parquet",
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                10
+              ],
+              [
+                2,
+                "2026-09",
+                "DL810",
+                4
+              ],
+              [
+                3,
+                "2026-09",
+                "DL752",
+                6
+              ]
+            ]
+          },
+          "posiciones": [
+            0
+          ]
+        },
+        {
+          "datos": "datos-02.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                4,
+                "2026-08",
+                "DL810",
+                8
+              ],
+              [
+                5,
+                "2026-08",
+                "DL752",
+                12
+              ]
+            ]
+          },
+          "posiciones": []
+        },
+        {
+          "datos": "datos-03.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos",
+              "_ducklake_internal_row_id"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                14,
+                0
+              ]
+            ]
+          },
+          "posiciones": []
+        }
+      ]
+    },
+    "4": {
+      "tabla": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14
+          ],
+          [
+            3,
+            "2026-09",
+            "DL752",
+            6
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12
+          ]
+        ]
+      },
+      "archivos": [
+        {
+          "datos": "datos-01.parquet",
+          "borrados": "borrados-02.parquet",
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                10
+              ],
+              [
+                2,
+                "2026-09",
+                "DL810",
+                4
+              ],
+              [
+                3,
+                "2026-09",
+                "DL752",
+                6
+              ]
+            ]
+          },
+          "posiciones": [
+            0,
+            1
+          ]
+        },
+        {
+          "datos": "datos-02.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                4,
+                "2026-08",
+                "DL810",
+                8
+              ],
+              [
+                5,
+                "2026-08",
+                "DL752",
+                12
+              ]
+            ]
+          },
+          "posiciones": []
+        },
+        {
+          "datos": "datos-03.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos",
+              "_ducklake_internal_row_id"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                14,
+                0
+              ]
+            ]
+          },
+          "posiciones": []
+        }
+      ]
+    },
+    "5": {
+      "tabla": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12
+          ],
+          [
+            6,
+            "2026-09",
+            "DL810",
+            3
+          ]
+        ]
+      },
+      "archivos": [
+        {
+          "datos": "datos-02.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                4,
+                "2026-08",
+                "DL810",
+                8
+              ],
+              [
+                5,
+                "2026-08",
+                "DL752",
+                12
+              ]
+            ]
+          },
+          "posiciones": []
+        },
+        {
+          "datos": "datos-04.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                14
+              ],
+              [
+                6,
+                "2026-09",
+                "DL810",
+                3
+              ]
+            ]
+          },
+          "posiciones": []
+        }
+      ]
+    },
+    "6": {
+      "tabla": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos",
+          "puerta"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14,
+            null
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8,
+            null
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12,
+            null
+          ],
+          [
+            6,
+            "2026-09",
+            "DL810",
+            3,
+            null
+          ]
+        ]
+      },
+      "archivos": [
+        {
+          "datos": "datos-02.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                4,
+                "2026-08",
+                "DL810",
+                8
+              ],
+              [
+                5,
+                "2026-08",
+                "DL752",
+                12
+              ]
+            ]
+          },
+          "posiciones": []
+        },
+        {
+          "datos": "datos-04.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos"
+            ],
+            "filas": [
+              [
+                1,
+                "2026-09",
+                "DL752",
+                14
+              ],
+              [
+                6,
+                "2026-09",
+                "DL810",
+                3
+              ]
+            ]
+          },
+          "posiciones": []
+        }
+      ]
+    },
+    "7": {
+      "tabla": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos",
+          "puerta"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14,
+            null
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8,
+            null
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12,
+            null
+          ],
+          [
+            6,
+            "2026-09",
+            "DL810",
+            3,
+            null
+          ]
+        ]
+      },
+      "archivos": [
+        {
+          "datos": "datos-05.parquet",
+          "borrados": null,
+          "contenido": {
+            "columnas": [
+              "id",
+              "mes",
+              "vuelo",
+              "minutos",
+              "puerta",
+              "_ducklake_internal_row_id",
+              "_ducklake_internal_snapshot_id"
+            ],
+            "filas": [
+              [
+                4,
+                "2026-08",
+                "DL810",
+                8,
+                null,
+                3,
+                2
+              ],
+              [
+                5,
+                "2026-08",
+                "DL752",
+                12,
+                null,
+                4,
+                2
+              ],
+              [
+                1,
+                "2026-09",
+                "DL752",
+                14,
+                null,
+                6,
+                5
+              ],
+              [
+                6,
+                "2026-09",
+                "DL810",
+                3,
+                null,
+                7,
+                5
+              ]
+            ]
+          },
+          "posiciones": []
+        }
+      ]
+    }
+  },
+  "operaciones": [
+    {
+      "clave": "cargar",
+      "sql": "-- Preparar una tabla temporal con tipos fijados de antemano.\nCREATE TEMP TABLE entrada AS\nFROM read_csv('salidas.csv', header = true, columns = {'id': 'INTEGER', 'mes': 'VARCHAR', 'vuelo': 'VARCHAR', 'minutos': 'INTEGER'});\n\nBEGIN;\nCREATE TABLE lago.salidas (id INTEGER, mes VARCHAR, vuelo VARCHAR, minutos INTEGER);\nINSERT INTO lago.salidas SELECT * FROM entrada;\nCOMMIT;",
+      "antes": 0,
+      "despues": 1,
+      "entrega": null
+    },
+    {
+      "clave": "anadir",
+      "sql": "-- Se recupera el lote histórico de agosto.\nINSERT INTO lago.salidas VALUES\n  (4, '2026-08', 'DL810', 8),\n  (5, '2026-08', 'DL752', 12);",
+      "antes": 1,
+      "despues": 2,
+      "entrega": null
+    },
+    {
+      "clave": "corregir",
+      "sql": "UPDATE lago.salidas SET minutos = 14 WHERE id = 1;",
+      "antes": 2,
+      "despues": 3,
+      "entrega": null
+    },
+    {
+      "clave": "borrar",
+      "sql": "DELETE FROM lago.salidas WHERE id = 2;",
+      "antes": 3,
+      "despues": 4,
+      "entrega": null
+    },
+    {
+      "clave": "fallar",
+      "sql": "BEGIN;\n            DELETE FROM lago.salidas WHERE mes = '2026-09';\n            INSERT INTO lago.salidas VALUES\n              (1, '2026-09', 'DL752', 14),\n              (1, '2026-09', 'DL810', 3);\n\nSELECT CASE WHEN count(*) <> count(DISTINCT id)\n            THEN error('Hay identificadores duplicados')\n       END\nFROM lago.salidas;\n-- Si falla la comprobación anterior, ejecutar por separado:\nROLLBACK;",
+      "antes": 4,
+      "despues": 4,
+      "entrega": null
+    },
+    {
+      "clave": "sustituir",
+      "sql": "BEGIN;\n            DELETE FROM lago.salidas WHERE mes = '2026-09';\n            INSERT INTO lago.salidas VALUES\n              (1, '2026-09', 'DL752', 14),\n              (6, '2026-09', 'DL810', 3);\n\nSELECT CASE WHEN count(*) <> count(DISTINCT id)\n            THEN error('Hay identificadores duplicados')\n       END\nFROM lago.salidas;\nCOMMIT;",
+      "antes": 4,
+      "despues": 5,
+      "entrega": null
+    },
+    {
+      "clave": "evolucionar",
+      "sql": "ALTER TABLE lago.salidas ADD COLUMN puerta VARCHAR;",
+      "antes": 5,
+      "despues": 6,
+      "entrega": null
+    },
+    {
+      "clave": "compactar",
+      "sql": "CALL ducklake_merge_adjacent_files('lago', 'salidas');",
+      "antes": 6,
+      "despues": 7,
+      "entrega": null
+    },
+    {
+      "clave": "exportar",
+      "sql": "COPY (SELECT * FROM lago.salidas AT (VERSION => 2) ORDER BY id)\nTO 'publico.parquet' (FORMAT PARQUET);",
+      "antes": 7,
+      "despues": 7,
+      "entrega": {
+        "columnas": [
+          "id",
+          "mes",
+          "vuelo",
+          "minutos"
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            10
+          ],
+          [
+            2,
+            "2026-09",
+            "DL810",
+            4
+          ],
+          [
+            3,
+            "2026-09",
+            "DL752",
+            6
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,317 +1,307 @@
-# Anatomía de un vuelo
+# Arquitectura técnica de Anatomía de un vuelo
 
-## 1. Contexto, objetivo y alcance del MVP
+## 1. Vista de alto nivel
 
-### Qué quiero construir y qué resuelve
+El visitante elige dos vuelos reales de la misma ruta dirigida y mes. La comparación muestra el tiempo en tierra antes de despegar, en el aire y en tierra tras aterrizar. Cada cifra abre los dos hitos que la delimitan. El detalle puede incluir subfases derivadas de la trayectoria y observaciones meteorológicas de los aeropuertos.
 
-**Anatomía de un vuelo** es un proyecto de portfolio de ingeniería de datos cuyo resultado será una demo pública. El visitante elegirá dos vuelos reales de la misma ruta y verá **en qué fase se concentra la diferencia de duración**, ya sea en tierra antes de despegar, en el aire o en tierra tras aterrizar. Al abrir una fase, podrá consultar los dos hitos que delimitan el tiempo de cada vuelo y comprobar de dónde sale la cifra.
+La web incluye **Nueva York–JFK → Los Ángeles–LAX** de agosto y septiembre de 2026, según la fecha local BTS. El lago prepara por separado cada ruta dirigida y mes. El navegador consulta la entrega estática del mes seleccionado. GitHub Pages es el destino de publicación, con un objetivo de infraestructura de 0 €/mes.
 
-### Por qué hacer este proyecto
+~~~mermaid
+flowchart LR
+    BTS["BTS · Tiempos de operación"]
+    IEM["IEM · Meteorología aeroportuaria"]
+    ADSB["adsb.lol · Trayectoria"]
+    Proceso["Preparación local<br/>Normalizar hitos y calcular fases"]
+    Entrega["Entrega validada<br/>Parquet y manifiesto"]
+    Web["Comparador web<br/>Dos vuelos y su evidencia"]
+    BTS --> Proceso
+    IEM --> Proceso
+    ADSB --> Proceso
+    Proceso --> Entrega
+    Entrega --> Web
+~~~
 
-La duración total dice cuánto más tardó un vuelo. Descomponerla por fases permite ver dónde se acumuló la diferencia y si un tramo más rápido compensó a otro más lento. Comparar vuelos con el mismo origen, destino y sentido da un marco común. Explicar si influyeron la meteorología, la congestión u otras causas operativas requeriría datos adicionales.
+La diferencia de una fase es B − A. Cuando se pueden calcular las tres fases en ambos vuelos, se destaca la diferencia que más contribuye en la dirección del total, incluidos los empates. Con un total de cero se muestran las compensaciones. Si falta evidencia se mantiene el tiempo válido de cada vuelo y solo se calcula B − A en las fases con ambos tiempos.
 
-El reto de ingeniería consiste en convertir vuelos y eventos publicados en archivos separados, con distinta periodicidad y cobertura, en un conjunto que se pueda explicar y reproducir. El proyecto demuestra que se puede repetir una carga sin duplicar registros, corregir una regla y comparar sus resultados históricos, y rastrear una cifra publicada hasta los archivos de origen. Cuando la evidencia es parcial, esa limitación aparece en la comparación y se refleja en las métricas de cobertura.
+### El par inicial
 
-### Cómo llegan los datos de OPDI a la demo
+Delta `DL752` operó el 18 y el 25 de septiembre con la misma matrícula, `N833MH`, y la misma hora programada de salida, 20:35 local. Las cuatro horas UTC de cada operación corresponden al día siguiente.
 
-1. **De la aeronave al histórico.** Las aeronaves equipadas con ADS-B emiten por radio datos como posición y velocidad. La red de receptores OpenSky recoge las emisiones y permite reconstruir observaciones de posición, altitud e indicativo. La recepción a baja altura depende de la cobertura local. [Recogida de OpenSky](https://opensky-network.org/about/faq) · [Cobertura de OpenSky](https://opensky-network.org/about/network)
-2. **Del histórico a los Parquet de OPDI.** EUROCONTROL agrupa las observaciones por dirección ICAO (`icao24`) e indicativo, divide trayectorias según los huecos temporales y estima qué aeropuertos enlaza cada vuelo. Deriva despegues y aterrizajes de cambios de fase, y detecta pasos por posiciones de estacionamiento mediante geometrías de OpenStreetMap. La v0.0.2 publica `FLIGHT` por mes y `EVENT` en bloques de diez días. Se elige esta fuente porque ofrece un histórico versionado y eventos que se pueden enlazar con el vuelo original. [Datos de OPDI](https://www.opdi.aero/data) · [Metodología v0.0.2](https://www.opdi.aero/methodology) · [Archivos de vuelos](https://www.opdi.aero/flight-list-data.html) · [Archivos de eventos](https://www.opdi.aero/flight-event-data.html)
-3. **De los originales a las duraciones.** Python descarga y conserva los archivos con su procedencia y SHA-256. DuckDB selecciona los vuelos por ruta y día de vuelo (`DOF`), cruza `FLIGHT.id` con `EVENT.flight_id` y consulta los bloques vecinos cuando un hito puede quedar fuera de la ventana. Selecciona los hitos válidos y calcula las duraciones entre ellos. Los vuelos con observaciones parciales siguen contando en la cobertura.
-4. **De las duraciones al conjunto público.** Cuando una carga confirma cambios, DuckLake registra en un snapshot el estado de `lotes`, `vuelos`, `hitos` y `duraciones`. La exportación lee un snapshot concreto y produce `vuelos.parquet`, `hitos.parquet` y `manifest.json`. El manifiesto enlaza la entrega con las fuentes, las huellas, la revisión del código y el snapshot.
-5. **Del conjunto público al visitante.** GitHub Actions valida y empaqueta los datos junto con la interfaz y los publica en GitHub Pages. DuckDB-Wasm consulta la exportación en el navegador. La interfaz muestra qué fase explica la diferencia y abre el detalle de sus hitos.
+| Fase | DL752 del 18 sep. | DL752 del 25 sep. | Diferencia B − A |
+| --- | ---: | ---: | ---: |
+| Salida de puerta → despegue | 01:16–01:29 · 13 min | 00:33–02:18 · 105 min | +92 min |
+| Despegue → aterrizaje | 01:29–06:28 · 299 min | 02:18–07:24 · 306 min | +7 min |
+| Aterrizaje → llegada a puerta | 06:28–06:38 · 10 min | 07:24–07:32 · 8 min | −2 min |
+| **Puerta a puerta** | **322 min** | **419 min** | **+97 min** |
 
-### Qué aporta cada pieza del stack
+El vuelo del 25 salió dos minutos antes del horario y llegó 49 minutos tarde. BTS registra 49 minutos de retraso de llegada en la categoría NAS. Esa categoría agrupa varias causas, entre ellas tráfico, operaciones, control aéreo y meteorología no extrema. La diferencia de 97 minutos entre ambos vuelos es una comparación de duraciones reales. [Definiciones de retraso de BTS](https://www.bts.gov/topics/airlines-and-airports/understanding-reporting-causes-flight-delays-and-cancellations)
 
-| Tecnología | Qué permite conseguir en el proyecto |
+## 2. Diseño técnico
+
+La página web de [arquitectura interactiva](http://localhost:5173/flight-anatomy/arquitectura/) permite reproducir las etapas del diagrama, abrir su detalle e inspeccionar los manifiestos de los meses publicados. La URL identifica la etapa visible para poder compartir un enlace directo. Seleccionar un mes conserva el periodo al volver al comparador.
+
+~~~mermaid
+flowchart TB
+    subgraph Local["Preparación local"]
+        Originales["ZIP BTS · CSV IEM · JSON readsb"]
+        Raw[("data/raw · Originales por SHA-256")]
+        Preparar["cargar · Tablas temporales DuckDB<br/>Hitos, fases, METAR y estimaciones ADS-B"]
+        Catalogo[("DuckLake · Catálogo y Parquet<br/>Un lote activo por ruta dirigida y mes")]
+        Exportar["exportar --snapshot ID --ruta RUTA --mes MES<br/>Lectura fija, recuentos y contenido"]
+        LotePublico["Entrega identificada por SHA-256 del manifiesto"]
+        Originales --> Raw --> Preparar
+        Preparar -->|"Validación y COMMIT"| Catalogo
+        Catalogo -->|"Snapshot en solo lectura"| Exportar --> LotePublico
+    end
+    subgraph Publicacion["Compilación y publicación"]
+        DatosWeb["web/public/datos<br/>Manifiesto y Parquet por mes"]
+        CI["GitHub Actions<br/>Pruebas, paridad SQL y Vite"]
+        Pages["Artefacto estático · GitHub Pages"]
+        DatosWeb --> CI --> Pages
+    end
+    subgraph Cliente["Navegador"]
+        Integridad["Lee el manifiesto y valida SHA-256 de los Parquet"]
+        Worker["DuckDB-Wasm en un worker<br/>Índice de vuelos y consultas por dos IDs"]
+        UI["TypeScript · Tabla, gráfico y hitos"]
+        Integridad --> Worker --> UI
+    end
+    LotePublico -->|"Incorporación manual de la entrega"| DatosWeb
+    Pages -->|"Recursos bajo /flight-anatomy/"| Integridad
+~~~
+
+| Componente | Responsabilidad y punto de entrada |
 | --- | --- |
-| Python y `uv` | Orquestar descargas, registrar archivos, lanzar cargas por ventana y reproducir el entorno de ejecución con dependencias fijadas. [Proyectos con uv](https://docs.astral.sh/uv/concepts/projects/layout/) |
-| DuckDB nativo y SQL | Leer los Parquet originales directamente y concentrar en reglas SQL revisables el filtrado, la selección de hitos, el cálculo de duraciones y los controles de calidad. [Parquet en DuckDB](https://duckdb.org/docs/2.0/data/parquet/overview) |
-| DuckLake con catálogo DuckDB y almacenamiento Parquet | Publicar una carga en una transacción y consultar estados históricos. Permite mostrar qué duraciones cambiaron al corregir una regla y reproducir la exportación desde el snapshot que se eligió. [Consultas históricas en DuckLake](https://ducklake.select/docs/stable/duckdb/usage/time_travel) |
-| DuckDB-Wasm | Ejecutar las consultas de la demo sobre los Parquet públicos dentro de un *worker* del navegador. La aplicación puede filtrar vuelos y consultar los hitos bajo demanda. [DuckDB-Wasm v1.32.0](https://github.com/duckdb/duckdb-wasm/tree/v1.32.0) |
-| TypeScript y Plotly.js | Gestionar la selección de vuelos, dar forma al detalle y convertir las duraciones en una comparación visual que el visitante puede explorar. [Plotly.js](https://github.com/plotly/plotly.js) |
-| Node.js, npm y Vite | Reproducir el entorno de compilación web con su archivo de bloqueo y preparar la aplicación, el *worker* y Wasm como recursos estáticos. [Despliegue estático con Vite](https://vite.dev/guide/static-deploy.html) |
-| Git y GitHub | Vincular cada exportación con una revisión del código y conservar el historial del software que produjo las cifras. |
-| GitHub Actions y GitHub Pages | Validar la exportación, compilar y publicar juntos el sitio y sus datos. El procesamiento se ejecuta en local y las consultas públicas en el navegador, lo que permite plantear un objetivo de infraestructura de 0 €/mes. [Publicación con GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) |
+| Adquisición | `fuentes.py` descarga o importa los originales, resuelve su SHA-256 y valida las cabeceras requeridas. El ZIP de BTS se conserva intacto y su CSV se extrae a un directorio temporal. |
+| Preparación | `pilot.py cargar` orquesta el lote. `modelo.py` ejecuta el SQL de reloj, selección y fases y enlaza METAR. `adsb.py` genera las estimaciones a partir de las trazas importadas. |
+| Persistencia | `lago.py` crea o actualiza el catálogo, valida el conjunto y confirma la transacción. Los archivos del catálogo y los Parquet del lago viven en `data/lake`. |
+| Exportación | `pilot.py exportar --snapshot ID --ruta RUTA --mes MES` abre el snapshot en solo lectura y escribe una entrega verificable en `data/pilot/entregas`. |
+| Lectura web | `web/src/datos.ts` valida y registra los archivos. `web/src/sql/` contiene las consultas compartidas con la prueba de paridad. TypeScript calcula los totales y las diferencias para la tabla y Plotly.js representa la comparación. |
 
-### Qué significan los campos y las cifras
+### Fuentes y cobertura
 
-| Campo o valor | Significado y uso en la demo |
+| Fuente | Datos y uso |
 | --- | --- |
-| `FLIGHT.id` y `EVENT.flight_id` | Identifican el vuelo observado y enlazan sus eventos. El indicativo (`FLT_ID`) sirve como etiqueta para el visitante. |
-| `ADEP`, `ADES` y `DOF` | Identifican los aeropuertos de origen y destino según OPDI y el día en que se observó por primera vez el vuelo. El proyecto los utiliza para seleccionar su sentido y ventana. |
-| `EVENT.id`, `type` y `event_time` | Identifican el evento, su clase y su instante en UTC. Se usan para escoger los dos extremos de una fase y mostrar la evidencia que respalda el cálculo. |
-| `EVENT.source`, `EVENT.version` y `EVENT.info` | Indican el origen de la trayectoria, la versión del algoritmo que obtuvo el evento y el contexto asociado, como la pista o la posición de estacionamiento cuando está disponible. La versión del algoritmo se registra por separado de la versión de la publicación OPDI. |
-| Duración y diferencia | La duración se mide en segundos transcurridos entre los extremos de una fase. La diferencia es `B − A`. Un valor positivo indica que B tardó más en esa fase. Cuando faltan hitos válidos, se conserva la duración `NULL` y su motivo. |
+| **BTS TranStats, Reporting Carrier On-Time Performance** | CSV mensuales dentro de ZIP. Los cuatro hitos operativos, los horarios, las duraciones declaradas y los indicadores de cancelación, desvío y retraso constituyen la base de la comparación. Las horas fuente tienen resolución de un minuto. La tabla cubre vuelos domésticos sin escala de las aerolíneas declarantes de EE. UU. [Archivos](https://transtats.bts.gov/PREZIP/) · [Campos](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ) |
+| **adsb.lol** | Trazas históricas por aeronave y día UTC con posición, altitud y velocidad. Las trazas nativas de N833MH de los días UTC 19 y 26 se enlazan a los vuelos de referencia para producir estimaciones. El detalle ADS-B se atribuye y se entrega por separado bajo ODbL 1.0. [Archivo y licencia](https://www.adsb.lol/docs/open-data/historical) |
+| **METAR de los aeropuertos de la ruta** | Informes rutinarios y especiales de superficie, archivados por Iowa Environmental Mesonet. Cada hito puede mostrar viento, rachas, visibilidad, fenómenos, techo y hora del informe. [Archivo IEM](https://mesonet.agron.iastate.edu/request/download.phtml) |
 
-Los dos hitos de estacionamiento son **eventos detectados** en la trayectoria. La cobertura puede variar entre aeropuertos y entre vuelos. Por eso el proyecto mide la proporción de vuelos con hitos válidos sobre todos los vuelos elegibles, incluidos los que llegan a la selección sin eventos. La sección 4 describe las fases en tierra y en el aire y cómo se trata esa incertidumbre. [Conceptos y campos de OPDI](https://www.opdi.aero/concepts) · [Cobertura de eventos de aeropuerto](https://www.opdi.aero/data-preview)
+La entrega web de JFK → LAX contiene **916 operaciones en agosto**, 876 comparables, y **874 en septiembre**, 869 comparables. Los dos DL752 de septiembre cuentan con detalle ADS-B. Un vuelo es comparable cuando tiene las tres fases en estado `ok`. El estado `completado` indica que la operación se realizó sin desvío. [Cobertura por ruta y mes](datalake.md#2-qué-contiene-el-catálogo-activo)
 
-Por ejemplo, con cifras sintéticas, A tarda 12 minutos en tierra antes de despegar, 51 en el aire y 8 en tierra tras aterrizar. B tarda 22, 53 y 7 minutos respectivamente. La diferencia total es de **11 minutos** y se concentra en tierra antes de despegar (`+10 min`). Los `+2 min` en el aire y el `−1 min` tras aterrizar explican el minuto restante. Si la salida de estacionamiento y el despegue de B se situaran a las `09:00` y `09:22` UTC, esos serían los dos instantes que la interfaz mostraría como respaldo de sus 22 minutos.
+### Modelo canónico
 
-### Piloto y criterios de aceptación
-
-El piloto cubre Madrid–Barcelona (`LEMD → LEBL`) del 17 al 26 de septiembre de 2026, ambos inclusive. Se fija un sentido para comparar vuelos con los mismos aeropuertos de origen y destino. El periodo coincide con un bloque oficial de eventos y se selecciona por día de vuelo (`DOF`) en el intervalo `[2026-09-17, 2026-09-27)`. [Calendario de eventos OPDI](https://www.opdi.aero/flight-event-data.html)
-
-El visitante elige dos vuelos por fecha e indicativo. Plotly.js muestra las duraciones de cada fase y su diferencia con signo (`B − A`). Al pulsar una fase, la demo muestra sus dos hitos para cada vuelo, con tipo, hora UTC y referencia al evento OPDI. Si los dos vuelos tienen las tres fases válidas, se destaca la fase cuya diferencia más contribuye en la dirección del total, o se muestran los empates. Si el total es cero se muestran las compensaciones. Con datos parciales se pueden comparar las fases válidas en ambos vuelos y se indica por qué faltan las demás. El detalle también se puede abrir con teclado desde la tabla de fases.
-
-El MVP se considera terminado cuando hay al menos dos vuelos reales del piloto con las tres fases válidas, la comparación y el detalle se pueden recorrer en GitHub Pages, y el manifiesto permite rastrear el origen de cada resultado. También deben pasar las comprobaciones de idempotencia, comparación histórica y paridad entre motores de la sección 6. La ampliación procesa Madrid–Barcelona y Barcelona–Madrid a lo largo de un año objetivo. El visitante elige un sentido y compara vuelos de ese mismo sentido. El objetivo de infraestructura es de 0 €/mes.
-
-## 2. Arquitectura de extremo a extremo
-
-```mermaid
-flowchart TD
-    OPDI["EUROCONTROL OPDI v0.0.2<br/>FLIGHT mensual · EVENT por bloques de diez días"]
-
-    subgraph ACQUISITION["Descarga local · Python con uv"]
-        PLAN["Planificar ventanas y bloques vecinos desde el inventario"]
-        DOWNLOAD["Descargar a temporal y reutilizar originales verificados"]
-        VERIFY["Validar Parquet, esquema, tamaño y SHA-256"]
-        RAW["data/raw/<br/>originales por versión y SHA-256"]
-        RETRY["Registrar error y reintentar la ventana"]
-    end
-
-    subgraph PROCESS["Transformación local · DuckDB nativo y SQL"]
-        FILTER["Seleccionar FLIGHT por DOF y ruta dirigida"]
-        JOIN["Filtrar EVENT y cruzar FLIGHT.id con EVENT.flight_id"]
-        RULES["Reglas SQL y delimitaciones de aeropuertos versionadas"]
-        PHASES["Resolver hitos, calcular duraciones y medir cobertura"]
-        TX["Comprobar lote activo, aplicar cambios y validar invariantes"]
-        ROLLBACK["ROLLBACK si falla una validación de la transacción"]
-    end
-
-    subgraph LAKE["DuckLake local · tablas versionadas"]
-        CAT["data/lake/catalog.duckdb<br/>metadatos de tablas y snapshots"]
-        STORE["data/lake/parquet/<br/>datos de lotes, vuelos, hitos y duraciones"]
-    end
-
-    subgraph DELIVERY["Exportación local · DuckDB nativo"]
-        SNAPSHOT["Fijar snapshot, ruta y periodo"]
-        EXPORT["Proyectar, escribir y releer los dos Parquet"]
-        MANIFEST["Emitir manifest.json con fuentes, snapshot, recuentos y huellas"]
-    end
-
-    subgraph GITHUB["Entrega estática · GitHub"]
-        REPO["Repositorio GitHub<br/>código, lockfiles y exportaciones aprobadas"]
-        CI["GitHub Actions<br/>checkout, dependencias fijadas y comprobaciones de contrato y paridad"]
-        BUILD["Vite con Node.js<br/>compilar y empaquetar sitio, worker, Wasm y datos"]
-        ARTIFACT["Artefacto de Pages<br/>actions/upload-pages-artifact"]
-        PAGES["GitHub Pages<br/>actions/deploy-pages publica el sitio y sus datos"]
-    end
-
-    subgraph CLIENT["Navegador"]
-        APP["TypeScript<br/>cargar manifiesto y seleccionar ruta, fechas y vuelos"]
-        WASM["DuckDB-Wasm en un worker<br/>consultar vuelos.parquet y abrir hitos.parquet al pedir detalle"]
-        UI["Plotly.js y tabla accesible<br/>comparar fases, mostrar deltas e inspeccionar los hitos"]
-    end
-
-    OPDI --> PLAN --> DOWNLOAD --> VERIFY --> RAW
-    VERIFY -->|"Fallo de descarga o validación"| RETRY
-    RAW --> FILTER --> JOIN --> PHASES --> TX
-    RAW -->|"Bloques EVENT con contexto"| JOIN
-    RULES --> PHASES
-    TX -->|"Fallo"| ROLLBACK
-    TX -->|"COMMIT por ventana"| CAT
-    CAT --- STORE
-    CAT --> SNAPSHOT --> EXPORT
-    STORE --> EXPORT
-    EXPORT --> MANIFEST --> REPO --> CI --> BUILD --> ARTIFACT --> PAGES
-    PAGES -->|"Web y manifiestos"| APP
-    PAGES -->|"Binarios Wasm y archivos públicos"| WASM
-    APP <-->|"Consultas y resultados"| WASM
-    APP <-->|"Selección, comparación y detalle"| UI
-```
-
-Las rutas del diagrama son propuestas. El directorio `data/lake/parquet/` pertenece a DuckLake y sus archivos se interpretan mediante el catálogo. Se propone desactivar el *data inlining* al crear el catálogo para que también los lotes pequeños escriban en Parquet. La web consume la proyección pública del snapshot junto a la aplicación. [Conexión a DuckLake](https://ducklake.select/docs/stable/duckdb/usage/connecting) · [Data inlining](https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining)
-
-## 3. Ingestión y modelo de datos
-
-### Grano y claves lógicas
-
-| Tabla | Grano y clave lógica | Contenido mínimo |
+| Tabla | Clave lógica | Grano y contenido |
 | --- | --- | --- |
-| `lotes` | Una configuración de carga para una ruta y ventana con un conjunto de entradas y una regla determinados. Clave `id_lote`. | Ruta, inicio inclusivo, fin exclusivo, versión OPDI, inventario de entradas, revisión de reglas y revisión Git de transformación. Marca de lote activo por ruta y ventana, con recuentos de control. |
-| `vuelos` | Un vuelo OPDI por versión de fuente. Clave `(version_opdi, id_vuelo)` a partir de `FLIGHT.id`. | `DOF`, `ADEP`, `ADES`, indicativo, `first_seen`, `last_seen` e `id_lote` de la ventana propietaria. |
-| `hitos` | Un resultado de selección por vuelo y tipo de hito, cuatro por vuelo. Clave `(version_opdi, id_vuelo, tipo_hito)`. | Estado, recuento de candidatos y, si se selecciona un evento, su `EVENT.id`, tipo original, instante UTC, fuente, versión del algoritmo, contexto y SHA-256 del archivo de origen. |
-| `duraciones` | Una fase por vuelo, tres por vuelo. Clave `(version_opdi, id_vuelo, fase)`. | Tipos de hito inicial y final, estado y duración nullable. Los tipos de hito y la clave del vuelo localizan los dos registros de `hitos`. |
+| `identidad` | `id_catalogo` | Una identidad UUID por catálogo. |
+| `lotes` | `id_lote` | Ruta, intervalo de fechas locales, inventario de entradas, revisión de reglas y recuentos por fase. Cada ventana activa de una ruta tiene un lote. |
+| `vuelos` | `id_vuelo` | Una operación BTS con horario, estado, matrícula, retrasos reportados, total informado y campos de primera salida y tiempo adicional fuera de puerta cuando BTS los aporta. |
+| `hitos` | `id_vuelo, tipo_hito` | Cuatro filas por vuelo. Contienen el campo BTS, el reloj local, el instante UTC, el estado y, si procede, el METAR. |
+| `duraciones` | `id_vuelo, fase` | Tres filas por vuelo. Contienen las referencias a ambos hitos, el estado y la duración. |
+| `detalle_adsb` | `id_vuelo, fase, subfase` | Estimaciones y tiempo sin clasificar. Los límites UTC se guardan cuando la fila representa un intervalo único. |
 
-`vuelos.id_lote` referencia `lotes`. `hitos` y `duraciones` referencian `vuelos` mediante su clave compuesta. DuckLake carece de restricciones declarativas de unicidad y claves ajenas. El SQL comprueba claves nulas, duplicados, referencias huérfanas, cardinalidades y un único lote activo por ruta y ventana antes del `COMMIT`. [Modelo relacional de OPDI](https://www.opdi.aero/data) · [Restricciones de DuckLake](https://ducklake.select/docs/stable/duckdb/unsupported_features)
+La clave del vuelo tiene la forma `bts/fecha_local/id_dot/número/origen/destino/hora_programada`. Una corrección de horarios programados puede cambiarla. El reemplazo íntegro del lote elimina filas anteriores aunque cambie la clave. Los hitos, duraciones y estimaciones referencian al vuelo de su mismo lote. Las duraciones referencian a ambos hitos por su tipo y vuelo.
 
-### Primera carga y ventanas incrementales
+## 3. Reglas operativas y de enriquecimiento
 
-1. Python resuelve las descargas a partir del calendario oficial. Para el piloto usa `flight_list_202609.parquet` y el bloque principal `flight_events_20260917_20260927.parquet`. Incluye los vecinos `flight_events_20260907_20260917.parquet` y `flight_events_20260927_20261007.parquet`. El extremo derecho en el nombre de un bloque de eventos es exclusivo. El último nombre llega al 7 de octubre y el portal anuncia cobertura hasta el 30 de septiembre. La cobertura se toma del portal y se contrasta con los archivos. [Vuelos mensuales](https://www.opdi.aero/flight-list-data.html) · [Bloques de eventos](https://www.opdi.aero/flight-event-data.html)
-2. Descarga cada archivo a un temporal, valida que se pueda leer como Parquet y verifica su esquema. Calcula el SHA-256 de los bytes antes de moverlo al almacén de originales. Registra el tipo de fuente, URL, intervalo anunciado, versión, tamaño y SHA-256. Si una URL cambia de contenido, conserva ambas huellas y elige explícitamente la que usará el lote.
-3. DuckDB proyecta las columnas necesarias y selecciona los vuelos por `DOF` y los pares `ADEP` y `ADES` configurados. El piloto utiliza `ADEP = 'LEMD'` y `ADES = 'LEBL'`. Normaliza primero los nombres y los tipos del esquema físico. Usa la lista de IDs seleccionados para recuperar candidatos mediante `FLIGHT.id = EVENT.flight_id` en el bloque y sus vecinos. Mantiene todos los vuelos de la selección incluso si el cruce no devuelve eventos. [Lectura de Parquet en DuckDB](https://duckdb.org/docs/2.0/data/parquet/overview)
-4. Asigna cada vuelo exclusivamente a la ventana de su `DOF`. Permite que un hito esté antes o después de esa ventana e incorpora al inventario todos los bloques consultados. Si `first_seen` o `last_seen` indican que la trayectoria rebasa el intervalo de eventos disponible, incorpora los bloques publicados que hagan falta. Ante un fallo de descarga de un bloque anunciado, aborta la carga y permite reintentar. Si la publicación OPDI termina antes de cubrir parte de una trayectoria, registra `fuente_incompleta` para los resultados afectados y evita contarlos como ausencia confirmada.
+### BTS y husos horarios
 
-Las cargas incrementales añaden ventanas contiguas y disjuntas de `DOF` para la ruta, alineadas con los bloques oficiales cuando sea posible. Pueden reutilizar el mismo fichero mensual y bloques vecinos, incluso al cruzar el límite de un mes. Se reejecuta cada ventana cuyo inventario incluya una entrada corregida. Si una corrección cambia el `DOF` de un ID y lo mueve entre ventanas ya publicadas, se detecta el conflicto de propiedad antes de escribir y se sustituyen juntas las ventanas afectadas en una transacción.
-
-### Carga histórica y volumetría
-
-La ampliación procesa las rutas dirigidas `LEMD → LEBL` y `LEBL → LEMD` con los mismos originales. El objetivo anual abarca `[2025-10-01, 2026-10-01)`. El primer tramo continuo propuesto es `[2025-11-01, 2026-10-01)`, con 334 días. La disponibilidad de sus 46 archivos se comprobó por HTTP el 7 de diciembre de 2026. [Inventario oficial de vuelos](https://www.opdi.aero/flight-list-data.html) · [Inventario oficial de eventos](https://www.opdi.aero/flight-event-data.html)
-
-| Alcance | Parquet `FLIGHT` | Parquet `EVENT` con vecinos | Ventanas de `DOF` por sentido | Tamaño anunciado de originales |
-| --- | ---: | ---: | ---: | ---: |
-| Piloto de diez días, un sentido | 1 | 3 | 1 | 1,15 GiB en 4 archivos |
-| Primer tramo de 334 días, ambos sentidos | 11 | 35 | 34 | 13,06 GiB en 46 archivos |
-| Objetivo de 365 días, ambos sentidos | 12 | 39 | 38 | 14,03 GiB en 50 archivos accesibles, más un archivo pendiente |
-
-Los tamaños suman `Content-Length` para cada URL única. El tramo continuo representa unas 11,3 veces el tamaño de entrada del piloto. La consulta de cabeceras no valida el contenido ni cuenta filas. El bloque `flight_events_20251002_20251012.parquet` figuraba en el inventario, pero devolvió HTTP 404 tanto a `HEAD` como a un `GET` con `Range`. El periodo anual se podrá publicar cuando se recupere y valide ese bloque y se completen sus ventanas dependientes. El catálogo conserva los límites y la cobertura real de cada carga. [Bloque listado por OPDI](https://www.eurocontrol.int/performance/data/download/OPDI/v002/flight_events/flight_events_20251002_20251012.parquet)
-
-Cada ventana de carga es la intersección del bloque oficial con el intervalo histórico. Esto acota la selección por `DOF`, mientras los bloques vecinos siguen disponibles para resolver hitos. El primer tramo tiene hasta 68 lotes activos, uno por ventana y sentido, y el año objetivo hasta 76. El lote del piloto mantiene su ventana original cuando se incorpora el histórico. El bloque de eventos que termina nominalmente el 7 de octubre se usa hasta el fin de cobertura anunciada por OPDI, el 30 de septiembre. [Límites de los bloques de eventos](https://www.opdi.aero/flight-event-data.html)
-
-Para reducir lecturas repetidas, la orquestación genera primero los IDs elegibles de ambos sentidos por `DOF`. Durante una ejecución histórica, DuckDB filtra cada bloque `EVENT` contra esa selección y guarda candidatos temporales que comparten las ventanas y sentidos dependientes. Se purgan los candidatos temporales al acabar las ventanas que los consumen. Cada transacción conserva la unidad de ruta y ventana. Tras una interrupción, los lotes confirmados sirven de punto de reanudación. Los originales verificados permiten rehacer los candidatos pendientes.
-
-Si quedan `N` vuelos elegibles, el modelo materializa `N` vuelos, `4N` resultados de hitos y `3N` duraciones, además de `lotes`. La exportación de una ruta con `n` vuelos contiene `n` filas de vuelos y `4n` filas de hitos. El primer perfilado debe registrar filas de Parquet leídas, candidatos tras el cruce, `N` por sentido y mes, cobertura de estacionamiento, tiempo por etapa y picos de disco y memoria. Se propone comenzar con 25 GiB libres para originales, temporales, DuckLake y exportación, y ajustar esa reserva con el pico observado y el espacio necesario para conservar snapshots.
-
-### Identidad del lote, repetición y reprocesamiento
-
-`id_lote` es el SHA-256 de un JSON canónico en UTF-8 que contiene ruta, ventana semiabierta, versión OPDI, entradas ordenadas por tipo e intervalo con sus SHA-256, y revisión de reglas. La revisión de reglas identifica los SQL y parámetros efectivos de transformación y cambia cuando cambian. Las horas de descarga y de ejecución quedan fuera de la identidad.
-
-Con el mismo `id_lote` activo, la carga comprueba su huella y termina sin escrituras. Si cambia un insumo o una regla, recalcula la ventana completa en tablas temporales. En la transacción sustituye el conjunto anterior de vuelos **y todos sus hijos**, incluidos los vuelos que desaparecen del resultado, e inserta el nuevo conjunto. Actualiza el lote activo en la misma transacción. Si se reactiva una configuración histórica, reutiliza su fila de `lotes`. Una ventana válida sin vuelos conserva igualmente su lote activo.
-
-La prueba de idempotencia carga dos veces los mismos originales con las mismas reglas. Compara el `id_lote` activo, el ID de snapshot, los recuentos y las filas ordenadas por clave de las cuatro tablas. Una segunda prueba cambia una regla y comprueba que se publica un snapshot nuevo, que cada clave aparece una sola vez y que una ventana vecina conserva sus filas.
-
-## 4. Cálculo y calidad
-
-| Fase | Hito inicial | Hito final |
+| Hito | Campo BTS | Zona del reloj |
 | --- | --- | --- |
-| Tierra antes de despegar | `exit-parking_position` en el aeropuerto de origen | `take-off` |
-| Aire | `take-off` | `landing` |
-| Tierra tras aterrizar | `landing` | `entry-parking_position` en el aeropuerto de destino |
+| Salida de puerta | `DepTime` | Origen |
+| Despegue | `WheelsOff` | Origen |
+| Aterrizaje | `WheelsOn` | Destino |
+| Llegada a puerta | `ArrTime` | Destino |
 
-En OPDI, `take-off` y `landing` provienen de la clasificación de fases de la trayectoria. Los eventos de estacionamiento representan salidas o entradas detectadas al cruzar geometrías de OpenStreetMap con observaciones ADS-B. Son aproximaciones de los extremos en tierra de la demo. Los horarios de calzos programados, los mensajes operativos y los instantes `first_seen` y `last_seen` se quedan fuera del cálculo. Para asociar un candidato de estacionamiento al aeropuerto correspondiente, se verifica su contexto geográfico con `info` cuando identifica el aeródromo y, si hace falta, con las coordenadas y una delimitación versionada del aeropuerto. [Metodología OPDI v0.0.2](https://www.opdi.aero/methodology) · [Cobertura de eventos OPDI](https://www.opdi.aero/data-preview)
+Se filtra por ruta dirigida y por `FlightDate` de BTS en la ventana semiabierta. Cada aeropuerto tiene su zona IANA en `flight_anatomy/rutas.py`. Se reconstruyen las anclas de puerta con la fecha local programada, el horario, el tiempo programado y los retrasos. Cada ancla debe coincidir con el reloj de puerta publicado. El despegue toma el primer reloj compatible a partir de la salida y el aterrizaje el último hasta la llegada. Se acepta `2400` como medianoche. Los días vecinos se resuelven por calendario local. Un reloj local ambiguo o inexistente al cambiar la hora estacional queda sin instante UTC.
 
-Se interpreta `event_time` según el esquema del Parquet y la semántica UTC documentada por OPDI. Si el tipo trae zona, se conserva el instante. Si el esquema trae un timestamp sin zona, se le asigna UTC explícitamente. Se fija UTC en la sesión nativa, se conserva la precisión hasta microsegundos y se comprueba la precisión de origen antes de convertir. El dato de intercambio es un entero de microsegundos desde el *epoch* UTC. La duración en segundos es `(fin_us − inicio_us) / 1 000 000`. Las sumas y diferencias se calculan sobre enteros antes de convertir a segundos y redondear para la vista. Solo se calcula el total desde estacionamiento a estacionamiento si las tres fases son válidas. Debe ser igual a la suma de las tres. [Tiempos de OPDI](https://www.opdi.aero/concepts) · [Tipos temporales de DuckDB](https://duckdb.org/docs/2.0/sql/data_types/timestamp)
+Una fase es `ok` cuando sus extremos se pueden ubicar en UTC, el orden es válido y la diferencia concuerda con `TaxiOut`, `AirTime` o `TaxiIn` cuando se informa ese valor. Los otros estados son `ausente`, `orden_invalido`, `inconsistente` y `no_aplica`. Un intervalo de cero minutos puede ser válido a la resolución de BTS. Se retienen los hitos disponibles y la duración de una fase inválida es `NULL`. Se colapsan copias idénticas y se aborta ante valores contradictorios para una misma clave.
 
-### Fases del avión en tierra
+Si las tres fases tienen duración y BTS aporta `ActualElapsedTime`, su suma debe coincidir exactamente con ese total. `CarrierDelay` y `LateAircraftDelay` conservan la atribución publicada por BTS. `FirstDepTime`, `TotalAddGTime` y `LongestAddGTime` aportan la primera salida de puerta, el tiempo adicional acumulado y el mayor tramo adicional fuera de puerta en los casos reportados de regreso o cancelación. Esos campos se mantienen aparte de los cuatro hitos que delimitan las fases. [Campos BTS](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ)
 
-La operación en tierra abarca la preparación en el aeropuerto de origen, los movimientos hasta el despegue, los movimientos desde el aterrizaje y la asistencia en la posición de destino. El MVP mide los dos intervalos que puede delimitar con sus cuatro hitos. La tabla describe la secuencia habitual. Algunas operaciones, como el retroceso remolcado o el deshielo, dependen de la posición, el aeropuerto y las condiciones del vuelo. [Fases e hitos conceptuales de OPDI](https://www.opdi.aero/concepts) · [Secuencia operativa de EUROCONTROL A-CDM](https://www.eurocontrol.int/sites/default/files/2025-01/eurocontrol-specification-for-acdm.pdf#page=23)
+### METAR
 
-| Etapa | Qué ocurre | Evidencia y alcance en el proyecto |
+Se vincula el último informe de la estación del aeropuerto dentro de `[hito − 60 min, hito]`. Si hay varias variantes distintas a esa última hora, se marca `ambiguo`. Si no hay observación en la ventana o el hito carece de instante, se marca `sin_datos`. Un informe seleccionado conserva el texto, su fecha UTC, el SHA-256 del CSV y los campos meteorológicos disponibles. El viento es de superficie. La comparación presenta las condiciones observadas independientemente de las categorías de retraso.
+
+El 25, el informe JFK anterior al despegue registró lluvia ligera y viento de 26 kt con rachas de 38 kt. El 18, el informe equivalente registró 7 kt y 10 millas de visibilidad. [Archivo de observaciones](https://mesonet.agron.iastate.edu/request/download.phtml)
+
+### Detalle ADS-B
+
+Se empareja cada día UTC con la fecha local de un DL752, se valida la correspondencia de `N833MH` con `ab649a` y se exige al menos una muestra `DAL752` dentro de la ventana. El algoritmo recorta las observaciones a los hitos de BTS. Las subfases son estimaciones y su suma conserva el tiempo de la fase padre.
+
+- **Tierra.** Se consideran pares de posiciones recientes en tierra separados hasta 30 s. Se estima movimiento si ambas velocidades son de al menos 5 kt. Se estima parada o movimiento muy lento si ambas son de hasta 2 kt. Se deja el resto como `sin_clasificar`. Esto mide el comportamiento observado, incluida la carrera en pista cuando consta en los datos.
+- **Aire.** El crucero exploratorio comienza en el primer tramo mantenido y termina en el último. Un candidato dura al menos 180 s, está al menos a 29.000 ft, tiene una variación de hasta 250 ft respecto a su nivel y separa sus muestras como máximo 45 s. Se conserva el margen de ascenso y descenso dentro de los hitos de BTS. Si faltan tramos válidos, el tiempo completo queda `sin_clasificar`.
+
+El 25 se estiman aproximadamente **40 min detenido o casi detenido**, **10 min en movimiento** y **55 min sin clasificar** dentro de los 105 min antes del despegue. Las estimaciones en aire para el 18 y el 25 son, respectivamente, ascenso de 21 y 18 min, crucero de 253 y 266 min y descenso de 25 y 22 min. El embarque, el retroceso y el deshielo como operaciones requieren registros del aeropuerto, aerolínea o agente de asistencia. [Esquema de la traza](https://github.com/wiedehopf/readsb/blob/dev/README-json.md#trace-jsons) · [Hitos de la OACI](https://www.icao.int/sites/default/files/WACAF/MeetingDocs/2025/Pre-Validation%20Workshop/Implementation-ACDM%20Generic%20Documents%20-%209%20juin%202025/A-CDM-Data-Checklist-Template.pdf)
+
+## 4. Persistencia y trazabilidad
+
+El catálogo local está en `data/lake/catalog.duckdb` y contiene los metadatos de DuckLake. Las filas se guardan en `data/lake/parquet/main/<tabla>`. La ruta y la fecha se almacenan en columnas. [Directorios, columnas, cargas y consultas del lago](datalake.md)
+
+| Identificador | Qué identifica | Dónde se registra |
 | --- | --- | --- |
-| Preparación en origen | La aeronave permanece estacionada durante las tareas de asistencia. Pueden incluir limpieza, repostaje, carga, embarque y cierre de puertas. | Fuera del intervalo del MVP. Medir cada tarea requiere hitos de asistencia en tierra del aeropuerto o de la aerolínea. |
-| Salida de posición y *pushback* | El avión inicia la salida, con retroceso asistido por tractor cuando la posición lo requiere, o inicia el rodaje directamente. | `exit-parking_position` marca el cruce al salir de la geometría de estacionamiento. La salida operativa y la duración del retroceso requieren evidencia adicional. Parte de la maniobra puede preceder al cruce detectado. |
-| Rodaje de salida | El avión se mueve por la plataforma y las calles de rodaje hacia la pista. | `entry-taxiway` y `exit-taxiway` ayudan a reconstruir el paso por calles identificadas. Con una entrada en pista válida, se puede medir el tiempo desde la salida detectada de posición hasta esa entrada. |
-| Espera antes de entrar en pista | Puede haber paradas en puntos de espera o en la secuencia de salida. | La espera dentro del intervalo queda incluida en su duración. Separarla del movimiento requiere una trayectoria de superficie con resolución suficiente o hitos operativos adicionales. |
-| Deshielo, si aplica | Puede hacerse en la posición o en una zona remota durante la salida. | La parte que ocurre entre los extremos medidos queda incluida en el agregado. Para medir inicio y fin hacen falta registros del servicio. |
-| Entrada en pista, alineación y carrera de despegue | El avión entra en pista, se alinea y acelera hasta despegar. Puede permanecer un tiempo alineado antes de iniciar la carrera. | `entry-runway` y `take-off` permiten estimar el tiempo desde la entrada en pista hasta el despegue detectado. El comienzo de la carrera requiere un hito adicional para separar la espera y la aceleración. |
-| Toma de contacto, frenado y salida de pista | Tras tocar tierra, la aeronave desacelera y abandona la pista por una salida. | `landing` es la estimación de aterrizaje de OPDI. Un `exit-runway` asociado a la pista de llegada permite estimar el tiempo desde ese instante hasta el cruce de salida. |
-| Rodaje de llegada | El avión circula por las calles de rodaje y la plataforma hacia su posición. Puede esperar a que quede disponible. | Con `exit-runway` y `entry-parking_position` válidos se puede estimar el intervalo desde que abandona la pista hasta que entra en la geometría de estacionamiento. Los eventos de calles ayudan a describir el recorrido. |
-| Entrada y estacionamiento final | El avión maniobra dentro de la posición hasta detenerse en el punto asignado. | `entry-parking_position` cierra la medición del MVP al cruzar el límite de la geometría. La detención final y la llegada operativa a posición pueden producirse después. |
-| Asistencia tras estacionar | Pueden comenzar la apertura de puertas, el desembarque y la descarga de equipaje. La preparación del siguiente vuelo forma parte de la rotación en tierra. | Fuera del intervalo del MVP. Los tiempos de cada actividad requieren registros de asistencia. Medir toda la rotación requiere enlazar la llegada con la siguiente salida de la aeronave. |
+| `lote.id` | Ruta, ventana, inventario de originales ordenado y deduplicado, y SHA-256 del código y SQL de preparación. | `lago.lotes` y manifiesto. |
+| `id_catalogo` + `snapshots.id` | Versión confirmada dentro de un catálogo DuckLake concreto. | Catálogo y manifiesto. |
+| SHA-256 de `manifest.json` | Entrega concreta, incluidos los SHA-256 de todos sus Parquet. | Nombre de la carpeta de exportación. |
 
-OPDI v0.0.2 publica los cruces de pista, calles de rodaje y posiciones de estacionamiento a partir de observaciones ADS-B y geometrías de OpenStreetMap. Su disponibilidad depende de la cobertura de ambas fuentes. Para las estadísticas operativas de EUROCONTROL, *taxi-out* es `ATOT − AOBT` (despegue real menos salida real de posición) y *taxi-in* es `AIBT − ALDT` (llegada real a posición menos aterrizaje real). Esas horas operativas se obtienen de registros de aerolíneas o de sistemas locales según el contexto. Las horas programadas de salida y llegada a posición (`SOBT` y `SIBT`) son referencias de horario. La demo conserva las etiquetas «Tierra antes de despegar» y «Tierra tras aterrizar» junto con el tipo exacto de evento detectado. [Metodología OPDI v0.0.2](https://www.opdi.aero/methodology) · [Cobertura de eventos de aeropuerto](https://www.opdi.aero/data-preview) · [Tiempos de rodaje de EUROCONTROL](https://www.eurocontrol.int/publication/taxi-times-winter-2025-2026) · [Especificación A-CDM](https://www.eurocontrol.int/publication/eurocontrol-specification-airport-collaborative-decision-making-cdm)
+1. **Preparar.** Se valida cada entrada y se calcula su huella. Los originales se archivan fuera de Git en `data/raw/<tipo>/<nombre>/<sha256>.<extensión>`. Si hay varias revisiones para un nombre, se elige explícitamente la que entra en el lote. El manifiesto registra los bytes, la URL, la cobertura, la atribución y la licencia disponible.
+2. **Confirmar.** Ejecuta una carga a la vez por catálogo local. Si el lote ya es el activo de esa ventana, se valida y se reutiliza el snapshot vigente. Si cambia, la transacción retira las filas previas de esa ruta y ventana e inserta las nuevas. Antes del commit se validan unicidad, referencias, recuentos, hitos por vuelo, concordancia con BTS y evidencia opcional. Una validación fallida activa el rollback. La primera carga mensual de septiembre JFK–LAX amplía la ventana original del piloto, que se conserva en su snapshot.
+3. **Exportar.** Se lee un snapshot explícito en solo lectura y se revalida el lote. Se escriben Parquet ordenados con ZSTD en un directorio temporal, se contrastan sus recuentos y contenido con el snapshot y se generan sus huellas. Se mueve la entrega terminada a su ruta definitiva. Si esa ruta ya existe, se comprueba que los archivos coincidan y se reutiliza. [Snapshots de DuckLake](https://ducklake.select/docs/stable/duckdb/usage/snapshots)
 
-### Fases del avión en el aire
+Para seguir una duración hasta su fuente, usa el `id_vuelo` en los dos hitos de la fase. `id_evento` añade el campo al identificador de operación BTS. El original BTS se identifica por el inventario del lote. Para METAR y ADS-B, enlaza `metar_sha256` o `fuente_sha256` con `fuentes[].sha256` en el manifiesto.
 
-El MVP mide el tramo aéreo entre `take-off` y `landing`, los dos instantes que OPDI estima a partir de los cambios de fase de la trayectoria. Para ampliar el detalle, `top-of-climb` y `top-of-descent` permiten dividir ese intervalo en tres tramos cuando ambos hitos son válidos. La secuencia operativa incluye también etapas más finas, como el ascenso inicial y la aproximación final. [Conceptos de OPDI](https://www.opdi.aero/concepts) · [Fases de ascenso y aproximación de EUROCONTROL](https://avenir-catalogue.eurocontrol.int/lto.html)
+### Límites de consistencia
 
-| Etapa | Qué ocurre | Evidencia y alcance con OPDI v0.0.2 |
+| Etapa | Unidad que se acepta completa | Efecto de un fallo |
 | --- | --- | --- |
-| Despegue y ascenso inicial | La aeronave deja la pista y gana altura durante la salida. | `take-off` marca el comienzo estimado del tramo aéreo. Para separar el ascenso inicial hace falta un límite definido y validado. Los cruces de niveles de vuelo publicados por OPDI pueden servir como referencias de altitud. |
-| Ascenso hacia crucero | La aeronave sube hasta alcanzar el primer tramo de crucero. Puede nivelarse temporalmente en el camino. | `take-off → top-of-climb` permite medir el ascenso completo, incluido el inicial. `top-of-climb` marca el comienzo del primer crucero detectado. |
-| Crucero y cambios de nivel | La aeronave avanza en ruta y puede cambiar de nivel durante el recorrido. | `top-of-climb → top-of-descent` mide el tiempo entre el inicio del primer crucero y el final del último. `level-start` y `level-end` aportan información sobre tramos nivelados, que también pueden aparecer en otras etapas. |
-| Descenso en ruta | La aeronave deja el último nivel de crucero y desciende hacia el área de llegada. | `top-of-descent` marca el fin del último crucero detectado. La separación entre descenso en ruta y llegada requiere un hito adicional de la trayectoria o del procedimiento. |
-| Llegada y aproximación inicial | La aeronave se incorpora a la secuencia de llegada y se dirige hacia la aproximación final. | Queda incluida en `top-of-descent → landing`. Para cronometrarla por separado se necesita identificar el comienzo y el final de la aproximación con referencias contrastadas. |
-| Aproximación final y toma de contacto | La aeronave sigue el tramo final hacia la pista hasta aterrizar. | `landing` cierra la fase aérea y abre la fase en tierra del MVP. Para aislar la aproximación final hace falta identificar su inicio. |
+| Adquisición | Un original por huella. | Se puede conservar un original ya archivado aunque falle otra descarga o la preparación posterior. El lote activo conserva su snapshot. |
+| Carga | Una ruta dirigida y un mes. | Si falla la preparación o la validación previa al commit, la revisión no sustituye al lote activo. Los demás meses y rutas tienen transacciones independientes. |
+| Exportación | Un manifiesto y sus Parquet desde un snapshot fijo. | La entrega se incorpora a su carpeta definitiva después de verificarla. El catálogo conserva el lote confirmado aunque haya que repetir la exportación. |
+| Publicación | Una compilación de la web y sus entregas. | El despliegue depende de las comprobaciones de GitHub Actions. Las URLs de datos actuales están ligadas al mes y pueden reutilizarse en el siguiente despliegue. Una pestaña abierta puede solicitar una revisión posterior usando un manifiesto que ya había leído. |
 
-La tabla usa los tipos de evento que la metodología declara para la v0.0.2. Una espera en vuelo o una aproximación frustrada pueden añadir maniobras a la secuencia. Para medirlas hace falta verificar su inicio y su fin en la trayectoria o en registros operativos. En vuelos cortos o con observaciones incompletas, si faltan hitos de crucero válidos se mantiene la duración `take-off → landing` cuando sus extremos son válidos. [Metodología de eventos OPDI v0.0.2](https://www.opdi.aero/methodology) · [Segmentos de aproximación de la OACI](https://www.icao.int/APAC/APAC-FPP/Pans-Ops-Procedure-Design-Initial-Course)
+El número de snapshot es global al catálogo. Un lote sin cambios puede quedar activo en varios snapshots, como septiembre en los snapshots 7 y 13. Para reproducir los bytes de una entrega, usa el catálogo y el snapshot indicados en su manifiesto. Exportar el mismo lote desde otro snapshot cambia al menos la referencia del manifiesto.
 
-### Ampliación del detalle tras el piloto
+## 5. Contrato público y ejecución web
 
-La línea temporal puede mostrar la secuencia completa, desde la preparación hasta la asistencia tras estacionar. Cada duración adicional necesita dos hitos válidos y un significado que se pueda explicar al usuario. Después de validar las tres fases del piloto con vuelos reales, se puede probar el desglose con los eventos adicionales de OPDI y mantener las tres duraciones principales como resumen. [Fases e hitos de OPDI](https://www.opdi.aero/concepts)
-
-| Fase principal | Desglose inicial | Hitos adicionales y condición |
-| --- | --- | --- |
-| Tierra antes de despegar | Salida de posición a entrada en pista, y entrada en pista a despegue | `entry-runway` entre `exit-parking_position` y `take-off`. Verificar con el contexto y las coordenadas que el cruce corresponde a la pista usada para despegar. |
-| Aire | Ascenso, tramo entre el inicio del primer crucero y el fin del último, y descenso hasta aterrizar | `take-off < top-of-climb < top-of-descent < landing`. El tramo central puede contener cambios de nivel. Separar la aproximación requiere definir y validar un hito adicional. |
-| Tierra tras aterrizar | Aterrizaje a salida de pista, y salida de pista a entrada en posición | `exit-runway` entre `landing` y `entry-parking_position`. Verificar que la salida corresponde a la pista de aterrizaje. |
-
-OPDI v0.0.2 documenta esos tipos de evento. Su presencia y consistencia en los vuelos del piloto requieren verificación con los Parquet. El embarque, el inicio y fin del *pushback*, el deshielo y la asistencia en posición se pueden describir en la línea temporal. Para cronometrarlos hacen falta registros adicionales de la aerolínea o del aeropuerto que se puedan asociar al vuelo. Las operaciones de asistencia pueden solaparse y se presentan aparte del total del vuelo. [Metodología OPDI v0.0.2](https://www.opdi.aero/methodology) · [Especificación EUROCONTROL A-CDM](https://www.eurocontrol.int/publication/eurocontrol-specification-airport-collaborative-decision-making-cdm)
-
-Para cada subtramo se conserva la referencia a sus dos extremos y su estado. Si falta un extremo o hay candidatos ambiguos, la interfaz muestra «Sin evidencia suficiente» y conserva el agregado cuando sea válido. Se compara un subtramo entre dos vuelos cuando ambos tienen la misma definición y una duración válida. Cuando el desglose de una fase está completo, los subtramos deben cubrirla sin huecos ni solapamientos y sumar exactamente su duración en microsegundos.
-
-Antes de publicar el detalle se mide su cobertura por fase y sentido sobre todos los vuelos elegibles, y se registra además cuántos de los vuelos con la fase principal válida admiten el desglose. Se comprueba la paridad entre DuckDB nativo y DuckDB-Wasm con los mismos archivos. Al incorporar el detalle al conjunto público, se versionan el contrato de exportación y sus reglas, con el snapshot y la procedencia en el manifiesto.
-
-### Selección y estados
-
-- Colapsar copias idénticas del mismo ID de evento, incluidas las repetidas entre archivos. Si varias filas comparten ID pero discrepan en campos relevantes, conservar la trazabilidad y marcar los hitos afectados como ambiguos. Los duplicados idénticos de vuelo se colapsan y un `FLIGHT.id` con datos de identificación contradictorios impide confirmar el lote.
-- Tras deduplicar, aceptar `take-off` y `landing` si cada tipo tiene un único candidato para ese vuelo. Para estacionamiento, exigir correspondencia con el aeropuerto y, si hay un ancla única, buscar una salida anterior al despegue o una entrada posterior al aterrizaje. Si quedan varios candidatos plausibles para un hito, registrarlo como ambiguo. Si el único candidato geográficamente compatible queda en el lado incorrecto del ancla, guardar su referencia como evidencia con estado `orden_invalido`. La regla evita resolver alternativas por orden de lectura.
-- Una fase es `ok` cuando ambos hitos son válidos y el final es estrictamente posterior al inicio. En los demás casos, la duración es `NULL` y se guardan por separado los estados de inicio y fin. El estado de la fase prioriza, en este orden, `fuente_incompleta` si un tramo sin cobertura podría cambiar la selección, `ambiguo` si hay alternativas, `orden_invalido` si se detecta una inversión o coincidencia temporal y `ausente` si falta un extremo en los datos disponibles. Otras fases con extremos válidos siguen siendo consultables.
-
-### Denominadores de cobertura
-
-Para cada ruta y ventana, el denominador es el número de vuelos únicos elegibles en `FLIGHT` **antes de cruzar con `EVENT`**. La cobertura por hito cuenta los vuelos con ese hito válido. La cobertura por fase cuenta los vuelos con esa fase `ok`. La cobertura completa cuenta los vuelos con las tres fases `ok`. Los vuelos con eventos ausentes, ambiguos o cobertura incompleta permanecen en el denominador. Se publican numerador y denominador junto a los recuentos por estado. Si no hay vuelos, el porcentaje es `NULL` y se muestra `0 de 0`.
-
-## 5. DuckLake y publicación
-
-### Confirmación, rollback y consulta histórica
-
-La descarga, el inventario de originales y la preparación de candidatos se hacen antes de publicar. Un único escritor abre una transacción en una conexión de DuckDB, comprueba el lote activo, aplica la sustitución en las cuatro tablas y valida las invariantes. Con `COMMIT`, un cambio de datos publicado se vuelve visible en un snapshot de DuckLake. Ante una excepción se ejecuta `ROLLBACK`. El snapshot visible sigue siendo el anterior y los originales descargados quedan disponibles para reintentar. El registro del lote activo solo cambia si se confirma la transacción. [Transacciones de DuckLake](https://ducklake.select/docs/stable/duckdb/advanced_features/transactions)
-
-Dentro de la transacción se asocia a su commit el `id_lote` y la revisión de transformación con `set_commit_message`. Tras confirmar se obtiene el ID del snapshot producido y se contrasta con `snapshots()`. Para reproducir la comparación tras corregir una regla, se fijan los snapshots anterior y posterior del mismo catálogo, se filtran ambos a la misma ruta y periodo y se comparan por clave las filas y estados, incluidos vuelos o hitos añadidos y retirados. La lectura puede fijar cada conexión con `ATTACH … (SNAPSHOT_VERSION …)` o usar `AT (VERSION => …)` para tablas concretas. Se conservan el catálogo y su almacenamiento, sin expirar snapshots de referencia mientras se necesite reproducirlos. [Metadatos de snapshots](https://ducklake.select/docs/stable/duckdb/usage/snapshots) · [Consultas históricas](https://ducklake.select/docs/stable/duckdb/usage/time_travel) · [Expiración de snapshots](https://ducklake.select/docs/stable/duckdb/maintenance/expire_snapshots)
-
-### Contrato de exportación
-
-El exportador recibe el ID de snapshot, la ruta y los límites del periodo. Adjunta ese snapshot y lee de él también los lotes activos. Comprueba que sus ventanas cubren el periodo solicitado y comparten la revisión de reglas de la entrega. Escribe con `COPY` en un directorio temporal, con columnas y tipos explícitos, orden por clave y opciones Parquet fijas. El exportador relee y valida los dos archivos antes de entregar el directorio. Un fallo de exportación deja intactos el snapshot y el conjunto público anterior. [Exportación Parquet en DuckDB](https://duckdb.org/docs/2.0/data/parquet/overview)
-
-| Archivo | Contrato público propuesto |
+| Archivo | Grano y campos del contrato 3 |
 | --- | --- |
-| `vuelos.parquet` | Una fila por vuelo elegible, con identificador opaco como texto, `DOF`, indicativo, ruta y una columna de duración en microsegundos `BIGINT` y otra de estado por fase. Proviene de unir `vuelos` con `duraciones` y proyectar sus tres fases como columnas. |
-| `hitos.parquet` | Cuatro filas por vuelo, con el mismo identificador, tipo de hito, estado, instante UTC como `BIGINT` en microsegundos y, si existe, ID de evento como texto, tipo original, fuente, versión del algoritmo y huella del archivo. Permite mostrar el cálculo y auditar sus dos extremos. |
-| `manifest.json` | Versión del contrato, ruta, intervalo de `DOF` y semántica UTC, versión OPDI y atribución a EUROCONTROL OPDI y OpenSky Network. Incluye los lotes y reglas, el inventario ordenado de URLs e intervalos con sus SHA-256, el identificador del catálogo y el ID del snapshot, el commit Git de exportación y la versión de DuckDB. Incluye también recuentos y SHA-256 de los Parquet publicados, y los recuentos de cobertura. |
+| `vuelos.parquet` | Una fila por `id_vuelo`. Incluye los retrasos `retraso_aerolinea_min` y `retraso_avion_anterior_min`, el reloj `primera_salida_puerta_local VARCHAR`, `tiempo_adicional_tierra_min`, `mayor_tramo_adicional_tierra_min` y `total_reportado_min`. Los minutos BTS son `INTEGER` y los microsegundos de cada fase son `BIGINT`. Se conserva un estado por fase. |
+| `hitos.parquet` | Una fila por `(id_vuelo, tipo_hito)`. Incluye campo BTS, reloj local, aeropuerto, estado operativo, ID del evento y estado METAR. `instante_utc_us` y `metar_utc_us` son `BIGINT`. Direcciones y techo son `INTEGER`, viento, racha y visibilidad son `DOUBLE`. El texto METAR, los fenómenos y `metar_sha256` son `VARCHAR`. |
+| `adsb.parquet` | Archivo opcional. Una fila por `(id_vuelo, fase, subfase)` con estado, duración no negativa `BIGINT`, límites UTC opcionales `BIGINT` y `fuente_sha256 VARCHAR`. |
+| `manifest.json` | Versión del contrato, ruta, ventana, unidad temporal, catálogo y snapshot, identidad del lote, revisión de reglas, fuentes, versiones de motor, fases, par inicial y recuentos. Incluye cancelados, desviados y `cobertura_fases` con elegibles, duraciones válidas y desglose por estado. `archivos` enumera las huellas SHA-256 y filas de cada Parquet. Si hay ADS-B, se incluye su atribución y licencia ODbL 1.0. |
 
-Los IDs de vuelo de la exportación representan la clave compuesta de origen. El manifiesto registra los cuatro tipos de hito y el par que usa cada fase, de modo que la vista resuelve el detalle con `id_vuelo` y `tipo_hito`. Con el mismo catálogo, snapshot, periodo y versión del exportador se deben reproducir el esquema, las filas ordenadas y los recuentos. Las huellas de salida identifican los bytes de una entrega concreta. [Atribución y uso de OPDI](https://www.opdi.aero/about.html)
+Los valores temporales viajan en microsegundos enteros. Los instantes son UTC y las duraciones son intervalos. `NULL` conserva la falta de evidencia junto a su estado. Cero representa una duración válida de cero minutos o, en ADS-B, cero segundos clasificados en una categoría. Los nulos meteorológicos también pueden corresponder a campos que el informe seleccionado no publica.
 
-### Del conjunto local a GitHub Pages
+1. El navegador selecciona el mes a partir de `?mes=AAAA-MM` y de `web/src/periodos.json`. Septiembre conserva la ruta de datos `/flight-anatomy/datos/`. Agosto usa `/flight-anatomy/datos/2026-08/`. La web verifica la versión, la ruta y los límites del mes en su manifiesto antes de inicializar DuckDB-Wasm. Los recursos se sirven desde el mismo origen.
+2. Cada Parquet se verifica contra su SHA-256 antes de registrar sus bytes en el worker. `vuelos.sql` carga el selector. Al abrir la comparación se solicitan los hitos y, si figura en el manifiesto, ADS-B. Ambos detalles se consultan con sentencias preparadas y dos IDs.
+3. El SQL proyecta los microsegundos como texto decimal al cruzar al cliente. TypeScript calcula los totales y B − A con `BigInt` y convierte a minutos para presentar la tabla y el gráfico. Las respuestas de una selección anterior se descartan.
 
-Para el piloto se propone versionar la exportación reducida junto al código web en `web/data/<id_entrega>/`, con el SHA-256 del manifiesto como identificador de entrega. El flujo de GitHub Actions toma esa exportación del checkout, valida las dos huellas, la versión del contrato y los recuentos. Compila Vite con el identificador elegido y empaqueta los tres archivos en `data/<id_entrega>/` dentro del artefacto de Pages. La base de Vite para el sitio de proyecto es `/flight-anatomy/`. El worker, los binarios Wasm y los datos se sirven desde el propio sitio. El navegador abre el manifiesto, registra los Parquet en DuckDB-Wasm y consulta allí las listas, duraciones y evidencias. [Despliegue estático de Vite](https://vite.dev/guide/static-deploy.html#github-pages) · [Flujos de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [DuckDB-Wasm v1.32.0 con Vite](https://github.com/duckdb/duckdb-wasm/blob/v1.32.0/packages/duckdb-wasm/README.md)
+| Situación | Respuesta actual |
+| --- | --- |
+| Error del manifiesto, Wasm o Parquet de vuelos | El comparador muestra que no pudo abrir el piloto y ofrece volver a cargar. |
+| Error de lectura, integridad o consulta de hitos | Se conserva la comparación de tiempos y el panel de evidencia ofrece reintentar el detalle. |
+| Error de ADS-B cuando figura en el manifiesto | Se conserva la comparación de tiempos. El fallo interrumpe el detalle completo, incluidos los hitos BTS y el METAR ya consultados. El panel ofrece reintentar. |
+| Ausencia de traza, METAR o fase según los estados de datos | Se conserva la evidencia disponible y se indica el dato ausente. |
+| Error al renderizar Plotly | La tabla sigue disponible. Sus botones permiten abrir los hitos con teclado. |
 
-Para el histórico, Actions empaqueta una entrega por sentido, ambas desde el mismo snapshot. La aplicación conoce los IDs de entrega habilitados y el navegador abre la del sentido elegido. Se consulta `vuelos.parquet` para seleccionar y comparar vuelos, y se abre `hitos.parquet` al solicitar evidencia. Como presupuesto inicial, cada entrega apunta a un máximo de 5 MiB para `vuelos.parquet` y 20 MiB para `hitos.parquet`. Si se supera el presupuesto o la prueba de navegador revela un cuello de botella, el exportador puede ofrecer periodos más cortos con el mismo contrato de tres archivos y rutas fechadas. Los originales y los Parquet internos del catálogo permanecen en local. [Límites de archivos en GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+Un cambio incompatible de nombres, tipos, unidades o semántica requiere incrementar la versión del contrato y actualizar juntos exportador, manifiesto, SQL web, tipos y pruebas. Una corrección de datos o de una regla compatible genera una nueva identidad de lote o entrega según qué parte cambie.
 
-El objetivo de 0 €/mes se basa en procesar localmente y publicar en GitHub Pages dentro de las condiciones de GitHub Free para un repositorio público. La demo hace las consultas en el navegador, sin un servicio remoto de cómputo ni de almacenamiento adicional. [Límites de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+### Demostración de consultas
 
-## 6. Pruebas y decisiones pendientes
+La guía del DL752 conecta los horarios de septiembre, el taller SQL, la comparación real, la simulación, el historial y la arquitectura. Los horarios y la simulación parten de la misma muestra dl752.csv. La tabla didáctica temporal vuelos se recrea con taller.sql antes de cada consulta guiada. El día es el número del día local de septiembre y las horas son marcas de tiempo UTC. Las seis consultas iniciales y sus soluciones se ejecutan tanto en DuckDB-Wasm como en DuckDB nativo durante la prueba de paridad. La muestra original se contrasta con los Parquet. Las ediciones del taller quedan aisladas del comparador y de la simulación.
 
-### Versiones de referencia
+La navegación se organiza en Inicio, Tecnología, Aprende, Caso DL752, Otro vuelo, Laboratorio y Arquitectura. El caso enlaza los módulos interactivos del laboratorio por ancla. El comparador conserva el contexto de la investigación cuando se abre desde Otro vuelo. En el ejercicio de mayor duración, una segunda muestra adelanta el resultado del día 18 al primer puesto. El resumen permite filtrar cuatro filas ficticias con SQL antes de pasar al mes completo.
 
-La prueba sintética local reportada para el 7 de diciembre de 2026 usó **DuckDB 2.0.1 LTS**, **DuckLake 1.1** y **DuckDB-Wasm 1.32.0**. Son la referencia inicial del MVP. La versión del paquete Wasm y la del motor nativo se registran por separado, junto con la versión del motor embebido que informa el navegador. La paridad con una exportación de OPDI real y la validación del artefacto servido por Pages siguen pendientes. La ingesta usa Python 3.13 con `uv`. Las versiones de TypeScript, Vite y Plotly.js se fijarán al implementar la interfaz. [DuckDB 2.0.1 LTS](https://duckdb.org/2026/11/20/announcing-duckdb-201) · [DuckLake 1.1](https://www.ducklake.select/2026/10/21/ducklake-11/) · [DuckDB-Wasm 1.32.0](https://github.com/duckdb/duckdb-wasm/releases/tag/v1.32.0)
+El [reto final](http://localhost:5173/flight-anatomy/otro-vuelo/) abre una conexión aislada de DuckDB-Wasm y comprueba el filtro inicial en las cuatro muestras de `casos-filtro.json`. La investigación posterior usa los archivos verificados de septiembre. La vista temporal `viajes` de `web/src/sql/viajes.sql` agrupa los cuatro hitos por vuelo para las operaciones completadas con tres fases válidas. El día es local y las columnas de horas son marcas UTC. La paridad comprueba la unicidad de la combinación de vuelo y día en esa entrega.
 
-### Ingesta y primer perfil con OPDI real
+El visitante obtiene con SQL las fechas de uno o dos números de vuelo y escoge dos viajes. Se contrastan las tres duraciones calculadas por SQL con los valores publicados, sin exigir un orden de filas concreto. Una segunda ejecución sobre una copia lógica de los horarios modifica las duraciones en uno, dos y tres minutos respectivamente para detectar cifras constantes. Solo se usa para evaluar la consulta. El visitante interpreta B − A, el mayor cambio absoluto con su signo y el límite de la evidencia. La redacción es libre. Se comprueban las cifras, la dirección del cambio y qué se deduce de los cuatro relojes. El texto personal queda pendiente de revisión por el visitante.
 
-Desde la raíz, con Python 3.13 y `uv`:
+Los parámetros `a` y `b` identifican la pareja dentro del mes. El parámetro `reto` permite volver a la interpretación o al informe. En la misma pestaña, `sessionStorage` conserva borradores, selección y progreso. Al reabrir el reto se verifica la entrega. Si cambian el catálogo, el snapshot o las huellas de vuelos o hitos, se conserva el SQL y se pide comprobar de nuevo la investigación. El ejercicio de historial compara las versiones 2 y 3 de la grabación de salidas ficticias e incluye la suma de septiembre para DL752. La última parte evalúa qué herramienta usar. El informe de texto incluye la vista, consultas, referencias, huellas y conclusión. Se invalida al modificar una respuesta.
 
-```powershell
+La sección [Aprende desde cero](http://localhost:5173/flight-anatomy/aprende/) ejecuta la suma de las tres salidas ficticias desde el CSV de la grabación. La infografía del vuelo real usa las capturas nativas de `dl752-ducklake.json`. Las dos grabaciones provienen de catálogos de prueba independientes y tienen numeraciones propias. La paridad comprueba los tres filtros de la infografía y la consulta de fecha sobre variantes de la muestra.
+
+El enlace **Cómo salen los 92 min** del par inicial abre el recorrido de la fase destacada con los relojes BTS, sus instantes UTC y las duraciones de los vuelos seleccionados. El recorrido enlaza el manifiesto del mes y abre la consulta de hitos en DuckDB-Wasm con los mismos vuelos.
+
+El esquema interactivo del comparador recorre la ingesta, las transformaciones, el modelo y la publicación. La página de arquitectura incluye la consulta nativa que contrasta los 13 y 105 minutos del DL752 en el snapshot 7, además del comando de carga y el SQL de inventario por snapshot. La vista del modelo muestra columnas, tipos, recuentos y Parquet visibles de los snapshots locales 1, 7 y 13. Las claves del diagrama describen las relaciones lógicas que valida la carga. Los perfiles se generan con conexiones de solo lectura y la web estática sirve el resultado.
+
+La consola **DuckDB-Wasm** del comparador ejecuta las mismas sentencias de `web/src/sql/` sobre la conexión del comparador. La consulta seleccionada se ejecuta al entrar en la vista y al cambiar de consulta mientras la consola esté visible. Las consultas de hitos y ADS-B enlazan los dos IDs seleccionados.
+
+El [laboratorio](http://localhost:5173/flight-anatomy/laboratorio/) usa una muestra de los ocho hitos del par DL752 ya normalizados a UTC. `npm --prefix web run check:data` contrasta el CSV con los Parquet publicados de septiembre y prueba la carga, el orden temporal, el rollback y la corrección en DuckDB nativo y Wasm. El control de hora dibuja una previsualización. Al validar, el worker ejecuta el cambio en una transacción sobre una tabla temporal. La interfaz mantiene un historial en memoria de los cambios confirmados. Al salir del laboratorio se pierde la tabla. Solo se conserva en `sessionStorage` el resumen de la simulación para facilitar el regreso al paso 5. La exportación de prueba relee las fases del Parquet antes de habilitar la descarga. Es un ejercicio aislado del contrato público y del catálogo del piloto.
+
+El mapa de arquitectura usa los recuentos del manifiesto del mes seleccionado. El flujo del laboratorio siempre usa los dos vuelos de septiembre. La reproducción automática y los controles manuales ejecutan las mismas operaciones. La pausa detiene el avance entre operaciones y deja terminar la consulta en curso. El registro mide cada llamada SQL mostrada, incluida la comunicación con el worker. Las pausas de la animación quedan fuera del tiempo medido.
+
+La vista «Grabación de DuckLake» reproduce dos snapshots de un catálogo temporal con la corrección de 02:18 a 01:58 UTC. Con la extensión DuckLake instalada, `uv run --locked --no-python-downloads python web/scripts/capturar-dl752.py` regenera la captura y compara las posiciones físicas y los borrados con las lecturas históricas. El selector de catálogo prepara ejemplos de conexión para DuckDB, SQLite y PostgreSQL. La página estática nunca se conecta a esas bases. Las prácticas adicionales usan minutos ficticios antes del despegue de DL752 y DL810 en septiembre y agosto. El CSV salidas.csv se comparte entre los ejemplos de SQL y la grabación independiente de nueve operaciones de web/scripts/generar-laboratorio.py. El simulador de lotes arranca con las cinco filas del snapshot 2 de esa grabación. Usa almacenamiento local independiente del historial temporal del paso 4. «Seguir un ID» cruza las posiciones de cada salida con los borrados de cada snapshot de esa grabación.
+
+La salida del worker indica si la consulta reutilizó un Parquet registrado, esperó una verificación en curso o cargó el archivo y verificó su SHA-256. El tiempo del SQL empieza con el archivo registrado e incluye la preparación y la respuesta del worker. La inicialización de Wasm se mide por separado.
+
+`EXPLAIN (ANALYZE, FORMAT JSON)` ejecuta la sentencia y devuelve el árbol medido. La consola muestra las filas y el tiempo de cada operador en tarjetas seleccionables, con sus detalles y el JSON original. Al ejecutar la consulta en modo tabla o JSON, muestra hasta ocho filas y el recuento del resultado completo. Los hitos se ordenan por vuelo y por fase operativa para incluir la salida de puerta, el despegue, el aterrizaje y la llegada a puerta de ambos viajes. [Perfil de consultas en DuckDB](https://duckdb.org/docs/2.0/guides/meta/explain_analyze)
+
+El explorador de DuckLake reproduce lecturas medidas en un snapshot local. El filtro cambia entre agosto, septiembre y la lectura completa de las seis rutas. El snapshot de esa prueba puede ser diferente del de la entrega web seleccionada. El generador abre el catálogo en solo lectura, inventaría los Parquet de `lago.vuelos` y agrupa cada consulta por el nombre del archivo. Comprueba que el número de archivos devuelto coincide con `Total Files Read` del operador `DUCKLAKE_SCAN`. El JSON incluye nombres de archivo sin rutas de disco, cobertura, tamaños, SQL, datos del operador y métricas.
+
+~~~powershell
+$perfil = uv run --locked --no-python-downloads python -B -m flight_anatomy.perfil_lago --snapshot 13 --mes 2026-08 --mes 2026-09 --modelo-snapshot 1 --modelo-snapshot 7
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo perfilar el lago' }
+$perfil | Set-Content -LiteralPath 'web/src/perfil-lago.json' -Encoding utf8
+~~~
+
+## 6. Operación, publicación y verificación
+
+Ejecuta estos comandos desde la raíz con Python 3.13 y `uv`.
+
+~~~powershell
 uv sync --locked --no-python-downloads
-uv run --locked --no-python-downloads python -m flight_anatomy.pilot
+$carga = uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09 |
+    ConvertFrom-Json
+$entrega = uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot $carga.snapshot --ruta JFK-LAX --mes 2026-09
 uv run --locked --no-python-downloads python -m unittest discover -s tests -v
-```
+~~~
 
-La primera ejecución descarga los cuatro Parquet del piloto (1,15 GiB) y los guarda en `data/raw/v0.0.2/<nombre>/<sha256>.parquet`. Cada ejecución verifica el esquema y el SHA-256 de los originales que reutiliza y deja el inventario y los recuentos en `data/pilot/perfil.json`. En los archivos descargados, `DOF` y `event_time` son texto y los instantes de `EVENT` tienen precisión de segundos. El SQL conserva el denominador de `FLIGHT` y cuenta la presencia de cada tipo en los tres bloques de `EVENT`. Estos recuentos miden candidatos por tipo antes de aplicar la asociación geográfica y la validación temporal.
+`cargar` consulta BTS e IEM si falta el original local. Admite `--bts <zip>` y uno o varios `--metar <csv>` para importar archivos existentes, o `--sin-metar` para cargar solo los tiempos operativos. Si las dos trazas de referencia ya están archivadas en `data/raw/adsb`, las reutiliza tras comprobar sus huellas. Para importarlas por primera vez, pasa los miembros nativos con `--traza` y su fecha UTC. Usa `--sin-adsb` para omitirlas.
 
-El 8 de diciembre de 2026, con DuckDB 2.0.1, los **156 vuelos elegibles** de `LEMD → LEBL` en `[2026-09-17, 2026-09-27)` tenían al menos un evento. Los cuatro tipos existen en los Parquet consultados. El cruce por ID dio los siguientes resultados para la ruta. [Inventario FLIGHT](https://www.opdi.aero/flight-list-data.html) · [Inventario EVENT](https://www.opdi.aero/flight-event-data.html)
+~~~powershell
+$trazas = @(
+    '--traza', '2026-09-19=C:/ruta/traza-nativa-19.json',
+    '--traza', '2026-09-26=C:/ruta/traza-nativa-26.json'
+)
+$carga = uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09 @trazas |
+    ConvertFrom-Json
+$entrega = uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot $carga.snapshot --ruta JFK-LAX --mes 2026-09
+~~~
 
-| Tipo de hito | Vuelos con candidatos |
-| --- | ---: |
-| Salida de estacionamiento de vuelos que salen de LEMD (`exit-parking_position`) | 0 de 156 |
-| Despegue (`take-off`) | 0 de 156 |
-| Aterrizaje (`landing`) | 3 de 156 |
-| Entrada en estacionamiento de vuelos que llegan a LEBL (`entry-parking_position`) | 0 de 156 |
+Con la instalación independiente de Node.js, verifica la entrega incluida y cualquier nueva exportación antes de incorporarla a `web/public/datos`.
 
-Ningún vuelo reúne los cuatro tipos. Esta ventana no cumple el requisito de dos vuelos completos con las definiciones de la sección 4. El SHA-256 de `perfil.json` fue `81327363c011a13e83b4fd67abd3068373fb8d1bcc36b156cfde5e0c2ec49419` tanto en la primera ejecución como al reutilizar los originales.
+~~~powershell
+npm --prefix web ci
+npm --prefix web run check:data
+npm --prefix web run check:data -- (Resolve-Path -LiteralPath $entrega).Path
+npm --prefix web run build
+~~~
 
-### Pruebas de aceptación
+Incorpora el manifiesto y sus Parquet juntos en la carpeta del mes y registra el periodo en `web/src/periodos.json`. Si la nueva entrega omite un archivo opcional, retíralo de esa carpeta. GitHub Actions ejecuta las pruebas sintéticas, la paridad de todos los meses incluidos y la compilación. La adquisición y el catálogo DuckLake son locales. El despliegue en Pages se lanza manualmente desde la rama principal y publica `web/dist` como un único artefacto.
 
-| Prueba | Verificación |
+| Criterio | Comprobación |
 | --- | --- |
-| Selección y cruce | Un caso sintético sitúa un vuelo justo al inicio de una ventana y un hito en el bloque anterior, y otro al final con un hito en el siguiente. Verificar los dos extremos del intervalo semiabierto y que cada vuelo queda asignado una vez. |
-| Cálculo y cobertura | Verificar casos completos, cruce de medianoche en UTC, duplicados exactos y en conflicto, eventos múltiples, ausencias y orden inválido. Comprobar enteros de microsegundos, suma de fases, estados, duraciones nulas y denominador con vuelos sin eventos. Usar una expectativa calculada a mano. |
-| Idempotencia, rollback e histórico | Repetir un lote y comparar claves, filas y snapshot. Inyectar un fallo después de borrar y antes de reinsertar, verificar que permanecen las cuatro tablas anteriores y reintentar. Cambiar una regla, verificar el nuevo snapshot y leer de nuevo el anterior para contrastar sus resultados. |
-| Paridad nativo–Wasm | Leer en DuckDB nativo y en un navegador el **mismo** par de Parquet exportados. Ejecutar SQL equivalente con orden explícito y contrastar esquema, recuentos, selección de vuelos, estados, `NULL`, IDs de ambos extremos, instantes UTC, duraciones y deltas. Recalcular desde `hitos` los pares válidos y contrastarlos con las duraciones publicadas. Normalizar los `BIGINT` a texto decimal al comparar respuestas serializadas. Contrastarlas también con el snapshot fijado para detectar errores del exportador. |
-| Demo publicada | Cargar la web bajo `/flight-anatomy/`, comprobar worker, manifiesto y Parquet, elegir dos vuelos y abrir el detalle de una fase con ratón y teclado. Verificar atribución, signo de las diferencias y tratamiento visible de las fases sin evidencia suficiente. |
-| Histórico y reanudación | Cargar el tramo continuo, interrumpir entre dos ventanas y reanudar. Verificar continuidad de `DOF`, tamaños y recuentos por mes y sentido, cobertura en ambos aeropuertos, y que los lotes ya confirmados mantienen su snapshot. Medir carga inicial y apertura del detalle con caché fría para las entregas históricas publicadas. |
+| Selección y reloj | Límites de fecha, ruta dirigida, duplicados, vuelos sin datos, medianoche, corrección por zona horaria y cuatro hitos por vuelo. |
+| Cálculo y evidencia | Coherencia con BTS, duraciones nulas por evidencia incompleta y control del par DL752. METAR a la hora del hito o antes y subfases que suman el tiempo padre. |
+| Persistencia | Repetir el lote, reemplazar una ventana, forzar rollback y releer el snapshot anterior. Verificar los hashes en la exportación. |
+| Web | Comprobar hashes, esquemas, filas, nulos y el mismo SQL web en DuckDB nativo y DuckDB-Wasm. El chequeo de la entrega verifica las claves, los hitos de cada fase, el total BTS y la cobertura del manifiesto. Antes de publicar, probar selección, comparación, acceso por teclado y carga de datos bajo la base de Pages. |
 
-### Decisiones que requieren datos del piloto
+Las versiones de referencia son DuckDB 2.0.1 LTS, DuckLake 1.1 y DuckDB-Wasm 1.32.0. Las comprobaciones rutinarias usan datos sintéticos pequeños. Las observaciones publicadas por BTS y las trazas del par sirven para la aceptación del piloto real. [DuckDB 2.0.1](https://duckdb.org/2026/11/20/announcing-duckdb-201) · [DuckLake 1.1](https://www.ducklake.select/2026/10/21/ducklake-11/)
 
-- Resolver la falta de candidatos antes de elegir el par inicial. Cuando haya candidatos de estacionamiento para la ruta, revisar muestras para validar la asociación por aeropuerto y cuantificar los casos ambiguos. [Vista preliminar de OPDI](https://www.opdi.aero/data-preview)
-- Si se incorpora el desglose, revisar trayectorias con varias entradas o salidas de pista y vuelos en los que no se identifique un crucero. Aplicar las comprobaciones de cobertura, suma y paridad descritas en la sección 4. [Metodología de eventos de OPDI](https://www.opdi.aero/methodology)
-- Confirmar el contrato y el tamaño de la proyección pública. Medir tiempos de descarga y consulta con la web servida desde Pages para decidir si el navegador puede cargar los Parquet completos o conviene que los lea por rangos. Registrar las revisiones, versiones y hashes de la exportación.
+La prueba del piloto en Edge cubrió la comparación inicial, el intercambio, un vuelo cancelado, el acceso a los hitos por teclado y la vista de 390 px. Se comprobó el detalle BTS de un regreso a puerta y el cambio entre meses, incluidos los enlaces de descarga del mes seleccionado. La comprobación en el sitio publicado queda pendiente del despliegue.
+
+### Recuperar una entrega validada
+
+1. Identifica el manifiesto usado por la revisión web que quieres recuperar. Anota `id_catalogo`, `snapshots.id`, `lote.id` y la huella del manifiesto. Si conservas los archivos, comprueba sus huellas y úsalos como conjunto.
+2. Si necesitas reconstruir la exportación, abre el snapshot con el CLI y selecciona su ruta y mes. En la revisión del 8 de diciembre se comprobó que `exportar --snapshot 7 --ruta JFK-LAX --mes 2026-09` reproduce byte a byte los cuatro archivos incluidos en la web.
+3. Recupera la revisión de la web compatible con el contrato de esa entrega y ejecuta la paridad y la compilación. Para recuperar un sitio publicado, despliega ese artefacto validado y comprueba el mes, el manifiesto servido y la apertura de los hitos.
+
+## 7. Evolución propuesta
+
+### Prioridad 1 · Mantener la evidencia BTS si falla ADS-B
+
+**Reproducido en Edge.** Para el par DL752 de septiembre, una respuesta HTTP 503 de `adsb.parquet` dejó visible la diferencia de 97 min. Aunque `hitos.parquet` respondió 200, las dos fichas de hitos y meteorología quedaron ocultas hasta reintentar tras restablecer ADS-B.
+
+**Diseño.** Mostrar los hitos y el METAR en cuanto termine su consulta. Cargar el ADS-B como una solicitud independiente con estados de carga, ausencia, disponibilidad y error. Un reintento de ADS-B conserva los hitos visibles y sigue asociado a los dos vuelos seleccionados. Mantener la validación de SHA-256 de ambas fuentes.
+
+**Aceptación.** Simular un ADS-B ausente en el manifiesto, uno que responde HTTP 503 y uno cuya huella no coincide. En los tres casos se muestran los dos hitos de la fase con su METAR disponible. Solo los dos últimos muestran un error de ADS-B y una opción para reintentar.
+
+### Prioridad 1 · Fijar la versión de datos que abre cada pestaña
+
+**Diseño.** Publicar cada conjunto en `datos/entregas/<sha256-del-manifiesto>/`. El índice incorporado en la compilación vincula cada ruta y mes con la huella de su entrega. La pestaña fija esa referencia al abrir el mes, comprueba el manifiesto y descarga los Parquet de esa misma carpeta. Conservar los recursos referenciados por la compilación anterior durante la transición. Para restaurar una versión, republicar el índice y los recursos de la revisión validada.
+
+**Aceptación.** Abrir una pestaña con la revisión A, publicar B y pedir un detalle todavía sin cargar en A. La primera pestaña recibe archivos de A y una pestaña nueva recibe B. Volver a A debe recuperar la misma huella y el mismo par inicial. La prueba de transición se ejecutará en el entorno de despliegue.
+
+### Prioridad 2 · Verificar el contenido al reutilizar un lote
+
+**Reproducido en un catálogo temporal.** Con el mismo identificador y los mismos recuentos, un candidato sintético con 15 minutos de retraso de aerolínea reutilizó el lote que tenía 5. La validación actual comprueba el lote almacenado y sus recuentos, pero no compara todas sus filas con las recién preparadas. Esta prueba simula una diferencia de cálculo bajo una misma identidad.
+
+**Diseño.** Incluir la versión efectiva del motor de preparación en la identidad y registrar la versión del entorno y las extensiones con las que se ejecuta. Antes de declarar una reejecución idéntica, comparar una huella calculada sobre las filas normalizadas y ordenadas por sus claves. Si difieren con el mismo identificador, mantener el lote activo y devolver un error con la tabla afectada. Para una revisión de fuente con otra huella, comparar además la cobertura diaria y por fase con la revisión activa antes de incorporarla a la web.
+
+**Aceptación.** Una reejecución con las mismas filas reutiliza el snapshot. Cambiar una duración o una categoría de retraso sin cambiar los recuentos genera un error. Cambiar la versión de cálculo genera una revisión trazable y deja disponible el snapshot anterior.
+
+### Medir antes de cambiar el almacenamiento o la infraestructura
+
+El snapshot 13 contiene 8.546 operaciones. El filtro por fecha local de agosto leyó 6 de los 12 Parquet de `vuelos` mediante el plan de DuckLake. Se mantiene la escritura por lote mensual. La decisión de particionar se revisa si, al crecer el lago, las consultas mensuales empiezan a leer archivos de otros meses en un volumen relevante. [Consulta de inspección](datalake.md#distribución-por-ruta-y-fecha)
+
+El Wasm local ocupa 39,36 MB sin compresión y cada entrega mensual de JFK–LAX ronda los 115 kB. La próxima medición en Pages debe registrar los bytes transferidos y el tiempo hasta la primera comparación con caché fría y caliente, usando el mismo perfil móvil. Priorizar cambios en el navegador cuando esa medición muestre que la carga del motor domina la espera.
+
+La ampliación a varias rutas reutilizará el índice de entregas por ruta y mes. El embarque, retroceso y deshielo requieren hitos operativos con procedencia por evento. El desglose de movimiento por ADS-B conserva su condición de estimación.

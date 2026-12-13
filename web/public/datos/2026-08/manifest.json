@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "ruta": {
+    "origen": "JFK",
+    "destino": "LAX"
+  },
+  "ventana": {
+    "inicio_inclusivo": "2026-08-01",
+    "fin_exclusivo": "2026-09-01",
+    "criterio": "fecha local BTS"
+  },
+  "unidad_temporal": "microsegundos UTC",
+  "id_catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+  "snapshots": {
+    "id": 13
+  },
+  "versiones": {
+    "duckdb": "v2.0.1",
+    "ducklake": "1.1",
+    "revision_extension_ducklake": "08089b16dc"
+  },
+  "lote": {
+    "id": "be60b63f4055716738bbb2909766f27ba9cbd4e94d00819c028587df79350dd1",
+    "reglas_sha256": "758ce0f306416aac926e1b120fa17c01e1e5ba13eaa35d760d14bf49be2ee9df"
+  },
+  "fuentes": [
+    {
+      "atribucion": "Iowa Environmental Mesonet (IEM)",
+      "bytes": 382723,
+      "fin_exclusivo": "2026-09-03T00:00:00Z",
+      "inicio_inclusivo": "2026-07-31T00:00:00Z",
+      "licencia": null,
+      "nombre": "metar-JFK-LAX-2026-08.csv",
+      "sha256": "1689fa951942690b377c3ce99b94ac7d18cf6bf26a006c0a2718f9f7e82b1ec6",
+      "tipo": "metar",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=JFK&station=LAX&data=all&tz=Etc%2FUTC&format=onlycomma&missing=empty&trace=empty&report_type=3&report_type=4&year1=2026&month1=7&day1=31&year2=2026&month2=9&day2=3"
+    },
+    {
+      "atribucion": "U.S. DOT Bureau of Transportation Statistics (BTS)",
+      "bytes": 32030583,
+      "fin_exclusivo": "2026-09-01",
+      "inicio_inclusivo": "2026-08-01",
+      "licencia": null,
+      "nombre": "bts-2026-08.zip",
+      "sha256": "203509350f574f81728ca51175a17360d0413aa990512f8e0c8f1342f5baf23a",
+      "tipo": "bts",
+      "url": "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_8.zip"
+    }
+  ],
+  "fases": [
+    {
+      "fase": "tierra_salida",
+      "inicio": "salida_puerta",
+      "fin": "despegue"
+    },
+    {
+      "fase": "aire",
+      "inicio": "despegue",
+      "fin": "aterrizaje"
+    },
+    {
+      "fase": "tierra_llegada",
+      "inicio": "aterrizaje",
+      "fin": "llegada_puerta"
+    }
+  ],
+  "par_inicial": [
+    "bts/2026-08-01/19805/171/JFK/LAX/0600",
+    "bts/2026-08-01/19790/713/JFK/LAX/0700"
+  ],
+  "recuentos": {
+    "vuelos": 916,
+    "operados": 876,
+    "cancelados": 40,
+    "desviados": 0,
+    "hitos": 3664,
+    "hitos_con_meteo": 3496,
+    "duraciones": 2748,
+    "vuelos_comparables": 876,
+    "detalle_adsb": 0,
+    "cobertura_fases": {
+      "tierra_salida": {
+        "elegibles": 876,
+        "validas": 876,
+        "estados": {
+          "ok": 876,
+          "ausente": 0,
+          "inconsistente": 0,
+          "orden_invalido": 0,
+          "no_aplica": 40
+        }
+      },
+      "aire": {
+        "elegibles": 876,
+        "validas": 876,
+        "estados": {
+          "ok": 876,
+          "ausente": 0,
+          "inconsistente": 0,
+          "orden_invalido": 0,
+          "no_aplica": 40
+        }
+      },
+      "tierra_llegada": {
+        "elegibles": 876,
+        "validas": 876,
+        "estados": {
+          "ok": 876,
+          "ausente": 0,
+          "inconsistente": 0,
+          "orden_invalido": 0,
+          "no_aplica": 40
+        }
+      }
+    }
+  },
+  "archivos": {
+    "vuelos.parquet": {
+      "filas": 916,
+      "sha256": "d3ba0ae069f705616bc1ebbe42418e0b0641a82e11dd59c486e4d90cd7300234"
+    },
+    "hitos.parquet": {
+      "filas": 3664,
+      "sha256": "134b83f5a57379ac8f6501eb10cc9c7b8965c17b5dda4631be299c3205c55c3f"
+    }
+  }
+}

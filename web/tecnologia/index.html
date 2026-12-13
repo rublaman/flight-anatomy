@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Descubre el motor de consultas DuckDB y las versiones de DuckLake con dos infografías interactivas y datos de vuelos.">
+  <title>Cómo funcionan DuckDB y DuckLake · Anatomía de un vuelo</title>
+  <link rel="icon" href="data:,">
+  <script>
+    let temaGuardado;
+    try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
+    const temaSistema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+    document.documentElement.dataset.tema = ["claro", "oscuro"].includes(temaGuardado) ? temaGuardado : temaSistema;
+  </script>
+</head>
+<body>
+  <a class="skip" href="#tecnologia">Ir al contenido</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="%BASE_URL%">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icono" viewBox="0 0 24 24"><path d="M12 2c1 0 2 1 2 3v5l7 4v2l-7-2v4l2 2v2l-4-1-4 1v-2l2-2v-4l-7 2v-2l7-4V5c0-2 1-3 2-3Z"/></svg>
+        </span>
+        Anatomía de un vuelo
+      </a>
+      <nav id="guia" class="masthead-nav" aria-label="Páginas y secciones"></nav>
+      <button id="tema" class="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Cambiar tema">
+        <span class="tema-icono" aria-hidden="true"></span><span class="tema-texto">Oscuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="tecnologia" tabindex="-1">
+    <header class="tec-portada">
+      <div class="frame">
+        <h1>DuckDB y DuckLake por dentro</h1>
+        <p>DuckDB ejecuta las consultas. DuckLake define cómo guardar tablas versionadas sobre archivos. En este proyecto los dos trabajan juntos antes de publicar los vuelos.</p>
+        <nav aria-label="En esta explicación">
+          <a href="#motor">Motor SQL</a><a href="#almacenamiento">Tablas y versiones</a><a href="#catalogos">Conectar el catálogo</a><a href="#escritura">Práctica local</a><a href="#decisiones">Cuándo usar cada uno</a>
+        </nav>
+      </div>
+    </header>
+    <div class="frame tec-cuerpo">
+      <section id="motor">
+        <h2><span class="marca-motor marca-duckdb" aria-hidden="true"></span>Cómo ejecuta DuckDB una consulta</h2>
+        <p class="tec-lead">DuckDB es un motor analítico embebido. La aplicación carga una biblioteca, abre una conexión y envía SQL dentro de su propio proceso. Esto evita administrar un servidor para el análisis local. En el navegador, DuckDB-Wasm ejecuta el motor en un hilo de trabajo separado.</p>
+        <p>¿Estás empezando? Puedes <a href="%BASE_URL%aprende/">ver primero el ejemplo de tres filas</a> y volver aquí para entender el plan.</p>
+        <h3>Del archivo al resultado</h3>
+        <p>Descarga <a href="%BASE_URL%datos/vuelos.parquet" download>vuelos.parquet de septiembre</a>. Ejecuta la consulta con DuckDB nativo desde la carpeta que contiene el archivo. El filtro utiliza la fecha local de salida de BTS. Los tiempos se almacenan en microsegundos.</p>
+        <pre class="tec-filtro" tabindex="0"><code data-sql>EXPLAIN ANALYZE
+SELECT dof, tierra_salida_us / 60000000 AS minutos
+FROM read_parquet('vuelos.parquet')
+WHERE aerolinea = 'DL' AND numero = '752'
+  AND dof IN (DATE '2026-09-18', DATE '2026-09-25')
+ORDER BY dof;</code></pre>
+        <figure class="plan-resumido">
+          <figcaption>Cómo leer el plan del DL752 desde la entrada hasta la salida</figcaption>
+          <ol>
+            <li><strong>Lectura de Parquet</strong><span>Fecha, compañía, número y tiempo en tierra</span></li>
+            <li><strong>Filtro</strong><span>Dos fechas de un vuelo</span></li>
+            <li><strong>Proyección</strong><span>Microsegundos ÷ 60 000 000</span></li>
+            <li><strong>Orden por fecha</strong><span>18 sept · 13 min<br>25 sept · 105 min</span></li>
+          </ol>
+        </figure>
+        <p>Es un esquema lógico. En el plan real, busca <code>READ_PARQUET</code> y comprueba qué filtros llegan al lector. Algunos pueden aparecer en un operador separado. Retira <code>EXPLAIN ANALYZE</code> para ver las dos filas. Si el lector ya aplica el filtro, las filas emitidas por el operador pueden ser muchas menos que las examinadas.</p>
+        <ol class="tec-lista">
+          <li><h3>Interpreta la pregunta</h3><p>El analizador reconoce la estructura del SQL. Después el motor busca las tablas y columnas y comprueba sus tipos. Si escribes <code>minuto</code> donde la tabla dice <code>minutos</code>, la consulta falla antes de sumar.</p></li>
+          <li><h3>Prepara un plan</h3><p>El optimizador busca una forma económica de conseguir la respuesta. Puede acercar un filtro al lector del archivo para reducir el trabajo posterior. <code>EXPLAIN</code> enseña el plan previsto. <code>EXPLAIN ANALYZE</code> ejecuta la consulta y mide sus operaciones.</p></li>
+          <li><h3>Lee las columnas útiles</h3><p>Parquet organiza datos por columnas. Para sumar minutos de un vuelo hacen falta vuelo y minutos. El lector puede omitir el resto. Si las estadísticas de un grupo de filas descartan el valor buscado, puede saltarse también ese grupo. Un CSV exige interpretar líneas de texto.</p></li>
+          <li><h3>Calcula por bloques</h3><p>La ejecución vectorizada aplica operaciones a grupos de valores. Filtrar y sumar muchos números de una vez reduce trabajo repetitivo. DuckDB nativo puede repartir trabajo entre núcleos cuando hay suficiente trabajo independiente. El tamaño de la muestra y el entorno de ejecución importan.</p></li>
+        </ol>
+        <div class="tec-columnas">
+          <div><h3>Memoria y persistencia</h3><p>Una conexión temporal permite experimentar sin alterar las fuentes. También puedes abrir una base DuckDB en un archivo para conservar tablas entre sesiones. Un archivo Parquet guarda datos intercambiables. Si necesitas consultar estados históricos de muchos archivos, hace falta además registrar qué formaba cada versión.</p></div>
+          <div><h3>Preparación y navegador</h3><p>En este proyecto el proceso local usa Python y DuckDB nativo para preparar el mes. La web descarga los Parquet publicados, comprueba su huella SHA-256 y ejecuta SQL en un worker, un hilo de trabajo separado de la interfaz. Leer menos columnas puede ahorrar cálculo incluso cuando la web ya ha descargado el archivo completo.</p><a href="%BASE_URL%laboratorio/#conceptos">Inspeccionar un plan real</a></div>
+        </div>
+        <h3>Qué pasa dentro de cada operador</h3>
+        <p>Tras resolver tablas y tipos, el optimizador transforma un plan lógico en otro equivalente. Puede reordenar uniones según la cardinalidad estimada, sustituir expresiones constantes y empujar predicados hasta el escaneo. El plan físico concreta algoritmos y organiza cadenas de operadores. Una estimación equivocada de cuántas filas pasarán un filtro puede llevar a elegir una unión costosa. Compara los recuentos estimados de <code>EXPLAIN</code> con los medidos por <code>EXPLAIN ANALYZE</code>.</p>
+        <p>En el ejecutor, un <code>DataChunk</code> agrupa un vector por columna. El tamaño vectorial estándar es de 2.048 filas. Un vector constante representa un valor repetido y un vector de diccionario puede señalar posiciones de otro vector. Así el motor puede aplicar un filtro y reutilizar valores sin copiar cada fila completa. Ese bloque de ejecución es distinto del grupo de filas que Parquet almacena en disco.</p>
+        <p>El lector alimenta una cadena de cálculo o <em>pipeline</em>. Filtrar y proyectar permite procesar bloques conforme llegan. Ordenar todos los resultados requiere reunirlos antes de producir el orden final. Un <code>GROUP BY</code> con muchas claves o el lado de construcción de una unión hash también pueden consumir bastante memoria. DuckDB puede volcar trabajo temporal al disco para ciertos operadores. La cantidad de memoria, el espacio temporal y el paralelismo disponible condicionan el rendimiento.</p>
+        <p>Para un análisis puntual basta leer el archivo. Una vista guarda una consulta para reutilizarla. Una tabla materializa sus filas. En DuckDB nativo, abrir un archivo de base de datos permite conservar tablas y vistas al cerrar la conexión. Una tabla temporal desaparece al terminar la sesión.</p>
+        <a href="https://duckdb.org/docs/stable/internals/vector">Representación de vectores en DuckDB</a>
+      </section>
+      <section id="almacenamiento">
+        <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span>Qué guarda DuckLake</h2>
+        <p class="tec-lead">Un directorio de Parquet por sí solo deja una pregunta abierta. Cuando llega una corrección, ¿qué combinación de archivos y filas representaba la tabla ayer? El catálogo guarda esa relación para cada versión confirmada, llamada <em>snapshot</em>.</p>
+        <figure class="lago-figura">
+          <figcaption>Una consulta de <code>lago.main.salidas</code></figcaption>
+          <div class="enlace-lago"><strong>DuckDB</strong><span>La extensión DuckLake resuelve la tabla y la versión pedida.</span></div>
+          <div class="enlace-lago"><strong>Catálogo SQL</strong><span>Busca el esquema, las columnas, los archivos y los borrados vigentes en esa versión.</span></div>
+          <div class="enlace-lago"><strong>Almacenamiento</strong><span>DuckDB lee las columnas necesarias de los Parquet válidos y descarta las filas excluidas.</span></div>
+        </figure>
+        <p>El catálogo usa tablas como <code>ducklake_snapshot</code>, <code>ducklake_table</code>, <code>ducklake_column</code>, <code>ducklake_data_file</code> y <code>ducklake_delete_file</code>. Si un archivo empieza en la versión 2 y termina en la 5, puede participar en las versiones 2, 3 y 4. El límite superior es exclusivo. Un final nulo indica que sigue activo. También cuentan los borrados aplicables a sus filas.</p>
+        <p>En la grabación del DL752, una actualización conserva el Parquet anterior, registra la exclusión de la fila vieja y escribe la fila nueva. El lector del snapshot anterior aún ve las 02:18. En la nueva versión ve las 01:58. Leer todos los Parquet con un comodín se saltaría las reglas del catálogo y podría contar ambas filas.</p>
+        <p>El esquema también tiene historia. Los identificadores internos permiten seguir una columna al renombrarla. El catálogo conserva estadísticas que ayudan a descartar archivos. Para lotes pequeños, DuckLake puede guardar filas en la propia base de metadatos. En este proyecto se desactiva esa opción para mantener los datos en Parquet.</p>
+        <h3>Cómo se confirma un mes completo</h3>
+        <p>Una transacción agrupa la sustitución de una ruta y un mes. Antes de confirmar se verifican claves, referencias y recuentos en <code>lotes</code>, <code>vuelos</code>, <code>hitos</code> y <code>duraciones</code>. Si falla un control, el proceso revierte la operación. Al confirmar, el catálogo publica un estado coherente. Los lectores de la versión anterior pueden terminar con su propia vista.</p>
+        <p>Con varios escritores pueden surgir conflictos al confirmar cambios incompatibles. Ante un conflicto, vuelve a leer la versión vigente y repite la transacción completa con sus validaciones. Para el mantenimiento, compacta archivos pequeños y define una política de retención antes de expirar versiones. Conserva copias coherentes del catálogo y de los datos. Borrar archivos manualmente puede romper lecturas históricas.</p>
+        <a href="%BASE_URL%aprende/#historial-real">Ver qué filas quedan visibles al cambiar de versión</a>
+      </section>
+      <section id="catalogos">
+        <h2>Conectar una base de metadatos</h2>
+        <p class="tec-lead">Elige una de las tres configuraciones para un lago de pruebas vacío. Ejecuta los bloques en la misma sesión de DuckDB nativo. La web muestra el SQL y mantiene las credenciales fuera del navegador.</p>
+        <p>En una carpeta nueva, abre la consola de DuckDB o una conexión de Python con <code>duckdb.connect()</code> y ejecuta los bloques con <code>conexion.execute(sql)</code>. La primera instalación de extensiones necesita acceso al repositorio de extensiones. En nuevas sesiones basta con cargar las que ya estén instaladas.</p>
+        <label for="catalogo-tipo">Dónde guardar los metadatos</label>
+        <select id="catalogo-tipo"><option value="duckdb">DuckDB local</option><option value="postgres">PostgreSQL compartido</option><option value="sqlite">SQLite local</option></select>
+        <p id="catalogo-ayuda" role="status"></p>
+        <div id="preparar-postgres" hidden>
+          <h3>Preparación en PostgreSQL</h3>
+          <p>Para una prueba con un rol <code>analista</code> ya creado, pide al administrador crear la base y, dentro de ella, el esquema. Si ya existen, comprueba los permisos de conexión y de creación de tablas y secuencias en ese esquema.</p>
+          <pre class="tec-filtro" tabindex="0"><code data-sql>-- En PostgreSQL, fuera de una transacción
+CREATE DATABASE ducklake_catalog OWNER analista;
+-- Abre otra conexión a ducklake_catalog antes de lo siguiente
+CREATE SCHEMA aviacion_meta AUTHORIZATION analista;</code></pre>
+          <p>Configura la autenticación en el equipo cliente, por ejemplo mediante el archivo de contraseñas de libpq. Para un servidor remoto utiliza una conexión cifrada con verificación del certificado. El servidor gestiona los metadatos. Cada proceso DuckDB también necesita acceso directo al almacenamiento de datos. En el ejemplo, la unidad compartida debe estar montada con la misma ruta en cada cliente.</p>
+        </div>
+        <div class="cabecera-sql"><h3>Adjuntar el lago en DuckDB</h3><button class="secondary" data-copiar="catalogo-sql">Copiar SQL</button></div>
+        <pre class="tec-filtro" tabindex="0"><code id="catalogo-sql"></code></pre>
+        <dl class="tec-decision">
+          <div><dt>ATTACH y alias</dt><dd>El prefijo <code>ducklake:</code> activa el formato. Lo que sigue identifica la base que guarda el catálogo. <code>AS lago</code> crea un nombre de conexión válido en esta sesión. El alias puede cambiar al reconectar.</dd></div>
+          <div><dt>Dos tipos de esquema</dt><dd><code>METADATA_SCHEMA</code> indica dónde residen las tablas internas en PostgreSQL. <code>main</code> en <code>lago.main.salidas</code> es el esquema lógico donde creas tus propias tablas del lago. DuckLake administra las tablas internas.</dd></div>
+          <div><dt>DATA_PATH</dt><dd>Ubicación de los archivos. Usa una carpeta distinta por catálogo. Una ruta relativa se interpreta desde el directorio de trabajo. En un entorno compartido usa una ruta absoluta común o almacenamiento de objetos accesible para todos los clientes.</dd></div>
+          <div><dt>En este portfolio</dt><dd>El proceso local usa <code>data/lake/catalog.duckdb</code>, <code>data/lake/parquet/</code> y <code>DATA_INLINING_ROW_LIMIT 0</code>. La web recibe una exportación de una versión fija. PostgreSQL y SQLite son alternativas para practicar.</dd></div>
+        </dl>
+      </section>
+      <section id="escritura">
+        <h2>Crear una tabla y consultar su historial</h2>
+        <p>Conserva la conexión anterior. Usaremos una tabla ficticia nueva con las dos salidas del DL752 y una del DL810. El primer bloque publica los tres registros en una transacción y corrige el primero en la siguiente.</p>
+        <div class="cabecera-sql"><h3>Escribir en el catálogo elegido</h3><button class="secondary" data-copiar="escribir-tabla">Copiar SQL</button></div>
+        <pre class="tec-filtro" tabindex="0"><code id="escribir-tabla"></code></pre>
+        <p>En un catálogo nuevo verás la versión inicial 0, la carga 1 y la corrección 2. Si ya había operaciones, usa el identificador de la carga que mostró la primera consulta. El ejercicio de Aprende incluye además un lote de agosto, por eso allí se comparan las versiones 2 y 3.</p>
+        <div class="cabecera-sql"><h3>Comparar antes y después</h3><button class="secondary" data-copiar="consultar-version">Copiar SQL</button></div>
+        <pre class="tec-filtro" tabindex="0"><code id="consultar-version"></code></pre>
+        <p>El informe anterior devuelve 16 minutos. El actual devuelve 20. Si necesitas repetir exactamente la comparación más adelante, fija también la segunda consulta en la versión de la corrección. La versión actual puede avanzar con otra carga.</p>
+        <div class="cabecera-sql"><h3>Reabrir en otra sesión</h3><button class="secondary" data-copiar="reconectar">Copiar SQL</button></div>
+        <p>Cierra la conexión anterior. Abre otra desde el mismo directorio y repite los <code>LOAD</code> de la opción elegida arriba. Adjunta el catálogo existente en solo lectura. El catálogo ya conoce el directorio de datos.</p>
+        <pre class="tec-filtro" tabindex="0"><code id="reconectar"></code></pre>
+        <h3>¿Y si ya tengo tablas en otra base?</h3>
+        <p>Conectar los metadatos no importa las filas de una base operacional. Para copiar una tabla, adjunta el origen con otro alias y escribe explícitamente en el lago. Este ejemplo opcional presupone un archivo <code>origen.duckdb</code> con una tabla <code>salidas</code> y un lago abierto en escritura.</p>
+        <pre class="tec-filtro" tabindex="0"><code data-sql>ATTACH 'origen.duckdb' AS origen (READ_ONLY);
+CREATE TABLE lago.main.importadas AS
+SELECT id, vuelo, minutos FROM origen.main.salidas;</code></pre>
+        <p>Es una copia puntual. Para actualizarla, define qué lote reemplazar, valida las filas y confirma los cambios juntos. Si al volver a conectar faltan tablas, revisa el catálogo y su esquema. Si se encuentra la tabla pero falla la lectura, comprueba la ruta de datos y los permisos del cliente sobre los archivos.</p>
+        <a href="https://ducklake.select/docs/stable/duckdb/usage/connecting">Opciones de conexión de DuckLake</a>
+      </section>
+      <section id="decisiones">
+        <h2>Qué elegir y qué coste tiene</h2>
+        <dl class="tec-decision">
+          <div><dt>Explorar un archivo</dt><dd><strong>DuckDB y SQL.</strong> Puedes consultar CSV o Parquet directamente y reutilizar la consulta cuando llegue otro archivo. Si sobrescribes el original, tendrás que haber conservado otra copia para explicar el resultado anterior.</dd></div>
+          <div><dt>Conservar un análisis local</dt><dd><strong>Una base DuckDB en disco.</strong> Es cómoda para guardar tablas de trabajo en un equipo. Si varias aplicaciones independientes necesitan escribir a la vez, revisa el modelo de concurrencia y valora una base de datos cliente-servidor.</dd></div>
+          <div><dt>Repetir y auditar informes</dt><dd><strong>DuckDB con DuckLake.</strong> Puedes fijar una versión para exportar y reutilizar archivos sin duplicar la tabla completa en cada revisión. A cambio hay que proteger catálogo y datos, agrupar archivos pequeños y decidir cuánto tiempo se conserva el historial. Expirar versiones puede impedir repetir consultas antiguas. Un historial no sustituye a las copias de seguridad.</dd></div>
+          <div><dt>Trabajar en equipo</dt><dd><strong>El catálogo importa.</strong> Aquí el catálogo es un archivo DuckDB local. Para clientes remotos que comparten un lago, DuckLake recomienda PostgreSQL como catálogo. También hay que coordinar el acceso de todos a los archivos. Las reservas de billetes con muchas escrituras individuales son un problema transaccional distinto de analizar un mes de vuelos.</dd></div>
+          <div><dt>Publicar el portfolio</dt><dd><strong>Parquet y DuckDB-Wasm.</strong> GitHub Pages entrega una copia mensual fija sin mantener un servidor de consultas. La web usa la memoria y la CPU del visitante. Hay que descargar el motor y los datos. Las correcciones del laboratorio permanecen separadas de la publicación.</dd></div>
+        </dl>
+        <h3>Documentación para seguir investigando</h3>
+        <p class="tec-fuentes"><a href="https://duckdb.org/docs/stable/internals/overview">Ejecución de DuckDB</a> · <a href="https://duckdb.org/docs/stable/data/parquet/overview">Lectura de Parquet</a> · <a href="https://duckdb.org/docs/stable/connect/concurrency">Concurrencia</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/time_travel">Consultas históricas</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/choosing_a_catalog_database">Catálogos</a> · <a href="https://ducklake.select/docs/stable/duckdb/maintenance/expire_snapshots">Retención</a></p>
+        <div class="siguiente">
+          <div><h3>Aplica lo aprendido</h3><p><a href="%BASE_URL%caso/#horarios">Investigar paso a paso los 97 minutos del DL752</a> · <a href="%BASE_URL%arquitectura/#mapa">Explorar la arquitectura del proyecto</a></p></div>
+          <a class="hero-accion" href="%BASE_URL%aprende/">Aprender con tres filas</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/src/tecnologia.ts"></script>
+</body>
+</html>

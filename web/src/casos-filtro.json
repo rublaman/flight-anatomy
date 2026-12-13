@@ -1,0 +1,26 @@
+[
+  {
+    "nombre": "Los dos DL752 originales",
+    "cambio": "",
+    "esperado": [["DL752", 18]],
+    "pista": "Busca el día 18 y devuelve solo el vuelo y el día."
+  },
+  {
+    "nombre": "Primero el 25, después el 18",
+    "cambio": "CREATE OR REPLACE TEMP TABLE vuelos AS SELECT * FROM vuelos ORDER BY dia DESC;",
+    "esperado": [["DL752", 18]],
+    "pista": "La primera fila puede ser otro día. ¿Qué condición identifica el viaje sin depender de su posición?"
+  },
+  {
+    "nombre": "Solo hay viajes del 25",
+    "cambio": "DELETE FROM vuelos WHERE dia = 18;",
+    "esperado": [],
+    "pista": "En esta muestra falta el día 18. La respuesta debe quedar vacía. Lee los datos de vuelos y evita escribir el resultado a mano."
+  },
+  {
+    "nombre": "Dos viajes el 18 y otros días que descartar",
+    "cambio": "INSERT INTO vuelos VALUES ('DL810', 18, '2026-09-19 01:00', '2026-09-19 01:12', '2026-09-19 06:00', '2026-09-19 06:08'), ('DL810', 17, '2026-09-18 01:00', '2026-09-18 01:12', '2026-09-18 06:00', '2026-09-18 06:08');",
+    "esperado": [["DL752", 18], ["DL810", 18]],
+    "pista": "Puede haber varios viajes ese día. Conserva todos los que cumplen la condición y el número de vuelo de cada fila."
+  }
+]

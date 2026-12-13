@@ -1,0 +1,69 @@
+# Anatomía de un vuelo
+
+Aprende DuckDB y DuckLake investigando en qué tramos el vuelo DL752 de Nueva York a Los Ángeles duró 97 minutos más el 25 de septiembre de 2026 que el día 18.
+
+Empieza por [Aprende desde cero](http://localhost:5173/flight-anatomy/aprende/). Filtra tres viajes ficticios y comprueba qué sucede al cambiar un dato. Continúa por **Caso DL752** para trabajar con horarios reales.
+
+1. [Horarios](http://localhost:5173/flight-anatomy/caso/#horarios). Compara las horas locales y UTC y calcula los minutos de cada tramo.
+2. [Taller de SQL](http://localhost:5173/flight-anatomy/laboratorio/#duckdb). Completa seis ejercicios con los dos vuelos en DuckDB-Wasm. Los borradores y el progreso se guardan en el navegador.
+3. [Comparador](http://localhost:5173/flight-anatomy/caso/?mes=2026-09#comparar). Comprueba los 97 minutos con los datos del mes. BTS aporta los cuatro hitos operativos, los METAR describen las condiciones en los aeropuertos y ADS-B aporta detalle estimado donde hay observaciones.
+4. [Simulación](http://localhost:5173/flight-anatomy/laboratorio/#experimento). Pulsa **Empezar paso a paso** y adelanta el despegue 15 minutos para pasar de 105 a 90 minutos antes de despegar. También puedes probar una hora inválida o ver la demostración automática. Al recargar o salir del laboratorio se pierde la tabla temporal. En la misma pestaña queda un resumen del ejercicio.
+5. [DuckLake](http://localhost:5173/flight-anatomy/laboratorio/#versiones). Alterna entre dos versiones grabadas en un catálogo de prueba. Esta grabación independiente adelanta siempre 20 minutos el despegue. Alterna entre los 105 y los 85 minutos sin alterar los archivos publicados.
+6. [Resumen](http://localhost:5173/flight-anatomy/caso/#resumen-guia). Sigue el DL752 desde los archivos originales hasta el gráfico. En el [reto final](http://localhost:5173/flight-anatomy/otro-vuelo/), escribe SQL, elige dos viajes comparables de septiembre, reconstruye una corrección y decide qué herramienta usar. Al completar las cuatro partes puedes descargar un informe y abrir tu pareja en el comparador.
+
+En [Tecnología](http://localhost:5173/flight-anatomy/tecnologia/) puedes seguir el plan de una consulta, configurar un catálogo DuckDB, PostgreSQL o SQLite y practicar con versiones de una tabla. Los ejemplos de SQL nativo usan un catálogo de prueba independiente.
+
+En **Laboratorio** puedes usar SQL libre y trabajar con lotes de salidas ficticias del DL752 y del DL810. Prueba a corregir septiembre sin cambiar agosto y sigue el registro 1 entre versiones. La grabación de nueve operaciones se regenera con `uv run --locked --no-python-downloads python web/scripts/generar-laboratorio.py`.
+
+Para practicar con otro vuelo, busca el AA171 en el reto y pide sus fechas en SQL. Elige el 8 y el 15 de septiembre y calcula las tres duraciones a partir de las cuatro horas. Contrasta los hitos antes de redactar tu conclusión. Tu progreso se conserva en esta pestaña. Para repetir los cálculos fuera del navegador, descarga los dos Parquet indicados en el informe y ejecuta el bloque de investigación desde su carpeta en DuckDB.
+
+## De los relojes BTS al gráfico
+
+El DL752 del 18 de septiembre de 2026 tardó **13 min** en despegar desde que salió de la puerta. El del 25 tardó **105 min**. Abre **«Cómo salen los 92 min»** junto a los **+92 min** para ver los relojes de ambos vuelos y recorrer las cuatro etapas.
+
+| Etapa | Qué hace en el proyecto |
+| --- | --- |
+| **DuckDB nativo** | Ejecuta el SQL local que convierte los relojes de BTS a UTC y calcula las duraciones. [Reglas de cálculo](docs/architecture.md#bts-y-husos-horarios) |
+| **DuckLake** | Versiona las tablas con un catálogo local y archivos Parquet. El snapshot 7 permite volver a leer el estado del lago que se usó para publicar septiembre. [Catálogo y snapshots](docs/datalake.md#2-qué-contiene-el-catálogo-activo) |
+| **Exportación Parquet** | Publica una ruta y un mes desde un snapshot fijo. El manifiesto registra el origen, los recuentos y las huellas SHA‑256 de los archivos que sirve GitHub Pages. [Contrato público](docs/architecture.md#5-contrato-público-y-ejecución-web) |
+| **DuckDB-Wasm** | Ejecuta DuckDB en un worker del navegador. La consola consulta los Parquet publicados con los mismos vuelos seleccionados en el comparador. [SQL de los hitos](web/src/sql/hitos.sql) |
+
+En el **Explorador de DuckLake**, el filtro de agosto lee **6 de los 12 Parquet** internos de `lago.vuelos` en el snapshot 13. Quita el filtro para comparar con la lectura completa de las seis rutas. [Cómo se midió](docs/datalake.md#distribución-por-ruta-y-fecha)
+
+La web incluye JFK → LAX de agosto y septiembre de 2026. Abre en septiembre con esos dos DL752. El selector de mes permite consultar agosto.
+
+- [Esquema de alto nivel](docs/architecture.md#1-vista-de-alto-nivel)
+- [Diseño técnico](docs/architecture.md#2-diseño-técnico)
+- [Almacenamiento, rutas y cargas de DuckLake](docs/datalake.md)
+- [Comandos para regenerar y verificar la entrega](docs/architecture.md#6-operación-publicación-y-verificación)
+
+## Abrir el comparador
+
+Usa Node.js 24 o posterior y ejecuta estos comandos desde la raíz.
+
+~~~powershell
+npm --prefix web ci
+npm --prefix web run dev
+~~~
+
+Abre [el comparador local](http://localhost:5173/flight-anatomy/). La web incluye los Parquet del piloto y funciona sin credenciales ni un servidor de datos.
+
+Abre el [recorrido del par inicial](http://localhost:5173/flight-anatomy/caso/?mes=2026-09#recorrido) y pulsa **«Ver el SQL de estos vuelos»**. En la consola puedes consultar las filas que devuelve DuckDB-Wasm o abrir su plan de ejecución. El [chequeo de paridad](web/scripts/paridad.mjs) compara las mismas consultas y Parquet en DuckDB nativo y DuckDB-Wasm.
+
+~~~powershell
+uv sync --locked --no-python-downloads
+uv run --locked --no-python-downloads python -m unittest discover -s tests -v
+npm --prefix web run check:data
+npm --prefix web run build
+~~~
+
+La compilación queda en `web/dist`. El workflow de Pages valida cada cambio. La publicación se lanza manualmente desde la rama principal con GitHub Actions como origen de Pages.
+
+## Cargar y exportar otra ruta
+
+~~~powershell
+$carga = uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta ATL-ORD --mes 2026-09 | ConvertFrom-Json
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot $carga.snapshot --ruta ATL-ORD --mes 2026-09
+~~~
+
+El manifiesto de la entrega contiene las operaciones canceladas y desviadas, y el número de duraciones válidas por fase.

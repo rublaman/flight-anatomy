@@ -1,0 +1,1092 @@
+{
+  "snapshot": 13,
+  "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+  "motor": "v2.0.1",
+  "medido_utc": "2026-12-09T11:55:23+00:00",
+  "archivos": [
+    {
+      "nombre": "ducklake-01a25728-b2b0-7756-9fd6-45c82082ae81.parquet",
+      "bytes": 22552,
+      "primero": "2026-08-01",
+      "ultimo": "2026-08-31",
+      "filas": 626,
+      "ruta": "ATL \u2192 ORD"
+    },
+    {
+      "nombre": "ducklake-01a25728-7fbd-76dd-81ea-2858fdd0824b.parquet",
+      "bytes": 27227,
+      "primero": "2026-08-01",
+      "ultimo": "2026-08-31",
+      "filas": 916,
+      "ruta": "JFK \u2192 LAX"
+    },
+    {
+      "nombre": "ducklake-01a25728-9860-712a-acec-f420108ba58a.parquet",
+      "bytes": 20846,
+      "primero": "2026-08-01",
+      "ultimo": "2026-08-31",
+      "filas": 621,
+      "ruta": "JFK \u2192 SFO"
+    },
+    {
+      "nombre": "ducklake-01a25728-898d-7584-8b48-794dc2968b50.parquet",
+      "bytes": 26141,
+      "primero": "2026-08-01",
+      "ultimo": "2026-08-31",
+      "filas": 916,
+      "ruta": "LAX \u2192 JFK"
+    },
+    {
+      "nombre": "ducklake-01a25728-bccc-7a2e-afbc-53829414b14f.parquet",
+      "bytes": 22146,
+      "primero": "2026-08-01",
+      "ultimo": "2026-08-31",
+      "filas": 626,
+      "ruta": "ORD \u2192 ATL"
+    },
+    {
+      "nombre": "ducklake-01a25728-a34d-7d46-b8a7-7a059f1382e9.parquet",
+      "bytes": 20603,
+      "primero": "2026-08-01",
+      "ultimo": "2026-08-31",
+      "filas": 620,
+      "ruta": "SFO \u2192 JFK"
+    },
+    {
+      "nombre": "ducklake-01a2571d-ea00-7cff-a80f-aa2ec40c664d.parquet",
+      "bytes": 22427,
+      "primero": "2026-09-01",
+      "ultimo": "2026-09-30",
+      "filas": 633,
+      "ruta": "ATL \u2192 ORD"
+    },
+    {
+      "nombre": "ducklake-01a2571d-bb2e-7f06-9b25-5eb3a28f4188.parquet",
+      "bytes": 25438,
+      "primero": "2026-09-01",
+      "ultimo": "2026-09-30",
+      "filas": 874,
+      "ruta": "JFK \u2192 LAX"
+    },
+    {
+      "nombre": "ducklake-01a2571d-d2a4-7423-bc3d-5b7c1428b0cc.parquet",
+      "bytes": 19443,
+      "primero": "2026-09-01",
+      "ultimo": "2026-09-30",
+      "filas": 604,
+      "ruta": "JFK \u2192 SFO"
+    },
+    {
+      "nombre": "ducklake-01a2571d-c473-74d4-a7ca-1d824b25cbf5.parquet",
+      "bytes": 25264,
+      "primero": "2026-09-01",
+      "ultimo": "2026-09-30",
+      "filas": 872,
+      "ruta": "LAX \u2192 JFK"
+    },
+    {
+      "nombre": "ducklake-01a2571d-f303-7fb5-8dfe-82458f11c917.parquet",
+      "bytes": 22166,
+      "primero": "2026-09-01",
+      "ultimo": "2026-09-30",
+      "filas": 633,
+      "ruta": "ORD \u2192 ATL"
+    },
+    {
+      "nombre": "ducklake-01a2571d-dc10-70a2-854b-8d244da8a3fc.parquet",
+      "bytes": 19724,
+      "primero": "2026-09-01",
+      "ultimo": "2026-09-30",
+      "filas": 605,
+      "ruta": "SFO \u2192 JFK"
+    }
+  ],
+  "consultas": [
+    {
+      "nombre": "todo",
+      "sql": "EXPLAIN ANALYZE (FORMAT JSON)\nSELECT filename, sum(retraso_salida_min) AS retraso_min\nFROM lago.vuelos\nGROUP BY filename;",
+      "archivos": [
+        "ducklake-01a2571d-bb2e-7f06-9b25-5eb3a28f4188.parquet",
+        "ducklake-01a2571d-c473-74d4-a7ca-1d824b25cbf5.parquet",
+        "ducklake-01a2571d-d2a4-7423-bc3d-5b7c1428b0cc.parquet",
+        "ducklake-01a2571d-dc10-70a2-854b-8d244da8a3fc.parquet",
+        "ducklake-01a2571d-ea00-7cff-a80f-aa2ec40c664d.parquet",
+        "ducklake-01a2571d-f303-7fb5-8dfe-82458f11c917.parquet",
+        "ducklake-01a25728-7fbd-76dd-81ea-2858fdd0824b.parquet",
+        "ducklake-01a25728-898d-7584-8b48-794dc2968b50.parquet",
+        "ducklake-01a25728-9860-712a-acec-f420108ba58a.parquet",
+        "ducklake-01a25728-a34d-7d46-b8a7-7a059f1382e9.parquet",
+        "ducklake-01a25728-b2b0-7756-9fd6-45c82082ae81.parquet",
+        "ducklake-01a25728-bccc-7a2e-afbc-53829414b14f.parquet"
+      ],
+      "filas": 8546,
+      "duracion_ms": 9.017000000000001,
+      "plan": {
+        "operador": "DUCKLAKE_SCAN",
+        "filtro": null
+      }
+    },
+    {
+      "nombre": "2026-08",
+      "sql": "EXPLAIN ANALYZE (FORMAT JSON)\nSELECT filename, sum(retraso_salida_min) AS retraso_min\nFROM lago.vuelos\nWHERE dof >= DATE '2026-08-01'\n  AND dof <  DATE '2026-09-01'\nGROUP BY filename;",
+      "archivos": [
+        "ducklake-01a25728-7fbd-76dd-81ea-2858fdd0824b.parquet",
+        "ducklake-01a25728-898d-7584-8b48-794dc2968b50.parquet",
+        "ducklake-01a25728-9860-712a-acec-f420108ba58a.parquet",
+        "ducklake-01a25728-a34d-7d46-b8a7-7a059f1382e9.parquet",
+        "ducklake-01a25728-b2b0-7756-9fd6-45c82082ae81.parquet",
+        "ducklake-01a25728-bccc-7a2e-afbc-53829414b14f.parquet"
+      ],
+      "filas": 4325,
+      "duracion_ms": 9.3466,
+      "plan": {
+        "operador": "DUCKLAKE_SCAN",
+        "filtro": "((dof >= '2026-08-01'::DATE) AND (dof < '2026-09-01'::DATE))"
+      }
+    },
+    {
+      "nombre": "2026-09",
+      "sql": "EXPLAIN ANALYZE (FORMAT JSON)\nSELECT filename, sum(retraso_salida_min) AS retraso_min\nFROM lago.vuelos\nWHERE dof >= DATE '2026-09-01'\n  AND dof <  DATE '2026-10-01'\nGROUP BY filename;",
+      "archivos": [
+        "ducklake-01a2571d-bb2e-7f06-9b25-5eb3a28f4188.parquet",
+        "ducklake-01a2571d-c473-74d4-a7ca-1d824b25cbf5.parquet",
+        "ducklake-01a2571d-d2a4-7423-bc3d-5b7c1428b0cc.parquet",
+        "ducklake-01a2571d-dc10-70a2-854b-8d244da8a3fc.parquet",
+        "ducklake-01a2571d-ea00-7cff-a80f-aa2ec40c664d.parquet",
+        "ducklake-01a2571d-f303-7fb5-8dfe-82458f11c917.parquet"
+      ],
+      "filas": 4221,
+      "duracion_ms": 10.244299999999999,
+      "plan": {
+        "operador": "DUCKLAKE_SCAN",
+        "filtro": "((dof >= '2026-09-01'::DATE) AND (dof < '2026-10-01'::DATE))"
+      }
+    }
+  ],
+  "modelos": [
+    {
+      "snapshot": 1,
+      "cobertura": {
+        "inicio": "2026-09-17",
+        "fin": "2026-09-26",
+        "rutas": 1
+      },
+      "tablas": [
+        {
+          "nombre": "identidad",
+          "filas": 1,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_catalogo",
+              "tipo": "VARCHAR"
+            }
+          ]
+        },
+        {
+          "nombre": "lotes",
+          "filas": 1,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "origen",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "destino",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "inicio",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "fin",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "reglas_sha256",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fuentes",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "recuentos",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "activo",
+              "tipo": "BOOLEAN"
+            }
+          ]
+        },
+        {
+          "nombre": "vuelos",
+          "filas": 288,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "dof",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "origen",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "destino",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aerolinea",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aerolinea_dot",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "numero",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "matricula",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "programada",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado_operacion",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "retraso_salida_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_llegada_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_nas_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_meteo_min",
+              "tipo": "INTEGER"
+            }
+          ]
+        },
+        {
+          "nombre": "hitos",
+          "filas": 1152,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "tipo_hito",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "campo_bts",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "reloj_local",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aeropuerto",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "instante_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_evento",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado_meteo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "metar_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "metar",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "viento_direccion_grados",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "viento_kt",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "racha_kt",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "visibilidad_mi",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "techo_ft",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "fenomenos",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "metar_sha256",
+              "tipo": "VARCHAR"
+            }
+          ]
+        },
+        {
+          "nombre": "duraciones",
+          "filas": 864,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "hito_inicio",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "hito_fin",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "duracion_us",
+              "tipo": "BIGINT"
+            }
+          ]
+        },
+        {
+          "nombre": "detalle_adsb",
+          "filas": 18,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "subfase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "duracion_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "inicio_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "fin_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "fuente_sha256",
+              "tipo": "VARCHAR"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "snapshot": 7,
+      "cobertura": {
+        "inicio": "2026-09-01",
+        "fin": "2026-09-30",
+        "rutas": 6
+      },
+      "tablas": [
+        {
+          "nombre": "identidad",
+          "filas": 1,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_catalogo",
+              "tipo": "VARCHAR"
+            }
+          ]
+        },
+        {
+          "nombre": "lotes",
+          "filas": 7,
+          "parquet": 7,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "origen",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "destino",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "inicio",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "fin",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "reglas_sha256",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fuentes",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "recuentos",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "activo",
+              "tipo": "BOOLEAN"
+            }
+          ]
+        },
+        {
+          "nombre": "vuelos",
+          "filas": 4221,
+          "parquet": 6,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "dof",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "origen",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "destino",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aerolinea",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aerolinea_dot",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "numero",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "matricula",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "programada",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado_operacion",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "retraso_salida_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_llegada_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_nas_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_meteo_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_aerolinea_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_avion_anterior_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "primera_salida_puerta_local",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "tiempo_adicional_tierra_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "mayor_tramo_adicional_tierra_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "total_reportado_min",
+              "tipo": "INTEGER"
+            }
+          ]
+        },
+        {
+          "nombre": "hitos",
+          "filas": 16884,
+          "parquet": 6,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "tipo_hito",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "campo_bts",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "reloj_local",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aeropuerto",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "instante_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_evento",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado_meteo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "metar_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "metar",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "viento_direccion_grados",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "viento_kt",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "racha_kt",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "visibilidad_mi",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "techo_ft",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "fenomenos",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "metar_sha256",
+              "tipo": "VARCHAR"
+            }
+          ]
+        },
+        {
+          "nombre": "duraciones",
+          "filas": 12663,
+          "parquet": 6,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "hito_inicio",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "hito_fin",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "duracion_us",
+              "tipo": "BIGINT"
+            }
+          ]
+        },
+        {
+          "nombre": "detalle_adsb",
+          "filas": 18,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "subfase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "duracion_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "inicio_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "fin_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "fuente_sha256",
+              "tipo": "VARCHAR"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "snapshot": 13,
+      "cobertura": {
+        "inicio": "2026-08-01",
+        "fin": "2026-09-30",
+        "rutas": 6
+      },
+      "tablas": [
+        {
+          "nombre": "identidad",
+          "filas": 1,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_catalogo",
+              "tipo": "VARCHAR"
+            }
+          ]
+        },
+        {
+          "nombre": "lotes",
+          "filas": 13,
+          "parquet": 13,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "origen",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "destino",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "inicio",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "fin",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "reglas_sha256",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fuentes",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "recuentos",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "activo",
+              "tipo": "BOOLEAN"
+            }
+          ]
+        },
+        {
+          "nombre": "vuelos",
+          "filas": 8546,
+          "parquet": 12,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "dof",
+              "tipo": "DATE"
+            },
+            {
+              "nombre": "origen",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "destino",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aerolinea",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aerolinea_dot",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "numero",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "matricula",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "programada",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado_operacion",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "retraso_salida_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_llegada_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_nas_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_meteo_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_aerolinea_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "retraso_avion_anterior_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "primera_salida_puerta_local",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "tiempo_adicional_tierra_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "mayor_tramo_adicional_tierra_min",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "total_reportado_min",
+              "tipo": "INTEGER"
+            }
+          ]
+        },
+        {
+          "nombre": "hitos",
+          "filas": 34184,
+          "parquet": 12,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "tipo_hito",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "campo_bts",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "reloj_local",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "aeropuerto",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "instante_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_evento",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado_meteo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "metar_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "metar",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "viento_direccion_grados",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "viento_kt",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "racha_kt",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "visibilidad_mi",
+              "tipo": "DOUBLE"
+            },
+            {
+              "nombre": "techo_ft",
+              "tipo": "INTEGER"
+            },
+            {
+              "nombre": "fenomenos",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "metar_sha256",
+              "tipo": "VARCHAR"
+            }
+          ]
+        },
+        {
+          "nombre": "duraciones",
+          "filas": 25638,
+          "parquet": 12,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "hito_inicio",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "hito_fin",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "duracion_us",
+              "tipo": "BIGINT"
+            }
+          ]
+        },
+        {
+          "nombre": "detalle_adsb",
+          "filas": 18,
+          "parquet": 1,
+          "columnas": [
+            {
+              "nombre": "id_lote",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "id_vuelo",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "fase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "subfase",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "estado",
+              "tipo": "VARCHAR"
+            },
+            {
+              "nombre": "duracion_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "inicio_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "fin_utc_us",
+              "tipo": "BIGINT"
+            },
+            {
+              "nombre": "fuente_sha256",
+              "tipo": "VARCHAR"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

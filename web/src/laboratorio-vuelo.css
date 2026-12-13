@@ -1,0 +1,123 @@
+.lab-contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 26px 32px;
+  padding-block: 32px 48px;
+}
+@media (min-width: 1180px) {
+  body:has(.lab-contenido) .frame { width: min(1416px, 94%); }
+}
+.lab-portada, .vuelo-opciones, .perfil figcaption, .vuelo-mandos label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lab-portada { grid-column: 1/-1; }
+.lab-portada h1 { font-size: 2.25rem; letter-spacing: -.036em; line-height: 1.15; font-weight: 690; }
+.lab-portada div { display: flex; align-items: center; gap: 8px; font-size: .96rem; font-weight: 660; }
+.lab-portada .marca-ducklake { margin-left: 12px; }
+@media (max-width: 700px) {
+  .lab-portada div { display: none; }
+  .lab-contenido { gap: 14px; padding-top: 18px; }
+  .lab-portada h1 { font-size: 1.78rem; }
+}
+.lab-seccion { min-width: 0; overflow-wrap: anywhere; }
+.banco-vuelo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(355px, 1fr);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.perfil {
+  display: grid;
+  align-content: space-between;
+  margin: 0;
+  padding: clamp(20px, 2.6vw, 34px);
+  background: #222326;
+  color: #f0f8ff;
+  border-radius: 12px 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+[data-tema="oscuro"] .perfil { box-shadow: inset 0 0 0 1px #48494e; }
+.perfil figcaption { font-size: .91rem; color: #c6c7cb; }
+.perfil figcaption strong { font-size: 1.12rem; margin-right: 10px; color: white; }
+.perfil-dibujo { position: relative; margin-block: 12px 4px; }
+.perfil-dibujo svg { display: block; width: 100%; }
+.perfil-origen, .perfil-destino { position: absolute; top: 5%; display: grid; color: #c6c7cb; font-size: .86rem; }
+.perfil-destino { right: 0; text-align: right; }
+.perfil-dibujo strong { font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 640; letter-spacing: -.04em; color: white; line-height: 1.2; }
+.perfil-fases { display: grid; grid-template-columns: 1.15fr 1fr auto; gap: 10px; }
+.perfil-fases dt { color: #d1d1d4; font-size: .94rem; }
+.perfil-fases dd { color: #ffda47; font-size: clamp(1.5rem, 2.6vw, 2.25rem); font-weight: 620; line-height: 1.2; letter-spacing: -.025em; }
+.perfil-fases small { font-size: .55em; font-weight: 550; letter-spacing: 0; }
+.perfil-fases div:nth-child(2) dd { color: #adcbff; }
+.vuelo-mandos {
+  align-self: center;
+  display: grid;
+  gap: 14px;
+  padding: clamp(22px, 2.6vw, 36px);
+}
+.vuelo-mandos h2 { font-size: clamp(1.6rem, 2.5vw, 2rem); line-height: 1.1; text-wrap: balance; }
+.vuelo-mandos p { color: var(--muted); }
+.vuelo-opciones button {
+  min-height: 32px; border: 0; padding: 2px 0; color: var(--a); background: transparent;
+  font-size: .85rem; text-decoration: underline; text-underline-offset: .22em;
+}
+.vuelo-mandos label { font-weight: 640; }
+.vuelo-mandos output { color: var(--a); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+#vuelo-minutos { display: block; width: 100%; margin: 0; accent-color: var(--a-bar); height: 32px; cursor: pointer; }
+.vuelo-opciones { gap: 6px; flex-wrap: wrap; }
+.vuelo-inspector { margin-top: 28px; }
+.vuelo-selector { display: none; }
+.vuelo-inspector .lab-vistas button:disabled { display: none; }
+#vuelo-panel { padding-top: 12px; }
+@media (max-width: 840px) {
+  .vuelo-selector { display: flex; align-items: center; gap: 12px; font-weight: 650; }
+  .vuelo-selector select { min-width: 0; flex: 1; color: var(--seleccion); font-weight: 650; }
+}
+#vuelo-panel .lab-tabla-scroll { background: var(--surface); }
+#vuelo-panel td, #vuelo-panel th { padding: 9px 14px; }
+#vuelo-panel > * + * { margin-top: 10px; }
+#vuelo-panel summary { color: var(--a); font-weight: 650; font-size: .9rem; padding-bottom: 8px; }
+.vuelo-captura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.vuelo-captura p { max-width: 82ch; }
+.vuelo-captura select { font-weight: 640; }
+.vuelo-captura .lab-fila-borrada td:last-child { text-decoration: none; font-weight: 680; }
+.vuelo-contexto { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 5vw; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
+.lab-guia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr); gap: 0 6vw; }
+.lab-guia > div { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.lab-guia > div > * { max-width: 100%; }
+.lab-guia > div > p { max-width: 73ch; }
+.lab-guia > div > div:empty { display: none; }
+.lab-guia h3, .lab-guia > div:not(:first-of-type) { border-top: 1px solid var(--line); padding-top: 30px; margin-top: 30px; }
+.lab-guia label { font-weight: 640; }
+.lab-guia pre { font-size: .9rem; }
+#prestaciones { margin-top: 36px; }
+@media (prefers-reduced-motion: no-preference) {
+  #perfil-avion, #perfil-aire, #perfil-tierra, #perfil-area, #perfil-despegue { transition: transform .24s, d .24s, cx .24s; }
+}
+@media (max-width: 940px) {
+  .perfil-fases dt { font-size: .82rem; }
+}
+@media (max-width: 800px) {
+  .banco-vuelo, .vuelo-contexto, .lab-guia { grid-template-columns: minmax(0, 1fr); }
+  .lab-guia > div:not(:first-of-type), .lab-guia > div { border: 0; padding: 0; margin-top: 14px; }
+  .perfil { border-radius: 12px 12px 0 0; }
+  .vuelo-mandos { gap: 10px; }
+}
+@media (max-width: 540px), (min-width: 801px) and (max-width: 1000px) {
+  .perfil-dibujo { padding-top: 40px; }
+  .perfil-origen, .perfil-destino { top: 0; }
+}
+@media (max-width: 540px) {
+  .perfil { padding: 16px; }
+  .perfil figcaption, .perfil-origen, .perfil-destino { font-size: .76rem; }
+  .perfil-dibujo strong { font-size: 1.42rem; }
+  .perfil-fases { grid-template-columns: 1.2fr 1fr 1fr; gap: 4px; }
+  .perfil-fases > div { display: grid; grid-template-rows: 1fr auto; }
+  .perfil-fases dt { font-size: .74rem; line-height: 1.35; }
+  .perfil-fases dd { font-size: 1.26rem; }
+  .vuelo-mandos { padding: 16px; }
+}

@@ -1,0 +1,59 @@
+.portada {
+  isolation: isolate;
+  position: relative;
+  color: #fafaf7;
+  background: #191a1c;
+}
+.foto-pista {
+  position: absolute;
+  inset: 0 0 0 36%;
+  z-index: -1;
+  background: linear-gradient(90deg, #191a1c 0%, transparent 52%), url("./aterrizaje.webp") center 48% / cover;
+  filter: saturate(.48);
+}
+.portada-texto { padding-block: clamp(56px, 6vw, 106px); }
+.portada h1 { font-size: clamp(3rem, 5.25vw, 5rem); font-weight: 670; line-height: 1.03; letter-spacing: -.04em; }
+.portada p { margin-block: 24px; max-width: min(51%, 49ch); color: #d3d4d7; line-height: 1.55; font-size: clamp(1rem, 1.5vw, 1.23rem); }
+.portada-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px; }
+.portada-acciones a { font-size: 1rem; font-weight: 680; }
+.portada-acciones a:not(.hero-accion) { color: white; text-underline-offset: .3em; }
+.portada .sin-instalacion { margin: 16px 0 0; font-size: .9rem; color: #c4c6ca; }
+.portada-cuerpo section { padding-block: clamp(38px, 5vw, 74px); }
+.portada-cuerpo p { max-width: 67ch; color: var(--muted); line-height: 1.65; margin-block: 14px; }
+.portada-cuerpo a { font-weight: 660; }
+.muestra-vuelo { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 8%; border-bottom: 1px solid var(--line); }
+.muestra-vuelo h2 { max-width: 19ch; text-wrap: balance; }
+.muestra-vuelo figure { margin: 0; font-variant-numeric: tabular-nums; }
+.muestra-vuelo figcaption { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; font-size: 1.05rem; }
+.muestra-vuelo figcaption strong { margin-right: auto; font-size: 1.38rem; }
+.muestra-vuelo figcaption span { width: 52px; border-block-start: 1px dashed var(--control); }
+.franja { display: grid; grid-template-columns: 4rem 1fr 4.5rem; gap: 12px; align-items: center; margin-block: 9px; }
+.franja b { text-align: right; }
+.franja div { display: flex; height: 24px; }
+.franja:first-of-type div { width: calc(322 / 419 * 100%); }
+.clave-tramos { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: .88rem; margin-top: 20px; }
+.clave-tramos span::before { content: ""; display: inline-block; height: .75em; width: .75em; margin-right: 7px; }
+.franja i, .clave-tramos span::before { background: var(--a-bar); }
+.franja i:first-child, .clave-tramos span:first-child::before { background: #edb918; }
+.franja i:last-child, .clave-tramos span:last-child::before { background: var(--control); }
+.stack-lista { margin-top: 30px; }
+.stack-lista div { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 30px; align-items: center; padding-block: 25px; border-top: 1px solid var(--line); }
+.stack-lista dt { display: flex; align-items: center; gap: 12px; font-weight: 670; font-size: 1.34rem; }
+.stack-lista dd { color: var(--muted); }
+.stack-lista dd:last-child { text-align: right; }
+#stack .siguiente { margin: 0; border-bottom: 0; }
+@media (max-width: 820px) {
+  .muestra-vuelo, .stack-lista div { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .stack-lista dd:last-child { text-align: left; }
+  .portada h1 { font-size: clamp(2.15rem, 5.6vw, 3rem); }
+}
+@media (max-width: 660px) {
+  .portada { display: flex; flex-direction: column-reverse; }
+  .foto-pista { position: static; height: clamp(150px, 48vw, 250px); background: linear-gradient(0deg,#191a1c,transparent 36%), url("./aterrizaje.webp") center 44% / cover; }
+  .portada-texto { padding-block: 6px 32px; }
+  .portada h1 { font-size: clamp(1.95rem, 9.1vw, 3.25rem); }
+  .portada p { max-width: none; margin-block: 16px; }
+  .portada-acciones { gap: 14px; }
+  .portada-acciones a { font-size: .94rem; }
+  .franja { font-size: .92rem; gap: 6px; grid-template-columns: 3.4rem 1fr 3.7rem; }
+}

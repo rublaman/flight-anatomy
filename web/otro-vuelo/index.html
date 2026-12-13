@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulta los datos de JFK a LAX con DuckDB y justifica tus resultados con un informe reproducible.">
+  <title>Investiga otro vuelo · Anatomía de un vuelo</title>
+  <link rel="icon" href="data:,">
+  <script>
+    let temaGuardado;
+    try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
+    const temaSistema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+    document.documentElement.dataset.tema = ["claro", "oscuro"].includes(temaGuardado) ? temaGuardado : temaSistema;
+  </script>
+</head>
+<body>
+  <a class="skip" href="#prueba">Ir al contenido</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="%BASE_URL%">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icono" viewBox="0 0 24 24"><path d="M12 2c1 0 2 1 2 3v5l7 4v2l-7-2v4l2 2v2l-4-1-4 1v-2l2-2v-4l-7 2v-2l7-4V5c0-2 1-3 2-3Z"/></svg>
+        </span>
+        Anatomía de un vuelo
+      </a>
+      <nav id="guia" class="masthead-nav" aria-label="Páginas y secciones"></nav>
+      <button id="tema" class="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Cambiar tema">
+        <span class="tema-icono" aria-hidden="true"></span><span class="tema-texto">Oscuro</span>
+      </button>
+    </div>
+  </header>
+
+<main class="frame arquitectura-contenido">
+        <section id="prueba" aria-labelledby="prueba-titulo">
+          <h1 id="prueba-titulo">Investiga otro vuelo</h1>
+          <p>Resuelve cuatro tareas. Puedes repetirlas y corregir tus respuestas. Al final podrás descargar tu investigación con el SQL y los datos que la justifican. Tu progreso se guarda en esta pestaña. Puedes consultar la guía y volver.</p>
+          <p id="aviso-reto" class="nota" role="status"></p>
+          <nav class="acciones-reto" aria-label="Partes del reto">
+            <a href="#prueba-sql">1. Filtrar con SQL</a>
+            <a href="#prueba-vuelos">2. Investigar vuelos</a>
+            <a href="#prueba-historia">3. Recuperar una versión</a>
+            <a href="#prueba-conceptos">4. Elegir herramienta</a>
+          </nav>
+          <form id="prueba-sql">
+            <label for="consulta-final"><strong>1. Escribe tu propia consulta</strong></label>
+            <p>En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, de todos los viajes del 18 de septiembre. Usa una sola consulta de lectura. Debe funcionar con las filas en otro orden, sin viajes ese día y con varios vuelos el 18.</p>
+            <p class="nota">La muestra inicial contiene DL752 los días 18 y 25. Para comprobar tu consulta también usaremos variantes de prueba en memoria.</p>
+            <textarea id="consulta-final" rows="3" spellcheck="false" autocapitalize="off" required></textarea>
+            <button type="submit" class="secondary">Comprobar con DuckDB</button>
+            <ul id="casos-sql"></ul>
+            <p id="respuesta-sql" role="status"></p>
+            <details><summary>Necesito una pista</summary>Elige columnas con SELECT, indica la tabla con FROM y filtra el día con WHERE.</details>
+          </form>
+          <form id="prueba-vuelos">
+            <h3>2. Investiga dos vuelos reales</h3>
+            <p>Ahora usarás los viajes comparables de JFK a LAX de septiembre de 2026. Busca las fechas de un vuelo, elige dos y calcula sus tres fases. Puedes investigar el AA171 de los días 8 y 15 o elegir tu propio caso.</p>
+            <button type="button" class="secondary" id="preparar-par">Cargar los registros de BTS</button>
+            <p id="estado-par" role="status"></p>
+            <div id="buscar-par" class="paso-reto" hidden>
+              <h4>A · Busca vuelos con DuckDB</h4>
+              <p>La vista <code>viajes</code> reúne los cuatro horarios de cada viaje del mes. Es una tabla que DuckDB construye al consultar los archivos publicados. Usa el buscador para identificar un número de vuelo.</p>
+              <label for="buscar-numero">Buscar un vuelo de septiembre</label>
+              <input id="buscar-numero" type="search" list="numeros-reto" placeholder="Ej. AA171" autocomplete="off">
+              <datalist id="numeros-reto"></datalist>
+              <p id="coincidencias-reto" class="nota" role="status"></p>
+              <label for="sql-fechas"><strong>Devuelve vuelo y dia para todas las fechas de uno o dos números de vuelo.</strong></label>
+              <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="SELECT … FROM viajes WHERE …"></textarea>
+              <details><summary>Pista 1 · Filtrar texto</summary>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</details>
+              <details><summary>Pista 2 · Adaptar un ejemplo</summary>Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.</details>
+              <button type="button" class="secondary" id="consultar-fechas">Buscar fechas con SQL</button>
+              <p id="resultado-fechas" role="status"></p>
+            </div>
+            <div class="par-selectores" id="elegir-par" hidden>
+              <label>Vuelo A<select id="reto-a"></select></label>
+              <label>Vuelo B<select id="reto-b"></select></label>
+              <button id="otro-par" type="button" class="secondary">Probar otra pareja</button>
+            </div>
+            <div id="ejercicio-par" hidden>
+              <h4>B · Calcula los tres tramos con SQL</h4>
+              <p>Las fechas de los selectores son locales de Nueva York. Las cuatro columnas de horas contienen fecha y hora UTC para que DuckDB pueda restarlas incluso al cruzar la medianoche.</p>
+              <div class="prueba-tabla" tabindex="0" role="region" aria-label="Cuatro horas de los dos vuelos"><table>
+                <thead><tr><th>Hora UTC</th><th>A</th><th>B</th></tr></thead>
+                <tbody id="relojes-par"></tbody>
+              </table></div>
+              <label for="sql-fases"><strong>De ambos viajes, devuelve vuelo, dia y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.</label>
+              <p class="nota">Columnas disponibles · <code>vuelo</code> (texto), <code>dia</code> (número), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> y <code>llegada</code> (horas UTC con fecha).</p>
+              <textarea id="sql-fases" rows="7" spellcheck="false" autocapitalize="off" placeholder="SELECT vuelo, dia, …"></textarea>
+              <details><summary>Pista 1 · Restar dos horas</summary><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</details>
+              <details><summary>Pista 2 · Elegir las dos filas</summary><p id="pista-filtro"></p><code id="filtro-par"></code></details>
+              <details><summary>Pista 3 · Completar una plantilla</summary><pre id="plantilla-par"></pre></details>
+              <button id="consultar-fases" type="button" class="secondary">Calcular fases con DuckDB</button>
+              <p id="resultado-fases" role="status"></p>
+              <div class="prueba-tabla" id="tabla-calculo" hidden tabindex="0" role="region" aria-label="Resultado de la consulta">
+                <table><thead><tr><th>Vuelo</th><th>Día</th><th>Antes</th><th>Aire</th><th>Tras aterrizar</th></tr></thead><tbody id="resultado-filas"></tbody></table>
+              </div>
+              <div id="interpretar" tabindex="-1" class="paso-reto" hidden>
+              <h4>C · Explica la diferencia</h4>
+              <p>Antes de sacar conclusiones, <a id="consultar-evidencias" href="%BASE_URL%caso/#comparar">contrasta tu pareja con los hitos y la meteorología</a>. Podrás volver aquí sin repetir el cálculo.</p>
+              <details id="ayuda-par"><summary>Ayuda para calcular las fases</summary>
+                <p>Resta el inicio de cada tramo a su final. Al cruzar medianoche, cuenta también los minutos hasta las 00:00. Suma las tres fases para cada viaje.</p>
+                <table><thead><tr><th>Minutos</th><th>A</th><th>B</th></tr></thead><tbody id="fases-par"></tbody></table>
+              </details>
+              <label for="diferencia-final">Diferencia total de puerta a puerta en minutos (B − A). Usa un valor negativo si B tardó menos.</label>
+              <input id="diferencia-final" type="number" step="1" required>
+              <label for="fase-final">¿Qué tramo cambió más en valor absoluto? Ignora el signo para elegir. Si empatan, elige cualquiera de ellos.</label>
+              <select id="fase-final" required><option value="">Elige una fase</option></select>
+              <label for="delta-final">¿Cuántos minutos cambió ese tramo (B − A)?</label>
+              <input id="delta-final" type="number" step="1" required>
+              <label for="sentido-reto">¿Cómo interpretas el signo de B − A?</label>
+              <select id="sentido-reto" required>
+                <option value="">Elige una interpretación</option>
+                <option value="1">B tardó más que A</option><option value="-1">B tardó menos que A</option>
+                <option value="0">Ambos duraron lo mismo</option>
+              </select>
+              <label for="evidencia-reto">¿Qué demuestran por sí solos los cuatro relojes de BTS?</label>
+              <select id="evidencia-reto" required>
+                <option value="">Elige una afirmación</option>
+                <option value="meteo">El viento causó la diferencia</option>
+                <option value="tiempos">Cuánto duró cada tramo y cómo cambió</option>
+                <option value="paradas">Cuántos minutos estuvo el avión parado</option>
+              </select>
+              <label for="conclusion-reto">Explica con tus palabras qué cambió y qué prueba te faltaría para conocer la causa.</label>
+              <textarea id="conclusion-reto" rows="3" minlength="20" maxlength="1000" placeholder="El viaje B… Para saber por qué…"></textarea>
+              <p class="nota">Tu explicación aparecerá en el informe. Se comprueban las cifras, el sentido del cambio y qué permiten afirmar los relojes. Revisa tú el texto libre antes de entregar el informe.</p>
+              <button type="submit" class="secondary">Comprobar mi investigación</button>
+              <p id="respuesta-vuelos" role="status"></p>
+              </div>
+            </div>
+          </form>
+          <form id="prueba-historia">
+            <h3>3. Recupera el informe anterior con DuckLake</h3>
+            <p>Pasamos a otro catálogo. Esta grabación de DuckLake usa salidas ficticias. Cada ID identifica un viaje y los minutos miden el tiempo desde la puerta hasta el despegue.</p>
+            <div class="historia-reto"><span><strong>1 · Septiembre</strong>Tres salidas, dos del DL752 y una del DL810.</span><span><strong>2 · Añadimos agosto</strong>Dos salidas más. El informe de septiembre sigue igual.</span><span><strong>3 · Corrección</strong>Una fila cambia. ¿Qué decía antes?</span></div>
+            <p>Elige cada snapshot y compara el mismo ID. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a></p>
+            <label for="version-reto">Versión de la tabla salidas</label>
+            <select id="version-reto"><option value="3">Snapshot 3 · Actual</option><option value="2">Snapshot 2 · Anterior</option></select>
+            <code id="sql-historia"></code>
+            <div role="region" aria-live="polite" aria-label="Informe elegido" class="prueba-tabla" tabindex="0">
+              <table><thead><tr><th>ID</th><th>Mes</th><th>Vuelo</th><th>Minutos</th></tr></thead><tbody id="filas-historia"></tbody></table>
+            </div>
+            <div class="respuestas-lago">
+              <label>ID que cambió<input id="id-cambio" type="number" required></label>
+              <label>Minutos anteriores<input id="antes-lago" type="number" required></label>
+              <label>Minutos actuales<input id="ahora-lago" type="number" required></label>
+              <label>Un ID que siga igual<input id="id-estable" type="number" required></label>
+              <label>DL752 de septiembre · Total anterior<input id="total-antes" type="number" required></label>
+              <label>DL752 de septiembre · Total actual<input id="total-ahora" type="number" required></label>
+            </div>
+            <button type="submit" class="secondary">Comprobar las dos versiones</button>
+            <p id="respuesta-historia" role="status"></p>
+            <details><summary>Necesito una pista</summary>El ID identifica una salida aunque cambien sus minutos. Lee el snapshot 2, apunta los valores por ID y compáralos con el 3.</details>
+          </form>
+          <form id="prueba-conceptos">
+            <h3>4. Decide qué herramienta usar</h3>
+            <div id="preguntas"></div>
+            <button type="submit" class="secondary">Comprobar mis respuestas</button>
+            <p id="respuesta-conceptos" role="status"></p>
+          </form>
+          <p id="prueba-fin" tabindex="-1" role="status">0 de 4 partes resueltas.</p>
+          <div id="informe-reto" hidden>
+            <h3>Tu investigación de JFK a LAX</h3>
+            <p>Si mañana se corrige un despegue, ¿cómo repetirías este análisis? Guarda el identificador de catálogo, el snapshot y las consultas del informe. Necesitarás acceso a esa versión o a la misma exportación, verificable con sus huellas SHA-256.</p>
+            <details><summary>Revisar el informe</summary><pre id="informe-texto"></pre></details>
+            <a id="descargar-reto" download="investigacion-jfk-lax.txt">Descargar mi informe (.txt)</a>
+          </div>
+          <div class="acciones-reto">
+            <a class="hero-accion" id="ver-investigacion" hidden href="%BASE_URL%caso/#comparar">Ver mi pareja y sus evidencias →</a>
+            <a href="%BASE_URL%caso/#comparar" data-comparador>Investigar otros vuelos</a>
+            <a href="%BASE_URL%aprende/#ejemplo">Volver a las tres filas</a>
+          </div>
+        </section>
+  </main>
+  <script type="module" src="/src/otro-vuelo.ts"></script>
+</body>
+</html>

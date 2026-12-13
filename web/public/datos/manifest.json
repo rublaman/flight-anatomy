@@ -1,0 +1,159 @@
+{
+  "version": 3,
+  "ruta": {
+    "origen": "JFK",
+    "destino": "LAX"
+  },
+  "ventana": {
+    "inicio_inclusivo": "2026-09-01",
+    "fin_exclusivo": "2026-10-01",
+    "criterio": "fecha local BTS"
+  },
+  "unidad_temporal": "microsegundos UTC",
+  "id_catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+  "snapshots": {
+    "id": 7
+  },
+  "versiones": {
+    "duckdb": "v2.0.1",
+    "ducklake": "1.1",
+    "revision_extension_ducklake": "08089b16dc"
+  },
+  "lote": {
+    "id": "a90bccd6933d5de64691546b0d0a5e919d0c1c63e07fee57a50bb1cba3a10aa6",
+    "reglas_sha256": "758ce0f306416aac926e1b120fa17c01e1e5ba13eaa35d760d14bf49be2ee9df"
+  },
+  "fuentes": [
+    {
+      "atribucion": "Iowa Environmental Mesonet (IEM)",
+      "bytes": 363633,
+      "fin_exclusivo": "2026-10-03T00:00:00Z",
+      "inicio_inclusivo": "2026-08-31T00:00:00Z",
+      "licencia": null,
+      "nombre": "metar-JFK-LAX-2026-09.csv",
+      "sha256": "30d42e4c716fba5735be691cb3d46daba3691b7c365363a982ab0dfda7f2c5ce",
+      "tipo": "metar",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=JFK&station=LAX&data=all&tz=Etc%2FUTC&format=onlycomma&missing=empty&trace=empty&report_type=3&report_type=4&year1=2026&month1=8&day1=31&year2=2026&month2=10&day2=3"
+    },
+    {
+      "atribucion": "U.S. DOT Bureau of Transportation Statistics (BTS)",
+      "bytes": 28110802,
+      "fin_exclusivo": "2026-10-01",
+      "inicio_inclusivo": "2026-09-01",
+      "licencia": null,
+      "nombre": "bts-2026-09.zip",
+      "sha256": "df860a15cf6fa004db86f9449bd17650492b10f0e3854a55acfcb517186f87b0",
+      "tipo": "bts",
+      "url": "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_9.zip"
+    },
+    {
+      "atribucion": "adsb.lol",
+      "bytes": 638579,
+      "fin_exclusivo": "2026-09-20T00:00:00Z",
+      "inicio_inclusivo": "2026-09-19T00:00:00Z",
+      "licencia": "ODbL 1.0",
+      "nombre": "DL752-traza-nativa-2026-09-19.json",
+      "sha256": "4ec363e2bf35d52a21126708243279cd1194c02bde382a237bc9d5e16ce22874",
+      "tipo": "adsb",
+      "url": "https://github.com/adsblol/globe_history_2026/releases/tag/v2026.09.19-planes-readsb-prod-0"
+    },
+    {
+      "atribucion": "adsb.lol",
+      "bytes": 647917,
+      "fin_exclusivo": "2026-09-27T00:00:00Z",
+      "inicio_inclusivo": "2026-09-26T00:00:00Z",
+      "licencia": "ODbL 1.0",
+      "nombre": "DL752-traza-nativa-2026-09-26.json",
+      "sha256": "cc2c181ce906d995fcc97c65e4cd62e98ea758269f580492cde4502a64131fa6",
+      "tipo": "adsb",
+      "url": "https://github.com/adsblol/globe_history_2026/releases/tag/v2026.09.26-planes-readsb-prod-0"
+    }
+  ],
+  "fases": [
+    {
+      "fase": "tierra_salida",
+      "inicio": "salida_puerta",
+      "fin": "despegue"
+    },
+    {
+      "fase": "aire",
+      "inicio": "despegue",
+      "fin": "aterrizaje"
+    },
+    {
+      "fase": "tierra_llegada",
+      "inicio": "aterrizaje",
+      "fin": "llegada_puerta"
+    }
+  ],
+  "par_inicial": [
+    "bts/2026-09-18/19790/752/JFK/LAX/2035",
+    "bts/2026-09-25/19790/752/JFK/LAX/2035"
+  ],
+  "recuentos": {
+    "vuelos": 874,
+    "operados": 869,
+    "cancelados": 4,
+    "desviados": 1,
+    "hitos": 3496,
+    "hitos_con_meteo": 3474,
+    "duraciones": 2622,
+    "vuelos_comparables": 869,
+    "detalle_adsb": 18,
+    "cobertura_fases": {
+      "tierra_salida": {
+        "elegibles": 869,
+        "validas": 869,
+        "estados": {
+          "ok": 869,
+          "ausente": 0,
+          "inconsistente": 0,
+          "orden_invalido": 0,
+          "no_aplica": 5
+        }
+      },
+      "aire": {
+        "elegibles": 869,
+        "validas": 869,
+        "estados": {
+          "ok": 869,
+          "ausente": 0,
+          "inconsistente": 0,
+          "orden_invalido": 0,
+          "no_aplica": 5
+        }
+      },
+      "tierra_llegada": {
+        "elegibles": 869,
+        "validas": 869,
+        "estados": {
+          "ok": 869,
+          "ausente": 0,
+          "inconsistente": 0,
+          "orden_invalido": 0,
+          "no_aplica": 5
+        }
+      }
+    }
+  },
+  "archivos": {
+    "vuelos.parquet": {
+      "filas": 874,
+      "sha256": "8c98de31743a3ae0d6f7eb06464e26d244d433585c1eea17e09cf4db4d0fe929"
+    },
+    "hitos.parquet": {
+      "filas": 3496,
+      "sha256": "24ea1cf02c15c7c0eef0d2eeccaf4e4bccd8af3f276ad529e6279937b6f82a45"
+    },
+    "adsb.parquet": {
+      "filas": 18,
+      "sha256": "c25fb39b6eaa175a8a0771a8848f45f054a97b482d554a7c07bf3409135ca856"
+    }
+  },
+  "adsb": {
+    "atribucion": "adsb.lol",
+    "licencia": "ODbL 1.0",
+    "licencia_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "archivo": "adsb.parquet"
+  }
+}

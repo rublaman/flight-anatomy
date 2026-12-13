@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Modifica una copia del vuelo DL752 con DuckDB-Wasm, consulta el plan de ejecución y explora los archivos y snapshots de DuckLake.">
+  <title>Laboratorio de DuckDB y DuckLake · Anatomía de un vuelo</title>
+  <link rel="icon" href="data:,">
+  <script>
+    let temaGuardado;
+    try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
+    const temaSistema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+    document.documentElement.dataset.tema = ["claro", "oscuro"].includes(temaGuardado) ? temaGuardado : temaSistema;
+  </script>
+</head>
+<body>
+  <a class="skip" href="#inicio">Ir al laboratorio</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="%BASE_URL%">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icono" viewBox="0 0 24 24"><path d="M12 2c1 0 2 1 2 3v5l7 4v2l-7-2v4l2 2v2l-4-1-4 1v-2l2-2v-4l-7 2v-2l7-4V5c0-2 1-3 2-3Z"/></svg>
+        </span>
+        Anatomía de un vuelo
+      </a>
+      <nav id="guia" class="masthead-nav" aria-label="Páginas y secciones"></nav>
+      <button id="tema" class="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Cambiar tema">
+        <span class="tema-icono" aria-hidden="true"></span><span class="tema-texto">Oscuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="inicio" tabindex="-1">
+    <div class="frame lab-contenido">
+      <header class="lab-portada">
+        <h1>Laboratorio</h1>
+        <div><span class="marca-motor marca-duckdb" aria-hidden="true"></span>DuckDB
+          <span class="marca-motor marca-ducklake" aria-hidden="true"></span>DuckLake</div>
+      </header>
+
+      <section id="experimento" hidden class="lab-seccion" aria-label="Experimentar con el DL752">
+        <header class="lab-intro">
+          <h2>4. Si corregimos el despegue, ¿qué duraciones cambian?</h2>
+          <p>Imagina que hay que corregir la hora de despegue del DL752 del día 25. Adelántala 15 minutos con el control o deja los 20 del ejemplo automático. Las otras tres horas quedan fijas. ¿Cambiará el total de 419 minutos?</p>
+          <p>Trabajas en una <strong>tabla temporal</strong>, una copia que se borra al salir del laboratorio o recargar. Puedes confirmar un cambio (<code>COMMIT</code>), descartarlo (<code>ROLLBACK</code>) o descargar una copia en <strong>Parquet</strong>, un archivo que organiza los datos por columnas. El comparador sigue intacto. La pestaña puede recordar un resumen del último cambio confirmado.</p>
+        </header>
+        <div class="banco-vuelo" data-modo="flujo">
+          <div class="vuelo-mandos">
+            <div class="vuelo-explicacion">
+              <h2 id="vuelo-titulo"></h2>
+              <p id="vuelo-texto"></p>
+            </div>
+            <div id="vuelo-editar" hidden>
+              <label for="vuelo-minutos">Despegue en UTC <output id="vuelo-hora" for="vuelo-minutos"></output></label>
+              <input type="range" min="-110" max="60" step="1" value="-15" id="vuelo-minutos">
+              <div class="vuelo-opciones">
+                <button type="button" id="vuelo-invalido">Probar hora inválida</button>
+                <button type="button" id="vuelo-original">Usar hora BTS</button>
+              </div>
+            </div>
+            <div class="vuelo-operacion">
+              <div class="lab-acciones">
+                <button type="button" id="vuelo-ejecutar" class="primary"></button>
+                <button type="button" id="vuelo-secundario" class="secondary" hidden></button>
+              </div>
+              <p id="vuelo-estado" class="nota" role="status"></p>
+              <a id="vuelo-descarga" hidden>Descargar el Parquet de prueba</a>
+            </div>
+          </div>
+          <div class="sim-barra">
+            <div class="sim-vistas" role="group" aria-label="Vista del DL752">
+              <button type="button" id="sim-flujo" aria-pressed="true" aria-controls="sim-grafo">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M8 12h4M16 6h-4v12h4"/></svg>
+                Flujo de datos
+              </button>
+              <button type="button" id="sim-perfil" aria-pressed="false" aria-controls="perfil">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M2 15h3C8 15 7 6 11 6h3c4 0 4 9 8 9"/></svg>
+                Perfil de vuelo
+              </button>
+            </div>
+            <div class="sim-control">
+              <span id="sim-estado" role="status">DuckDB-Wasm</span>
+              <button type="button" id="vuelo-reinicio" hidden>
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+                Reiniciar
+              </button>
+              <button id="sim-ejecutar" type="button" aria-describedby="vuelo-texto">
+                <span aria-hidden="true"></span><span id="sim-accion">Ejecutar ciclo</span>
+              </button>
+            </div>
+          </div>
+          <div id="sim-grafo" class="sim-grafo">
+            <div class="sim-plano" role="group" aria-label="Flujo de datos interactivo del DL752">
+              <svg class="sim-rutas" aria-hidden="true"></svg>
+              <button type="button" data-punto="csv">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8M11 12v4"/></svg>
+                <strong>dl752.csv</strong><small></small>
+              </button>
+              <button type="button" data-punto="cambio">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M14 20h7"/></svg>
+                <strong>Corrección</strong><small></small>
+              </button>
+              <button type="button" data-punto="motor">
+                <span class="marca-motor marca-duckdb" aria-hidden="true"></span>
+                <strong>DuckDB</strong><small></small>
+              </button>
+              <button type="button" data-punto="validar">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 11 11-11 11L1 12zM8 12l3 3 5-6"/></svg>
+                <strong>Validación</strong><small></small>
+              </button>
+              <button type="button" data-punto="guardar">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>
+                <strong>Confirmar</strong><small></small>
+              </button>
+              <button type="button" data-punto="revertir">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg>
+                <strong>Deshacer</strong><small></small>
+              </button>
+              <button type="button" data-punto="parquet">
+                <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M15 4v16M3 9h18"/></svg>
+                <strong>Parquet</strong><small></small>
+              </button>
+              <button id="sim-tiempo" type="button" aria-controls="perfil">
+                <span>Salida del día 25</span>
+                <strong id="sim-minutos"></strong>
+                <span class="sim-escala" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="sim-detalle">
+              <p id="sim-descripcion"></p>
+              <button id="sim-inspeccionar" type="button" aria-controls="vuelo-panel"></button>
+            </div>
+          </div>
+          <figure class="perfil" id="perfil" hidden>
+            <figcaption>
+              <span><strong>DL752</strong> 25 sep 2026</span>
+              <span id="vuelo-version"></span>
+            </figcaption>
+            <div class="perfil-dibujo">
+              <svg viewBox="0 0 720 200" role="img" aria-label="Duraciones a escala temporal. Altura ilustrativa.">
+                <defs>
+                  <pattern id="reticula" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M0 4V0H4" stroke="#92cef3" stroke-opacity=".26" fill="none"/>
+                  </pattern>
+                  <linearGradient id="relleno-aire" x2="0" y2="1">
+                    <stop stop-color="#35bded" stop-opacity=".36"/>
+                    <stop offset="1" stop-color="#35bded" stop-opacity=".02"/>
+                  </linearGradient>
+                  <pattern id="pista" width="14" height="8" patternUnits="userSpaceOnUse">
+                    <path d="M0 0V6" stroke="#81a6bf" stroke-width="2"/>
+                  </pattern>
+                </defs>
+                <path d="M0 0H720V164H0Z" fill="url(#reticula)"/>
+                <path d="M0 164H720" stroke="#63879e"/>
+                <path d="M0 170H720V177H0Z" fill="url(#pista)"/>
+                <path id="perfil-area" fill="url(#relleno-aire)"/>
+                <g fill="none" stroke-width="3">
+                  <path id="perfil-base" stroke="#c1dfec" stroke-width="1.5" stroke-dasharray="6 6"/>
+                  <path id="perfil-aire" stroke="#62d8ff"/>
+                  <path id="perfil-tierra" stroke="#ffda47" stroke-width="5"/>
+                </g>
+                <g fill="#0c2538" stroke="#ffda47" stroke-width="3">
+                  <circle cx="10" cy="164" r="6"/><circle cx="710" cy="164" r="6"/>
+                  <circle id="perfil-despegue" cy="164" r="6"/><circle id="perfil-llegada" cy="164" r="6"/>
+                </g>
+                <g id="perfil-avion" fill="#fff">
+                  <path d="M25 0Q24 -3 16 -3L7 -3L-6 -19H-11L-5 -3L-17 -2L-22 -8H-25L-23 0L-25 8H-22L-17 2L-5 3L-11 19H-6L7 3L16 3Q24 3 25 0Z" stroke="#0c2538" stroke-width="2" paint-order="stroke"/>
+                </g>
+              </svg>
+              <div class="perfil-origen"><strong>JFK</strong><span>00:33 UTC</span></div>
+              <div class="perfil-destino"><strong>LAX</strong><span>07:32 UTC</span></div>
+            </div>
+            <dl class="perfil-fases">
+              <div><dt>Antes de despegar</dt><dd id="vuelo-salida"></dd></div>
+              <div><dt>En el aire</dt><dd id="vuelo-aire"></dd></div>
+              <div><dt>Tras aterrizar</dt><dd id="vuelo-llegada"></dd></div>
+            </dl>
+          </figure>
+        </div>
+        <div class="vuelo-inspector">
+          <label class="vuelo-selector">Inspeccionar
+            <select id="vuelo-vista"></select>
+          </label>
+          <div class="lab-vistas" role="group" aria-label="Inspeccionar la operación">
+            <button type="button" data-vista="entrada">CSV de entrada</button>
+            <button type="button" data-vista="registro">Registro</button>
+            <button type="button" data-vista="sql">SQL</button>
+            <button type="button" data-vista="filas" disabled>Resultado</button>
+            <button type="button" data-vista="historial" disabled>Historial</button>
+            <button type="button" data-vista="plan" disabled>Plan de ejecución</button>
+            <button type="button" data-vista="lago">Grabación de DuckLake</button>
+          </div>
+          <div id="vuelo-panel" tabindex="-1"></div>
+        </div>
+        <div class="vuelo-contexto">
+          <p>La muestra reproduce ocho hitos de BTS ya convertidos a UTC. El día de vuelo es el de Nueva York. Los cuatro relojes de cada fila caen al día siguiente en UTC. <a href="%BASE_URL%arquitectura/?mes=2026-09#calculo">Cómo se normalizan los relojes</a></p>
+          <p>El siguiente paso usa una grabación independiente con un adelanto fijo de 20 minutos. Al salir del laboratorio se cierra la copia temporal. <a href="#versiones">5. Ver el ejemplo grabado de DuckLake →</a></p>
+        </div>
+      </section>
+
+      <section id="versiones" hidden class="lab-seccion" aria-labelledby="versiones-titulo" tabindex="-1">
+        <header class="lab-intro">
+          <h2 id="versiones-titulo">5. ¿Cómo recuperamos la hora original?</h2>
+          <p id="tiempos-versiones" class="comparar-versiones"></p>
+          <p>Mañana alguien querrá repetir el informe original del DL752. Si sobrescribimos el archivo, ¿cómo recuperamos las 02:18 sin perder la corrección?</p>
+          <p><strong>DuckLake</strong> registra qué archivos y filas forman la tabla en cada momento. Ese registro se llama <strong>catálogo</strong>. Cada versión que podemos consultar se llama <strong>snapshot</strong>. DuckDB lee la versión que le pidas.</p>
+          <p>En el SQL, <code>lago.vuelos</code> es la tabla <code>vuelos</code> del catálogo llamado <code>lago</code>. Elige el snapshot 2 y vuelve al 1. Comprueba qué fila cambia y cuál permanece igual.</p>
+        </header>
+        <div class="guia-resumen">
+          <div><h3>Tu simulación · paso 4</h3><p id="copia-local"></p></div>
+          <div><h3>Grabación independiente · paso 5</h3><p>Siempre adelanta 20 minutos. El despegue pasa de 02:18 a 01:58 UTC. Los tres tramos pasan de 105, 306 y 8 minutos a 85, 326 y 8.</p></div>
+        </div>
+        <div id="historia-dl752"></div>
+        <div class="siguiente">
+          <div><h3>Dos versiones, una misma pregunta</h3>
+            <p>Mientras se conserven ambas versiones, puedes repetir la consulta sobre cualquiera de ellas. El número de versión pertenece a su catálogo. La web lee una exportación mensual preparada por separado. El comparador seguirá mostrando los 105 minutos originales.</p></div>
+          <a class="hero-accion" href="%BASE_URL%caso/#resumen-guia">6. Resumen del DL752</a>
+        </div>
+        <a href="#experimento">Volver a la simulación</a>
+      </section>
+
+      <section id="conceptos" hidden class="lab-seccion lab-guia" aria-labelledby="conceptos-titulo">
+        <p><a href="%BASE_URL%tecnologia/#motor">Cómo ejecuta DuckDB una consulta</a></p>
+        <h2 id="conceptos-titulo">Dónde se ejecuta la consulta</h2>
+        <div>
+          <p>DuckDB es un motor analítico integrado en la aplicación (<em>in-process</em>). En la carga local, Python abre la conexión y DuckDB ejecuta el SQL en ese mismo proceso. Python le pasa rutas y parámetros. El motor lee los archivos, une las tablas y calcula las duraciones sin enviar filas a un servidor SQL.</p>
+          <p>En el navegador, la interfaz envía la consulta a un <em>worker</em>. Ese hilo ejecuta DuckDB compilado a WebAssembly y devuelve una tabla Arrow. La interfaz puede seguir respondiendo mientras el motor trabaja. GitHub Pages solo sirve ficheros.</p>
+        </div>
+        <h3>Del SQL a los operadores</h3>
+        <div>
+          <p>El analizador reconoce la sentencia y el enlazador resuelve las tablas, las columnas y sus tipos. El optimizador reordena el plan lógico. Después, el planificador elige operadores físicos para leer, filtrar, proyectar columnas o agrupar filas.</p>
+          <pre class="lab-codigo" tabindex="0"><code id="motor-ejemplo"></code></pre>
+          <div class="lab-acciones">
+            <button type="button" class="primary" id="motor-plan">Ejecutar EXPLAIN</button>
+            <label><input type="checkbox" id="motor-filtro" checked> Filtrar el día 25</label>
+          </div>
+          <div id="motor-resultado" aria-live="polite"></div>
+          <p>Al ejecutar el ejemplo, DuckDB crea <code>muestra.parquet</code> con los dos vuelos originales. Lee el plan de abajo arriba. Busca <code>READ_PARQUET</code> y compara <code>Filters</code> y <code>Projections</code> al quitar el filtro. El lector puede omitir columnas que no necesita y descartar grupos de filas si sus estadísticas excluyen la fecha. Con dos filas puede tener que leer el grupo completo.</p>
+          <p><code>EXPLAIN</code> muestra el plan previsto. <code>EXPLAIN ANALYZE</code> también ejecuta la consulta y mide sus operadores. Puedes explorar un <a href="%BASE_URL%caso/#mesa" data-comparador>plan medido del comparador</a>.</p>
+        </div>
+        <h3>Qué significa «vectorizado»</h3>
+        <div>
+          <p>En una proyección como <code>despegue_us - salida_us</code>, cada columna de entrada llega en un vector. El operador resta los valores correspondientes de ambos vectores y produce otro vector. DuckDB agrupa los vectores en bloques (<code>DataChunk</code>) de hasta 2.048 filas por defecto. Así reparte el coste de invocar cada operador entre muchas filas.</p>
+          <p>Parquet organiza las columnas en disco. Los vectores organizan los valores en memoria durante la ejecución, incluso cuando el origen es un CSV.</p>
+          <a href="https://duckdb.org/docs/stable/internals/vector">Formato de ejecución de DuckDB</a>
+        </div>
+        <h3>Qué aporta una extensión</h3>
+        <div>
+          <p>Una extensión añade capacidades al motor, como el lector de Parquet o un nuevo tipo de catálogo. Algunas vienen integradas. En DuckDB nativo, <code>INSTALL ducklake</code> descarga y guarda el binario compatible con la versión y la plataforma. <code>LOAD ducklake</code> lo activa en la instancia abierta. Algunas extensiones se cargan automáticamente al usarlas.</p>
+          <p>WebAssembly tiene su propia distribución. Comprueba qué extensiones reconoce esta sesión y cuáles tiene cargadas. El listado puede diferir del de tu instalación local.</p>
+          <pre class="lab-codigo" tabindex="0"><code data-sql id="motor-insalidario">SELECT extension_name, installed, loaded
+FROM duckdb_extensions()
+ORDER BY extension_name;</code></pre>
+          <div class="lab-acciones"><button type="button" class="primary" id="motor-listar">Consultar extensiones del navegador</button><a href="#conexion">Conectar DuckLake en local</a></div>
+          <div id="motor-extensiones" aria-live="polite"></div>
+          <a href="https://duckdb.org/docs/stable/extensions/overview">Extensiones de DuckDB</a>
+        </div>
+      </section>
+
+      <section id="conexion" hidden class="lab-seccion lab-guia" aria-labelledby="conexion-titulo">
+        <h2 id="conexion-titulo">Conectar DuckLake</h2>
+        <p><a href="%BASE_URL%tecnologia/#catalogos">Guía completa de catálogos, tablas y versiones</a></p>
+        <div>
+          <p>DuckLake define cómo representar tablas, cambios y versiones en una base de metadatos y archivos de datos. La extensión de DuckDB implementa ese formato. Al abrir <code>lago.vuelos</code>, el motor consulta el catálogo para averiguar qué esquema, Parquet y borrados corresponden a la versión solicitada.</p>
+          <label for="catalogo-tipo">Base de datos del catálogo</label>
+          <select id="catalogo-tipo">
+            <option value="duckdb">DuckDB local</option>
+            <option value="postgres">PostgreSQL compartido</option>
+            <option value="sqlite">SQLite local</option>
+          </select>
+          <p id="catalogo-ayuda"></p>
+          <pre class="lab-codigo" tabindex="0"><code id="catalogo-sql"></code></pre>
+          <p class="nota">Ejemplo para DuckDB nativo en una carpeta de pruebas. Esta página genera el SQL sin abrir conexiones externas.</p>
+        </div>
+        <h3>Qué acabas de vincular</h3>
+        <div>
+          <p><code>ATTACH</code> da el alias <code>lago</code> a esa combinación de catálogo y almacenamiento. El prefijo <code>ducklake:</code> elige la extensión y lo que sigue identifica el catálogo. <code>DATA_PATH</code> fija dónde escribir los datos. El ejemplo desactiva el almacenamiento de lotes pequeños dentro del catálogo para que puedas inspeccionar los Parquet.</p>
+          <p>En este proyecto el catálogo está en <code>data/lake/catalog.duckdb</code> y los archivos en <code>data/lake/parquet/</code>. Para leer un lago existente se vuelve a adjuntar su catálogo. Para traer filas de una base operativa hay que leerlas e insertarlas explícitamente.</p>
+          <pre class="lab-codigo" tabindex="0"><code data-sql>-- Ejemplo con una base DuckDB que ya contiene vuelos
+ATTACH 'origen.duckdb' AS origen (READ_ONLY);
+CREATE TABLE lago.vuelos AS
+SELECT * FROM origen.vuelos;</code></pre>
+          <a href="https://ducklake.select/docs/stable/duckdb/usage/choosing_a_catalog_database">Qué catálogo elegir</a>
+        </div>
+        <h3>Qué cambia al confirmar</h3>
+        <div>
+          <p>En el piloto, una revisión de BTS sustituye la ruta y el mes completos en una transacción. Antes del <code>COMMIT</code> se comprueban claves, referencias y recuentos. Un fallo provoca <code>ROLLBACK</code>. Si hay cambios y se confirman, DuckLake registra un snapshot que puede reutilizar archivos de la versión anterior.</p>
+          <p>En la captura de ejemplo, un <code>UPDATE</code> deja el valor antiguo en su Parquet, registra su posición en un archivo de borrado y escribe el valor nuevo. Las consultas históricas siguen viendo el valor anterior mientras se conserve el snapshot.</p>
+          <pre class="lab-codigo" tabindex="0"><code data-sql>-- En el catálogo de la demostración de salidas
+FROM lago.snapshots();
+SELECT * FROM lago.salidas AT (VERSION =&gt; 2)
+WHERE id = 1;</code></pre>
+          <a href="#ducklake-nativo">Explorar los archivos de la demostración de salidas</a>
+        </div>
+      </section>
+
+      <section id="duckdb" hidden class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1">
+        <header class="lab-intro">
+          <h2 id="duckdb-titulo">2. Tu primera consulta con DuckDB</h2>
+          <p>Una consulta es una pregunta sobre los datos. SQL es el lenguaje en el que la escribes. DuckDB es el motor que la ejecuta aquí en tu navegador.</p>
+          <p id="lab-extra" hidden>En esta práctica usamos salidas ficticias del DL752 y del DL810. El ID identifica cada viaje y los minutos miden el tiempo antes de despegar.</p>
+          <p id="lab-contexto">DuckDB lee un archivo de texto con valores separados por comas (CSV) y crea <strong>vuelos</strong>, una tabla en memoria con los dos DL752 de septiembre. La columna <code>dia</code> indica el día en Nueva York y las cuatro horas están en UTC. <a href="%BASE_URL%caso/#horarios">Repasar los horarios</a></p>
+        </header>
+        <div id="sql-libre" tabindex="-1">
+          <p id="lab-guardado" class="nota"></p>
+          <nav class="lab-modos" aria-label="Modo del taller SQL">
+            <a id="lab-modo-retos" href="#duckdb" aria-current="location">Ejercicios guiados</a>
+            <a id="lab-modo-libre" href="#sql-libre">SQL libre · salidas ficticias</a>
+          </nav>
+          <div class="lab-consola">
+            <div class="lab-sql-barra">
+              <span id="lab-reto-progreso" class="nota"></span>
+              <p id="lab-sql-objetivo" tabindex="-1"></p>
+              <div class="lab-acciones">
+                <button id="lab-ejecutar" class="primary" type="button">Ejecutar SQL</button>
+                <button id="lab-ir-herramientas" class="lab-enlace-control" type="button">Ejercicios y pistas</button>
+                <button id="lab-ver-tabla" type="button" class="lab-enlace-control" aria-controls="lab-origen">Ver tabla de origen</button>
+                <button id="lab-deshacer" class="secondary" type="button" hidden>Deshacer cambio en el editor</button>
+                <span class="nota lab-atajo"><kbd>Ctrl</kbd> o <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
+              </div>
+              <p id="lab-sql-estado" class="nota" role="status"></p>
+
+              <div id="lab-error-sql" hidden>
+                <p id="lab-error-mensaje" class="lab-feedback" data-resultado="error" role="status"></p>
+                <details>
+                  <summary>Ver diagnóstico de DuckDB</summary>
+                  <pre id="lab-error-detalle" class="lab-codigo" tabindex="0"></pre>
+                </details>
+              </div>
+            </div>
+            <div class="lab-editor">
+              <label for="lab-sql">SQL editable</label>
+              <div class="lab-edicion-sql">
+                <pre id="lab-sql-color" aria-hidden="true"></pre>
+                <textarea id="lab-sql" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="lab-sql-objetivo"></textarea>
+              </div>
+            </div>
+            <div class="lab-resultado">
+              <p id="lab-reto-estado" class="lab-feedback" role="status" hidden></p>
+              <div id="lab-sql-resultados"></div>
+              <div class="lab-acciones" id="lab-sql-continuar" hidden>
+                <button id="lab-reto-siguiente" class="secondary" type="button">Siguiente ejercicio →</button>
+                <a class="hero-accion" id="lab-comparar" href="%BASE_URL%caso/?mes=2026-09#comparar" hidden>3. Ver los 97 minutos en el gráfico →</a>
+              </div>
+            </div>
+            <div class="lab-editor lab-entrada" id="lab-origen" tabindex="-1">
+              <button id="lab-volver-sql" type="button" class="lab-enlace-control">Volver al editor</button>
+              <p class="nota" id="lab-deslizar">Si falta alguna columna, desliza la tabla hacia los lados.</p>
+              <div id="lab-muestra"></div>
+              <p id="lab-borrador-aviso" class="nota" hidden></p>
+              <div id="lab-intermedia" hidden></div>
+              <details id="lab-editar-csv">
+              <summary>Editar el CSV</summary>
+              <label for="lab-csv">Entrada editable · <span id="lab-archivo">dl752.csv</span></label>
+              <textarea id="lab-csv" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="lab-csv-ayuda"></textarea>
+              <p id="lab-csv-ayuda" class="nota">Un CSV guarda una fila por línea y separa los campos con comas. Puedes editar esta copia.</p>
+              </details>
+              <details id="lab-vista"><summary>Cómo se crea la tabla vuelos</summary>
+                <p>Antes de cada ejercicio, DuckDB lee el CSV, añade el número de vuelo y extrae el día de la fecha. La tabla temporal se crea de nuevo en cada ejecución.</p>
+                <pre class="lab-codigo" tabindex="0"><code id="lab-vista-sql"></code></pre>
+              </details>
+            </div>
+            <div id="lab-herramientas" class="lab-sql-herramientas">
+              <details id="lab-opciones-reto" class="lab-ampliar" open>
+                <summary>Ejercicios y ayuda</summary>
+                <div class="lab-reto-selector">
+                  <div>
+                    <label for="lab-reto">Ejercicio SQL</label>
+                    <select id="lab-reto"></select>
+                  </div>
+                  <button id="lab-cargar-reto" class="secondary" type="button">Abrir ejercicio</button>
+                </div>
+                <div class="lab-reto-ayuda">
+                  <details id="lab-reto-pista">
+                    <summary>Ver pista</summary>
+                    <p id="lab-pista-texto"></p>
+                  </details>
+                  <details id="lab-reto-esperado">
+                    <summary>Resultado esperado</summary>
+                    <div id="lab-reto-resultados"></div>
+                  </details>
+                  <details id="lab-reto-solucion">
+                    <summary>Ver solución</summary>
+                    <pre class="lab-codigo" tabindex="0"><code id="lab-solucion-sql"></code></pre>
+                    <button id="lab-usar-solucion" class="secondary" type="button">Usar solución en el editor</button>
+                  </details>
+                </div>
+              </details>
+              <details id="lab-opciones-libre" class="lab-ampliar" hidden>
+                <summary>Ejemplos de SQL</summary>
+                <div class="lab-reto-selector">
+                  <div>
+                    <label for="lab-ejemplo">Ejemplo SQL</label>
+                    <select id="lab-ejemplo"></select>
+                  </div>
+                  <button id="lab-cargar-ejemplo" class="secondary" type="button">Usar ejemplo en el editor</button>
+                </div>
+                <p id="lab-ejemplo-ayuda" class="nota"></p>
+              </details>
+              <details id="lab-sesion" class="lab-ampliar">
+                <summary>Borrador y motor SQL</summary>
+                <p class="nota">Las tablas temporales y los Parquet del motor se recrean al ejecutar los comandos que los generan.</p>
+                <div class="lab-acciones">
+                  <button id="lab-restablecer" class="secondary" type="button">Restablecer este borrador</button>
+                  <button id="lab-reiniciar" class="secondary" type="button">Reiniciar motor SQL</button>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+        <p class="guia-salto"><a href="%BASE_URL%caso/?mes=2026-09#comparar">Ir al paso 3 · Comparar los vuelos reales</a></p>
+      </section>
+
+      <section id="practicar-cargas" hidden class="lab-seccion" aria-labelledby="practica-titulo" tabindex="-1">
+        <header class="lab-intro">
+          <p><a href="%BASE_URL%aprende/#ejemplo">Entender el ejemplo de las tres salidas</a> · <a href="#versiones">Repasar las versiones</a></p>
+          <h2 id="practica-titulo">Simulador de cargas por lotes</h2>
+          <p>Un lote es un grupo de filas que cargamos juntas. Corrige las salidas de septiembre y comprueba que las de agosto siguen igual. Puedes cambiar los datos y la estrategia durante la práctica.</p>
+          <p class="nota">Usamos minutos ficticios antes de despegar para DL752 y DL810. Este simulador guarda sus versiones solo en tu navegador. Después puedes inspeccionar los <a href="#ducklake-nativo">archivos de una ejecución real de DuckLake</a>.</p>
+        </header>
+        <div class="lab-captura">
+          <div class="lab-casos">
+            <div class="lab-reto-selector">
+              <div>
+                <label for="carga-caso">Caso práctico</label>
+                <select id="carga-caso"></select>
+              </div>
+              <button id="carga-cargar-caso" class="secondary" type="button">Abrir caso seleccionado</button>
+            </div>
+            <p id="carga-caso-meta" tabindex="-1"></p>
+            <p id="carga-guardado" class="nota" role="status"></p>
+          </div>
+          <div class="lab-taller">
+            <form id="carga-form" class="lab-taller-panel">
+              <h4>Datos de entrada</h4>
+              <p id="carga-config-resumen"></p>
+              <div class="lab-acciones">
+                <button id="carga-preparar" class="primary" type="submit">Preparar la carga</button>
+                <button id="carga-deshacer-reinicio" class="secondary" type="button" hidden>Deshacer reinicio</button>
+              </div>
+              <details id="carga-ajustes" class="lab-ampliar" open>
+                <summary>Ajustar y ver las filas del lote</summary>
+                <fieldset id="carga-config">
+                <legend class="sr-only">Configurar lote</legend>
+                <div class="lab-campos">
+                  <label>Mes del lote
+                    <select id="carga-mes">
+                      <option value="2026-09">Septiembre</option>
+                      <option value="2026-08">Agosto</option>
+                    </select>
+                  </label>
+                  <label>Datos del lote
+                    <select id="carga-lote">
+                      <option value="revisado">Revisión del mes</option>
+                      <option value="nuevo">Una salida nueva</option>
+                      <option value="duplicado">Dos filas con el mismo ID</option>
+                      <option value="fuera">Una fila de otro mes</option>
+                    </select>
+                  </label>
+                  <label>Minutos antes de despegar en la primera fila
+                    <input id="carga-minutos" type="number" min="1" max="999" step="1" value="14" required>
+                  </label>
+                </div>
+                <fieldset class="lab-metodo">
+                  <legend>Cómo cargar el lote</legend>
+                  <label><input type="radio" name="carga-modo" value="anexar" checked> Añadir filas</label>
+                  <label><input type="radio" name="carga-modo" value="sustituir"> Sustituir ese mes</label>
+                </fieldset>
+                <p id="carga-modo-ayuda" class="nota"></p>
+                </fieldset>
+                <div id="carga-entrada"></div>
+                <button id="carga-reiniciar" class="secondary" type="button">Reiniciar este caso</button>
+              </details>
+            </form>
+            <section class="lab-taller-panel lab-transaccion" aria-labelledby="carga-transaccion">
+              <div>
+                <h4 id="carga-transaccion">Transacción</h4>
+                <p id="carga-contexto" class="nota"></p>
+              </div>
+              <p id="carga-conclusion" class="lab-estado" data-estado="correcto" role="status" tabindex="-1" hidden></p>
+              <p id="carga-estado" class="lab-estado" role="status"></p>
+              <ol class="lab-pasos" aria-label="Pasos de la carga">
+                <li id="carga-paso-abrir">Preparar</li>
+                <li id="carga-paso-validar">Validar</li>
+                <li id="carga-paso-cerrar">Guardar o descartar</li>
+              </ol>
+              <div id="carga-acciones" class="lab-acciones" hidden>
+                <button id="carga-validar" class="primary" type="button">Comprobar el lote</button>
+                <button id="carga-confirmar" class="primary" type="button" disabled>Confirmar cambios</button>
+                <button id="carga-revertir" class="secondary" type="button">Descartar borrador</button>
+              </div>
+              <ul id="carga-comprobaciones" class="lab-comprobaciones" aria-label="Resultado de las comprobaciones" hidden></ul>
+              <div id="carga-propuesta" hidden>
+                <h5>Borrador sin confirmar</h5>
+                <p id="carga-resumen" class="nota"></p>
+                <div id="carga-tabla-borrador"></div>
+              </div>
+              <details id="carga-sql-detalle" class="lab-ampliar" hidden>
+                <summary>Ver el SQL equivalente</summary>
+                <pre class="lab-codigo" tabindex="0"><code id="carga-sql"></code></pre>
+              </details>
+            </section>
+          </div>
+          <section class="lab-taller-panel lab-historial" aria-labelledby="carga-historial">
+            <div class="lab-historial-cabecera">
+              <div>
+                <h4 id="carga-historial">Versiones confirmadas</h4>
+                <p id="carga-confirmada" class="nota"></p>
+              </div>
+              <label for="carga-version">Versión que quieres leer
+                <select id="carga-version"></select>
+              </label>
+            </div>
+            <div id="carga-tabla-version"></div>
+            <details id="carga-diferencias" class="lab-ampliar" hidden>
+              <summary id="carga-diferencias-titulo">Comparar versiones</summary>
+              <div id="carga-tabla-diferencias"></div>
+            </details>
+          </section>
+        </div>
+      </section>
+
+      <section id="ducklake-nativo" hidden class="lab-seccion" aria-labelledby="nativo-titulo">
+        <div class="lab-intro">
+          <p>¿Primera visita? <a href="%BASE_URL%caso/#horarios">Empieza por los horarios del DL752</a> o <a href="#versiones">repasa qué es un snapshot</a>.</p>
+          <h2 id="nativo-titulo">Ejemplo sencillo · Versiones de salidas ficticias</h2>
+          <p>Esta grabación usa minutos ficticios antes de despegar. Sigue la salida del DL752 con ID 1 y comprueba cómo cambia de archivo al corregir el registro o compactar la tabla. Para intervenir en una carga en vivo, abre el <a href="#inicio">flujo del DL752</a>.</p>
+        </div>
+        <div class="lab-captura">
+          <p id="lago-motores" class="nota"></p>
+          <div class="lab-inspector">
+            <div>
+              <div class="lab-replay-arranque">
+                <label for="lago-operaciones" id="lago-progreso">Operación</label>
+                <select id="lago-operaciones"></select>
+              </div>
+              <p id="lago-descripcion"></p>
+            </div>
+            <div class="lab-acciones">
+              <button id="lago-accion" class="primary" type="button"></button>
+              <button id="lago-antes" class="secondary" type="button">Ver estado anterior</button>
+              <button id="lago-siguiente" class="secondary" type="button">Siguiente operación</button>
+            </div>
+            <p id="lago-estado" class="lab-estado" role="status"></p>
+            <div>
+              <details id="lago-sql-detalle">
+                <summary>Leer la consulta y sus comandos</summary>
+                <pre class="lab-codigo" tabindex="0"><code id="lago-sql"></code></pre>
+              </details>
+              <details id="lago-csv-detalle">
+                <summary>Ver CSV de entrada</summary>
+                <pre class="lab-codigo" tabindex="0"><code id="lago-csv"></code></pre>
+              </details>
+            </div>
+            <div class="lab-tiempo">
+              <div>
+                <label for="lago-version">Snapshot que estás leyendo</label>
+                <select id="lago-version"></select>
+              </div>
+              <p class="nota">Fija un snapshot para repetir una consulta con los mismos datos, aunque la tabla haya cambiado después.</p>
+            </div>
+            <dl class="lab-medidas">
+              <div><dt>Filas visibles</dt><dd id="lago-num-filas"></dd></div>
+              <div><dt>Parquet de datos</dt><dd id="lago-num-datos"></dd></div>
+              <div><dt>Archivos de borrado</dt><dd id="lago-num-borrados"></dd></div>
+            </dl>
+            <div class="lab-vistas" role="group" aria-label="Vista del snapshot">
+              <button id="lago-tabla" type="button" aria-controls="lago-panel">Tabla visible</button>
+              <button id="lago-catalogo" type="button" aria-controls="lago-panel">Catálogo</button>
+              <button id="lago-parquet" type="button" aria-controls="lago-panel">Parquet por dentro</button>
+              <button id="lago-rastro" type="button" aria-controls="lago-panel">Seguir un ID</button>
+            </div>
+            <div id="lago-panel"></div>
+            <section id="lago-entrega" class="lab-entrega" aria-labelledby="lago-entrega-titulo" hidden>
+              <h4 id="lago-entrega-titulo">Contenido de publico.parquet</h4>
+              <p>La salida tiene las filas del snapshot 2, incluidas las duraciones anteriores a la corrección.</p>
+              <div id="lago-entrega-tabla"></div>
+            </section>
+          </div>
+        </div>
+        <details class="lab-ampliar">
+          <summary>Cómo reproducir el recorrido en local</summary>
+          <p>El generador del repositorio ejecuta las operaciones con DuckDB nativo en una carpeta temporal. Lee las tablas, enumera los Parquet de cada snapshot y guarda los resultados de la demostración. En la web, los nombres de archivos se muestran con alias para facilitar la comparación.</p>
+          <pre class="lab-codigo" tabindex="0"><code>uv run --locked --no-python-downloads python web/scripts/generar-laboratorio.py</code></pre>
+          <p>Para repetir el SQL a mano, abre DuckDB en una carpeta de pruebas, guarda el CSV inicial como <code>salidas.csv</code> y ejecuta estos comandos antes del primer paso.</p>
+          <pre class="lab-codigo" tabindex="0"><code id="lago-preparacion"></code></pre>
+        </details>
+
+        <section id="prestaciones" aria-labelledby="prestaciones-titulo">
+          <header class="lab-intro">
+            <h2 id="prestaciones-titulo">Qué puedes hacer con el lago</h2>
+            <p>El catálogo y los archivos tienen ciclos de vida distintos. Puedes empezar con un catálogo DuckDB y Parquet locales, como en este proyecto. DuckLake también permite usar un catálogo PostgreSQL y guardar los Parquet en almacenamiento de objetos.</p>
+          </header>
+          <div class="lab-prestaciones">
+            <details open>
+              <summary>Cargar y volver a procesar un lote</summary>
+              <p>El patrón habitual es leer el origen en una tabla temporal, fijar los tipos, depurar las filas y escribir el lote con <code>INSERT … SELECT</code>. Una carga por anexado vuelve a añadir filas si repites el mismo lote. Para una ventana que puedas recalcular, agrupa el borrado, la inserción y las validaciones dentro de una transacción. Si falla una validación, ejecuta <code>ROLLBACK</code>. DuckLake también permite incorporar Parquet existentes mediante <code>ducklake_add_data_files</code>. Los registra sin copiarlos y pasa a gestionar su ciclo de vida.</p>
+              <p><a href="https://ducklake.select/docs/stable/duckdb/metadata/adding_files">Registro de archivos</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/transactions">Transacciones</a></p>
+            </details>
+            <details>
+              <summary>Leer una versión o averiguar qué cambió</summary>
+              <p><code>lago.snapshots()</code> enumera las versiones. Con <code>AT (VERSION =&gt; …)</code> puedes repetir una consulta en una versión anterior. El registro de cambios de tabla permite extraer inserciones, borrados y los valores anteriores y posteriores a una actualización entre snapshots.</p>
+              <p><a href="https://ducklake.select/docs/stable/duckdb/usage/time_travel">Lectura histórica</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_change_feed">Cambios por fila</a></p>
+            </details>
+            <details>
+              <summary>Cambiar el esquema y organizar las lecturas</summary>
+              <p>Puedes añadir columnas mediante SQL. En el laboratorio, los datos de las salidas antiguas siguen en los mismos archivos y <code>puerta</code> aparece como <code>NULL</code>. Puedes declarar particiones u ordenar las escrituras para favorecer filtros frecuentes. El catálogo también usa estadísticas de archivo. DuckLake admite validaciones en SQL durante la carga. La unicidad y las referencias entre tablas se comprueban explícitamente cuando las requiere el modelo.</p>
+              <p><a href="https://ducklake.select/docs/stable/duckdb/introduction">Operaciones y restricciones</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/partitioning">Particionado</a></p>
+            </details>
+            <details>
+              <summary>Controlar archivos pequeños y retención</summary>
+              <p>Muchos lotes pequeños pueden generar muchos archivos. DuckLake puede guardar pequeñas escrituras inicialmente dentro del catálogo mediante <em>data inlining</em>. El laboratorio lo desactiva para que sea fácil observar los Parquet. Compactar agrupa archivos y conserva la lectura histórica. Expirar snapshots reduce las versiones consultables y la limpieza posterior puede retirar archivos que ya no necesita ninguna versión retenida.</p>
+              <p><a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining">Data inlining</a> · <a href="https://ducklake.select/docs/stable/duckdb/maintenance/recommended_maintenance">Mantenimiento</a></p>
+            </details>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lab-pie">
+    <a href="https://duckdb.org/docs/stable/">Documentación de DuckDB</a>
+    <a href="https://ducklake.select/docs/stable/">Documentación de DuckLake</a>
+    <p class="nota">DuckDB es una marca de DuckDB Foundation. <a href="https://duckdb.org/design/">Identidad visual de DuckDB y DuckLake</a>.</p>
+  </footer>
+  <script type="module" src="/src/laboratorio.ts"></script>
+</body>
+</html>
