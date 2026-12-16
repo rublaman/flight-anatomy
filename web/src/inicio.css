@@ -63,6 +63,7 @@
 .cronica #lectura { color: var(--ink); margin: 0; max-width: 80ch; }
 .ingenieria { background: var(--inset); }
 .ingenieria .frame { align-items: start; }
+.ingenieria p a { display: inline-block; max-width: 100%; }
 .etapas-portada { padding: 0; margin: 0; counter-reset: etapa; list-style: none; }
 .etapas-portada li { counter-increment: etapa; }
 .etapas-portada li + li { border-top: 1px solid var(--line); }

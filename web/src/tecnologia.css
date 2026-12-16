@@ -2,6 +2,7 @@
 .tec-portada p, .tec-lead { max-width: 73ch; font-size: 1.12rem; }
 .tec-portada { padding-top: clamp(24px, 3.2vw, 44px); }
 .tec-portada p { margin-block: 16px 0; color: var(--muted); line-height: 1.6; }
+.tec-portada a { font-weight: 620; }
 .tec-opciones { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; }
 .tec-cuerpo > section { padding-block: clamp(30px,4vw,54px); }
 .tec-cuerpo > section + section { border-top: 1px solid var(--line); }
@@ -104,9 +105,28 @@
 }
 .principio > div p { font-size: 1.055rem; margin-block: 16px 0; }
 .principio > div strong { color: var(--ink); }
-.ventas { margin: 0; padding: clamp(18px, 2.2vw, 30px); }
-.ventas figcaption { font-size: 1.4rem; }
-.ventas .tec-opciones { margin-block: 16px; }
+.esquema, .ventas { margin: 0; padding: clamp(18px, 2.2vw, 30px); }
+.esquema figcaption, .ventas figcaption { font-size: 1.4rem; }
+.esquema .tec-opciones, .ventas .tec-opciones { margin-block: 16px; }
+.esquema ol { list-style: decimal-leading-zero; margin: 0; padding-left: 2rem; }
+.esquema li { color: #d3e6ff; padding: 6px 0 8px 6px; }
+.esquema li::marker { color: var(--tinta); font: 650 1rem var(--mono); }
+.esquema strong { display: block; color: white; font-size: 1.05rem; }
+.esquema p { border-top: 1px solid #49678e; color: var(--tinta); margin: 10px 0; padding-top: 14px; font-weight: 610; }
+.esquema small { display: block; color: #c2d5f3; font-size: .9rem; }
+#tecnologia .fuentes { max-width: none; }
+.formatos { margin-block: 24px; font-size: 1rem; text-align: left; }
+.formatos :is(th, td) { width: 28%; padding: 16px 14px; vertical-align: top; white-space: normal; text-wrap: pretty; }
+.formatos th { color: var(--ink); font-size: 1rem; }
+.formatos th:first-child { width: 16%; padding-left: 0; }
+.formatos td:last-child { padding-right: 0; }
+.formatos tr:last-child { border-bottom: 1px solid var(--line); }
+.formatos thead th { padding-block: 10px; }
+.formatos .criterio { display: none; }
+.pruebas-ventas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; margin-top: 24px; }
+.pruebas-ventas > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+.pruebas-ventas .lectura-tecnica { align-self: start; }
+.ventas { display: flex; flex-direction: column; }
 .ventas pre { margin: 0; font: .94rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ventas button { padding-inline: 14px; }
 #ventas-grupos, .cierre-datos { margin-block: 18px 0; }
@@ -128,18 +148,27 @@
 .cierre-datos div { border-top: 1px solid #49678e; font-size: .94rem; padding-block: 7px; }
 .cierre-datos dt { color: #c2d5f3; }
 .cierre-datos dd { text-align: right; font-weight: 620; }
-.ventas .resultado-ventas { align-items: center; justify-content: start; margin: 16px 0 0; }
+.ventas .resultado-ventas { align-items: center; justify-content: start; margin: auto 0 0; padding-top: 16px; }
 .resultado-ventas strong { color: var(--tinta); font-size: 1.65rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .resultado-ventas span { font-size: .96rem; }
 #ventas-ejecutar { border: none; }
 #ventas-ejecutar:disabled { opacity: .7; }
 #ventas-estado:empty { margin: 0; }
 @media (max-width: 960px) {
-  .principio { grid-template-columns: minmax(0, 1fr); }
+  .principio, .pruebas-ventas { grid-template-columns: minmax(0, 1fr); }
+  .formatos :is(th, td) { padding-inline: 8px; }
+}
+@media (max-width: 810px) {
+  .formatos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .formatos, .formatos tbody { display: block; }
+  .formatos tr { display: grid; gap: 12px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .formatos tbody :is(th, td) { width: auto; padding: 0; border: 0; }
+  .formatos tbody th:first-child { width: auto; font-size: 1.25rem; }
+  .formatos .criterio { display: block; font-size: .9rem; font-weight: 680; color: var(--muted); }
 }
 @media (max-width: 560px) {
   .principio > div p { font-size: 1rem; }
-  .ventas button { padding-inline: 9px; font-size: .92rem; }
+  .esquema button, .ventas button { padding-inline: 9px; font-size: .92rem; }
   .ventas.historia-tec .tec-opciones { display: grid; grid-template-columns: .8fr 1.15fr 1.05fr; gap: 5px; }
   .ventas.historia-tec button { padding-inline: 3px; line-height: 1.2; text-wrap: balance; }
   .ventas pre { font-size: .84rem; }

@@ -4,11 +4,15 @@ Aprende DuckDB y DuckLake investigando en qué tramos el vuelo DL752 de Nueva Yo
 
 En la [portada](http://localhost:5173/flight-anatomy/) puedes sincronizar las dos salidas y mover el reloj. En el minuto 80, el avión del primer viernes lleva más de una hora en el aire y el del segundo sigue en JFK.
 
-## Aprender con ejemplos
+## Entender el motor y el catálogo
 
 En [Desde cero](http://localhost:5173/flight-anatomy/aprende/) puedes filtrar tres viajes ficticios, comparar la suma con la media y recuperar el total anterior a una corrección.
 
-La guía de [DuckDB y DuckLake](http://localhost:5173/flight-anatomy/tecnologia/) usa una tienda ficticia. Cambia el orden de las ventas, observa qué grupos de Parquet puede descartar DuckDB y comprueba la suma en el navegador. Después recorre tres snapshots de DuckLake. Corregir un pedido cambia el cierre de febrero de 40.960 a 40.965 €. Añadir una columna conserva el total y los archivos. Con la extensión DuckLake instalada puedes regenerar la captura desde la raíz con `uv run --locked --no-python-downloads python web/scripts/capturar-ventas.py`.
+La guía técnica explica cómo [DuckDB](http://localhost:5173/flight-anatomy/tecnologia/#duckdb) planifica una consulta, procesa vectores y reparte el trabajo. En [DuckLake](http://localhost:5173/flight-anatomy/tecnologia/#ducklake) puedes seguir una lectura o una escritura desde el catálogo SQL hasta los archivos. La [comparativa](http://localhost:5173/flight-anatomy/tecnologia/#decisiones) contrasta DuckLake con Apache Iceberg, Delta Lake y Apache Hudi. Después distingue los casos de uso de DuckDB, Polars, SQLite y ClickHouse.
+
+## Comprobarlo con ejemplos
+
+En la [práctica con ventas](http://localhost:5173/flight-anatomy/tecnologia/#tienda) cambia el orden de las filas, observa qué grupos de Parquet puede descartar DuckDB y comprueba la suma en el navegador. Después recorre tres snapshots de DuckLake. Corregir un pedido cambia el cierre de febrero de 40.960 a 40.965 €. Añadir una columna conserva el total y los archivos. Con la extensión DuckLake instalada puedes regenerar la captura desde la raíz con `uv run --locked --no-python-downloads python web/scripts/capturar-ventas.py`.
 
 Los [ejercicios con vuelos](http://localhost:5173/flight-anatomy/tecnologia/#practicas) permiten ejecutar cinco consultas sobre septiembre, inspeccionar los operadores de `EXPLAIN ANALYZE`, filtrar un bloque de cuatro viernes, medir el tamaño comprimido de las columnas y seguir una corrección grabada.
 
@@ -76,6 +80,17 @@ npm --prefix web run build
 ~~~
 
 La compilación queda en `web/dist`. El workflow de Pages valida cada cambio. La publicación se lanza manualmente desde la rama principal con GitHub Actions como origen de Pages.
+
+## Consultar la documentación técnica
+
+El proyecto incluye la skill oficial [duckdb-docs](https://github.com/duckdb/duckdb-skills/tree/44dfbbb414e54187964a2212eae28495f6ae21d9/skills/duckdb-docs) y su [licencia MIT](.agents/skills/LICENSE.duckdb-docs). En Windows, el [buscador local](scripts/buscar_docs.py) usa el DuckDB del proyecto. Introduce los términos en inglés.
+
+~~~powershell
+uv run --locked --no-python-downloads python scripts/buscar_docs.py duckdb "zonemaps"
+uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "snapshot isolation"
+~~~
+
+La primera consulta descarga las extensiones oficiales `httpfs` y `fts` y el índice solicitado. Los índices de DuckDB 2.0 y DuckLake estable se reutilizan durante 48 horas en `output/duckdb-docs/`. El buscador es opcional y sus archivos no forman parte de la publicación.
 
 ## Cargar y exportar otra ruta
 

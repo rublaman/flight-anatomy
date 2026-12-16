@@ -8,8 +8,8 @@ const secciones: Record<string, Capitulo[]> = {
     ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["historia", "Corregir un dato"],
   ],
   "tecnologia/": [
-    ["duckdb", "DuckDB"], ["ducklake", "DuckLake"], ["decisiones", "Qué elegir"],
-    ["practicas", "Ejercicios en el navegador"], ["local", "Práctica local"],
+    ["duckdb", "DuckDB"], ["ducklake", "DuckLake"], ["decisiones", "Comparativa"],
+    ["tienda", "Práctica con ventas"], ["practicas", "Ejercicios con vuelos"], ["local", "Práctica local"],
   ],
   "laboratorio/": [
     ["sql-libre", "SQL libre"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
@@ -30,7 +30,7 @@ const paginas = [
   { ruta: "aprende/", nombre: "Desde cero", accion: "Empezar desde cero",
     objetivo: "Filtra tres salidas, suma los minutos y recupera el total anterior a una corrección." },
   { ruta: "tecnologia/", nombre: "DuckDB y DuckLake", accion: "Ver cómo funcionan DuckDB y DuckLake",
-    objetivo: "Descubre cómo el motor evita lecturas y cómo el catálogo conserva versiones de una tabla." },
+    objetivo: "Explora el motor de DuckDB y compara el catálogo de DuckLake con Iceberg, Delta Lake y Hudi." },
   { ruta: "caso/", nombre: "Caso DL752", accion: "Investigar el DL752",
     objetivo: "Calcula los tres tramos con SQL y comprueba los 97 minutos con los horarios reales." },
   { ruta: "arquitectura/", nombre: "Arquitectura", accion: "Recorrer la arquitectura",

@@ -23,6 +23,19 @@ montarVentas();
 montarCatalogo();
 montarConsultas();
 montarProyeccion();
+
+for (const esquema of document.querySelectorAll(".esquema")) {
+  const opciones = esquema.querySelectorAll<HTMLButtonElement>("button[aria-controls]");
+  for (const boton of opciones) {
+    boton.addEventListener("click", () => {
+      for (const opcion of opciones) {
+        opcion.setAttribute("aria-pressed", String(opcion === boton));
+        elemento(opcion.getAttribute("aria-controls")!).hidden = opcion !== boton;
+      }
+    });
+  }
+}
+
 elemento("guion-python").textContent = guion;
 elemento<HTMLAnchorElement>("descargar-guion").href = descarga;
 resaltarSql(elemento("lago-update"), capturas.cambio);
@@ -56,13 +69,13 @@ function mostrarVersion(indice: number) {
 versiones.forEach((b, i) => b.addEventListener("click", () => mostrarVersion(i)));
 mostrarVersion(0);
 
-// Conservar los enlaces directos a los ejercicios ahora plegables.
+// Los enlaces pueden apuntar a la explicación o a un control dentro de un desplegable.
 function abrirPractica() {
   const destino = document.getElementById(location.hash.slice(1));
   if (!destino) return;
-  const practica = destino.closest<HTMLDetailsElement>("details.practica");
-  if (practica && !practica.open) {
-    practica.open = true;
+  const detalle = destino.closest("details");
+  if (detalle && !detalle.open) {
+    detalle.open = true;
     destino.scrollIntoView();
   }
 }
