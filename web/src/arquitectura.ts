@@ -53,6 +53,8 @@ mapa.style.setProperty("--duracion-paso", duracionPaso + "ms");
 let estadoRecorrido: keyof typeof textoControl = "inicio";
 let etapaActual = 0;
 let temporizador: number | undefined;
+let finPaso = 0;
+let restante = duracionPaso;
 
 function mostrarEtapa(indice: number) {
   etapaActual = indice;
@@ -101,8 +103,9 @@ function cambiarReproduccion(estado: keyof typeof textoControl) {
   textoReproducir.textContent = textoControl[estado];
 }
 
-function programarPaso() {
+function programarPaso(duracion = duracionPaso) {
   history.replaceState(history.state, "", etapas[etapaActual].enlace.hash);
+  finPaso = performance.now() + duracion;
   temporizador = window.setTimeout(() => {
     if (etapaActual === etapas.length - 1) {
       cambiarReproduccion("completo");
@@ -110,11 +113,13 @@ function programarPaso() {
     }
     mostrarEtapa(etapaActual + 1);
     programarPaso();
-  }, duracionPaso);
+  }, duracion);
 }
 
 function pausarRecorrido() {
-  if (estadoRecorrido === "reproduciendo") cambiarReproduccion("pausa");
+  if (estadoRecorrido !== "reproduciendo") return;
+  restante = Math.max(0, finPaso - performance.now());
+  cambiarReproduccion("pausa");
 }
 
 reproducir.addEventListener("click", () => {
@@ -122,11 +127,15 @@ reproducir.addEventListener("click", () => {
     pausarRecorrido();
     return;
   }
-  if (estadoRecorrido !== "pausa") mostrarEtapa(0);
+  const continuar = estadoRecorrido === "pausa";
+  if (!continuar) mostrarEtapa(0);
   cambiarReproduccion("reproduciendo");
-  programarPaso();
+  programarPaso(continuar ? restante : duracionPaso);
 });
 
+new IntersectionObserver(([entrada]) => {
+  if (!entrada.isIntersecting) pausarRecorrido();
+}).observe(mapa);
 mapa.addEventListener("focusin", pausarRecorrido);
 for (const [indice, { enlace }] of etapas.entries()) {
   enlace.addEventListener("click", (evento) => {

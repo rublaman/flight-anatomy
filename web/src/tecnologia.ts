@@ -5,6 +5,7 @@ import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { montarCatalogo } from "./catalogos";
 import { montarVentas } from "./ventas";
+import { montarEsquema } from "./esquemas";
 import { elemento, nodo } from "./formato";
 import { resaltarSql } from "./resaltado-sql";
 import escritura from "./sql/catalogo-practica.sql?raw";
@@ -24,23 +25,14 @@ montarCatalogo();
 montarConsultas();
 montarProyeccion();
 
-for (const esquema of document.querySelectorAll(".esquema")) {
-  const opciones = esquema.querySelectorAll<HTMLButtonElement>("button[aria-controls]");
-  for (const boton of opciones) {
-    boton.addEventListener("click", () => {
-      for (const opcion of opciones) {
-        opcion.setAttribute("aria-pressed", String(opcion === boton));
-        elemento(opcion.getAttribute("aria-controls")!).hidden = opcion !== boton;
-      }
-    });
-  }
-}
+document.querySelectorAll<HTMLElement>(".esquema").forEach(montarEsquema);
 
 elemento("guion-python").textContent = guion;
 elemento<HTMLAnchorElement>("descargar-guion").href = descarga;
 resaltarSql(elemento("lago-update"), capturas.cambio);
 
 const versiones = document.querySelectorAll<HTMLButtonElement>("[data-instantanea]");
+const traza = document.querySelector<HTMLElement>(".traza-lago")!;
 function mostrarVersion(indice: number) {
   const { version, filas } = capturas.capturas[indice];
   versiones.forEach((boton, i) => boton.setAttribute("aria-pressed", String(i === indice)));
@@ -66,7 +58,12 @@ function mostrarVersion(indice: number) {
     ? "El catálogo apunta a dos archivos de datos. Una marca de borrado excluye la posición 1 del primero. Quedan dos filas visibles de las tres que existen en disco."
     : "Un archivo contiene dos filas. El filtro por fecha devuelve solo la segunda. Los nombres de los archivos se han abreviado para poder seguirlos.";
 }
-versiones.forEach((b, i) => b.addEventListener("click", () => mostrarVersion(i)));
+versiones.forEach((b, i) => b.addEventListener("click", () => {
+  if (b.getAttribute("aria-pressed") === "true") return;
+  mostrarVersion(i);
+  traza.setAttribute("data-resultado-listo", "");
+  for (const animacion of traza.getAnimations({ subtree: true })) animacion.currentTime = 0;
+}));
 mostrarVersion(0);
 
 // Los enlaces pueden apuntar a la explicación o a un control dentro de un desplegable.

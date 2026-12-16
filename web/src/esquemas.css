@@ -1,0 +1,65 @@
+.esquema .ver-flujo {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 5px;
+  padding-inline: 8px;
+  color: var(--tinta);
+  background: transparent;
+  border-color: transparent;
+}
+.ver-flujo .icono { fill: currentColor; width: 1em; }
+.circuito {
+  --altura: 116px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr;
+  align-items: end;
+  margin-block: 18px 22px;
+  font-variant-numeric: tabular-nums;
+}
+.circuito .paso {
+  display: grid;
+  height: calc(var(--altura) + 1.7rem);
+  grid-template-rows: 1.7rem;
+  grid-auto-rows: 1fr;
+  place-items: center;
+  text-align: center;
+}
+.circuito .paso span { align-self: start; color: #c2d5f3; font-size: .92rem; font-weight: 610; }
+.circuito b { display: grid; place-items: center; width: 100%; padding: 3px 0; background: #193e70; border-radius: 3px; }
+.circuito .paso:last-child b { font-size: 1.18rem; padding-block: 6px; background: var(--tinta); color: var(--on-accent); }
+.circuito .paso:last-child .grupo-b { background: #80dcff; }
+#plan-grupos .paso:not(:last-child) b { font-size: .94rem; padding-block: 1px; }
+#plan-grupos .paso:not(:last-child) b:not(.grupo-b) { color: #ffda47; }
+#plan-grupos .paso:not(:last-child) .grupo-b { background: #173a53; color: #80dcff; }
+#plan-grupos .paso:not(:last-child) b:nth-of-type(2) { align-self: start; }
+#plan-grupos .paso:not(:last-child) b:nth-of-type(3) { align-self: end; }
+.enlace-flujo { width: 100%; height: var(--altura); overflow: visible; }
+.enlace-flujo path { fill: none; stroke: #769bc9; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.enlace-flujo .envio { stroke: var(--tinta); stroke-width: 4; stroke-linecap: round; stroke-dasharray: .28 1; opacity: 0; }
+.enlace-flujo .envio.grupo-b { stroke: #80dcff; }
+.historia-tec .circuito { --altura: 64px; grid-template-columns: 1fr .9fr 1fr .9fr 1fr; }
+.simbolo-flujo {
+  width: min(100%, 64px);
+  fill: none;
+  stroke: #d3e6ff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.simbolo-flujo .dato { fill: #164a71; stroke: var(--tinta); }
+@media (max-width: 560px) {
+  .circuito { grid-template-columns: 1.25fr .55fr 1fr .55fr 1fr; font-size: .9rem; }
+  .historia-tec .circuito { grid-template-columns: 1fr .5fr 1fr .5fr 1fr; }
+  .circuito .paso span { font-size: .84rem; }
+  .circuito .paso:last-child b { font-size: 1rem; }
+  .esquema .tec-opciones { gap: 4px; }
+  .esquema .tec-opciones button { padding-inline: 7px; }
+  .esquema .ver-flujo { gap: 3px; }
+}
+@media (max-width: 365px) {
+  .esquema .tec-opciones button { padding-inline: 5px; font-size: .875rem; }
+  .esquema .ver-flujo { min-width: 44px; justify-content: center; border-color: #6488b1; }
+  .esquema .ver-flujo .icono { width: 1.24rem; height: 1.24rem; }
+  .esquema .ver-flujo span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

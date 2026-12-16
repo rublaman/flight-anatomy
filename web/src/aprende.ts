@@ -13,6 +13,7 @@ montarTema();
 
 const filas = sencillo.versiones[1].tabla.filas;
 const cuerpo = elemento("mini-datos");
+const flujo = document.querySelector<HTMLElement>(".tec-flujo")!;
 const botones = document.querySelectorAll<HTMLButtonElement>("[data-filtro]");
 const reintentar = elemento<HTMLButtonElement>("mini-reintentar");
 const resultado = elemento("mini-resultado");
@@ -29,6 +30,7 @@ async function consultar(vuelo: string) {
   const contar = operacion.value === "cuenta";
   const expresion = media ? "round(avg(minutos), 2)" : contar ? "count(*)" : "sum(minutos)";
   const turno = ++revision;
+  flujo.removeAttribute("data-resultado-listo");
   filtro = vuelo;
   total.textContent = "Calculando…";
   reintentar.hidden = true;
@@ -69,6 +71,7 @@ async function consultar(vuelo: string) {
     const valor = Number(tabla.get(0)?.total).toLocaleString("es-ES");
     const unidad = contar ? (duraciones.length === 1 ? " viaje" : " viajes") : media ? " min/viaje" : " min";
     resultado.textContent = valor + unidad;
+    if (turno > 1) flujo.setAttribute("data-resultado-listo", "");
     total.textContent = (vuelo || "Todos") + " · " + valor + unidad;
     cuenta.textContent = contar ? "count(*) cuenta cada fila elegida una vez, dure lo que dure el viaje."
       : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + " minutos de media. round limita el resultado a dos decimales."

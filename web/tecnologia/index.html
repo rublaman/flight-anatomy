@@ -51,9 +51,26 @@
             <div class="tec-opciones" role="group" aria-label="Tipo de agregación">
               <button type="button" aria-pressed="true" aria-controls="plan-total">Suma total</button>
               <button type="button" aria-pressed="false" aria-controls="plan-grupos">Suma por clave</button>
+              <button type="button" class="ver-flujo" hidden>
+                <svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>
+                <span>Ver flujo</span>
+              </button>
             </div>
             <div aria-live="polite">
               <div id="plan-total">
+                <div class="circuito" role="img" aria-label="Ejemplo de suma total. Los bloques 10, 6, 4 y 8, 2, 3 producen dos subtotales, 20 y 13. El resultado es 33.">
+                  <div class="paso"><span>Bloques</span><b>10 + 6 + 4</b><b>8 + 2 + 3</b></div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 25H100"/>
+                    <path pathLength="1" d="M0 75H100"/>
+                  </svg>
+                  <div class="paso"><span>Parciales</span><b>20</b><b>13</b></div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 25C50 25 50 50 100 50"/>
+                    <path pathLength="1" d="M0 75C50 75 50 50 100 50"/>
+                  </svg>
+                  <div class="paso"><span>Total</span><b>33</b></div>
+                </div>
                 <ol>
                   <li><strong>Lectura</strong>El lector entrega bloques con los importes que pasan el filtro.</li>
                   <li><strong>Agregación local</strong>Cada tarea añade los valores a su suma parcial y puede soltar el bloque.</li>
@@ -62,6 +79,23 @@
                 <p>La memoria para los acumuladores depende del número de tareas, aunque crezca el número de filas.</p>
               </div>
               <div id="plan-grupos" hidden>
+                <div class="circuito" role="img" aria-label="Ejemplo por clave. Un bloque suma 16 para A y 4 para B. El otro suma 8 para A y 5 para B. El resultado es 24 para A y 9 para B.">
+                  <div class="paso"><span>Bloques</span><b>A 10 + 6</b><b class="grupo-b">B 4</b><b>A 8</b><b class="grupo-b">B 2 + 3</b></div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 12.5H100"/>
+                    <path pathLength="1" d="M0 37.5H100" class="grupo-b"/>
+                    <path pathLength="1" d="M0 62.5H100"/>
+                    <path pathLength="1" d="M0 87.5H100" class="grupo-b"/>
+                  </svg>
+                  <div class="paso"><span>Parciales</span><b>A 16</b><b class="grupo-b">B 4</b><b>A 8</b><b class="grupo-b">B 5</b></div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 12.5 C55 12.5 45 25 100 25"/>
+                    <path pathLength="1" d="M0 37.5 C55 37.5 45 75 100 75" class="grupo-b"/>
+                    <path pathLength="1" d="M0 62.5 C55 62.5 45 25 100 25"/>
+                    <path pathLength="1" d="M0 87.5 C55 87.5 45 75 100 75" class="grupo-b"/>
+                  </svg>
+                  <div class="paso"><span>Por clave</span><b>A 24</b><b class="grupo-b">B 9</b></div>
+                </div>
                 <ol>
                   <li><strong>Lectura</strong>Cada bloque incluye también la clave que identifica el grupo.</li>
                   <li><strong>Agregación por hash</strong>Cada tarea busca la clave en una tabla hash local y actualiza su subtotal.</li>
@@ -118,9 +152,30 @@
             <div class="tec-opciones" role="group" aria-label="Operación de DuckLake">
               <button type="button" aria-pressed="true" aria-controls="flujo-lectura">Lectura</button>
               <button type="button" aria-pressed="false" aria-controls="flujo-escritura">Escritura</button>
+              <button type="button" class="ver-flujo" hidden>
+                <svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>
+                <span>Ver flujo</span>
+              </button>
             </div>
             <div aria-live="polite">
               <div id="flujo-lectura">
+                <div class="circuito" role="img" aria-label="Lectura de DuckLake. Del snapshot al catálogo y del catálogo a las filas visibles.">
+                  <div class="paso"><span>Snapshot</span>
+                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M5 28 32 41 59 28M5 37 32 50 59 37"/><path class="dato" d="M5 19 32 6 59 19 32 32Z"/></svg>
+                  </div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 50H100"/>
+                  </svg>
+                  <div class="paso"><span>Catálogo</span>
+                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M12 14V42C12 52 52 52 52 42V14M12 28C12 38 52 38 52 28"/><ellipse class="dato" cx="32" cy="14" rx="20" ry="7"/><path d="M19 26h3m-3 14h3"/></svg>
+                  </div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 50H100"/>
+                  </svg>
+                  <div class="paso"><span>Filas</span>
+                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><rect x="7" y="9" width="50" height="38" rx="3"/><path d="M8 21H56M8 34H56M23 10V46"/><path class="dato" d="M30 15H48M30 28H40M30 41H47"/></svg>
+                  </div>
+                </div>
                 <ol>
                   <li><strong>Fijar la versión</strong>El lector elige el snapshot visible para su transacción o solicita uno anterior.</li>
                   <li><strong>Consultar el catálogo</strong>Resuelve las columnas, selecciona archivos por sus estadísticas y localiza los borrados.</li>
@@ -129,6 +184,23 @@
                 <p>Dos lectores pueden consultar versiones distintas sobre parte de los mismos archivos.</p>
               </div>
               <div id="flujo-escritura" hidden>
+                <div class="circuito" role="img" aria-label="Escritura de DuckLake. De los Parquet al catálogo y a la confirmación del snapshot.">
+                  <div class="paso"><span>Parquet</span>
+                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M13 14V50H43M21 6H42L52 16V43H21ZM42 6V16H52"/><path class="dato" d="M29 22V36M36 22V36M43 22V36"/></svg>
+                  </div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 50H100"/>
+                  </svg>
+                  <div class="paso"><span>Catálogo</span>
+                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M12 14V42C12 52 52 52 52 42V14M12 28C12 38 52 38 52 28"/><ellipse class="dato" cx="32" cy="14" rx="20" ry="7"/><path d="M19 26h3m-3 14h3"/></svg>
+                  </div>
+                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <path pathLength="1" d="M0 50H100"/>
+                  </svg>
+                  <div class="paso"><span>Snapshot</span>
+                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M5 28 32 41 59 28M5 37 32 50 59 37"/><path class="dato" d="M5 19 32 6 59 19 32 32Z"/></svg>
+                  </div>
+                </div>
                 <ol>
                   <li><strong>Preparar los cambios</strong>El escritor genera archivos para las filas nuevas y registra las posiciones que se eliminan.</li>
                   <li><strong>Validar en el catálogo</strong>Registra los metadatos y comprueba si otra transacción ha publicado cambios incompatibles.</li>

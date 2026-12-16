@@ -233,6 +233,27 @@
 .traza-lago > div + div::before { content: "→"; font-size: 1.6rem; color: var(--a); position: absolute; right: calc(100% + 1.4vw); top: -20px; }
 .traza-lago :is(small, strong, code) { display: block; }
 .traza-lago small { color: var(--muted); }
+/* Las tres columnas ya muestran la respuesta. El trazo sigue el orden de lectura. */
+@media (prefers-reduced-motion: no-preference) {
+  .tec-flujo { --trazo-lectura: var(--tinta); }
+  .traza-lago { --trazo-lectura: var(--ducklake); }
+  [data-resultado-listo] > div::after {
+    content: "";
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 2px;
+    background: var(--trazo-lectura);
+    transform-origin: left center;
+    animation: seguir-calculo 400ms ease-out both;
+  }
+  [data-resultado-listo] > div:nth-child(2)::after { animation-delay: 160ms; }
+  [data-resultado-listo] > div:nth-child(3)::after { animation-delay: 320ms; }
+}
+@keyframes seguir-calculo {
+  from { transform: scaleX(0); }
+  55% { opacity: 1; transform: scaleX(1); }
+  to { opacity: 0; transform: scaleX(1); }
+}
 #lago-archivos code { margin-top: 10px; overflow-wrap: anywhere; }
 #lago-visible strong { color: var(--a); font-size: clamp(2rem, 3vw, 3.25rem); letter-spacing: -.03em; }
 #lago-fisico div { padding: 8px 12px; background: var(--a-light); }
