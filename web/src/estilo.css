@@ -481,7 +481,7 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 #cuenta > strong { color: var(--accent-ink); background: var(--accent-subtle); padding: 6px 12px; border-radius: 5px; }
 .siguiente { margin-block: 24px 38px; padding-block: 22px; border-block: 1px solid var(--line); gap: 18px 32px; }
 .siguiente div { flex: 1 1 360px; }
-.siguiente h3 { font-size: 1.42rem; }
+.siguiente h3 { font-size: clamp(1.17rem, 2vw, 1.42rem); }
 .siguiente p { margin-top: 6px; }
 .guia-resumen { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px 42px; margin-block: 24px; }
 .guia-salto { margin-block: 18px; }
@@ -525,7 +525,6 @@ main h1 { font-weight: 690; line-height: 1.08; letter-spacing: -.033em; font-siz
 }
 .detalle-vuelos { column-gap: 4%; }
 .cierre-caso { padding-top: 36px; margin-top: 52px; border-top: 1px solid var(--line); }
-.cierre-caso header a { display: inline-block; margin-block: 12px; }
 @media (max-width: 880px) {
   .cadena-datos { grid-template-columns: 1fr; gap: 14px; }
   .cadena-datos li { display: grid; grid-template-columns: minmax(110px, 35%) 1fr; }

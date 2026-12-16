@@ -410,7 +410,7 @@
 #prueba :is([role=status],fieldset p,summary) { font-weight: 650; color: var(--a); }
 #prueba summary { cursor: pointer; }
 #prueba-fin { margin-top: 18px; }
-#informe-reto { padding: var(--pad); margin-top: 16px; background: var(--surface); border-left: 4px solid var(--a); }
+#informe-reto { padding: var(--pad); margin-top: 16px; background: var(--surface); }
 #informe-texto { white-space: pre-wrap; overflow-wrap: anywhere; font: .95rem/1.6 var(--mono); margin-bottom: 12px; }
 #descargar-reto { font-weight: 680; }
 .prueba-tabla { overflow: auto; }
@@ -434,8 +434,8 @@
 #prueba details summary { padding-block: 8px; }
 #casos-sql { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 #casos-sql:empty { display: none; }
-#casos-sql li { padding: 8px 14px; background: var(--a-light); border-left: 4px solid var(--a); font-weight: 680; }
-#casos-sql [data-estado=revisar] { background: var(--accent-subtle); color: var(--accent-ink); border-color: var(--accent); }
+#casos-sql li { padding: 8px 14px; background: var(--a-light); font-weight: 680; }
+#casos-sql [data-estado=revisar] { background: var(--accent-subtle); color: var(--accent-ink); }
 #casos-sql li span { display: block; font-weight: 480; overflow-wrap: anywhere; }
 .acciones-reto { margin-top: 16px; align-items: center; }
 @media (max-width: 520px) {
@@ -446,14 +446,14 @@
 
 #prueba .paso-reto { display:grid; gap:12px; min-width:0; }
 #prueba .paso-reto > * { min-width:0; }
-#prueba h4 { border-top:1px solid var(--line); font-size:1.08rem; margin-top:12px; padding-top:16px; }
+#prueba h3 { border-top: 1px solid var(--line); font-size: 1.2rem; margin-top: 12px; padding-top: 16px; }
 #prueba textarea { border:1px solid var(--control); border-radius:6px; }
 #prueba #conclusion-reto { font-family:inherit; }
 #prueba details code, #prueba details pre { overflow-wrap:anywhere; white-space:pre-wrap; }
 #prueba #plantilla-par { padding:14px; color:var(--code-ink); background:var(--code); }
 #prueba #elegir-par { padding-block:8px; }
 .historia-reto { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-block:10px; }
-.historia-reto span { padding:12px 16px; background:var(--inset); border-left:3px solid var(--a); }
+.historia-reto span { padding: 14px 0; border-top: 1px solid var(--line); }
 .historia-reto strong { display:block; margin-bottom:5px; }
 @media (max-width:740px) { .historia-reto { grid-template-columns:1fr; } }
 
@@ -461,7 +461,4 @@
 .arquitectura-inspector { gap: clamp(20px,4vw,48px); }
 .arquitectura-mapa { border-radius: 0; }
 #prueba { max-width: 980px; margin-inline: auto; }
-#prueba h3 { margin-bottom: 10px; }
 #prueba h1 { margin-top: 8px; }
-#prueba .historia-reto span { padding: 14px 0; background: transparent; border: none; border-top: 1px solid var(--line); }
-#prueba :is(#casos-sql li,#informe-reto) { border-left: 0; }

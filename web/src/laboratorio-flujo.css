@@ -28,8 +28,8 @@
 #sim-estado { color: var(--muted); font-size: .86rem; }
 #sim-ejecutar { background: var(--accent); color: var(--on-accent); min-height: 44px; font-weight: 740; padding-inline: 18px; }
 #sim-ejecutar:hover { background: var(--accent-hover); }
-#sim-ejecutar span:first-child { width: 10px; height: 12px; border-left: 10px solid; border-block: 6px solid transparent; }
-#sim-ejecutar[data-pausa] span:first-child { border: 0; border-inline: 3px solid; }
+#sim-ejecutar span:first-child { width: 10px; height: 12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+#sim-ejecutar[data-pausa] span:first-child { background: none; clip-path: none; border-inline: 3px solid; }
 #sim-ejecutar:disabled { opacity: .7; }
 .banco-vuelo[data-modo=flujo] { grid-template-columns: minmax(0, 1fr); }
 .banco-vuelo .perfil { border-top-left-radius: 0; }
@@ -132,7 +132,7 @@
 .vuelo-explicacion, .vuelo-operacion { display: grid; gap: 10px; }
 [data-modo=flujo] .vuelo-mandos { grid-template-columns: minmax(0, 1fr) minmax(300px, auto); align-items: center; padding: 18px 3.2% 22px; gap: 14px 4%; }
 [data-modo=flujo] .vuelo-explicacion { gap: 4px; }
-[data-modo=flujo] .vuelo-explicacion h2 { font-size: 1.35rem; }
+[data-modo=flujo] .vuelo-explicacion h3 { font-size: 1.35rem; }
 [data-modo=flujo] .vuelo-explicacion p { font-size: .93rem; max-width: 68ch; }
 [data-modo=flujo] .vuelo-operacion { justify-items: end; text-align: right; max-width: 380px; }
 [data-modo=flujo] .vuelo-operacion .lab-acciones { justify-content: end; }
@@ -208,7 +208,7 @@
 @media (max-width: 800px) {
   .banco-vuelo[data-modo=perfil] .vuelo-mandos { grid-column: 1; grid-row: auto; }
 }
-.lectura-version { display: grid; gap: 6px; padding: 16px; background: var(--a-light); border-left: 4px solid var(--a); }
+.lectura-version { display: grid; gap: 6px; padding: 16px; background: var(--a-light); }
 .lectura-version strong { font-size: 1.3rem; }
 .lectura-version code { margin-top: 6px; }
 #lab-vista { min-width: 0; }

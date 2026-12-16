@@ -1,0 +1,100 @@
+<div class="lab-consola">
+  <div class="lab-sql-barra">
+    <span id="lab-reto-progreso" class="nota"></span>
+    <p id="lab-sql-objetivo" tabindex="-1"></p>
+    <div class="lab-acciones">
+      <button id="lab-ejecutar" class="primary" type="button">Ejecutar SQL</button>
+      <button id="lab-ir-herramientas" class="lab-enlace-control" type="button">Ejercicios y pistas</button>
+      <button id="lab-ver-tabla" type="button" class="lab-enlace-control" aria-controls="lab-origen">Ver tabla de origen</button>
+      <button id="lab-deshacer" class="secondary" type="button" hidden>Deshacer cambio en el editor</button>
+      <span class="nota lab-atajo"><kbd>Ctrl</kbd> o <kbd>⌘</kbd> + <kbd>Enter</kbd></span>
+    </div>
+    <p id="lab-sql-estado" class="nota" role="status"></p>
+
+    <div id="lab-error-sql" hidden>
+      <p id="lab-error-mensaje" class="lab-feedback" data-resultado="error" role="status"></p>
+      <details>
+        <summary>Ver diagnóstico de DuckDB</summary>
+        <pre id="lab-error-detalle" class="lab-codigo" tabindex="0"></pre>
+      </details>
+    </div>
+  </div>
+  <div class="lab-editor">
+    <label for="lab-sql">SQL editable</label>
+    <div class="lab-edicion-sql">
+      <pre id="lab-sql-color" aria-hidden="true"></pre>
+      <textarea id="lab-sql" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="lab-sql-objetivo"></textarea>
+    </div>
+  </div>
+  <div class="lab-resultado">
+    <p id="lab-reto-estado" class="lab-feedback" role="status" hidden></p>
+    <div id="lab-sql-resultados"></div>
+    <div class="lab-acciones" id="lab-sql-continuar" hidden>
+      <button id="lab-reto-siguiente" class="secondary" type="button">Siguiente ejercicio →</button>
+      <a class="hero-accion" id="lab-comparar" href="#comparar" hidden>Ver el resultado en el comparador →</a>
+    </div>
+  </div>
+  <div class="lab-editor lab-entrada" id="lab-origen" tabindex="-1">
+    <button id="lab-volver-sql" type="button" class="lab-enlace-control">Volver al editor</button>
+    <p class="nota" id="lab-deslizar">Si falta alguna columna, desliza la tabla hacia los lados.</p>
+    <div id="lab-muestra"></div>
+    <p id="lab-borrador-aviso" class="nota" hidden></p>
+    <div id="lab-intermedia" hidden></div>
+    <details id="lab-editar-csv">
+    <summary>Editar el CSV</summary>
+    <label for="lab-csv">Entrada editable · <span id="lab-archivo">dl752.csv</span></label>
+    <textarea id="lab-csv" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="lab-csv-ayuda"></textarea>
+    <p id="lab-csv-ayuda" class="nota">Un CSV guarda una fila por línea y separa los campos con comas. Puedes editar esta copia.</p>
+    </details>
+    <details id="lab-vista"><summary>Cómo se crea la tabla vuelos</summary>
+      <p>Antes de cada ejercicio, DuckDB lee el CSV, añade el número de vuelo y extrae el día de la fecha. La tabla temporal se crea de nuevo en cada ejecución.</p>
+      <pre class="lab-codigo" tabindex="0"><code id="lab-vista-sql"></code></pre>
+    </details>
+  </div>
+  <div id="lab-herramientas" class="lab-sql-herramientas">
+    <details id="lab-opciones-reto" class="lab-ampliar" open>
+      <summary>Ejercicios y ayuda</summary>
+      <div class="lab-reto-selector">
+        <div>
+          <label for="lab-reto">Ejercicio SQL</label>
+          <select id="lab-reto"></select>
+        </div>
+        <button id="lab-cargar-reto" class="secondary" type="button">Abrir ejercicio</button>
+      </div>
+      <div class="lab-reto-ayuda">
+        <details id="lab-reto-pista">
+          <summary>Ver pista</summary>
+          <p id="lab-pista-texto"></p>
+        </details>
+        <details id="lab-reto-esperado">
+          <summary>Resultado esperado</summary>
+          <div id="lab-reto-resultados"></div>
+        </details>
+        <details id="lab-reto-solucion">
+          <summary>Ver solución</summary>
+          <pre class="lab-codigo" tabindex="0"><code id="lab-solucion-sql"></code></pre>
+          <button id="lab-usar-solucion" class="secondary" type="button">Usar solución en el editor</button>
+        </details>
+      </div>
+    </details>
+    <details id="lab-opciones-libre" class="lab-ampliar" hidden>
+      <summary>Ejemplos de SQL</summary>
+      <div class="lab-reto-selector">
+        <div>
+          <label for="lab-ejemplo">Ejemplo SQL</label>
+          <select id="lab-ejemplo"></select>
+        </div>
+        <button id="lab-cargar-ejemplo" class="secondary" type="button">Usar ejemplo en el editor</button>
+      </div>
+      <p id="lab-ejemplo-ayuda" class="nota"></p>
+    </details>
+    <details id="lab-sesion" class="lab-ampliar">
+      <summary>Borrador y motor SQL</summary>
+      <p class="nota">Las tablas temporales y los Parquet del motor se recrean al ejecutar los comandos que los generan.</p>
+      <div class="lab-acciones">
+        <button id="lab-restablecer" class="secondary" type="button">Restablecer este borrador</button>
+        <button id="lab-reiniciar" class="secondary" type="button">Reiniciar motor SQL</button>
+      </div>
+    </details>
+  </div>
+</div>

@@ -3,7 +3,6 @@ import "./estilo.css";
 import "./laboratorio.css";
 import "./laboratorio-vuelo.css";
 import { montarMotor } from "./laboratorio-motor";
-import { montarVuelo } from "./laboratorio-vuelo";
 import { elemento, nodo } from "./formato";
 import datos from "./laboratorio-ducklake.json";
 import { montarConsola, tablaLaboratorio } from "./laboratorio-duckdb";
@@ -276,9 +275,8 @@ if (periodo) {
 }
 montarGuia();
 montarTema();
-montarVuelo();
 montarMotor();
-montarConsola(datos.csv);
+montarConsola("libre");
 montarPracticaCargas(datos.versiones[2].tabla.filas);
 elegirOperacion(0);
 
@@ -290,19 +288,21 @@ document.querySelector(".skip")!.addEventListener("click", e => {
 function mostrarSeccion() {
   const destino = location.hash.slice(1);
   const alias: Record<string, string> = {
-    inicio: "conceptos", vuelos: "experimento", "sql-libre": "duckdb",
+    inicio: "conceptos", vuelos: "experimento",
     corregir: "ducklake-nativo", ducklake: "practicar-cargas", prestaciones: "ducklake-nativo",
   };
   const id = Object.hasOwn(alias, destino) ? alias[destino] : destino;
+  // Conservar los marcadores de los pasos que antes se abrían en el laboratorio.
+  if (["duckdb", "experimento", "versiones"].includes(id)) {
+    location.replace(import.meta.env.BASE_URL + "caso/" + location.search + "#" + id);
+    return;
+  }
   if (destino === "corregir") {
     vista = "rastro";
     salida = 1;
     elegirOperacion(datos.operaciones.findIndex(({ clave }) => clave === "corregir"));
   }
   const actual = document.getElementById(id)?.closest(".lab-seccion") ?? elemento("conceptos");
-  const caso = ["experimento", "versiones", "duckdb"].includes(actual.id) && destino !== "sql-libre";
-  document.querySelector(".lab-portada h1")!.textContent = caso ? "Caso DL752" : "Laboratorio";
-  document.title = (caso ? "Caso DL752" : "Laboratorio") + " · Anatomía de un vuelo";
   for (const seccion of document.querySelectorAll<HTMLElement>(".lab-seccion")) {
     seccion.hidden = seccion !== actual;
   }

@@ -11,8 +11,8 @@
   justify-content: space-between;
 }
 .lab-portada { grid-column: 1/-1; }
-.lab-contenido:has(#duckdb:not([hidden])) .lab-portada { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-#duckdb #duckdb-titulo { font-size: clamp(2rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -.035em; }
+.lab-contenido:has(#sql-libre:not([hidden])) .lab-portada { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+#sql-libre #libre-titulo { font-size: clamp(2rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -.035em; }
 .lab-portada h1 { font-size: 2.25rem; letter-spacing: -.036em; line-height: 1.15; font-weight: 690; }
 .lab-portada div { display: flex; align-items: center; gap: 8px; font-size: .96rem; font-weight: 660; }
 .lab-portada .marca-ducklake { margin-left: 12px; }
@@ -58,7 +58,7 @@
   gap: 14px;
   padding: clamp(22px, 2.6vw, 36px);
 }
-.vuelo-mandos h2 { font-size: clamp(1.6rem, 2.5vw, 2rem); line-height: 1.1; text-wrap: balance; }
+.vuelo-mandos h3 { font-size: clamp(1.6rem, 2.5vw, 2rem); line-height: 1.1; text-wrap: balance; }
 .vuelo-mandos p { color: var(--muted); }
 .vuelo-opciones button {
   min-height: 32px; border: 0; padding: 2px 0; color: var(--a); background: transparent;

@@ -48,7 +48,6 @@ const etiquetas: Partial<Record<string, string>> = {
 
 const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const planEstrecho = matchMedia("(max-width: 740px)");
-planEstrecho.addEventListener("change", situarInspector);
 
 function situarInspector() {
   const visual = elemento("plan-visual");
@@ -192,5 +191,6 @@ export function mostrarPlan(fuente: string) {
 
   grafo.append(nodo("span", "Resultado", "plan-destino"), ramas(operadores));
   recuento.textContent = numero.format(cantidad) + (cantidad === 1 ? " operador" : " operadores");
+  planEstrecho.addEventListener("change", situarInspector);
   situarInspector();
 }

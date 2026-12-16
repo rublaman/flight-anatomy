@@ -42,7 +42,7 @@
     </header>
     <main>
       <div class="frame contenido">
-        <section id="horarios" tabindex="-1" aria-labelledby="horarios-titulo">
+        <section id="horarios" data-capitulo="Horarios" data-solo-caso tabindex="-1" aria-labelledby="horarios-titulo">
           <div class="guia-intro">
             <h1 id="horarios-titulo">Dos viernes a bordo del DL752</h1>
             <p>El 18 y el 25 de septiembre, el mismo avión, el N833MH, tenía prevista la salida de Nueva York a las 20:35. El viaje a Los Ángeles duró <strong>322 minutos el primer viernes y 419 el segundo</strong>. Elige un tramo para ver qué dos relojes lo delimitan.</p>
@@ -75,13 +75,23 @@
           <div class="siguiente">
             <div><h3>¿Repetirías estas restas para 869 vuelos?</h3>
             <p>En septiembre hay 869 viajes comparables. Con <strong>SQL</strong> escribes una pregunta una vez. <strong>DuckDB</strong> es el programa que lee los datos, hace el cálculo para cada fila y devuelve una tabla. En el taller practicarás con los dos DL752. Si prefieres ver primero cómo funciona un filtro, <a href="%BASE_URL%aprende/#ejemplo">prueba con tres salidas ficticias</a>.</p></div>
-            <a class="hero-accion" href="%BASE_URL%laboratorio/#duckdb">2. Abrir el taller de SQL →</a>
+            <a class="hero-accion" href="#duckdb">Probarlo con SQL →</a>
           </div>
+        </section>
+        <section id="duckdb" data-capitulo="Taller SQL" class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1" data-solo-caso>
+          <header class="lab-intro">
+            <h2 id="duckdb-titulo">2. Calcula la diferencia con SQL</h2>
+            <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee los horarios del DL752 de un archivo CSV y crea la tabla <code>vuelos</code>. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
+            <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias. <a id="lab-modo-retos" href="#duckdb">Volver a los ejercicios del DL752</a></p>
+          </header>
+          <div id="consola-sql"></div>
+          <p class="nota" id="lab-guardado"></p>
+          <p class="guia-salto"><a href="#comparar">Continuar al comparador →</a></p>
         </section>
         <section class="seleccion" aria-labelledby="comparar">
           <div class="section-title seleccion-titulo">
             <div>
-              <h2 id="comparar" tabindex="-1">3. Compara dos vuelos</h2>
+              <h2 id="comparar" data-capitulo="Comparador" tabindex="-1">3. Compara dos vuelos</h2>
               <p id="ruta-recuento" class="nota"></p>
             </div>
             <form id="periodo" class="periodo" method="get" action="#comparar" hidden>
@@ -165,7 +175,7 @@
             <button id="reintentar-detalle" class="secondary" type="button" hidden>Reintentar detalle</button>
             <div id="detalle-vuelos" class="detalle-vuelos"></div>
           </section>
-          <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="%BASE_URL%laboratorio/#experimento">4. Simular otro despegue del DL752 →</a></div>
+          <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="#experimento">Continuar a la simulación →</a></div>
         </div>
 
         <details id="ampliacion">
@@ -202,7 +212,7 @@
             <div class="recorrido-acciones">
               <a id="recorrido-sql" class="flujo-link" href="#mesa" hidden>Consultar los ocho hitos en SQL</a>
               <a id="recorrido-manifiesto" class="flujo-link" hidden>Ver el manifiesto</a>
-              <a class="flujo-link" href="%BASE_URL%laboratorio/#experimento" data-playground>Probar una corrección del DL752</a>
+              <a class="flujo-link" href="#experimento" data-paso-caso>Probar una corrección del DL752</a>
             </div>
           </section>
           <section id="flujo-ducklake" class="flujo-ducklake" aria-labelledby="flujo-titulo">
@@ -386,7 +396,7 @@
             <div class="laboratorio-cabecera">
               <h3 id="mesa-titulo">Consola DuckDB-Wasm</h3>
               <p>Ejecuta las consultas del comparador y abre el plan para ver cómo DuckDB obtiene las filas.</p>
-              <p><a href="%BASE_URL%laboratorio/#duckdb" data-playground>Practicar SQL con el DL752</a></p>
+              <p><a href="#duckdb" data-paso-caso>Practicar SQL con el DL752</a></p>
               <p id="sql-entrega" class="nota">La consola se activa al abrir la entrega Parquet.</p>
             </div>
             <div id="sql-controles" class="mesa-grid" hidden>
@@ -465,10 +475,189 @@
           </section>
         </section>
         </details>
-        <div class="cierre-caso">
-        <header id="resumen-guia" class="arquitectura-intro">
+        <section id="experimento" data-capitulo="Simulación" class="lab-seccion" aria-labelledby="experimento-titulo" tabindex="-1" data-solo-caso>
+          <header class="lab-intro">
+            <h2 id="experimento-titulo">4. Simula otro despegue del DL752</h2>
+            <p>Volvamos al vuelo del 25 de septiembre. Adelanta el despegue 15 minutos con el control o mira cómo la demostración automática lo adelanta 20. Las otras tres horas quedan fijas. ¿Cambiará el total de 419 minutos?</p>
+            <p>Trabajas en una <strong>tabla temporal</strong>, una copia que se borra al salir del caso o recargar. Puedes confirmar un cambio (<code>COMMIT</code>), descartarlo (<code>ROLLBACK</code>) o descargar una copia en <strong>Parquet</strong>, un archivo que organiza los datos por columnas. El comparador sigue intacto. La pestaña puede recordar un resumen del último cambio confirmado.</p>
+          </header>
+          <div class="banco-vuelo" data-modo="flujo">
+            <div class="vuelo-mandos">
+              <div class="vuelo-explicacion">
+                <h3 id="vuelo-titulo"></h3>
+                <p id="vuelo-texto"></p>
+              </div>
+              <div id="vuelo-editar" hidden>
+                <label for="vuelo-minutos">Despegue en UTC <output id="vuelo-hora" for="vuelo-minutos"></output></label>
+                <input type="range" min="-110" max="60" step="1" value="-15" id="vuelo-minutos">
+                <div class="vuelo-opciones">
+                  <button type="button" id="vuelo-invalido">Probar hora inválida</button>
+                  <button type="button" id="vuelo-original">Usar hora BTS</button>
+                </div>
+              </div>
+              <div class="vuelo-operacion">
+                <div class="lab-acciones">
+                  <button type="button" id="vuelo-ejecutar" class="primary"></button>
+                  <button type="button" id="vuelo-secundario" class="secondary" hidden></button>
+                </div>
+                <p id="vuelo-estado" class="nota" role="status"></p>
+                <a id="vuelo-descarga" hidden>Descargar el Parquet de prueba</a>
+              </div>
+            </div>
+            <div class="sim-barra">
+              <div class="sim-vistas" role="group" aria-label="Vista del DL752">
+                <button type="button" id="sim-flujo" aria-pressed="true" aria-controls="sim-grafo">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M8 12h4M16 6h-4v12h4"/></svg>
+                  Flujo de datos
+                </button>
+                <button type="button" id="sim-perfil" aria-pressed="false" aria-controls="perfil">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M2 15h3C8 15 7 6 11 6h3c4 0 4 9 8 9"/></svg>
+                  Perfil de vuelo
+                </button>
+              </div>
+              <div class="sim-control">
+                <span id="sim-estado" role="status">DuckDB-Wasm</span>
+                <button type="button" id="vuelo-reinicio" hidden>
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+                  Reiniciar
+                </button>
+                <button id="sim-ejecutar" type="button" aria-describedby="vuelo-texto">
+                  <span aria-hidden="true"></span><span id="sim-accion">Ejecutar ciclo</span>
+                </button>
+              </div>
+            </div>
+            <div id="sim-grafo" class="sim-grafo">
+              <div class="sim-plano" role="group" aria-label="Flujo de datos interactivo del DL752">
+                <svg class="sim-rutas" aria-hidden="true"></svg>
+                <button type="button" data-punto="csv">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8M11 12v4"/></svg>
+                  <strong>dl752.csv</strong><small></small>
+                </button>
+                <button type="button" data-punto="cambio">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M14 20h7"/></svg>
+                  <strong>Corrección</strong><small></small>
+                </button>
+                <button type="button" data-punto="motor">
+                  <span class="marca-motor marca-duckdb" aria-hidden="true"></span>
+                  <strong>DuckDB</strong><small></small>
+                </button>
+                <button type="button" data-punto="validar">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 11 11-11 11L1 12zM8 12l3 3 5-6"/></svg>
+                  <strong>Validación</strong><small></small>
+                </button>
+                <button type="button" data-punto="guardar">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>
+                  <strong>Confirmar</strong><small></small>
+                </button>
+                <button type="button" data-punto="revertir">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg>
+                  <strong>Deshacer</strong><small></small>
+                </button>
+                <button type="button" data-punto="parquet">
+                  <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M15 4v16M3 9h18"/></svg>
+                  <strong>Parquet</strong><small></small>
+                </button>
+                <button id="sim-tiempo" type="button" aria-controls="perfil">
+                  <span>Salida del día 25</span>
+                  <strong id="sim-minutos"></strong>
+                  <span class="sim-escala" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="sim-detalle">
+                <p id="sim-descripcion"></p>
+                <button id="sim-inspeccionar" type="button" aria-controls="vuelo-panel"></button>
+              </div>
+            </div>
+            <figure class="perfil" id="perfil" hidden>
+              <figcaption>
+                <span><strong>DL752</strong> 25 sep 2026</span>
+                <span id="vuelo-version"></span>
+              </figcaption>
+              <div class="perfil-dibujo">
+                <svg viewBox="0 0 720 200" role="img" aria-label="Duraciones a escala temporal. Altura ilustrativa.">
+                  <defs>
+                    <pattern id="reticula" width="32" height="32" patternUnits="userSpaceOnUse">
+                      <path d="M0 4V0H4" stroke="#92cef3" stroke-opacity=".26" fill="none"/>
+                    </pattern>
+                    <linearGradient id="relleno-aire" x2="0" y2="1">
+                      <stop stop-color="#35bded" stop-opacity=".36"/>
+                      <stop offset="1" stop-color="#35bded" stop-opacity=".02"/>
+                    </linearGradient>
+                    <pattern id="pista" width="14" height="8" patternUnits="userSpaceOnUse">
+                      <path d="M0 0V6" stroke="#81a6bf" stroke-width="2"/>
+                    </pattern>
+                  </defs>
+                  <path d="M0 0H720V164H0Z" fill="url(#reticula)"/>
+                  <path d="M0 164H720" stroke="#63879e"/>
+                  <path d="M0 170H720V177H0Z" fill="url(#pista)"/>
+                  <path id="perfil-area" fill="url(#relleno-aire)"/>
+                  <g fill="none" stroke-width="3">
+                    <path id="perfil-base" stroke="#c1dfec" stroke-width="1.5" stroke-dasharray="6 6"/>
+                    <path id="perfil-aire" stroke="#62d8ff"/>
+                    <path id="perfil-tierra" stroke="#ffda47" stroke-width="5"/>
+                  </g>
+                  <g fill="#0c2538" stroke="#ffda47" stroke-width="3">
+                    <circle cx="10" cy="164" r="6"/><circle cx="710" cy="164" r="6"/>
+                    <circle id="perfil-despegue" cy="164" r="6"/><circle id="perfil-llegada" cy="164" r="6"/>
+                  </g>
+                  <g id="perfil-avion" fill="#fff">
+                    <path d="M25 0Q24 -3 16 -3L7 -3L-6 -19H-11L-5 -3L-17 -2L-22 -8H-25L-23 0L-25 8H-22L-17 2L-5 3L-11 19H-6L7 3L16 3Q24 3 25 0Z" stroke="#0c2538" stroke-width="2" paint-order="stroke"/>
+                  </g>
+                </svg>
+                <div class="perfil-origen"><strong>JFK</strong><span>00:33 UTC</span></div>
+                <div class="perfil-destino"><strong>LAX</strong><span>07:32 UTC</span></div>
+              </div>
+              <dl class="perfil-fases">
+                <div><dt>Antes de despegar</dt><dd id="vuelo-salida"></dd></div>
+                <div><dt>En el aire</dt><dd id="vuelo-aire"></dd></div>
+                <div><dt>Tras aterrizar</dt><dd id="vuelo-llegada"></dd></div>
+              </dl>
+            </figure>
+          </div>
+          <div class="vuelo-inspector">
+            <label class="vuelo-selector">Inspeccionar
+              <select id="vuelo-vista"></select>
+            </label>
+            <div class="lab-vistas" role="group" aria-label="Inspeccionar la operación">
+              <button type="button" data-vista="entrada">CSV de entrada</button>
+              <button type="button" data-vista="registro">Registro</button>
+              <button type="button" data-vista="sql">SQL</button>
+              <button type="button" data-vista="filas" disabled>Resultado</button>
+              <button type="button" data-vista="historial" disabled>Historial</button>
+              <button type="button" data-vista="plan" disabled>Plan de ejecución</button>
+              <button type="button" data-vista="lago">Grabación de DuckLake</button>
+            </div>
+            <div id="vuelo-panel" tabindex="-1"></div>
+          </div>
+          <div class="vuelo-contexto">
+            <p>La muestra reproduce ocho hitos de BTS ya convertidos a UTC. El día de vuelo es el de Nueva York. Los cuatro relojes de cada fila caen al día siguiente en UTC. <a href="%BASE_URL%arquitectura/?mes=2026-09#calculo">Cómo se normalizan los relojes</a></p>
+            <p>Ahora puedes comparar tu simulación con una corrección registrada en DuckLake. <a href="#versiones">Ver las dos versiones →</a></p>
+          </div>
+        </section>
+
+        <section id="versiones" data-capitulo="Versiones" data-solo-caso class="lab-seccion" aria-labelledby="versiones-titulo" tabindex="-1">
+          <header class="lab-intro">
+            <h2 id="versiones-titulo">5. Recupera la hora original con DuckLake</h2>
+            <p id="tiempos-versiones" class="comparar-versiones"></p>
+            <p>Mañana alguien querrá repetir el informe original del DL752. Si sobrescribimos el archivo, ¿cómo recuperamos las 02:18 sin perder la corrección?</p>
+            <p><strong>DuckLake</strong> registra qué archivos y filas forman la tabla en cada momento. Ese registro se llama <strong>catálogo</strong>. Cada versión que podemos consultar se llama <strong>snapshot</strong>. DuckDB lee la versión que le pidas.</p>
+            <p>En el SQL, <code>lago.vuelos</code> es la tabla <code>vuelos</code> del catálogo llamado <code>lago</code>. Elige el snapshot 2 y vuelve al 1. Comprueba qué fila cambia y cuál permanece igual.</p>
+          </header>
+          <div class="guia-resumen">
+            <div><h3>Tu simulación · paso 4</h3><p id="copia-local"></p><a href="#experimento">Volver a la simulación</a></div>
+            <div><h3>Grabación independiente · paso 5</h3><p>Siempre adelanta 20 minutos. El despegue pasa de 02:18 a 01:58 UTC. Los tres tramos pasan de 105, 306 y 8 minutos a 85, 326 y 8.</p></div>
+          </div>
+          <div id="historia-dl752"></div>
+          <div class="siguiente">
+            <div><h3>Dos versiones, una misma pregunta</h3>
+              <p>Mientras se conserven ambas versiones, puedes repetir la consulta sobre cualquiera de ellas. El número de versión pertenece a su catálogo. La web lee una exportación mensual preparada por separado. El comparador seguirá mostrando los 105 minutos originales.</p></div>
+            <a class="hero-accion" href="#resumen-guia">Leer la conclusión</a>
+          </div>
+        </section>
+
+        <div class="cierre-caso" data-solo-caso>
+        <header id="resumen-guia" data-capitulo="Conclusión" class="arquitectura-intro" tabindex="-1">
           <h2>6. ¿Qué puedes afirmar sobre el DL752?</h2>
-          <a href="%BASE_URL%laboratorio/#versiones">← Volver a las versiones del DL752</a>
         </header>
         <div class="guia-resumen conclusion-caso">
           <div><h3>97 minutos más de viaje</h3>

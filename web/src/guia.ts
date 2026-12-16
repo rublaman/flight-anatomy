@@ -1,16 +1,12 @@
 import { elemento, nodo } from "./formato";
 import "./guia.css";
 
-type Capitulo = [id: string, titulo: string, destino?: string];
+type Capitulo = [id: string, titulo: string];
 const secciones: Record<string, Capitulo[]> = {
   "": [],
   "aprende/": [
     ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["historia", "Corregir un dato"],
     ["historial-real", "El despegue del DL752"],
-  ],
-  "caso/": [
-    ["horarios", "1. Horarios"], ["duckdb", "2. Taller SQL", "laboratorio/"], ["comparar", "3. Comparador"],
-    ["experimento", "4. Simulación", "laboratorio/"], ["versiones", "5. Versiones", "laboratorio/"], ["resumen-guia", "6. Conclusión"],
   ],
   "tecnologia/": [
     ["motor", "DuckDB"], ["parquet", "Parquet"], ["almacenamiento", "DuckLake"],
@@ -89,7 +85,6 @@ export function montarGuia() {
     return { pagina, enlace };
   });
 
-  // Los pasos del caso se reparten entre el comparador y el laboratorio.
   const indice = nodo("nav", undefined, "capitulos");
   indice.setAttribute("aria-label", "En esta página");
   const fila = nodo("div", undefined, "frame");
@@ -100,48 +95,37 @@ export function montarGuia() {
   plegable(indice, desplegar, fila);
   nav.closest("header")!.append(indice);
   const laboratorio = ruta === "laboratorio/";
+  const pagina = origenReto ? "otro-vuelo/" : ruta;
+  anclas.find(ancla => ancla.pagina === pagina)?.enlace.setAttribute("aria-current", "page");
+  // El índice del caso sigue los pasos en el orden en que se leen al bajar.
+  const items: Capitulo[] = pagina === "caso/"
+    ? Array.from(document.querySelectorAll<HTMLElement>("main [data-capitulo]"),
+        (paso, i): Capitulo => [paso.id, (i + 1) + ". " + paso.dataset.capitulo])
+    : secciones[pagina] ?? [];
+  indice.hidden = !items.length;
+  document.documentElement.classList.toggle("con-capitulos", !!items.length);
+  if (!items.length) return;
+  const capitulos = items.map(([id, nombre]) => {
+    const enlace = nodo("a", nombre);
+    enlace.href = origenReto ? base + pagina + "#" + id : "#" + id;
+    fila.append(enlace);
+    return enlace;
+  });
   const alias: Record<string, string> = {
-    corregir: "ducklake-nativo", prestaciones: "ducklake-nativo", ducklake: "practicar-cargas", vuelos: "experimento",
+    corregir: "ducklake-nativo", prestaciones: "ducklake-nativo", ducklake: "practicar-cargas",
   };
-  const idActual = () => {
-    const id = location.hash.slice(1);
-    return laboratorio && Object.hasOwn(alias, id) ? alias[id] : id;
-  };
-  let paginaActual: string | undefined;
-  let capitulos: HTMLAnchorElement[] = [];
   let anterior: HTMLAnchorElement | undefined;
-
   function actualizar() {
-    const id = idActual();
-    const enCaso = laboratorio && secciones["caso/"].some(([clave, , destino]) => destino === ruta && clave === id);
-    const pagina = origenReto ? "otro-vuelo/" : enCaso ? "caso/" : ruta;
-    const items = secciones[pagina] ?? [];
-    if (pagina !== paginaActual) {
-      paginaActual = pagina;
-      for (const ancla of anclas) {
-        if (ancla.pagina === pagina) ancla.enlace.setAttribute("aria-current", "page");
-        else ancla.enlace.removeAttribute("aria-current");
-      }
-      capitulos = items.map(([clave, nombre, destino = pagina]) => {
-        const enlace = nodo("a", nombre);
-        // Un salto dentro de la página conserva la consulta y el par elegido.
-        enlace.href = destino === ruta ? "#" + clave : base + destino + "#" + clave;
-        return enlace;
-      });
-      fila.replaceChildren(...capitulos);
-      indice.hidden = !items.length;
-      document.documentElement.classList.toggle("con-capitulos", !!items.length);
-    }
-    if (!items.length) return;
     let posicion = 0;
     if (origenReto) posicion = 1;
     else if (laboratorio) {
+      const hash = location.hash.slice(1);
+      const id = Object.hasOwn(alias, hash) ? alias[hash] : hash;
       posicion = items.findIndex(([clave]) => clave === id);
       if (posicion < 0) posicion = 1;
     } else {
-      const limite = indice.getBoundingClientRect().bottom + Math.min(innerHeight * .2, 130);
-      items.forEach(([clave, , destino], i) => {
-        if (destino) return;
+      const limite = Math.max(0, indice.getBoundingClientRect().bottom) + Math.min(innerHeight * .2, 130);
+      items.forEach(([clave], i) => {
         const el = document.getElementById(clave);
         if (el?.getClientRects().length && el.getBoundingClientRect().top <= limite) posicion = i;
       });
@@ -154,7 +138,10 @@ export function montarGuia() {
     anterior = activo;
     actual.textContent = activo.textContent;
   }
-  window.addEventListener("scroll", actualizar, { passive: true });
+  if (!laboratorio && !origenReto) {
+    window.addEventListener("scroll", actualizar, { passive: true });
+    new ResizeObserver(actualizar).observe(document.querySelector("main")!);
+  }
   window.addEventListener("resize", actualizar);
   window.addEventListener("pageshow", actualizar);
   window.addEventListener("hashchange", actualizar);

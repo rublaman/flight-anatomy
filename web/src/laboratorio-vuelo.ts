@@ -212,17 +212,17 @@ export function montarVuelo() {
       (minutosGuardados === undefined ? "sin confirmar" : minutosGuardados + " min") + " · Grabación 85 min";
     elemento("copia-local").textContent = local
       ? "Versión local " + versiones.length + " confirmada · " + resumen
-        + " La tabla se borra al salir del laboratorio o recargar. La grabación es independiente."
+        + " La tabla se borra al salir del caso o recargar. La grabación es independiente."
       : recuerdo ? "Resumen de la práctica anterior · " + recuerdo
         + " La sesión de cálculo terminó. Puedes repetirla en el paso 4. La grabación sigue disponible."
-        : "Puedes seguir la grabación directamente o volver al paso 4 para probar otra hora. Al salir del laboratorio se cierra la tabla temporal.";
+        : "Puedes seguir la grabación directamente o volver al paso 4 para probar otra hora. Al salir del caso se cierra la tabla temporal.";
     const textos = {
       inicio: ["Carga los dos vuelos", "El archivo CSV contiene una fila por viaje. DuckDB creará una tabla temporal con las ocho horas en UTC.", "Empezar paso a paso", ""],
       cargado: ["Dos vuelos, cuatro relojes", "El día 25 pasaron 105 minutos entre la salida de puerta y el despegue. Prueba a cambiar el segundo reloj sin mover los demás.", "Modificar despegue", "Exportar Parquet"],
       editar: ["Mueve el despegue", "Ajusta la hora del día 25. La salida de puerta sigue fija a las 00:33 UTC.", "Validar cambio", "Cancelar"],
       borrador: ["Revisa el cambio", "Una transacción mantiene el cambio provisional. COMMIT lo confirma en esta pestaña. ROLLBACK lo descarta y recupera la hora anterior.", "Confirmar cambio", "Descartar"],
       confirmado: ["La duración total se conserva", "Guarda la tabla en Parquet, un formato que organiza los datos por columnas. DuckDB volverá a leerla para comprobar las duraciones.", "Exportar Parquet", "Volver a modificar"],
-      exportado: ["El viaje sigue durando 419 minutos", "DuckDB verificó el Parquet. Ahora verás otra copia con un adelanto fijo de 20 minutos. Al salir del laboratorio se cierra la tabla temporal.", "5. Ver grabación de DuckLake", "Modificar despegue"],
+      exportado: ["El viaje sigue durando 419 minutos", "DuckDB verificó el Parquet. Ahora verás otra copia con un adelanto fijo de 20 minutos. Al salir del caso se cierra la tabla temporal.", "5. Ver grabación de DuckLake", "Modificar despegue"],
     };
     const [titulo, texto, accion, alternativa] = textos[nueva];
     elemento("vuelo-titulo").textContent = rollback ? "Cambio descartado" : titulo;
@@ -292,10 +292,13 @@ export function montarVuelo() {
       avanzar();
     }
   });
-  function pausarSiOculto() {
-    if (automatico === "activo" && (document.hidden || elemento("experimento").hidden)) detener("pausa");
-  }
-  document.addEventListener("visibilitychange", pausarSiOculto);
+  // El paso 4 sigue montado cuando el lector baja al historial de DuckLake.
+  new IntersectionObserver(([seccion]) => {
+    if (!seccion.isIntersecting && automatico === "activo") detener("pausa");
+  }).observe(elemento("experimento"));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && automatico === "activo") detener("pausa");
+  });
   window.addEventListener("hashchange", () => {
     if (automatico === "activo") detener("pausa");
   });
@@ -428,7 +431,10 @@ export function montarVuelo() {
     } finally {
       ocupado = false;
       actualizarControles();
-      if (!elemento("experimento").hidden && document.activeElement === document.body) ejecutar.focus({ preventScroll: true });
+      if (automatico === "listo" && document.activeElement === document.body) {
+        const { top, bottom } = ejecutar.getBoundingClientRect();
+        if (top < innerHeight && bottom > 0) ejecutar.focus({ preventScroll: true });
+      }
     }
   }
 

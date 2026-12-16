@@ -21,7 +21,7 @@
 .ruta-portada { display: flex; align-items: center; gap: .75em; font-weight: 690; font-size: 1.03rem; }
 .ruta-portada strong { padding-right: 1em; margin-right: .25em; border-right: 1px solid #6c8dae; color: #0e41b0; }
 .ruta-portada span { color: #315581; }
-.portada h1 { margin-block: 20px; font-size: clamp(3rem, 5.3vw, 5rem); font-weight: 730; line-height: 1; letter-spacing: -.042em; }
+.portada h1 { margin-block: 20px; font-size: clamp(3rem, 5.3vw, 5rem); font-weight: 730; line-height: 1; letter-spacing: -.04em; }
 .entradilla { max-width: min(42%, 46ch); font-size: clamp(1.03rem, 1.43vw, 1.22rem); line-height: 1.55; color: #1d385a; }
 .portada-acciones { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 26px; }
 .portada-acciones a { font-weight: 670; }
@@ -58,7 +58,7 @@
 #minutero { grid-column: 2; width: calc(100% + 16px); margin: 0 -8px; height: 38px; cursor: ew-resize; accent-color: var(--a); }
 .clave-tramos { display: flex; gap: 6px 22px; justify-content: center; flex-wrap: wrap; color: var(--muted); font-size: .89rem; }
 .clave-tramos span::before { content: ""; display: inline-block; height: .75em; width: .75em; margin-right: 7px; background: var(--aire); border-radius: 2px; }
-.lectura-vuelo { grid-column: 1/-1; display: flex; gap: 16px 40px; align-items: center; justify-content: space-between; padding: 18px 24px; background: var(--a-light); border-left: 4px solid var(--a-bar); }
+.lectura-vuelo { grid-column: 1/-1; display: flex; gap: 16px 40px; align-items: center; justify-content: space-between; padding: 18px 24px; background: var(--a-light); }
 .lectura-vuelo a { flex: none; }
 .cronica #lectura { color: var(--ink); margin: 0; max-width: 80ch; }
 .ingenieria { background: var(--inset); }

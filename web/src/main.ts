@@ -1,6 +1,10 @@
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./plan.css";
+import "./laboratorio.css";
+import "./laboratorio-vuelo.css";
+import { abrirMotor, montarConsola } from "./laboratorio-duckdb";
+import { montarVuelo } from "./laboratorio-vuelo";
 import { montarHorarios } from "./horarios";
 import { abrirDatos, fases, nombresHitos, type Detalle, type Fase, type Vuelo } from "./datos";
 import { ficha } from "./evidencia";
@@ -30,7 +34,20 @@ montarGuia();
 const botonTema = montarTema();
 const raiz = document.documentElement;
 const numero = new Intl.NumberFormat("es-ES");
-montarHorarios();
+const parametros = new URLSearchParams(location.search);
+const interpretando = parametros.get("reto") === "interpretar";
+const desdeReto = interpretando || parametros.get("reto") === "1";
+if (desdeReto) {
+  for (const paso of document.querySelectorAll<HTMLElement>("[data-solo-caso]")) paso.hidden = true;
+  for (const enlace of document.querySelectorAll<HTMLAnchorElement>("[data-paso-caso]")) {
+    enlace.href = import.meta.env.BASE_URL + "caso/" + enlace.hash;
+  }
+} else {
+  montarHorarios();
+  montarConsola("retos");
+  montarVuelo();
+}
+
 function marcarSeccion() {
   const destino = document.getElementById(location.hash.slice(1));
   if (destino?.closest("#ampliacion")) elemento<HTMLDetailsElement>("ampliacion").open = true;
@@ -39,11 +56,11 @@ function marcarSeccion() {
 marcarSeccion();
 window.addEventListener("hashchange", marcarSeccion);
 
-const mesSolicitado = new URLSearchParams(location.search).get("mes");
+const mesSolicitado = parametros.get("mes");
 const periodo = periodos.entregas.find(({ mes }) => mes === mesSolicitado)
   ?? periodos.entregas.find(({ mes }) => mes === periodos.predeterminado);
 if (periodo) {
-  for (const enlace of document.querySelectorAll<HTMLAnchorElement>("[data-comparador], [data-arquitectura], [data-playground]")) {
+  for (const enlace of document.querySelectorAll<HTMLAnchorElement>("[data-comparador], [data-arquitectura]")) {
     const destino = new URL(enlace.href);
     destino.searchParams.set("mes", periodo.mes);
     enlace.href = destino.href;
@@ -216,7 +233,6 @@ function iniciar(datos: Datos) {
   manifiesto.textContent = "Ver el manifiesto del snapshot " + datos.manifiesto.snapshots.id;
   manifiesto.hidden = false;
   const estadoRecorrido = elemento("recorrido-estado");
-  const parametros = new URLSearchParams(location.search);
   const a = parametros.get("a"), b = parametros.get("b");
   const [idA, idB] = a && b && a !== b && indice.has(a) && indice.has(b)
     ? [a, b] : datos.manifiesto.par_inicial;
@@ -320,8 +336,6 @@ function iniciar(datos: Datos) {
     });
     const mismoPar = seleccion && ((seleccion.a === a && seleccion.b === b) || (seleccion.a === b && seleccion.b === a));
     const recorrido = resumen(mediciones);
-    const interpretando = parametros.get("reto") === "interpretar";
-    const desdeReto = interpretando || parametros.get("reto") === "1";
     const volver = elemento<HTMLAnchorElement>("volver-reto");
     volver.hidden = !desdeReto;
     if (desdeReto) {
@@ -331,8 +345,6 @@ function iniciar(datos: Datos) {
       titulo.textContent = "Tu investigación · " + [...new Set([codigo(a), codigo(b)])].join(" y ");
       titulo.after(volver);
       document.title = titulo.textContent;
-      elemento("horarios").hidden = true;
-      document.querySelector<HTMLElement>(".cierre-caso")!.hidden = true;
     }
     if (interpretando) {
       volver.href = import.meta.env.BASE_URL + "otro-vuelo/#interpretar";
@@ -407,7 +419,7 @@ async function cargar() {
     iniciar(await abrirDatos(periodo));
     carga.hidden = true;
     const destino = document.getElementById(location.hash.slice(1));
-    if (destino && !destino.closest("#horarios, #inicio")) destino.scrollIntoView();
+    if (destino?.closest("#ampliacion, #mvp")) destino.scrollIntoView();
   } catch (error) {
     console.error(error);
     carga.textContent = "No se pudieron abrir los datos del mes.";
@@ -433,7 +445,6 @@ ejecutarEnsayo.addEventListener("click", async () => {
   ejecutarEnsayo.disabled = dosFechas.disabled = true;
   filasEnsayo.textContent = "Abriendo la muestra…";
   try {
-    const { abrirMotor } = await import("./laboratorio-duckdb");
     const { motor, conexion } = await abrirMotor();
     try {
       const datos = await conexion.query("WITH viajes(vuelo, dia) AS (VALUES ('DL752',11), ('DL752',18), ('DL752',25), ('DL810',18)) " + ejemplo.textContent);

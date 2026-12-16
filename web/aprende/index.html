@@ -35,7 +35,7 @@
       <section id="ejemplo" aria-labelledby="mini-titulo">
         <p class="tec-lead">Imagina que trabajas en JFK. Te pasan un archivo con tres salidas y te piden un informe del DL752. Con <strong>SQL</strong> escribes la pregunta. <strong>DuckDB</strong> lee el archivo y calcula la respuesta aquí mismo, en tu navegador.</p>
         <figure class="infografia" aria-labelledby="mini-titulo">
-          <figcaption id="mini-titulo">¿Cuánto tiempo pasó en tierra el DL752?</figcaption>
+          <figcaption><h2 id="mini-titulo">¿Cuánto tiempo pasó en tierra el DL752?</h2></figcaption>
           <p>Prueba con tres salidas ficticias. Cada fila es un viaje y cada columna recoge un dato. El color señala qué filas entran en la cuenta.</p>
           <div class="tec-opciones" role="group" aria-label="Vuelo y operación">
             <button type="button" aria-pressed="true" data-filtro="DL752">DL752</button>
@@ -97,7 +97,7 @@ ORDER BY vuelo;</code></pre>
             <h3>En el vuelo real</h3>
             <p>En los registros de BTS, la oficina estadounidense de estadísticas de transporte, partimos de cuatro horas. DuckDB calcula la diferencia entre salida y despegue, entre despegue y aterrizaje y entre aterrizaje y llegada a la puerta.</p>
             <p>Para el DL752 del 25 de septiembre, de 00:33 a 02:18 UTC hay 105 minutos. El día 18 hubo 13. La pregunta ahora es cuánto cambiaron entre viajes. Restamos 105 − 13 y obtenemos 92 minutos.</p>
-            <a href="%BASE_URL%laboratorio/#duckdb">Calcular los tramos con SQL</a>
+            <a href="%BASE_URL%caso/#duckdb">Calcular los tramos con SQL</a>
           </div>
         </div>
         <div class="siguiente"><div><h3>¿Y si había un error en la primera fila?</h3><p>El informe del DL752 suma 10 + 6 = 16 minutos. Vamos a corregir una de las salidas conservando el informe original.</p></div>

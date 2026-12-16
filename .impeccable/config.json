@@ -1,0 +1,30 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/arquitectura/index.html",
+          "web/caso/index.html",
+          "web/index.html",
+          "web/otro-vuelo/index.html",
+          "web/tecnologia/index.html"
+        ],
+        "createdAt": "2026-12-16T08:25:45.410Z",
+        "reason": "Codex verificó los estilos calculados tras compilar con Vite. El detector estático omite el CSS importado por TypeScript. Cuerpo de 16 px y h1 de 32 a 40 px a 390 px de ancho, de 51,2 a 67,84 px a 1280 px."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/aprende/index.html"
+        ],
+        "createdAt": "2026-12-16T08:53:20.644Z",
+        "reason": "Codex verificó la guía Desde cero con los estilos cargados desde TypeScript. El cuerpo mide 16 px. El h1 y el h2 miden 51,2 y 36,8 px a 1280 px de ancho, y 34,4 y 25,6 px a 390 px."
+      }
+    ]
+  }
+}

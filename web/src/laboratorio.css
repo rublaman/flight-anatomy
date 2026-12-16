@@ -1,5 +1,6 @@
 .lab-intro { margin-bottom: 20px; }
 .lab-intro p { max-width: 66ch; margin-top: 8px; color: var(--muted); }
+.lab-intro p + h2 { margin-top: 20px; }
 .lab-intro p.nota { max-width: 70ch; }
 
 .lab-consola, .lab-captura {
@@ -13,13 +14,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas: "barra barra" "editor csv" "resultado csv" "herramientas herramientas";
 }
-.lab-modos { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
-.lab-modos a { display: inline-flex; align-items: center; min-height: 44px; padding: 3px 4px; font-weight: 720; text-decoration: none; }
-.lab-modos a:hover { text-decoration: underline; }
-.lab-modos a[aria-current] { background: var(--seleccion); color: var(--sobre-seleccion); }
-.lab-modos a { padding-inline: 14px; border-radius: 6px 6px 0 0; }
 .lab-editor, .lab-resultado, .lab-inspector, .lab-sql-barra, .lab-sql-herramientas, .lab-taller-panel { padding: clamp(14px, 2.4vw, 26px); min-width: 0; }
-.lab-sql-barra { grid-area: barra; display: grid; gap: 8px; border-bottom: 1px solid var(--line); background: var(--inset); }
+.lab-sql-barra { grid-area: barra; padding-block: 15px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); background: var(--inset); }
 .lab-sql-barra > p { max-width: 88ch; }
 .lab-sql-herramientas { grid-area: herramientas; display: grid; gap: 6px; border-top: 1px solid var(--line); }
 .lab-sql-herramientas .lab-ampliar { margin: 0; }
@@ -131,8 +127,8 @@
 #carga-caso-meta { max-width: 78ch; }
 .lab-taller { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lab-taller-panel { display: grid; align-content: start; gap: 12px; }
-.lab-taller-panel h4 { font-size: 1.17rem; }
-.lab-taller-panel h5 { margin: 0 0 5px; font-size: .95rem; }
+.lab-taller-panel h3, .lab-entrega h3 { font-size: 1.17rem; }
+.lab-taller-panel h4 { margin: 0 0 5px; font-size: .95rem; }
 .lab-taller-panel > .lab-ampliar { margin: 0; }
 #carga-contexto { margin-top: 4px; }
 .lab-transaccion { border-inline-start: 1px solid var(--line); background: var(--inset); }
@@ -173,7 +169,7 @@
 #lago-progreso { font-variant-numeric: tabular-nums; }
 #lago-operaciones { font-weight: 700; color: var(--seleccion); border-color: var(--seleccion); }
 #lago-descripcion { max-width: 70ch; margin-top: 12px; }
-.lab-intro h2, .lab-guia h2 { font-size: 1.75rem; }
+.lab-intro h2, .lab-guia h2 { font-size: clamp(1.5rem, 3.6vw, 1.75rem); }
 .lab-guia h3 { font-size: 1.35rem; }
 .lab-inspector details, .lab-ampliar, .lab-prestaciones details { border: 1px solid var(--line); border-radius: 5px; background: var(--surface); }
 .lab-inspector details + details { margin-top: 6px; }
@@ -285,14 +281,13 @@
 #lab-muestra .campo-sql { background: var(--seleccion); color: var(--sobre-seleccion); font-weight: 720; }
 #lab-muestra .nota, #lab-intermedia .nota { margin-top: 6px; }
 #lab-intermedia { min-width: 0; margin-top: 10px; }
-#lab-guardado { margin-left: auto; margin-block: 4px; max-width: 74ch; }
+#lab-guardado { margin-block: 10px; max-width: 74ch; }
 #lab-sql-objetivo:empty, #lab-sql-estado:empty { display: none; }
-#duckdb .lab-intro { margin-bottom: 14px; }
-#duckdb .lab-intro p { max-width: 86ch; }
-#duckdb .lab-sql-barra { padding-block: 15px; }
-@media (max-width: 1030px) {
-  #lab-guardado { flex-basis: 100%; margin-block: 8px; order: -1; }
-}
+.contenido > .lab-seccion .lab-intro h2 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); text-wrap: balance; }
+.contenido > .lab-seccion .lab-intro p { max-width: 77ch; line-height: 1.6; }
+#versiones .siguiente { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+#versiones, #experimento { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+#duckdb .lab-intro, #sql-libre .lab-intro { margin-bottom: 14px; }
 #lab-sql-objetivo strong { display: block; margin-bottom: 4px; font-size: 1.12rem; }
 #lab-reto-estado button { text-decoration: underline; }
 #lab-reto-progreso { font-weight: 650; color: var(--a); }

@@ -6,6 +6,8 @@ import wasmEh from "@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url";
 import workerEh from "@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url";
 import { elemento, nodo } from "./formato";
 import guia from "./retos-dl752.json";
+import consola from "./consola-sql.html?raw";
+import { csv as salidas } from "./laboratorio-ducklake.json";
 import dl752 from "./dl752.csv?raw";
 import prepararTaller from "./sql/taller.sql?raw";
 import { leerCsv, retos as adicionales } from "./laboratorio-retos";
@@ -105,8 +107,9 @@ export function mensajeSql(error: unknown, motorIniciado: boolean) {
   return { mensaje, detalle };
 }
 
-export function montarConsola(csvInicial: string) {
-  const csvBase = csvInicial.trimEnd();
+export function montarConsola(modo: ModoSql) {
+  elemento("consola-sql").innerHTML = consola;
+  const csvBase = salidas.trimEnd();
   const csv = elemento<HTMLTextAreaElement>("lab-csv");
   const sql = elemento<HTMLTextAreaElement>("lab-sql");
   const color = elemento("lab-sql-color");
@@ -144,8 +147,6 @@ export function montarConsola(csvInicial: string) {
   const retoEstado = elemento("lab-reto-estado");
   const panelRetos = elemento<HTMLDetailsElement>("lab-opciones-reto");
   const panelLibre = elemento<HTMLDetailsElement>("lab-opciones-libre");
-  const enlaceRetos = elemento("lab-modo-retos");
-  const enlaceLibre = elemento("lab-modo-libre");
 
   const defectoLibre = { sql: ejemplos[0].sql, csv: csvBase };
   const defectosRetos = retos.map((reto) => ({ sql: reto.inicio, csv: reto.csv ?? csvBase }));
@@ -170,7 +171,6 @@ export function montarConsola(csvInicial: string) {
   if (!previo.verificoDuraciones) retosVerificados.delete(4);
   let retoActivo = previo.guia && retoValido(previo.activo) && previo.activo < guia.length ? previo.activo : 0;
   let archivo = "";
-  let modo: ModoSql = location.hash === "#sql-libre" ? "libre" : "retos";
   let sesion: Awaited<ReturnType<typeof abrirMotor>> | undefined;
   let csvRegistrado: string | undefined;
 
@@ -247,11 +247,11 @@ export function montarConsola(csvInicial: string) {
     const enGuia = modo === "retos" && retoActivo < guia.length;
     elemento("lab-archivo").textContent = enGuia ? "dl752.csv" : "salidas.csv";
     elemento("lab-vista").hidden = !enGuia;
-    elemento("lab-contexto").hidden = !enGuia;
-    elemento("lab-extra").hidden = enGuia;
+    if (modo === "retos") {
+      elemento("lab-contexto").hidden = !enGuia;
+      elemento("lab-extra").hidden = enGuia;
+    }
     elemento("lab-reto-progreso").hidden = !enGuia;
-    elemento("duckdb-titulo").textContent = enGuia ? "Consulta los dos DL752 en SQL"
-      : modo === "libre" ? "SQL libre con salidas ficticias" : "Ejercicios con salidas ficticias";
     const actual = borradorActual();
     sql.value = actual.sql;
     pintarCodigo();
@@ -290,15 +290,7 @@ export function montarConsola(csvInicial: string) {
     irHerramientas.textContent = conReto ? "Ejercicios y pistas" : "Ver ejemplos de SQL";
     panelRetos.hidden = !conReto;
     panelLibre.hidden = conReto;
-    if (conReto) {
-      enlaceRetos.setAttribute("aria-current", "location");
-      enlaceLibre.removeAttribute("aria-current");
-      rellenarReto();
-    } else {
-      enlaceLibre.setAttribute("aria-current", "location");
-      enlaceRetos.removeAttribute("aria-current");
-      objetivo.textContent = "";
-    }
+    if (conReto) rellenarReto();
     cargarBorrador();
     limpiarResultado("");
   }
@@ -360,9 +352,7 @@ export function montarConsola(csvInicial: string) {
   extras.label = "Práctica adicional con salidas";
   retos.forEach(({ titulo }, i) => (i < guia.length ? grupo : extras).append(new Option(titulo, String(i))));
   retoSelector.replaceChildren(grupo, extras);
-  enlaceRetos.addEventListener("click", () => {
-    if (modo === "retos" && retoActivo >= guia.length) abrirReto(0);
-  });
+  if (modo === "retos") elemento("lab-modo-retos").addEventListener("click", () => abrirReto(0));
   retoCargar.addEventListener("click", () => abrirReto(Number(retoSelector.value)));
   retoSiguiente.addEventListener("click", () => abrirReto(retoActivo + 1));
   retoSolucion.addEventListener("click", () => sustituirBorrador(
@@ -392,19 +382,6 @@ export function montarConsola(csvInicial: string) {
       ejecutar.click();
     }
   });
-  window.addEventListener("hashchange", () => {
-    const hash = location.hash;
-    if (hash !== "#duckdb" && hash !== "#sql-libre") return;
-    const siguienteModo = hash === "#sql-libre" ? "libre" : "retos";
-    if (hash === "#duckdb" && retoActivo >= guia.length) {
-      retoActivo = 0;
-      modo = siguienteModo;
-      mostrarModo();
-    } else if (modo !== siguienteModo) {
-      modo = siguienteModo;
-      mostrarModo();
-    }
-  });
 
   ejecutar.addEventListener("click", async () => {
     const consulta = sql.value.trim();
@@ -414,15 +391,14 @@ export function montarConsola(csvInicial: string) {
       return;
     }
     const entrada = csv.value;
-    const modoEjecutado = modo;
     const retoEjecutado = retoActivo;
-    const alMismoModo = () => modoEjecutado === modo && (modo === "libre" || retoEjecutado === retoActivo);
+    const mismoEjercicio = () => modo === "libre" || retoEjecutado === retoActivo;
     bloquearEdicion(true);
     limpiarResultado(sesion ? "Ejecutando la consulta…" : "Iniciando DuckDB en el navegador…");
     try {
       sesion ??= await abrirMotor();
       const { motor, conexion } = sesion;
-      const enGuia = modoEjecutado === "retos" && retoEjecutado < guia.length;
+      const enGuia = modo === "retos" && retoEjecutado < guia.length;
       const nombre = enGuia ? "dl752.csv" : "salidas.csv";
       if (entrada !== csvRegistrado || nombre !== archivo) {
         if (csvRegistrado !== undefined) await motor.dropFile(archivo);
@@ -448,13 +424,13 @@ export function montarConsola(csvInicial: string) {
           } catch { /* Una sentencia que no sea una consulta no supera la variante. */ }
         }
       }
-      if (alMismoModo()) {
+      if (mismoEjercicio()) {
         mostrarResultado(tabla, comparaDuraciones);
       } else {
         estado.textContent = "La consola está lista para ejecutar la consulta.";
       }
     } catch (error) {
-      if (alMismoModo()) {
+      if (mismoEjercicio()) {
         const { mensaje, detalle } = mensajeSql(error, Boolean(sesion));
         estado.textContent = "";
         const diagnostico = elemento("lab-error-detalle");
@@ -550,7 +526,7 @@ export function montarConsola(csvInicial: string) {
     const cabecera = document.querySelector(".masthead")!.getBoundingClientRect().bottom;
     const fin = resultados.closest(".lab-resultado")!.getBoundingClientRect().bottom;
     const inicio = objetivo.closest(".lab-sql-barra")!.getBoundingClientRect().top;
-    if (fin > innerHeight && inicio > cabecera + 12) {
+    if (fin > innerHeight && inicio < innerHeight && inicio > cabecera + 12) {
       window.scrollBy(0, Math.min(fin - innerHeight + 8, inicio - cabecera - 12));
     }
   }
