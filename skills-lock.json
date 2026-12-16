@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "duckdb-docs": {
+      "commit": "44dfbbb414e54187964a2212eae28495f6ae21d9",
+      "computedHash": "d907581e423d89fc2acdc02079901cae357193cf1599fb42415da7c30df2e4cc",
+      "skillPath": "skills/duckdb-docs/SKILL.md",
+      "source": "duckdb/duckdb-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
