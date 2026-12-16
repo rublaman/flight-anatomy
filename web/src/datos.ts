@@ -195,16 +195,26 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
         duracionMs: performance.now() - inicioArchivo,
         origen: typeof previo === "number" ? "memoria" : previo ? "en_curso" : "descarga",
       });
+      return ejecutarSql(sql, verPlan, conPar ? par : undefined);
+    }
+
+    async function ejecutarSql(sql: string, verPlan: boolean, par?: ParVuelos, limite = 8) {
       const inicio = performance.now();
-      const tabla = await consultarTabla(verPlan ? "EXPLAIN (ANALYZE, FORMAT JSON)\n" + sql : sql, conPar ? par : undefined);
+      const tabla = await consultarTabla(verPlan ? "EXPLAIN (ANALYZE, FORMAT JSON)\n" + sql : sql, par);
       const duracionMs = performance.now() - inicio;
       if (verPlan) {
         return { tipo: "plan" as const, duracionMs, plan: String(tabla.get(0)?.explain_value ?? "") };
       }
       return {
         tipo: "resultado" as const, duracionMs, totalFilas: tabla.numRows,
-        muestra: filas<Record<string, unknown>>(tabla.slice(0, 8)),
+        muestra: filas<Record<string, unknown>>(tabla.slice(0, limite)),
       };
+    }
+
+    // Solo los ejemplos fijos de la guía. Cada archivo se valida antes de registrarlo.
+    async function ejemplo(sql: string, verPlan: boolean, conHitos: boolean) {
+      if (conHitos) await registrar("hitos.parquet");
+      return ejecutarSql(sql, verPlan, undefined, 25);
     }
 
     async function prepararInvestigacion(vista: string) {
@@ -220,7 +230,7 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
       };
     }
 
-    return { manifiesto, vuelos, detalle, baseDatos, ejecutarConsulta, inicioWorkerMs, prepararInvestigacion };
+    return { manifiesto, vuelos, detalle, baseDatos, ejecutarConsulta, inicioWorkerMs, ejemplo, prepararInvestigacion };
   } catch (error) {
     await db.terminate();
     throw error;

@@ -1,0 +1,64 @@
+.masthead { position: sticky; inset-block-start: 0; z-index: 20; background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); }
+.masthead-inner { min-height: calc(var(--alto-masthead) - 1px); display: flex; align-items: center; gap: clamp(8px, 1.7vw, 26px); }
+.brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; font-size: 1.12rem; font-weight: 720; line-height: 1.12; letter-spacing: -.025em; color: inherit; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 50%; color: white; background: var(--azul); }
+.brand-mark .icono { transform: rotate(38deg); fill: currentColor; stroke-width: .8; }
+.tema, .abrir-guia { flex: none; font: 650 .94rem var(--font); min-height: 42px; border: 0; color: var(--ink); background: transparent; }
+.tema { display: grid; place-items: center; width: 42px; border-radius: 50%; }
+.tema:hover, .abrir-guia:hover { background: var(--inset); }
+.tema-texto { display: none; }
+.tema-icono { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset -4px -3px 0 0 currentColor; }
+[data-tema="oscuro"] .tema-icono { box-shadow: none; border: 2px dotted currentColor; background: currentColor; background-clip: content-box; padding: 2px; }
+.abrir-guia { display: none; }
+#paginas, .capitulos div.frame { display: flex; gap: clamp(15px, 1.8vw, 30px); }
+.masthead nav a { display: inline-flex; align-items: center; font-weight: 590; font-size: .94rem; min-height: 44px; text-decoration: none; color: var(--muted); white-space: nowrap; }
+.masthead nav a:hover, .masthead nav a[aria-current] { color: var(--a); }
+.masthead nav a[aria-current] { box-shadow: inset 0 -3px; font-weight: 700; }
+#paginas a { min-height: calc(var(--alto-masthead) - 1px); }
+.indice-movil { display: none; }
+.capitulos { position: relative; border-top: 1px solid var(--line); background: var(--inset); }
+.capitulos div.frame { gap: 26px; }
+.capitulos a { padding-inline: 1px; }
+.masthead .capitulos a { font-size: .9rem; }
+.capitulos a:focus-visible { outline-offset: -3px; }
+:root.con-capitulos { scroll-padding-block-start: calc(var(--alto-masthead) + 52px); }
+@media (max-width: 1110px) {
+  .abrir-guia { display: flex; align-items: center; gap: 8px; }
+  .abrir-guia::before { content: ""; width: 16px; height: 7px; border-block: 1.5px solid currentColor; }
+  #paginas { display: none; position: absolute; inset: var(--alto-masthead) 0 auto; z-index: 1; background: var(--surface); padding: 0 var(--gutter) 16px; border-bottom: 1px solid var(--line); max-height: calc(100dvh - var(--alto-masthead)); overflow: auto; box-shadow: var(--sombra-panel); }
+  .abrir-guia[aria-expanded=true] + #paginas { display: grid; gap: 0; }
+  #paginas a { min-height: 48px; border-top: 1px solid var(--line); padding-inline: 12px; font-size: 1rem; }
+  #paginas a[aria-current] { box-shadow: inset 3px 0; background: var(--a-light); }
+  .capitulos div.frame { gap: 16px; }
+}
+@media (max-width: 810px) {
+  .capitulos .indice-movil {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0;
+    border: 0;
+    font: 600 .92rem var(--font);
+    text-align: left;
+    background: transparent;
+    color: var(--a);
+  }
+  .indice-movil span { white-space: nowrap; color: var(--ink); }
+  .indice-movil span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 3px 3px 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .indice-movil[aria-expanded=true] span::after { transform: rotate(225deg); margin-bottom: 0; }
+  #lista-capitulos { position: absolute; z-index: 1; inset: 100% 0 auto; display: none; gap: 0; width: 100%; max-height: calc(100dvh - var(--alto-masthead) - 48px); overflow: auto; background: var(--surface); padding: 4px var(--gutter) 14px; box-shadow: var(--sombra-panel); }
+  .indice-movil[aria-expanded=true] + #lista-capitulos { display: grid; }
+  #lista-capitulos a { padding-inline: 12px; min-height: 46px; }
+  #lista-capitulos a[aria-current] { box-shadow: inset 3px 0; background: var(--inset); }
+}
+@media (max-width: 530px) {
+  .masthead-inner { gap: 2px; }
+  .brand { gap: 7px; font-size: .96rem; }
+  .brand-mark { width: 29px; height: 29px; }
+}
+@media (max-height: 455px) {
+  .masthead { position: relative; }
+  :root.con-capitulos, :root { scroll-padding-block-start: 0; }
+}

@@ -67,7 +67,7 @@ function evento(tipo: TipoHito, hito?: Hito): HTMLElement {
   return item;
 }
 
-function estimaciones(registros: Subfase[]): HTMLElement {
+function estimaciones(registros: Subfase[], tiempo: bigint | null): HTMLElement {
   const bloque = nodo("div", undefined, "estimaciones");
   const titulo = nodo("h4", "Subfases estimadas · ADS‑B");
   titulo.prepend(icono("radar"));
@@ -76,18 +76,33 @@ function estimaciones(registros: Subfase[]): HTMLElement {
     bloque.append(nodo("p", "Sin traza ADS‑B para este vuelo y fase.", "nota"));
     return bloque;
   }
+  const barra = nodo("div", undefined, "proporcion-subfases");
+  barra.setAttribute("aria-hidden", "true");
   const lista = nodo("dl");
   for (const [clave, etiqueta] of Object.entries(subfases)) {
     const registro = registros.find(({ subfase }) => subfase === clave);
     if (!registro) continue;
     const fila = nodo("div");
+    const tramo = nodo("i");
+    const tono = clave === "sin_clasificar" ? "incierto" : "tono-" + lista.childElementCount;
+    tramo.className = fila.className = tono;
+    tramo.style.flexGrow = String(registro.duracion_us);
+    barra.append(tramo);
     fila.append(nodo("dt", etiqueta), nodo("dd", duracion(BigInt(registro.duracion_us))));
     if (registro.inicio_utc_us !== null && registro.fin_utc_us !== null) {
       fila.title = fechaUtc(registro.inicio_utc_us) + " – " + fechaUtc(registro.fin_utc_us);
     }
     lista.append(fila);
   }
+  const suma = registros.reduce((total, registro) => total + BigInt(registro.duracion_us), 0n);
+  if (suma === tiempo && tiempo > 0n) {
+    bloque.append(barra);
+    lista.className = "leyenda-subfases";
+  }
   bloque.append(lista);
+  if (registros.some(r => r.subfase === "sin_clasificar" && BigInt(r.duracion_us) > 0n)) {
+    bloque.append(nodo("p", "La traza no basta para saber qué hizo el avión durante el tiempo sin clasificar.", "nota"));
+  }
   return bloque;
 }
 
@@ -143,6 +158,6 @@ export function ficha(
   }
   tarjeta.append(cabecera, eventos, estimaciones(detalle.adsb.filter(
     (registro) => registro.id_vuelo === vuelo.id_vuelo && registro.fase === fase.fase,
-  )), operacion(vuelo));
+  ), valor), operacion(vuelo));
   return tarjeta;
 }

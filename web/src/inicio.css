@@ -1,59 +1,117 @@
 .portada {
-  isolation: isolate;
   position: relative;
-  color: #fafaf7;
-  background: #191a1c;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--marino);
+  background: #d6ecfe;
+  --focus: #04255a;
 }
-.foto-pista {
+.cartel {
   position: absolute;
-  inset: 0 0 0 36%;
+  right: max(0px, (100% - 1900px) / 2);
+  bottom: 0;
+  width: min(91%, 1640px);
+  height: 100%;
   z-index: -1;
-  background: linear-gradient(90deg, #191a1c 0%, transparent 52%), url("./aterrizaje.webp") center 48% / cover;
-  filter: saturate(.48);
+  object-fit: cover;
+  object-position: right center;
+  mask-image: linear-gradient(90deg, transparent, black 13%);
 }
-.portada-texto { padding-block: clamp(56px, 6vw, 106px); }
-.portada h1 { font-size: clamp(3rem, 5.25vw, 5rem); font-weight: 670; line-height: 1.03; letter-spacing: -.04em; }
-.portada p { margin-block: 24px; max-width: min(51%, 49ch); color: #d3d4d7; line-height: 1.55; font-size: clamp(1rem, 1.5vw, 1.23rem); }
-.portada-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px; }
-.portada-acciones a { font-size: 1rem; font-weight: 680; }
-.portada-acciones a:not(.hero-accion) { color: white; text-underline-offset: .3em; }
-.portada .sin-instalacion { margin: 16px 0 0; font-size: .9rem; color: #c4c6ca; }
-.portada-cuerpo section { padding-block: clamp(38px, 5vw, 74px); }
-.portada-cuerpo p { max-width: 67ch; color: var(--muted); line-height: 1.65; margin-block: 14px; }
-.portada-cuerpo a { font-weight: 660; }
-.muestra-vuelo { display: grid; grid-template-columns: 2fr 3fr; align-items: center; gap: 8%; border-bottom: 1px solid var(--line); }
-.muestra-vuelo h2 { max-width: 19ch; text-wrap: balance; }
-.muestra-vuelo figure { margin: 0; font-variant-numeric: tabular-nums; }
-.muestra-vuelo figcaption { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; font-size: 1.05rem; }
-.muestra-vuelo figcaption strong { margin-right: auto; font-size: 1.38rem; }
-.muestra-vuelo figcaption span { width: 52px; border-block-start: 1px dashed var(--control); }
-.franja { display: grid; grid-template-columns: 4rem 1fr 4.5rem; gap: 12px; align-items: center; margin-block: 9px; }
+.portada-texto { padding-block: clamp(42px, 4vw, 72px); }
+.ruta-portada { display: flex; align-items: center; gap: .75em; font-weight: 690; font-size: 1.03rem; }
+.ruta-portada strong { padding-right: 1em; margin-right: .25em; border-right: 1px solid #6c8dae; color: #0e41b0; }
+.ruta-portada span { color: #315581; }
+.portada h1 { margin-block: 20px; font-size: clamp(3rem, 5.3vw, 5rem); font-weight: 730; line-height: 1; letter-spacing: -.042em; }
+.entradilla { max-width: min(42%, 46ch); font-size: clamp(1.03rem, 1.43vw, 1.22rem); line-height: 1.55; color: #1d385a; }
+.portada-acciones { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 26px; }
+.portada-acciones a { font-weight: 670; }
+.portada-acciones a:not(.hero-accion) { color: #0b3165; text-underline-offset: .27em; }
+[data-tema] .portada .hero-accion { background: var(--azul); }
+[data-tema] .portada .hero-accion:hover { background: #103991; }
+.cronica, .ingenieria .frame {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 32px 7%;
+  padding-block: clamp(36px, 4vw, 64px);
+}
+.cronica h2, .ingenieria h2, .autor h2 { font-size: clamp(1.8rem, 2.85vw, 2.6rem); line-height: 1.09; letter-spacing: -.035em; text-wrap: balance; }
+.cronica div > p, .ingenieria p, .autor p { margin-block: 14px; max-width: 68ch; color: var(--muted); line-height: 1.6; font-size: 1.05rem; }
+.cronica a, .ingenieria a, .autor a { font-weight: 670; }
+.control-reloj { margin-top: 20px; display: flex; align-items: center; gap: 20px; }
+#reproducir { min-width: 8.6em; color: var(--a); border-color: var(--a); border-radius: 8px; }
+#minuto { font-size: 1.28rem; font-weight: 660; font-variant-numeric: tabular-nums; }
+.cronologia { margin: 0; --origen: 96px; --fin: 84px; --salida: #ffb737; --aire: #215bd2; --llegada: #159187; font-variant-numeric: tabular-nums; }
+.cronologia figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; justify-content: space-between; font-weight: 670; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.cronologia figcaption span { font-size: .9rem; color: var(--muted); font-weight: 500; }
+#barras { position: relative; margin-top: 16px; }
+.franja, .escala { display: grid; grid-template-columns: var(--origen) minmax(0,1fr) var(--fin); align-items: center; min-height: 48px; }
+.franja + .franja { margin-top: 10px; }
+.franja strong span { display: block; font-size: .85rem; color: var(--muted); font-weight: 510; }
 .franja b { text-align: right; }
-.franja div { display: flex; height: 24px; }
-.franja:first-of-type div { width: calc(322 / 419 * 100%); }
-.clave-tramos { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: .88rem; margin-top: 20px; }
-.clave-tramos span::before { content: ""; display: inline-block; height: .75em; width: .75em; margin-right: 7px; }
-.franja i, .clave-tramos span::before { background: var(--a-bar); }
-.franja i:first-child, .clave-tramos span:first-child::before { background: #edb918; }
-.franja i:last-child, .clave-tramos span:last-child::before { background: var(--control); }
-.stack-lista { margin-top: 30px; }
-.stack-lista div { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 30px; align-items: center; padding-block: 25px; border-top: 1px solid var(--line); }
-.stack-lista dt { display: flex; align-items: center; gap: 12px; font-weight: 670; font-size: 1.34rem; }
-.stack-lista dd { color: var(--muted); }
-.stack-lista dd:last-child { text-align: right; }
-#stack .siguiente { margin: 0; border-bottom: 0; }
-@media (max-width: 820px) {
-  .muestra-vuelo, .stack-lista div { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .stack-lista dd:last-child { text-align: left; }
-  .portada h1 { font-size: clamp(2.15rem, 5.6vw, 3rem); }
+.pista { display: flex; height: 34px; border-radius: 5px; overflow: hidden; }
+.pista i { display: grid; align-items: center; justify-items: center; font-style: normal; font-size: .88rem; font-weight: 650; color: #fff; background: var(--aire); }
+.pista i:first-child, .clave-tramos span:first-child::before { background: var(--salida); color: var(--marino); }
+.pista i:nth-child(3), .clave-tramos span:last-child::before { background: var(--llegada); }
+#barras::after { content: ""; position: absolute; inset: 0 var(--fin) -14px var(--origen); background: linear-gradient(to right, transparent calc(var(--instante) - 1px), var(--ink) calc(var(--instante) - 1px) calc(var(--instante) + 1px), transparent calc(var(--instante) + 1px)); pointer-events: none; }
+.escala { min-height: 34px; }
+#minutero { grid-column: 2; width: calc(100% + 16px); margin: 0 -8px; height: 38px; cursor: ew-resize; accent-color: var(--a); }
+.clave-tramos { display: flex; gap: 6px 22px; justify-content: center; flex-wrap: wrap; color: var(--muted); font-size: .89rem; }
+.clave-tramos span::before { content: ""; display: inline-block; height: .75em; width: .75em; margin-right: 7px; background: var(--aire); border-radius: 2px; }
+.lectura-vuelo { grid-column: 1/-1; display: flex; gap: 16px 40px; align-items: center; justify-content: space-between; padding: 18px 24px; background: var(--a-light); border-left: 4px solid var(--a-bar); }
+.lectura-vuelo a { flex: none; }
+.cronica #lectura { color: var(--ink); margin: 0; max-width: 80ch; }
+.ingenieria { background: var(--inset); }
+.ingenieria .frame { align-items: start; }
+.etapas-portada { list-style: none; padding: 0; margin: 0; }
+.etapas-portada li + li { border-top: 1px solid var(--line); }
+.etapas-portada a { display: grid; grid-template-columns: 35% 1fr; gap: 8px 5%; font-weight: 490; padding-block: 22px; color: var(--muted); text-decoration: none; }
+.etapas-portada li:first-child a { padding-top: 0; }
+.etapas-portada li:last-child a { padding-bottom: 0; }
+.etapas-portada strong { color: var(--a); font-size: 1.14rem; line-height: 1.3; }
+.etapas-portada a:hover strong { text-decoration: underline; }
+.autor { padding-block: clamp(36px, 4vw, 64px); }
+.autor h2 { margin-bottom: 24px; }
+.autor details { border-top: 1px solid var(--line); }
+.autor details[open] { padding-bottom: 22px; }
+.autor summary { color: var(--ink); font-size: clamp(1.05rem, 1.65vw, 1.32rem); font-weight: 630; padding-block: 18px; }
+.autor summary::marker, .autor summary:hover { color: var(--a); }
+.autor details p { margin-top: 0; }
+.autor div { display: flex; flex-wrap: wrap; gap: 14px 28px; border-top: 1px solid var(--line); padding-top: 26px; }
+@media (min-width: 1900px) {
+  .cartel { mask-image: linear-gradient(90deg, transparent, black 13% 96%, transparent); }
 }
-@media (max-width: 660px) {
+@media (max-width: 1150px) {
+  .cartel { width: 90%; height: auto; mask-image: linear-gradient(180deg, transparent, black 12%); }
+  .portada-texto { padding-block: 32px; }
+  .entradilla { max-width: 44%; }
+  .portada h1 { margin-block: 16px; }
+  .cronica, .ingenieria .frame { gap: 24px 4%; }
+  .cronologia { --origen: 83px; --fin: 74px; }
+}
+@media (max-width: 895px) {
+  .portada-texto { padding-block: 34px 20px; }
+  .cartel { width: 90%; }
+  .entradilla { max-width: 43%; }
+  .portada-acciones { display: grid; justify-items: start; margin-top: 18px; }
+  .cronica, .ingenieria .frame { grid-template-columns: minmax(0, 1fr); }
+  .lectura-vuelo { align-items: start; flex-direction: column; }
+}
+@media (max-width: 720px) {
   .portada { display: flex; flex-direction: column-reverse; }
-  .foto-pista { position: static; height: clamp(150px, 48vw, 250px); background: linear-gradient(0deg,#191a1c,transparent 36%), url("./aterrizaje.webp") center 44% / cover; }
-  .portada-texto { padding-block: 6px 32px; }
-  .portada h1 { font-size: clamp(1.95rem, 9.1vw, 3.25rem); }
-  .portada p { max-width: none; margin-block: 16px; }
-  .portada-acciones { gap: 14px; }
-  .portada-acciones a { font-size: .94rem; }
-  .franja { font-size: .92rem; gap: 6px; grid-template-columns: 3.4rem 1fr 3.7rem; }
+  .cartel { position: static; width: 100%; aspect-ratio: 1.72; height: auto; margin-top: -6px; }
+  .portada-texto { padding-block: 28px 14px; }
+  .portada h1 { margin-block: 14px; font-size: clamp(2.5rem, 10.1vw, 3.2rem); }
+  .entradilla { max-width: 49ch; font-size: 1rem; }
+  .portada-acciones { display: flex; gap: 12px 16px; }
+  .portada-acciones a { font-size: .92rem; }
+  .portada .hero-accion { padding-inline: 13px; }
+  .ruta-portada { font-size: .94rem; }
+  .etapas-portada a { grid-template-columns: 1fr; }
+  .cronologia { --origen: 75px; --fin: 62px; font-size: .88rem; }
+  .cronologia figcaption span, .franja strong span { font-size: .8rem; }
+  .pista i { font-size: .78rem; }
+  .pista i:first-child { font-size: 0; }
+  .clave-tramos { font-size: .8rem; gap: 6px 11px; }
+  .lectura-vuelo { padding: 16px; }
 }

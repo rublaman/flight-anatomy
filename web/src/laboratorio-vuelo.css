@@ -5,15 +5,14 @@
   gap: 26px 32px;
   padding-block: 32px 48px;
 }
-@media (min-width: 1180px) {
-  body:has(.lab-contenido) .frame { width: min(1416px, 94%); }
-}
 .lab-portada, .vuelo-opciones, .perfil figcaption, .vuelo-mandos label {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .lab-portada { grid-column: 1/-1; }
+.lab-contenido:has(#duckdb:not([hidden])) .lab-portada { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+#duckdb #duckdb-titulo { font-size: clamp(2rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -.035em; }
 .lab-portada h1 { font-size: 2.25rem; letter-spacing: -.036em; line-height: 1.15; font-weight: 690; }
 .lab-portada div { display: flex; align-items: center; gap: 8px; font-size: .96rem; font-weight: 660; }
 .lab-portada .marca-ducklake { margin-left: 12px; }
@@ -86,7 +85,9 @@
 .vuelo-captura select { font-weight: 640; }
 .vuelo-captura .lab-fila-borrada td:last-child { text-decoration: none; font-weight: 680; }
 .vuelo-contexto { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 5vw; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
-.lab-guia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr); gap: 0 6vw; }
+.lab-guia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 0 5%; }
+.lab-guia :is(h2,h3) { color: var(--ink); }
+.lab-guia > div { color: var(--muted); }
 .lab-guia > div { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); justify-items: start; }
 .lab-guia > div > * { max-width: 100%; }
 .lab-guia > div > p { max-width: 73ch; }

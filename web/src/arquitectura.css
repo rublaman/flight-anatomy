@@ -1,4 +1,4 @@
-.arquitectura-intro, .arquitectura-indice, #entrega-controles {
+.arquitectura-intro, #entrega-controles {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -8,7 +8,7 @@
 }
 .arquitectura-intro { justify-content: space-between; }
 .arquitectura-intro h1 { font-size: 2.25rem; font-weight: 690; letter-spacing: -.036em; line-height: 1.15; }
-.arquitectura-indice { margin-top: 16px; border-bottom: 1px solid var(--line); column-gap: clamp(14px, 3vw, 38px); }
+
 #entrega-controles { font-size: .87rem; gap: 8px; }
 #entrega-controles select { font-weight: 520; }
 .arquitectura-contenido { padding-block: clamp(24px, 3.2vw, 44px) clamp(36px, 6vw, 75px); }
@@ -96,11 +96,12 @@
 }
 
 .arquitectura-tablero {
-  --linea-tablero: #56585e;
+  --linea-tablero: #50739e;
   --salto: clamp(28px, 4vw, 54px);
   margin-top: 18px;
-  border-radius: 4px;
-  background: #202124;
+  border-radius: 12px;
+  background: #091f40;
+  --hero-dim: #c1d5ee;
   box-shadow: none;
   color: #eef7ff;
   overflow: clip;
@@ -111,7 +112,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--salto);
   padding: clamp(18px, 2.6vw, 36px);
-  background: radial-gradient(circle, #38393c 1px, transparent 1.15px) center / 17px 17px;
+  background: radial-gradient(circle, #29466b 1px, transparent 1.15px) center / 17px 17px;
 }
 .arquitectura-nodos { display: contents; list-style: none; }
 .arquitectura-nodos li {
@@ -151,12 +152,12 @@
   border: 1px solid var(--linea-tablero);
   border-radius: 4px;
   color: inherit;
-  background: #303135;
+  background: #112f57;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.arquitectura-nodos a:hover { border-color: var(--tono); background: #424449; }
-.arquitectura-nodos a[aria-current] { background: #fff2b0; color: #292517; border-color: transparent; box-shadow: 0 6px 15px #020d1966; }
+.arquitectura-nodos a:hover { border-color: var(--tono); background: #23436a; }
+.arquitectura-nodos a[aria-current] { background: #ffda7c; color: #292517; border-color: transparent; box-shadow: 0 6px 15px #020d1966; }
 .arquitectura-nodos [aria-current] :is(.nodo-signo, small) { color: #5f5011; }
 .arquitectura-nodos [aria-current] .marca-duckdb { background-image: url("./marcas/duckdb-light.svg"); }
 .arquitectura-nodos [aria-current] .marca-ducklake { background-image: url("./marcas/ducklake-light.svg"); }
@@ -165,7 +166,7 @@
 .nodo-signo .marca-duckdb { background-image: url("./marcas/duckdb-dark.svg"); }
 .nodo-signo .marca-ducklake { background-image: url("./marcas/ducklake-dark.svg"); }
 .nodo-nombre { display: grid; gap: 4px; line-height: 1.3; }
-.nodo-nombre small { color: #d0d1d5; font-size: .84rem; }
+.nodo-nombre small { color: #c1d5ee; font-size: .84rem; }
 .mapa-destino { align-self: center; justify-self: center; font-weight: 650; color: #adcbff; }
 .arquitectura-lectura {
   display: flex;
@@ -376,7 +377,7 @@
 
 @media (max-width: 590px) {
   .etapa-io { grid-template-columns: minmax(0, 1fr); }
-  .arquitectura-indice a { min-height: 46px; padding-block: 9px; }
+
   .guia-fuentes > div, .guia-modelo-evidencia { grid-template-columns: minmax(0, 1fr); }
   .guia-modelo-evidencia > div + div { border-inline-start: 0; border-top: 1px solid var(--line); }
   .guia-modelo-evidencia dt code { display: inline-block; margin: 0 0 0 5px; }
@@ -387,7 +388,16 @@
 #prueba { margin-bottom: 48px; }
 #prueba form { display: grid; gap: 10px; margin-top: 32px; padding-block: 25px; border-top: 1px solid var(--line); }
 #prueba form > * { min-width: 0; }
-#prueba form :is(h3, label strong) { font-size: 1.18rem; }
+#prueba h2 { font-size: clamp(1.55rem, 2.4vw, 2rem); margin-bottom: 10px; }
+#prueba > p { line-height: 1.6; color: var(--muted); font-size: 1.1rem; }
+#prueba .hero-accion { border: 0; font-family: var(--font); }
+#prueba textarea::placeholder { color: #b6c8df; }
+.reto-muestra { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 28%); gap: 14px 6%; margin-bottom: 12px; }
+.reto-muestra .nota { margin-top: 12px; font-size: .94rem; }
+.reto-muestra table { background: var(--inset); }
+.reto-muestra :is(td, th) { padding: 5px 16px; text-align: left; }
+.reto-muestra caption { color: var(--muted); font-weight: 640; text-align: left; padding-bottom: 4px; }
+@media (max-width: 720px) { .reto-muestra { grid-template-columns: 1fr; } }
 #prueba p { max-width: 78ch; }
 #prueba p:empty { display: none; }
 #prueba :is(button,input[type=number]) { justify-self: start; }

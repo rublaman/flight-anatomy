@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Compara vuelos reales de Nueva York a Los Ángeles y explora cómo DuckLake y DuckDB procesan sus datos.">
     <title>Caso DL752 · Anatomía de un vuelo</title>
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
     <script>
       let temaGuardado;
       try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -42,39 +42,42 @@
     </header>
     <main>
       <div class="frame contenido">
-        <h1 class="titulo-caso">El caso del DL752</h1>
         <section id="horarios" tabindex="-1" aria-labelledby="horarios-titulo">
           <div class="guia-intro">
-            <h2 id="horarios-titulo">1. Cuatro momentos, tres tramos</h2>
-            <p>El 18 y el 25 de septiembre de 2026, el DL752 tenía prevista la salida a las 20:35. Desde que dejó la puerta en JFK hasta que llegó a la de LAX pasaron <strong>322 y 419 minutos</strong>, respectivamente. ¿En qué tramo cambió más la duración?</p>
+            <h1 id="horarios-titulo">Dos viernes a bordo del DL752</h1>
+            <p>El 18 y el 25 de septiembre, el mismo avión, el N833MH, tenía prevista la salida de Nueva York a las 20:35. El viaje a Los Ángeles duró <strong>322 minutos el primer viernes y 419 el segundo</strong>. Elige un tramo para ver qué dos relojes lo delimitan.</p>
           </div>
           <div class="horarios-panel">
             <div class="horarios-barra">
-              <strong>DL752 · Septiembre de 2026</strong>
+              <h2>Cuatro hitos, tres tramos</h2>
               <label><input id="hora-utc" type="checkbox"> Ver en UTC</label>
             </div>
-            <table class="horarios-tabla" aria-describedby="horarios-nota">
-              <caption class="sr-only">Horas reales de los dos vuelos según BTS</caption>
-              <thead><tr><th scope="col">Vuelo</th><th scope="col">Salida de puerta</th><th scope="col">Despegue</th><th scope="col">Aterrizaje</th><th scope="col">Llegada a puerta</th></tr></thead>
-              <tbody id="horarios-filas"></tbody>
-            </table>
-            <p id="horarios-nota" class="nota" role="status"></p>
-            <p class="elige-tramo">Elige un tramo para comparar sus minutos.</p>
             <div class="tramos" role="group" aria-label="Elige un tramo para ver la resta">
               <button type="button">Antes de despegar</button>
               <button type="button">En el aire</button>
               <button type="button">Tras aterrizar</button>
             </div>
+            <table class="horarios-tabla" aria-describedby="horarios-nota">
+              <caption class="sr-only">Horas reales de los dos vuelos según BTS</caption>
+              <thead><tr><th scope="col">Sept. 2026</th>
+                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-puerta"/></svg>Salida de puerta<code>DepTime</code></th>
+                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-despegue"/></svg>Despegue<code>WheelsOff</code></th>
+                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-aterrizaje"/></svg>Aterrizaje<code>WheelsOn</code></th>
+                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-puerta"/></svg>Llegada a puerta<code>ArrTime</code></th>
+              </tr></thead>
+              <tbody id="horarios-filas"></tbody>
+            </table>
+            <p id="horarios-nota" class="nota" role="status"></p>
             <div id="cuenta" role="status"></div>
+            <p id="lectura-tramo"></p>
           </div>
-          <p class="nota">BTS, la oficina estadounidense de estadísticas de transporte, registra estos cuatro momentos o «hitos». Las horas indican dónde se acumuló el tiempo. Por sí solas no explican la causa.</p>
+          <p class="nota">BTS, la oficina estadounidense de estadísticas de transporte, registra estos cuatro momentos. Bajo cada uno figura el nombre de la columna del archivo original.</p>
           <div class="siguiente">
             <div><h3>¿Repetirías estas restas para 869 vuelos?</h3>
             <p>En septiembre hay 869 viajes comparables. Con <strong>SQL</strong> escribes una pregunta una vez. <strong>DuckDB</strong> es el programa que lee los datos, hace el cálculo para cada fila y devuelve una tabla. En el taller practicarás con los dos DL752. Si prefieres ver primero cómo funciona un filtro, <a href="%BASE_URL%aprende/#ejemplo">prueba con tres salidas ficticias</a>.</p></div>
             <a class="hero-accion" href="%BASE_URL%laboratorio/#duckdb">2. Abrir el taller de SQL →</a>
           </div>
         </section>
-        <p class="guia-salto">Si ya hiciste el taller, continúa con la comparación. También puedes <a href="%BASE_URL%laboratorio/#duckdb">volver a los ejercicios de SQL</a>.</p>
         <section class="seleccion" aria-labelledby="comparar">
           <div class="section-title seleccion-titulo">
             <div>
@@ -87,11 +90,9 @@
               <button class="secondary" type="submit">Ver mes</button>
             </form>
           </div>
-          <p>El taller usa una muestra de dos viajes. Aquí DuckDB-Wasm, la versión de DuckDB para el navegador, lee los archivos publicados del mes. Tus cambios en el editor quedan fuera del gráfico.</p>
           <p id="carga" role="status">Abriendo los datos del mes…</p>
           <button id="reintentar" type="button" class="secondary" hidden>Volver a cargar</button>
-          <p class="nota" id="hora-programada">Los selectores muestran la salida programada en Nueva York. La tabla compara cuánto duró cada viaje de puerta a puerta.</p>
-          <p class="guia-salto"><strong>Mayor − menor</strong> mide la distancia entre dos tiempos. Aquí elegimos <strong>B − A</strong>. Un signo positivo indica que B tardó más. Antes de intercambiar A y B, ¿qué signo esperas ver?</p>
+          <p class="nota" id="hora-programada">Elige dos salidas por su hora programada en Nueva York. DuckDB-Wasm consulta la copia publicada del mes. El gráfico muestra <strong>B − A</strong>. Prueba a intercambiarlos.</p>
           <div id="buscador-mes" class="buscador-vuelo" hidden>
             <label for="buscar-mes">Buscar por número de vuelo</label>
             <input id="buscar-mes" type="search" placeholder="Ej. AA171" autocomplete="off">
@@ -151,7 +152,6 @@
             <div><h3 id="balance"></h3><p id="conclusion"></p></div>
             <a id="ver-hitos-reto" class="hero-accion" href="#detalle-titulo" hidden>Ver los hitos de mi pareja ↓</a>
             <a id="volver-reto" href="%BASE_URL%otro-vuelo/#prueba-fin" hidden>Volver a mi informe →</a>
-            <a id="paso-simular" class="hero-accion" href="%BASE_URL%laboratorio/#experimento">4. Simular otro despegue del DL752 →</a>
           </div>
           <section id="detalle" class="detalle" aria-labelledby="detalle-titulo">
             <div class="section-title">
@@ -165,6 +165,7 @@
             <button id="reintentar-detalle" class="secondary" type="button" hidden>Reintentar detalle</button>
             <div id="detalle-vuelos" class="detalle-vuelos"></div>
           </section>
+          <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="%BASE_URL%laboratorio/#experimento">4. Simular otro despegue del DL752 →</a></div>
         </div>
 
         <details id="ampliacion">
@@ -455,24 +456,6 @@
                 </div>
               </section>
               <section id="sql-plan" class="plan-marco plan-sql" aria-labelledby="plan-titulo" hidden>
-                <header class="plan-cabecera">
-                  <div>
-                    <h4 id="plan-titulo">Plan de ejecución medido</h4>
-                    <p id="plan-sentido" class="nota">Sigue las flechas desde la lectura hasta el resultado. Selecciona una tarjeta para inspeccionarla.</p>
-                  </div>
-                  <span id="plan-recuento" class="plan-recuento"></span>
-                </header>
-                <div id="plan-visual" class="plan-visual">
-                  <div id="plan-grafo" class="plan-grafo" aria-label="Árbol de operadores" aria-describedby="plan-sentido"></div>
-                  <aside id="plan-panel" class="plan-inspector" aria-label="Detalle del operador seleccionado">
-                    <div id="plan-inspector"></div>
-                    <span id="plan-seleccion" class="sr-only" role="status"></span>
-                  </aside>
-                </div>
-                <details id="plan-fuente" class="plan-fuente">
-                  <summary>Ver JSON de DuckDB</summary>
-                  <pre class="bloque-sql" tabindex="0" aria-label="Plan en JSON"><code id="plan-json"></code></pre>
-                </details>
               </section>
             </div>
             <div id="entrega" class="entrega">
@@ -484,9 +467,17 @@
         </details>
         <div class="cierre-caso">
         <header id="resumen-guia" class="arquitectura-intro">
-          <h2>6. Del archivo al gráfico</h2>
+          <h2>6. ¿Qué puedes afirmar sobre el DL752?</h2>
           <a href="%BASE_URL%laboratorio/#versiones">← Volver a las versiones del DL752</a>
         </header>
+        <div class="guia-resumen conclusion-caso">
+          <div><h3>97 minutos más de viaje</h3>
+            <p>Antes de despegar, el día 25 tardó 92 minutos más. En el aire sumó otros 7 y en LAX recuperó 2. La llegada se retrasó <strong>49 minutos</strong> frente al horario previsto para ese viernes. Para medir ese retraso basta un vuelo y su horario.</p>
+          </div>
+          <div><h3>55 minutos sin clasificar</h3>
+            <p>De los 105 minutos en JFK, la traza ADS-B permite estimar unos 40 detenido o muy lento y 10 en movimiento. El resto queda sin clasificar. El parte del despegue registra lluvia ligera y rachas de 38 nudos. Con estos datos no podemos atribuir la espera al mal tiempo.</p>
+          </div>
+        </div>
         <ol class="cadena-datos" aria-label="Recorrido de los datos del DL752">
           <li><strong>Python</strong>Descarga las horas</li>
           <li><strong>DuckDB</strong>Calcula los tramos</li>

@@ -1,4 +1,5 @@
 import { elemento, nodo } from "./formato";
+import panel from "./plan.html?raw";
 
 type Operador = {
   operator_name: string;
@@ -109,6 +110,7 @@ function ficha(operador: Operador, nombre: string) {
 }
 
 export function mostrarPlan(fuente: string) {
+  elemento("sql-plan").innerHTML = panel;
   const grafo = elemento("plan-grafo");
   const visual = elemento("plan-visual");
   const inspector = elemento("plan-inspector");
@@ -130,7 +132,7 @@ export function mostrarPlan(fuente: string) {
   salida.open = operadores.length === 0;
   visual.hidden = salida.open;
   sentido.textContent = salida.open ? "La respuesta de DuckDB no contiene un árbol de operadores."
-    : "Sigue las flechas desde la lectura hasta el resultado. Selecciona una tarjeta para inspeccionarla.";
+    : "Sigue las flechas desde la lectura hasta el resultado. Elige un operador para ver cuántas filas entrega y qué trabajo hace.";
   visual.append(elemento("plan-panel"));
   grafo.replaceChildren();
   inspector.replaceChildren();

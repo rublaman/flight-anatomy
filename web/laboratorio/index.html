@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Modifica una copia del vuelo DL752 con DuckDB-Wasm, consulta el plan de ejecución y explora los archivos y snapshots de DuckLake.">
   <title>Laboratorio de DuckDB y DuckLake · Anatomía de un vuelo</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -220,9 +220,9 @@
       </section>
 
       <section id="conceptos" hidden class="lab-seccion lab-guia" aria-labelledby="conceptos-titulo">
-        <p><a href="%BASE_URL%tecnologia/#motor">Cómo ejecuta DuckDB una consulta</a></p>
         <h2 id="conceptos-titulo">Dónde se ejecuta la consulta</h2>
         <div>
+          <p><a href="%BASE_URL%tecnologia/#motor">Seguir una consulta sobre los vuelos de septiembre</a></p>
           <p>DuckDB es un motor analítico integrado en la aplicación (<em>in-process</em>). En la carga local, Python abre la conexión y DuckDB ejecuta el SQL en ese mismo proceso. Python le pasa rutas y parámetros. El motor lee los archivos, une las tablas y calcula las duraciones sin enviar filas a un servidor SQL.</p>
           <p>En el navegador, la interfaz envía la consulta a un <em>worker</em>. Ese hilo ejecuta DuckDB compilado a WebAssembly y devuelve una tabla Arrow. La interfaz puede seguir respondiendo mientras el motor trabaja. GitHub Pages solo sirve ficheros.</p>
         </div>
@@ -259,8 +259,8 @@ ORDER BY extension_name;</code></pre>
 
       <section id="conexion" hidden class="lab-seccion lab-guia" aria-labelledby="conexion-titulo">
         <h2 id="conexion-titulo">Conectar DuckLake</h2>
-        <p><a href="%BASE_URL%tecnologia/#catalogos">Guía completa de catálogos, tablas y versiones</a></p>
         <div>
+          <p><a href="%BASE_URL%tecnologia/#catalogos">Guía de catálogos, tablas y versiones</a></p>
           <p>DuckLake define cómo representar tablas, cambios y versiones en una base de metadatos y archivos de datos. La extensión de DuckDB implementa ese formato. Al abrir <code>lago.vuelos</code>, el motor consulta el catálogo para averiguar qué esquema, Parquet y borrados corresponden a la versión solicitada.</p>
           <label for="catalogo-tipo">Base de datos del catálogo</label>
           <select id="catalogo-tipo">
@@ -297,15 +297,14 @@ WHERE id = 1;</code></pre>
       <section id="duckdb" hidden class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1">
         <header class="lab-intro">
           <h2 id="duckdb-titulo">2. Tu primera consulta con DuckDB</h2>
-          <p>Una consulta es una pregunta sobre los datos. SQL es el lenguaje en el que la escribes. DuckDB es el motor que la ejecuta aquí en tu navegador.</p>
-          <p id="lab-extra" hidden>En esta práctica usamos salidas ficticias del DL752 y del DL810. El ID identifica cada viaje y los minutos miden el tiempo antes de despegar.</p>
-          <p id="lab-contexto">DuckDB lee un archivo de texto con valores separados por comas (CSV) y crea <strong>vuelos</strong>, una tabla en memoria con los dos DL752 de septiembre. La columna <code>dia</code> indica el día en Nueva York y las cuatro horas están en UTC. <a href="%BASE_URL%caso/#horarios">Repasar los horarios</a></p>
+          <p id="lab-extra" hidden>Ejecuta la consulta sobre tres viajes ficticios. Después cambia <code>*</code> por <code>vuelo, minutos</code> y comprueba qué columnas desaparecen. Puedes editar también el CSV.</p>
+          <p id="lab-contexto">DuckDB ha preparado una tabla llamada <code>vuelos</code> a partir de un CSV con dos viajes. <code>dia</code> es la fecha local de salida y las cuatro horas están en UTC. <a href="%BASE_URL%caso/#horarios">Repasar los horarios</a></p>
         </header>
         <div id="sql-libre" tabindex="-1">
-          <p id="lab-guardado" class="nota"></p>
           <nav class="lab-modos" aria-label="Modo del taller SQL">
-            <a id="lab-modo-retos" href="#duckdb" aria-current="location">Ejercicios guiados</a>
-            <a id="lab-modo-libre" href="#sql-libre">SQL libre · salidas ficticias</a>
+            <a id="lab-modo-retos" href="#duckdb" aria-current="location">Taller DL752</a>
+            <a id="lab-modo-libre" href="#sql-libre">SQL libre</a>
+            <p id="lab-guardado" class="nota"></p>
           </nav>
           <div class="lab-consola">
             <div class="lab-sql-barra">
@@ -524,7 +523,7 @@ WHERE id = 1;</code></pre>
         <div class="lab-intro">
           <p>¿Primera visita? <a href="%BASE_URL%caso/#horarios">Empieza por los horarios del DL752</a> o <a href="#versiones">repasa qué es un snapshot</a>.</p>
           <h2 id="nativo-titulo">Ejemplo sencillo · Versiones de salidas ficticias</h2>
-          <p>Esta grabación usa minutos ficticios antes de despegar. Sigue la salida del DL752 con ID 1 y comprueba cómo cambia de archivo al corregir el registro o compactar la tabla. Para intervenir en una carga en vivo, abre el <a href="#inicio">flujo del DL752</a>.</p>
+          <p>Esta grabación usa minutos ficticios antes de despegar. Sigue la salida del DL752 con ID 1 y comprueba cómo cambia de archivo al corregir el registro o compactar la tabla. Para intervenir en una carga en vivo, abre el <a href="#experimento">flujo del DL752</a>.</p>
         </div>
         <div class="lab-captura">
           <p id="lago-motores" class="nota"></p>

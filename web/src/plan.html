@@ -1,0 +1,18 @@
+<header class="plan-cabecera">
+  <div>
+    <h4 id="plan-titulo">Plan de ejecución medido</h4>
+    <p id="plan-sentido" class="nota">Sigue las flechas desde la lectura hasta el resultado. Selecciona una tarjeta para inspeccionarla.</p>
+  </div>
+  <span id="plan-recuento" class="plan-recuento"></span>
+</header>
+<div id="plan-visual" class="plan-visual">
+  <div id="plan-grafo" class="plan-grafo" aria-label="Árbol de operadores" aria-describedby="plan-sentido"></div>
+  <aside id="plan-panel" class="plan-inspector" aria-label="Detalle del operador seleccionado">
+    <div id="plan-inspector"></div>
+    <span id="plan-seleccion" class="sr-only" role="status"></span>
+  </aside>
+</div>
+<details id="plan-fuente" class="plan-fuente">
+  <summary>Ver JSON de DuckDB</summary>
+  <pre class="bloque-sql" tabindex="0" aria-label="Plan en JSON"><code id="plan-json"></code></pre>
+</details>

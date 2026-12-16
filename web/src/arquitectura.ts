@@ -82,17 +82,7 @@ function mostrarEtapa(indice: number) {
   }
 }
 
-const secciones = document.querySelectorAll<HTMLAnchorElement>(".arquitectura-indice a");
-function marcarSeccion(destinoPagina: HTMLElement | null) {
-  const actual = [...secciones].find((enlace) => elemento(enlace.hash.slice(1)).contains(destinoPagina)) ?? secciones[0];
-  for (const enlace of secciones) {
-    if (enlace === actual) enlace.setAttribute("aria-current", "location");
-    else enlace.removeAttribute("aria-current");
-  }
-}
-
 function leerAncla(inicio = false) {
-  marcarSeccion(document.getElementById(location.hash.slice(1)));
   const destino = etapas.findIndex(({ enlace }) => enlace.hash === location.hash);
   if (inicio || destino >= 0 || !location.hash) mostrarEtapa(destino >= 0 ? destino : etapaInicial);
   if (location.hash === "#mapa") elemento("arquitectura").scrollIntoView();
@@ -128,7 +118,6 @@ function pausarRecorrido() {
 }
 
 reproducir.addEventListener("click", () => {
-  marcarSeccion(mapa);
   if (estadoRecorrido === "reproduciendo") {
     pausarRecorrido();
     return;
@@ -143,7 +132,6 @@ for (const [indice, { enlace }] of etapas.entries()) {
   enlace.addEventListener("click", (evento) => {
     if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
     evento.preventDefault();
-    marcarSeccion(mapa);
     cambiarReproduccion("inicio");
     mostrarEtapa(indice);
     history.replaceState(history.state, "", enlace.hash);

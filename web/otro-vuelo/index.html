@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consulta los datos de JFK a LAX con DuckDB y justifica tus resultados con un informe reproducible.">
   <title>Investiga otro vuelo · Anatomía de un vuelo</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -33,26 +33,29 @@
 <main class="frame arquitectura-contenido">
         <section id="prueba" aria-labelledby="prueba-titulo">
           <h1 id="prueba-titulo">Investiga otro vuelo</h1>
-          <p>Resuelve cuatro tareas. Puedes repetirlas y corregir tus respuestas. Al final podrás descargar tu investigación con el SQL y los datos que la justifican. Tu progreso se guarda en esta pestaña. Puedes consultar la guía y volver.</p>
+          <p>Compara dos viajes de JFK a LAX en septiembre. Entrega un informe que otra persona pueda reproducir con tu SQL. Tus borradores se conservan en esta pestaña.</p>
           <p id="aviso-reto" class="nota" role="status"></p>
-          <nav class="acciones-reto" aria-label="Partes del reto">
-            <a href="#prueba-sql">1. Filtrar con SQL</a>
-            <a href="#prueba-vuelos">2. Investigar vuelos</a>
-            <a href="#prueba-historia">3. Recuperar una versión</a>
-            <a href="#prueba-conceptos">4. Elegir herramienta</a>
-          </nav>
           <form id="prueba-sql">
-            <label for="consulta-final"><strong>1. Escribe tu propia consulta</strong></label>
-            <p>En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, de todos los viajes del 18 de septiembre. Usa una sola consulta de lectura. Debe funcionar con las filas en otro orden, sin viajes ese día y con varios vuelos el 18.</p>
-            <p class="nota">La muestra inicial contiene DL752 los días 18 y 25. Para comprobar tu consulta también usaremos variantes de prueba en memoria.</p>
-            <textarea id="consulta-final" rows="3" spellcheck="false" autocapitalize="off" required></textarea>
-            <button type="submit" class="secondary">Comprobar con DuckDB</button>
+            <h2><label for="consulta-final">1. Escribe tu propia consulta</label></h2>
+            <div class="reto-muestra">
+              <div>
+                <p>En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una única consulta de lectura.</p>
+                <p class="nota">Probaremos tu filtro con filas desordenadas, días sin vuelos y varios viajes en la misma fecha. ¿Necesitas practicar? <a href="%BASE_URL%laboratorio/#duckdb">Abrir el taller guiado</a>.</p>
+              </div>
+              <table>
+                <caption>Tabla vuelos · Muestra inicial</caption>
+                <thead><tr><th scope="col">vuelo</th><th scope="col">dia</th></tr></thead>
+                <tbody><tr><td>DL752</td><td>18</td></tr><tr><td>DL752</td><td>25</td></tr></tbody>
+              </table>
+            </div>
+            <textarea id="consulta-final" rows="4" placeholder="Escribe aquí tu SELECT…" spellcheck="false" autocapitalize="off" required></textarea>
+            <button type="submit" class="hero-accion">Comprobar con DuckDB</button>
             <ul id="casos-sql"></ul>
             <p id="respuesta-sql" role="status"></p>
             <details><summary>Necesito una pista</summary>Elige columnas con SELECT, indica la tabla con FROM y filtra el día con WHERE.</details>
           </form>
           <form id="prueba-vuelos">
-            <h3>2. Investiga dos vuelos reales</h3>
+            <h2>2. Investiga dos vuelos reales</h2>
             <p>Ahora usarás los viajes comparables de JFK a LAX de septiembre de 2026. Busca las fechas de un vuelo, elige dos y calcula sus tres fases. Puedes investigar el AA171 de los días 8 y 15 o elegir tu propio caso.</p>
             <button type="button" class="secondary" id="preparar-par">Cargar los registros de BTS</button>
             <p id="estado-par" role="status"></p>
@@ -128,7 +131,7 @@
             </div>
           </form>
           <form id="prueba-historia">
-            <h3>3. Recupera el informe anterior con DuckLake</h3>
+            <h2>3. Recupera el informe anterior con DuckLake</h2>
             <p>Pasamos a otro catálogo. Esta grabación de DuckLake usa salidas ficticias. Cada ID identifica un viaje y los minutos miden el tiempo desde la puerta hasta el despegue.</p>
             <div class="historia-reto"><span><strong>1 · Septiembre</strong>Tres salidas, dos del DL752 y una del DL810.</span><span><strong>2 · Añadimos agosto</strong>Dos salidas más. El informe de septiembre sigue igual.</span><span><strong>3 · Corrección</strong>Una fila cambia. ¿Qué decía antes?</span></div>
             <p>Elige cada snapshot y compara el mismo ID. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a></p>
@@ -151,14 +154,14 @@
             <details><summary>Necesito una pista</summary>El ID identifica una salida aunque cambien sus minutos. Lee el snapshot 2, apunta los valores por ID y compáralos con el 3.</details>
           </form>
           <form id="prueba-conceptos">
-            <h3>4. Decide qué herramienta usar</h3>
+            <h2>4. Decide qué herramienta usar</h2>
             <div id="preguntas"></div>
             <button type="submit" class="secondary">Comprobar mis respuestas</button>
             <p id="respuesta-conceptos" role="status"></p>
           </form>
           <p id="prueba-fin" tabindex="-1" role="status">0 de 4 partes resueltas.</p>
           <div id="informe-reto" hidden>
-            <h3>Tu investigación de JFK a LAX</h3>
+            <h2>Tu investigación de JFK a LAX</h2>
             <p>Si mañana se corrige un despegue, ¿cómo repetirías este análisis? Guarda el identificador de catálogo, el snapshot y las consultas del informe. Necesitarás acceso a esa versión o a la misma exportación, verificable con sus huellas SHA-256.</p>
             <details><summary>Revisar el informe</summary><pre id="informe-texto"></pre></details>
             <a id="descargar-reto" download="investigacion-jfk-lax.txt">Descargar mi informe (.txt)</a>

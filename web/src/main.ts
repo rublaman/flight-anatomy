@@ -116,7 +116,7 @@ function resumen(mediciones: Medicion[]): Medicion {
     }).join(" ") + " = " + duracion(totalDiferencia);
   elemento("conclusion").textContent = totalDiferencia === null
     ? "Faltan tiempos para sumar las tres fases. Puedes seguir practicando con el ejemplo completo de septiembre."
-    : "Suma las diferencias de las tres fases. En el siguiente paso, cambiarás solo la hora de despegue del DL752 del 25 de septiembre.";
+    : "Esta suma explica la diferencia total. Comprueba los dos hitos del tramo seleccionado y cuánta evidencia hay entre ellos.";
   salida.replaceChildren(nodo("strong", titulo), nodo("span", contexto));
   return titulares[0] ?? validas[0] ?? mediciones[0];
 }
@@ -326,13 +326,12 @@ function iniciar(datos: Datos) {
     volver.hidden = !desdeReto;
     if (desdeReto) {
       const titulo = elemento("comparar");
+      titulo.setAttribute("aria-level", "1");
       const codigo = (v: Vuelo) => v.aerolinea + v.numero;
       titulo.textContent = "Tu investigación · " + [...new Set([codigo(a), codigo(b)])].join(" y ");
       titulo.after(volver);
       document.title = titulo.textContent;
-      document.querySelector<HTMLElement>(".titulo-caso")!.hidden = true;
       elemento("horarios").hidden = true;
-      document.querySelector<HTMLElement>(".guia-salto")!.hidden = true;
       document.querySelector<HTMLElement>(".cierre-caso")!.hidden = true;
     }
     if (interpretando) {

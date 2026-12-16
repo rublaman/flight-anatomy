@@ -3,5 +3,90 @@ import "./estilo.css";
 import "./inicio.css";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
+import { elemento, nodo } from "./formato";
+import { vuelos } from "./dl752";
+
 montarGuia();
 montarTema();
+
+const reloj = elemento<HTMLInputElement>("minutero");
+const mando = elemento<HTMLButtonElement>("reproducir");
+const barras = elemento("barras");
+const lectura = elemento("lectura");
+const estados = ["En JFK", "En el aire", "En LAX", "En puerta"];
+const filas = vuelos.map(({ dia, tiempos }) => {
+  const [, despegue, aterrizaje, total] = tiempos.map(t => (t - tiempos[0]) / 60_000);
+  const fila = nodo("div", undefined, "franja");
+  const titulo = nodo("strong", dia + " sept");
+  const pista = nodo("div", undefined, "pista");
+  const estado = nodo("span");
+  titulo.append(estado);
+  const tramos = [despegue, aterrizaje - despegue, total - aterrizaje];
+  for (const minutos of tramos) {
+    const tramo = nodo("i");
+    tramo.style.flex = String(minutos);
+    const texto = minutos + " min";
+    if (minutos > 70) tramo.textContent = texto;
+    tramo.setAttribute("aria-hidden", "true");
+    pista.append(tramo);
+  }
+  pista.append(nodo("span", "Antes de despegar, en el aire y tras aterrizar, " + tramos.join(", ") + " minutos.", "sr-only"));
+  fila.append(titulo, pista, nodo("b", total + " min"));
+  barras.append(fila);
+  return { estado, pista, despegue, aterrizaje, total };
+});
+const [a, b] = filas;
+reloj.max = String(b.total);
+a.pista.style.width = 100 * a.total / b.total + "%";
+
+const momentos: [number, string][] = [
+  [0, "Los dos aviones están en tierra. El primer despegue llega en el minuto " + a.despegue + "."],
+  [a.despegue, "El día 18 ya está en el aire. El día 25 sigue en tierra hasta el minuto " + b.despegue + ". Aquí se acumulan 92 de los 97 minutos de diferencia."],
+  [b.despegue, "Los dos están en el aire. Este tramo dura 299 minutos el primer viernes y 306 el segundo. La diferencia aumenta otros 7 minutos."],
+  [a.aterrizaje, "El vuelo del 18 ya ha aterrizado en Los Ángeles. Tardará 10 minutos en llegar a la puerta."],
+  [a.total, "El día 18 el avión ya está en la puerta de LAX. El vuelo del 25 sigue en el aire."],
+  [b.aterrizaje, "El vuelo del 25 ya ha aterrizado. En los últimos 8 minutos recupera 2 respecto al primer viernes."],
+  [b.total, "El segundo viaje duró 97 minutos más (92 + 7 − 2). Llegó 49 minutos tarde respecto al horario previsto. Son dos comparaciones distintas."],
+];
+let fotograma = 0;
+function pintar() {
+  const minuto = reloj.valueAsNumber;
+  const texto = minuto + " min";
+  elemento("minuto").textContent = texto;
+  barras.style.setProperty("--instante", 100 * minuto / b.total + "%");
+  const nombres = filas.map(({ estado, despegue, aterrizaje, total }) => {
+    const fase = [despegue, aterrizaje, total].filter(t => t <= minuto).length;
+    if (estado.textContent !== estados[fase]) estado.textContent = estados[fase];
+    return estados[fase];
+  });
+  reloj.setAttribute("aria-valuetext", texto + ". Día 18, " + nombres[0] + ". Día 25, " + nombres[1]);
+  const explicacion = momentos.filter(([desde]) => desde <= minuto).at(-1)![1];
+  if (lectura.textContent !== explicacion) lectura.textContent = explicacion;
+}
+
+function pausar() {
+  cancelAnimationFrame(fotograma);
+  fotograma = 0;
+  mando.textContent = reloj.valueAsNumber === b.total ? "Repetir" : "Reproducir";
+}
+mando.addEventListener("click", () => {
+  if (fotograma) return pausar();
+  if (reloj.valueAsNumber === b.total) reloj.value = "0";
+  const inicial = reloj.valueAsNumber;
+  const inicio = performance.now();
+  mando.textContent = "Pausar";
+  function avanzar(ahora: number) {
+    const nuevo = Math.min(b.total, inicial + Math.max(0, Math.floor((ahora - inicio) / 55)));
+    if (nuevo !== reloj.valueAsNumber) {
+      reloj.valueAsNumber = nuevo;
+      pintar();
+    }
+    if (nuevo === b.total) pausar();
+    else fotograma = requestAnimationFrame(avanzar);
+  }
+  pintar();
+  fotograma = requestAnimationFrame(avanzar);
+});
+reloj.addEventListener("input", () => { pausar(); pintar(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
+pintar();

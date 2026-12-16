@@ -282,6 +282,11 @@ montarConsola(datos.csv);
 montarPracticaCargas(datos.versiones[2].tabla.filas);
 elegirOperacion(0);
 
+document.querySelector(".skip")!.addEventListener("click", e => {
+  e.preventDefault();
+  elemento("inicio").focus();
+});
+
 function mostrarSeccion() {
   const destino = location.hash.slice(1);
   const alias: Record<string, string> = {

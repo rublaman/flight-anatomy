@@ -1,35 +1,62 @@
 import { elemento, nodo } from "./formato";
+import "./guia.css";
 
-type Pagina = [nombre: string, ruta: string, enlaces: [string, string, string?][]];
-const paginas: Pagina[] = [
-  ["Inicio", "", [
-    ["inicio", "El proyecto"], ["dos-vuelos", "Los 97 minutos"], ["stack", "Tecnologías del proyecto"],
-  ]],
-  ["Tecnología", "tecnologia/", [
-    ["tecnologia", "DuckDB y DuckLake"], ["motor", "Ejecución de SQL"], ["almacenamiento", "Tablas y versiones"],
-    ["catalogos", "Conectar el catálogo"], ["escritura", "Crear y consultar tablas"], ["decisiones", "Cuándo usar cada uno"],
-  ]],
-  ["Aprende", "aprende/", [
-    ["ejemplo", "1. Consultar tres filas"], ["historia", "2. Recuperar un informe"], ["historial-real", "Del ejemplo al DL752"],
-  ]],
-  ["Caso DL752", "caso/", [
-    ["horarios", "1. Horarios"], ["duckdb", "2. Taller de SQL", "laboratorio/"],
-    ["comparar", "3. Comparar vuelos", "caso/?mes=2026-09"], ["experimento", "4. Simular una corrección", "laboratorio/"],
-    ["versiones", "5. Historial de DuckLake", "laboratorio/"], ["resumen-guia", "6. Resumen del DL752"],
-  ]],
-  ["Otro vuelo", "otro-vuelo/", [
-    ["prueba", "Investiga otro vuelo"], ["prueba-sql", "1. Filtrar con SQL"], ["prueba-vuelos", "2. Comparar dos vuelos"],
-    ["prueba-historia", "3. Recuperar una versión"], ["prueba-conceptos", "4. Elegir herramienta"], ["prueba-fin", "Progreso e informe"],
-  ]],
-  ["Laboratorio", "laboratorio/", [
-    ["conceptos", "Motor y extensiones"], ["conexion", "Conexión nativa"], ["sql-libre", "SQL libre"],
-    ["practicar-cargas", "Cargar un lote"], ["ducklake-nativo", "Comparar versiones"],
-  ]],
-  ["Arquitectura", "arquitectura/", [
-    ["arquitectura", "Flujo de datos"], ["datos-del-vuelo", "Fuentes"], ["modelo-del-vuelo", "Modelo"],
-    ["del-dato-al-grafico", "Cálculo y web"],
-  ]],
+type Capitulo = [id: string, titulo: string, destino?: string];
+const secciones: Record<string, Capitulo[]> = {
+  "": [],
+  "aprende/": [
+    ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["historia", "Corregir un dato"],
+    ["historial-real", "El despegue del DL752"],
+  ],
+  "caso/": [
+    ["horarios", "1. Horarios"], ["duckdb", "2. Taller SQL", "laboratorio/"], ["comparar", "3. Comparador"],
+    ["experimento", "4. Simulación", "laboratorio/"], ["versiones", "5. Versiones", "laboratorio/"], ["resumen-guia", "6. Conclusión"],
+  ],
+  "tecnologia/": [
+    ["motor", "DuckDB"], ["parquet", "Parquet"], ["almacenamiento", "DuckLake"],
+    ["catalogos", "Práctica local"], ["escritura", "Historial en SQL"], ["decisiones", "Decisiones"],
+  ],
+  "laboratorio/": [
+    ["sql-libre", "SQL libre"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
+    ["practicar-cargas", "Cargar un lote"], ["ducklake-nativo", "Historial de archivos"],
+  ],
+  "arquitectura/": [
+    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["datos-del-vuelo", "Fuentes"],
+    ["modelo-del-vuelo", "Modelo"], ["del-dato-al-grafico", "Cálculo y web"],
+  ],
+  "otro-vuelo/": [
+    ["prueba-sql", "1. Filtrar con SQL"], ["prueba-vuelos", "2. Investigar vuelos"],
+    ["prueba-historia", "3. Recuperar una versión"], ["prueba-conceptos", "4. Elegir herramienta"], ["prueba-fin", "Informe"],
+  ],
+};
+const paginas = [
+  ["", "Inicio"], ["aprende/", "Desde cero"], ["caso/", "Caso DL752"],
+  ["tecnologia/", "DuckDB y DuckLake"], ["laboratorio/", "Laboratorio"],
+  ["arquitectura/", "Arquitectura"], ["otro-vuelo/", "Reto final"],
 ];
+
+function plegable(nav: HTMLElement, boton: HTMLButtonElement, lista: HTMLElement) {
+  boton.type = "button";
+  boton.setAttribute("aria-expanded", "false");
+  boton.setAttribute("aria-controls", lista.id);
+  const cerrar = () => boton.setAttribute("aria-expanded", "false");
+  boton.addEventListener("click", () => {
+    boton.setAttribute("aria-expanded", String(boton.getAttribute("aria-expanded") !== "true"));
+  });
+  document.addEventListener("click", e => {
+    if (e.target instanceof Element && (!nav.contains(e.target) || e.target.closest("a"))) cerrar();
+  });
+  nav.addEventListener("focusout", e => {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget as Node)) cerrar();
+  });
+  nav.addEventListener("keydown", e => {
+    if (e.key === "Escape" && boton.getAttribute("aria-expanded") === "true") {
+      cerrar();
+      boton.focus();
+    }
+  });
+  nav.append(boton, lista);
+}
 
 export function montarGuia() {
   const base = import.meta.env.BASE_URL;
@@ -52,84 +79,80 @@ export function montarGuia() {
     return;
   }
   const abrir = nodo("button", "Menú", "abrir-guia");
-  abrir.type = "button";
-  abrir.setAttribute("aria-expanded", "false");
-  abrir.setAttribute("aria-controls", "paginas");
   const lista = nodo("div");
   lista.id = "paginas";
-  nav.append(abrir, lista);
-  const enlaces = new Map<string, HTMLAnchorElement>();
-  const grupos = paginas.map(([titulo, pagina, items]) => {
-    const grupo = nodo("details");
-    const panel = nodo("div");
-    grupo.append(nodo("summary", titulo), panel);
-    for (const [id, nombre, destino = pagina] of items) {
-      const enlace = nodo("a", nombre);
-      enlace.href = base + destino + "#" + id;
-      enlaces.set(id, enlace);
-      panel.append(enlace);
-    }
-    lista.append(grupo);
-    return grupo;
+  plegable(nav, abrir, lista);
+  const anclas = paginas.map(([pagina, nombre]) => {
+    const enlace = nodo("a", nombre);
+    enlace.href = base + pagina + (pagina === "laboratorio/" ? "#sql-libre" : "");
+    lista.append(enlace);
+    return { pagina, enlace };
   });
-  function cerrar() {
-    grupos.forEach(g => g.open = false);
-    abrir.setAttribute("aria-expanded", "false");
-  }
-  abrir.addEventListener("click", () => {
-    if (abrir.getAttribute("aria-expanded") === "true") cerrar();
-    else abrir.setAttribute("aria-expanded", "true");
-  });
-  document.addEventListener("click", e => {
-    const objetivo = e.target as Element;
-    if (!nav.contains(objetivo) || objetivo.closest("a")) cerrar();
-    else if (objetivo.closest("summary")) grupos.forEach(g => { if (!g.contains(objetivo)) g.open = false; });
-  });
-  nav.addEventListener("focusout", e => {
-    if (e.relatedTarget && !nav.contains(e.relatedTarget as Node)) cerrar();
-  });
-  // Un toque debe terminar antes de replegar el grupo anterior y mover su destino.
-  nav.addEventListener("focusin", e => {
-    if (e.target instanceof Element && e.target.matches(":focus-visible")) {
-      grupos.forEach(g => { if (!g.contains(e.target as Node)) g.open = false; });
-    }
-  });
-  nav.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    const abierto = grupos.find(g => g.open);
-    if (abierto) {
-      abierto.open = false;
-      abierto.querySelector("summary")!.focus();
-    } else {
-      cerrar();
-      abrir.focus();
-    }
-  });
-  const items = paginas.find(([,p]) => p === ruta)?.[2] ?? [];
-  function seccion() {
+
+  // Los pasos del caso se reparten entre el comparador y el laboratorio.
+  const indice = nodo("nav", undefined, "capitulos");
+  indice.setAttribute("aria-label", "En esta página");
+  const fila = nodo("div", undefined, "frame");
+  fila.id = "lista-capitulos";
+  const desplegar = nodo("button", undefined, "indice-movil frame");
+  const actual = nodo("strong");
+  desplegar.append(actual, nodo("span", "Índice"));
+  plegable(indice, desplegar, fila);
+  nav.closest("header")!.append(indice);
+  const laboratorio = ruta === "laboratorio/";
+  const alias: Record<string, string> = {
+    corregir: "ducklake-nativo", prestaciones: "ducklake-nativo", ducklake: "practicar-cargas", vuelos: "experimento",
+  };
+  const idActual = () => {
     const id = location.hash.slice(1);
-    if (ruta === "laboratorio/") {
-      const alias: Record<string,string> = { corregir:"ducklake-nativo", prestaciones:"ducklake-nativo", ducklake:"practicar-cargas" };
-      return alias[id] ?? (enlaces.has(id) && id !== "inicio" ? id : "conceptos");
-    }
-    if (origenReto) return "prueba-vuelos";
-    const limite = Math.max(nav.getBoundingClientRect().bottom + 110, innerHeight * .3);
-    const visibles = items.filter(([key]) => {
-      const el = document.getElementById(key);
-      return el && el.getClientRects().length && el.getBoundingClientRect().top <= limite;
-    });
-    if (window.scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
-      return items.find(([key]) => key === id && (document.getElementById(key)?.getBoundingClientRect().top ?? -1) >= 0)?.[0] ?? items.at(-1)?.[0];
-    }
-    return (visibles.at(-1) ?? items[0])?.[0];
-  }
+    return laboratorio && Object.hasOwn(alias, id) ? alias[id] : id;
+  };
+  let paginaActual: string | undefined;
+  let capitulos: HTMLAnchorElement[] = [];
   let anterior: HTMLAnchorElement | undefined;
+
   function actualizar() {
-    const activo = enlaces.get(seccion() ?? "");
+    const id = idActual();
+    const enCaso = laboratorio && secciones["caso/"].some(([clave, , destino]) => destino === ruta && clave === id);
+    const pagina = origenReto ? "otro-vuelo/" : enCaso ? "caso/" : ruta;
+    const items = secciones[pagina] ?? [];
+    if (pagina !== paginaActual) {
+      paginaActual = pagina;
+      for (const ancla of anclas) {
+        if (ancla.pagina === pagina) ancla.enlace.setAttribute("aria-current", "page");
+        else ancla.enlace.removeAttribute("aria-current");
+      }
+      capitulos = items.map(([clave, nombre, destino = pagina]) => {
+        const enlace = nodo("a", nombre);
+        // Un salto dentro de la página conserva la consulta y el par elegido.
+        enlace.href = destino === ruta ? "#" + clave : base + destino + "#" + clave;
+        return enlace;
+      });
+      fila.replaceChildren(...capitulos);
+      indice.hidden = !items.length;
+      document.documentElement.classList.toggle("con-capitulos", !!items.length);
+    }
+    if (!items.length) return;
+    let posicion = 0;
+    if (origenReto) posicion = 1;
+    else if (laboratorio) {
+      posicion = items.findIndex(([clave]) => clave === id);
+      if (posicion < 0) posicion = 1;
+    } else {
+      const limite = indice.getBoundingClientRect().bottom + Math.min(innerHeight * .2, 130);
+      items.forEach(([clave, , destino], i) => {
+        if (destino) return;
+        const el = document.getElementById(clave);
+        if (el?.getClientRects().length && el.getBoundingClientRect().top <= limite) posicion = i;
+      });
+      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) posicion = items.length - 1;
+    }
+    const activo = capitulos[posicion];
     if (activo === anterior) return;
     anterior?.removeAttribute("aria-current");
-    activo?.setAttribute("aria-current", "location");
+    activo.setAttribute("aria-current", "location");
     anterior = activo;
+    actual.textContent = activo.textContent;
   }
   window.addEventListener("scroll", actualizar, { passive: true });
   window.addEventListener("resize", actualizar);

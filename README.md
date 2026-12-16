@@ -2,7 +2,9 @@
 
 Aprende DuckDB y DuckLake investigando en qué tramos el vuelo DL752 de Nueva York a Los Ángeles duró 97 minutos más el 25 de septiembre de 2026 que el día 18.
 
-Empieza por [Aprende desde cero](http://localhost:5173/flight-anatomy/aprende/). Filtra tres viajes ficticios y comprueba qué sucede al cambiar un dato. Continúa por **Caso DL752** para trabajar con horarios reales.
+En la [portada](http://localhost:5173/flight-anatomy/) puedes sincronizar las dos salidas y mover el reloj. En el minuto 80, el avión del primer viernes lleva más de una hora en el aire y el del segundo sigue en JFK.
+
+Si acabas de empezar, abre [Desde cero](http://localhost:5173/flight-anatomy/aprende/). Filtra tres viajes ficticios, compara la suma con la media y distingue contar viajes de contar valores conocidos. El **caso DL752** aplica esas ideas a los horarios reales.
 
 1. [Horarios](http://localhost:5173/flight-anatomy/caso/#horarios). Compara las horas locales y UTC y calcula los minutos de cada tramo.
 2. [Taller de SQL](http://localhost:5173/flight-anatomy/laboratorio/#duckdb). Completa seis ejercicios con los dos vuelos en DuckDB-Wasm. Los borradores y el progreso se guardan en el navegador.
@@ -11,9 +13,11 @@ Empieza por [Aprende desde cero](http://localhost:5173/flight-anatomy/aprende/).
 5. [DuckLake](http://localhost:5173/flight-anatomy/laboratorio/#versiones). Alterna entre dos versiones grabadas en un catálogo de prueba. Esta grabación independiente adelanta siempre 20 minutos el despegue. Alterna entre los 105 y los 85 minutos sin alterar los archivos publicados.
 6. [Resumen](http://localhost:5173/flight-anatomy/caso/#resumen-guia). Sigue el DL752 desde los archivos originales hasta el gráfico. En el [reto final](http://localhost:5173/flight-anatomy/otro-vuelo/), escribe SQL, elige dos viajes comparables de septiembre, reconstruye una corrección y decide qué herramienta usar. Al completar las cuatro partes puedes descargar un informe y abrir tu pareja en el comparador.
 
-En [Tecnología](http://localhost:5173/flight-anatomy/tecnologia/) puedes seguir el plan de una consulta, configurar un catálogo DuckDB, PostgreSQL o SQLite y practicar con versiones de una tabla. Los ejemplos de SQL nativo usan un catálogo de prueba independiente.
+En [DuckDB y DuckLake](http://localhost:5173/flight-anatomy/tecnologia/) puedes ejecutar cinco consultas sobre el mes de septiembre. Inspecciona los operadores de `EXPLAIN ANALYZE`, filtra un bloque de cuatro viernes, mide el tamaño comprimido de las columnas de Parquet y sigue una corrección en dos snapshots grabados. El ejemplo de las rachas de viento une las tablas de vuelos e hitos.
 
-En **Laboratorio** puedes usar SQL libre y trabajar con lotes de salidas ficticias del DL752 y del DL810. Prueba a corregir septiembre sin cambiar agosto y sigue el registro 1 entre versiones. La grabación de nueve operaciones se regenera con `uv run --locked --no-python-downloads python web/scripts/generar-laboratorio.py`.
+Para escribir versiones en tu equipo, sigue la [práctica local](http://localhost:5173/flight-anatomy/tecnologia/#catalogos) con Python 3.13 y `uv`. Desde la raíz del proyecto, `uv run --no-python-downloads web/ejemplos/primer_lago.py` crea una carpeta de prueba en el directorio actual. La primera ejecución necesita conexión a internet. Puedes comprobar que el DL752 ficticio suma 16 minutos en el primer snapshot y 20 en el segundo. La alternativa con SQL nativo permite escoger un catálogo DuckDB, PostgreSQL o SQLite.
+
+En el [Laboratorio](http://localhost:5173/flight-anatomy/laboratorio/#sql-libre) puedes usar SQL libre y trabajar con lotes de salidas ficticias del DL752 y del DL810. Prueba a corregir septiembre sin cambiar agosto y sigue el registro 1 entre versiones. La grabación de nueve operaciones se regenera con `uv run --locked --no-python-downloads python web/scripts/generar-laboratorio.py`.
 
 Para practicar con otro vuelo, busca el AA171 en el reto y pide sus fechas en SQL. Elige el 8 y el 15 de septiembre y calcula las tres duraciones a partir de las cuatro horas. Contrasta los hitos antes de redactar tu conclusión. Tu progreso se conserva en esta pestaña. Para repetir los cálculos fuera del navegador, descarga los dos Parquet indicados en el informe y ejecuta el bloque de investigación desde su carpeta en DuckDB.
 

@@ -88,6 +88,17 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm) {
         wasm.push(filas);
         return filas;
     }
+    const guia = (nombre) => readFile(new URL(`../src/sql/guia-${nombre}.sql`, import.meta.url), "utf8");
+    assert.deepEqual(comparar(await guia("par")), [["2026-09-18", 13], ["2026-09-25", 105]]);
+    assert.deepEqual(comparar(await guia("fases")), [[18, 13, 299, 10, 322, -5], [25, 105, 306, 8, 419, 49]]);
+    assert.deepEqual(comparar(await guia("cobertura")),
+        [["cancelado", 4, 0], ["completado", 869, 869], ["desviado", 1, 0]]);
+    assert.deepEqual(comparar(await guia("metar")), [[18, "2129", 7, null], [25, "2218", 26, 38]]);
+    assert.deepEqual(comparar(await guia("vector")),
+        [[4, 38], [11, 31], [18, 13], [25, 105]].map(([dia, min]) => [dia, min * 60_000_000]));
+    const columnas = comparar(await guia("columnas"));
+    assert.equal(columnas.length, 25);
+    assert(columnas.every(([, grupos, bytes]) => grupos === 1 && bytes > 0));
     const taller = await readFile(new URL("../src/sql/taller.sql", import.meta.url), "utf8");
     const retos = JSON.parse(await readFile(new URL("../src/retos-dl752.json", import.meta.url), "utf8"));
     for (const reto of retos) {
@@ -116,13 +127,21 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm) {
     assert.deepEqual(anterior.filter((f, i) => f[3] !== posterior[i][3]), [[1, "2026-09", "DL752", 10]]);
     assert.equal(posterior[0][3], 14);
     db.registerFileText("salidas.csv", practica.csv);
-    for (const [vuelo, total] of [["DL752", 16], ["DL810", 4], ["", 20]]) {
-        const sql = "SELECT sum(minutos) AS total FROM 'salidas.csv'" + (vuelo ? " WHERE vuelo = '" + vuelo + "'" : "");
-        const suma = Number(conexion.query(sql).get(0).total);
-        assert.equal(suma, total);
-        consultas.push([sql, []]);
-        wasm.push([[suma]]);
+    for (const [vuelo, total, media, cantidad] of [["DL752", 16, 8, 2], ["DL810", 4, 4, 1], ["", 20, 6.67, 3]]) {
+        for (const [operacion, esperado] of [["sum(minutos)", total], ["round(avg(minutos), 2)", media], ["count(*)", cantidad]]) {
+            const sql = "SELECT " + operacion + " AS total FROM 'salidas.csv'" + (vuelo ? " WHERE vuelo = '" + vuelo + "'" : "");
+            const valor = Number(conexion.query(sql).get(0).total);
+            assert.equal(valor, esperado);
+            consultas.push([sql, []]);
+            wasm.push([[valor]]);
+        }
     }
+    const agrupar = "SELECT vuelo, sum(minutos) AS total FROM 'salidas.csv' GROUP BY vuelo ORDER BY vuelo";
+    // Arrow representa SUM de enteros como DecimalBigNum. Los totales del ejercicio caben en Number.
+    const porVuelo = conexion.query(agrupar).toArray().map(f => [f.vuelo, Number(f.total)]);
+    assert.deepEqual(porVuelo, [["DL752", 16], ["DL810", 4]]);
+    consultas.push([agrupar, []]);
+    wasm.push(porVuelo);
     const vistaViajes = await readFile(new URL("../src/sql/viajes.sql", import.meta.url), "utf8");
     const variante = await readFile(new URL("../src/sql/variante-viajes.sql", import.meta.url), "utf8");
     assert.deepEqual(comparar(vistaViajes + "\nSELECT count(*), count(DISTINCT (vuelo, dia)) FROM viajes"), [[869, 869]]);
@@ -138,6 +157,15 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm) {
     const reales = porArchivo["vuelos.parquet"].filter((v) => v.aerolinea === "DL" && v.numero === "752"
         && ["2026-09-18", "2026-09-25"].includes(v.dof)).sort((a, b) => a.dof.localeCompare(b.dof));
     assert.equal(reales.length, 2);
+    assert.deepEqual(reales.map(v => v.matricula), ["N833MH", "N833MH"]);
+    // La guía muestra la evidencia del día 25 redondeada al minuto.
+    const salida25 = porArchivo["adsb.parquet"]?.filter(r =>
+        r.id_vuelo === reales[1].id_vuelo && r.fase === "tierra_salida") ?? [];
+    if (salida25.length) {
+        assert.deepEqual(Object.fromEntries(salida25.map(r => [r.subfase, Math.round(Number(r.duracion_us) / 60_000_000)])),
+            { detenido_o_muy_lento: 40, en_movimiento: 10, sin_clasificar: 55 });
+        assert.equal(salida25.reduce((t, r) => t + BigInt(r.duracion_us), 0n), BigInt(reales[1].tierra_salida_us));
+    }
     const prueba = porArchivo["vuelos.parquet"].filter((v) => v.aerolinea === "DL" && v.numero === "752"
         && ["2026-09-04", "2026-09-11"].includes(v.dof)).sort((a, b) => a.dof.localeCompare(b.dof));
     assert.deepEqual(prueba.map((v) => [v.tierra_salida_us, v.aire_us, v.tierra_llegada_us]

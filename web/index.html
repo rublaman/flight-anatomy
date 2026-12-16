@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Proyecto del stack de DuckDB y DuckLake. Investiga el DL752 con SQL, versiones de datos y Parquet desde el navegador.">
+  <meta name="description" content="Dos vuelos de Nueva York a Los Ángeles, 97 minutos de diferencia. Aprende SQL con DuckDB, inspecciona el historial de DuckLake y verifica los horarios del DL752.">
   <title>DuckDB y DuckLake en aviación · Anatomía de un vuelo</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -30,45 +30,80 @@
     </div>
   </header>
 
-  <main id="inicio">
+  <main id="inicio" tabindex="-1">
     <section class="portada" aria-labelledby="titular">
+      <img class="cartel" src="/src/despegue.jpg" width="1983" height="793" alt="" fetchpriority="high">
       <div class="frame portada-texto">
-        <h1 id="titular">DuckDB y DuckLake<br> en un vuelo real</h1>
-        <p>El DL752 tardó 97 minutos más en hacer la misma ruta una semana después. Usa DuckDB para localizar la diferencia y DuckLake para reconstruir el informe si los datos cambian.</p>
+        <p class="ruta-portada"><strong>DL752</strong> JFK <span aria-hidden="true">→</span> LAX</p>
+        <h1 id="titular">¿Dónde se fueron<br> 97 minutos?</h1>
+        <p class="entradilla">El mismo avión voló de Nueva York a Los Ángeles dos viernes seguidos. El segundo viaje duró 97 minutos más. Sigue los tiempos con <strong>DuckDB</strong> y aprende a reconstruir el informe con <strong>DuckLake</strong>.</p>
         <div class="portada-acciones">
-          <a class="hero-accion" href="%BASE_URL%aprende/">Empezar con tres filas</a>
-          <a href="%BASE_URL%tecnologia/">Cómo funciona el stack</a>
+          <a class="hero-accion" href="%BASE_URL%caso/">Investigar el DL752</a>
+          <a href="%BASE_URL%aprende/">Aprender desde cero</a>
         </div>
-        <p class="sin-instalacion">Practica SQL en el navegador, sin instalar nada.</p>
       </div>
-      <div class="foto-pista" aria-hidden="true"></div>
     </section>
-    <div class="frame portada-cuerpo">
-      <section id="dos-vuelos" class="muestra-vuelo">
-        <div>
-          <h2>¿Dónde se fueron esos 97 minutos?</h2>
-          <p>De Nueva York a Los Ángeles, desde la salida de puerta hasta la llegada a destino. Compara los dos viernes de septiembre de 2026.</p>
-          <a href="%BASE_URL%caso/#horarios">Investigar el DL752</a>
+
+    <section class="frame cronica" id="dos-vuelos" aria-labelledby="cronica-titulo">
+      <div>
+        <h2 id="cronica-titulo">Dos vuelos en el mismo reloj</h2>
+        <p>Ambos empiezan en el minuto cero, cuando el avión deja la puerta de JFK. Mueve el reloj para comparar dónde estaba cada uno.</p>
+        <div class="control-reloj">
+          <button type="button" class="secondary" id="reproducir">Reproducir</button>
+          <output for="minutero" id="minuto" aria-live="off"></output>
         </div>
-        <figure>
-          <figcaption><strong>DL752</strong> JFK <span></span> LAX</figcaption>
-          <div class="franja"><time datetime="2026-09-18">18 sept</time><div><i style="flex:13"></i><i style="flex:299"></i><i style="flex:10"></i></div><b>322 min</b></div>
-          <div class="franja"><time datetime="2026-09-25">25 sept</time><div><i style="flex:105"></i><i style="flex:306"></i><i style="flex:8"></i></div><b>419 min</b></div>
-          <div class="clave-tramos"><span>Antes de despegar</span><span>En el aire</span><span>Tras aterrizar</span></div>
-          <p class="nota">Duración en minutos según los registros de BTS.</p>
-        </figure>
-      </section>
-      <section id="stack">
-        <h2>El stack del proyecto</h2>
-        <p>Un mismo motor de consultas trabaja en dos lugares. Primero prepara los datos en local. Después responde a tus preguntas en el navegador.</p>
-        <dl class="stack-lista">
-          <div><dt><span class="marca-motor marca-duckdb"></span>DuckDB</dt><dd>Python descarga los archivos. DuckDB normaliza los relojes y calcula los tres tramos con SQL.</dd><dd><a href="%BASE_URL%tecnologia/#motor">Leer el plan de ejecución</a></dd></div>
-          <div><dt><span class="marca-motor marca-ducklake"></span>DuckLake</dt><dd>Un catálogo local registra las versiones de las tablas y qué archivos Parquet pertenecen a cada una.</dd><dd><a href="%BASE_URL%tecnologia/#catalogos">Conectar el catálogo</a></dd></div>
-          <div><dt>DuckDB-Wasm</dt><dd>La web lee una copia mensual de los datos. El motor ejecuta las consultas en tu equipo y Plotly dibuja los resultados.</dd><dd><a href="%BASE_URL%arquitectura/">Explorar la arquitectura</a></dd></div>
-        </dl>
-        <div class="siguiente"><a href="%BASE_URL%laboratorio/#sql-libre">Practicar con SQL libre</a><a class="hero-accion" href="%BASE_URL%otro-vuelo/">Investiga otro vuelo</a></div>
-      </section>
-    </div>
+      </div>
+      <figure class="cronologia">
+        <figcaption>Septiembre de 2026 <span>Duración de puerta a puerta</span></figcaption>
+        <div id="barras"></div>
+        <div class="escala">
+          <label for="minutero" class="sr-only">Minutos desde la salida de puerta</label>
+          <input type="range" id="minutero" min="0" max="419" value="80">
+        </div>
+        <div class="clave-tramos">
+          <span>Antes del despegue</span><span>En el aire</span><span>Tras aterrizar</span>
+        </div>
+      </figure>
+      <div class="lectura-vuelo">
+        <p id="lectura" role="status"></p>
+        <a href="%BASE_URL%caso/#horarios">Ver los cuatro horarios</a>
+      </div>
+    </section>
+
+    <section class="ingenieria" id="stack" aria-labelledby="stack-titulo">
+      <div class="frame">
+        <div>
+          <h2 id="stack-titulo">Del registro de vuelo a una consulta SQL</h2>
+          <p>El 25 de septiembre, el DL752 dejó la puerta a las 20:33 y despegó a las 22:18. ¿Cómo llegan esos dos relojes al gráfico como 105 minutos?</p>
+          <a href="%BASE_URL%arquitectura/#mapa">Recorrer la arquitectura</a>
+        </div>
+        <ol class="etapas-portada">
+          <li><a href="%BASE_URL%aprende/"><strong>Leer una tabla</strong>Filtra tres salidas ficticias. Mira qué filas entran en la suma y cambia el filtro.</a></li>
+          <li><a href="%BASE_URL%tecnologia/#motor"><strong>Consultar el mes con DuckDB</strong>Pasa de 874 operaciones a dos filas del DL752. Ejecuta el SQL sobre el Parquet de septiembre.</a></li>
+          <li><a href="%BASE_URL%tecnologia/#almacenamiento"><strong>Seguir una corrección en DuckLake</strong>Inspecciona qué fila se excluye y cómo se recupera el despegue original.</a></li>
+          <li><a href="%BASE_URL%otro-vuelo/"><strong>Investigar otro vuelo</strong>Elige tu pareja, contrasta los hitos y descarga un informe con tus cálculos.</a></li>
+        </ol>
+      </div>
+    </section>
+    <section class="frame autor" aria-labelledby="decisiones-portada">
+      <h2 id="decisiones-portada">Tres decisiones detrás del gráfico</h2>
+      <details>
+        <summary>¿Por qué uso la fecha local para elegir el vuelo y UTC para medirlo?</summary>
+        <p>El DL752 del viernes 25 salió a las 20:33 en Nueva York. En UTC ya era sábado 26. Conservo el viernes para buscarlo en el mes de BTS y convierto los cuatro relojes a UTC para restarlos. Así, al cruzar el país, el cambio de huso no recorta tres horas de vuelo.</p>
+        <a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/sql/bts_relojes.sql">Leer el SQL de los relojes</a>
+      </details>
+      <details>
+        <summary>¿Cómo corrijo septiembre sin duplicar vuelos ni tocar agosto?</summary>
+        <p>Reemplazo solo la ruta y el mes afectados dentro de una transacción. Antes de confirmarla, compruebo identificadores, referencias y recuentos. Si falla una comprobación, descarto la carga. Para repetir el informe original, consulto la versión de DuckLake que utilicé al publicarlo.</p>
+        <a href="%BASE_URL%laboratorio/#practicar-cargas">Provocar un duplicado en el laboratorio</a>
+      </details>
+      <details>
+        <summary>¿Cómo se ejecuta SQL en una web estática?</summary>
+        <p>Exporto una versión concreta del lago a Parquet. GitHub Pages sirve esos archivos y el navegador verifica su huella SHA-256. DuckDB-Wasm trabaja en un hilo separado para que puedas seguir usando la página. A cambio, el equipo del visitante descarga el motor y aporta la memoria para consultar los datos.</p>
+        <a href="%BASE_URL%tecnologia/#parquet">Medir las columnas que necesita una consulta</a>
+      </details>
+      <div><a href="%BASE_URL%caso/#mesa">Ver el SQL del comparador</a><a href="%BASE_URL%tecnologia/#catalogos">Montar un lago local</a><a href="https://github.com/rublaman/flight-anatomy">Código en GitHub</a></div>
+    </section>
   </main>
     <footer id="fuentes">
       <div class="frame footer-inner">

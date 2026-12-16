@@ -5,7 +5,7 @@
 .lab-consola, .lab-captura {
   overflow: clip;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 10px;
   background: var(--surface);
 }
 .lab-consola {
@@ -13,7 +13,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas: "barra barra" "editor csv" "resultado csv" "herramientas herramientas";
 }
-.lab-modos { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.lab-modos { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
 .lab-modos a { display: inline-flex; align-items: center; min-height: 44px; padding: 3px 4px; font-weight: 720; text-decoration: none; }
 .lab-modos a:hover { text-decoration: underline; }
 .lab-modos a[aria-current] { background: var(--seleccion); color: var(--sobre-seleccion); }
@@ -253,10 +253,6 @@
   .lab-rastro-lista button > span:last-child { grid-column: 1/-1; }
 }
 
-.lab-tabla-scroll { max-width: 100%; overflow: auto; }
-.lab-tabla-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.lab-tabla-scroll th, .lab-tabla-scroll td { border-bottom: 1px solid var(--line); padding: 6px 9px; text-align: left; white-space: nowrap; }
-.lab-tabla-scroll th { color: var(--a); background: var(--a-light); font-weight: 720; font-size: .88rem; }
 .lab-fila-borrada td { color: var(--b); background: var(--b-light); text-decoration: line-through; }
 .lab-fila-conflicto td { color: var(--error); background: var(--b-light); }
 .lab-fila-conflicto td:first-child { font-weight: 750; }
@@ -289,7 +285,14 @@
 #lab-muestra .campo-sql { background: var(--seleccion); color: var(--sobre-seleccion); font-weight: 720; }
 #lab-muestra .nota, #lab-intermedia .nota { margin-top: 6px; }
 #lab-intermedia { min-width: 0; margin-top: 10px; }
-#lab-guardado { margin-bottom: 12px; }
+#lab-guardado { margin-left: auto; margin-block: 4px; max-width: 74ch; }
+#lab-sql-objetivo:empty, #lab-sql-estado:empty { display: none; }
+#duckdb .lab-intro { margin-bottom: 14px; }
+#duckdb .lab-intro p { max-width: 86ch; }
+#duckdb .lab-sql-barra { padding-block: 15px; }
+@media (max-width: 1030px) {
+  #lab-guardado { flex-basis: 100%; margin-block: 8px; order: -1; }
+}
 #lab-sql-objetivo strong { display: block; margin-bottom: 4px; font-size: 1.12rem; }
 #lab-reto-estado button { text-decoration: underline; }
 #lab-reto-progreso { font-weight: 650; color: var(--a); }
@@ -311,7 +314,7 @@
   .lab-resultado #lab-sql-continuar { grid-row: 2; }
 }
 
-.lab-consola, .lab-captura { border: none; background: transparent; border-radius: 0; }
+.lab-captura { border: none; background: transparent; border-radius: 0; }
 .lab-guia { max-width: 1000px; }
 .lab-guia p { line-height: 1.65; max-width: 74ch; }
 .lab-guia > h3 { margin-top: 26px; }

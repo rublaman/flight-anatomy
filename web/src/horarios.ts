@@ -1,10 +1,5 @@
-import csv from "./dl752.csv?raw";
+import { vuelos } from "./dl752";
 import { elemento, nodo } from "./formato";
-
-const vuelos = csv.trim().split(/\r?\n/).slice(1).map((fila) => {
-  const [dia, ...horas] = fila.split(",");
-  return { dia: dia.slice(-2), tiempos: horas.map((hora) => Date.parse(hora.replace(" ", "T") + "Z")) };
-});
 
 function hora(instante: number, zona: string) {
   return new Intl.DateTimeFormat("es-ES", {
@@ -65,6 +60,11 @@ export function montarHorarios() {
       cuenta.append(resta);
       return fila;
     }));
+    elemento("lectura-tramo").textContent = [
+      "El día 25 salió de la puerta dos minutos antes de lo previsto. Después pasó 105 minutos en JFK. Aquí se acumularon 92 de los 97 minutos de diferencia.",
+      "Entre Nueva York y Los Ángeles hay tres horas de diferencia en septiembre. Restar las horas locales recortaría el vuelo en 180 minutos. Compara los dos relojes en UTC.",
+      "El día 25 llegó a la puerta a las 00:32 del sábado, 49 minutos después de lo previsto. Los 97 minutos comparan la duración de dos viajes distintos.",
+    ][fase];
     const delta = minutos[1] - minutos[0];
     cuenta.append(nodo("strong", minutos[1] + " − " + minutos[0] + " = " + (delta < 0 ? "−" : "") + Math.abs(delta) + " min"));
   }

@@ -12,41 +12,8 @@ import { leerCsv, retos as adicionales } from "./laboratorio-retos";
 import { resaltarSql } from "./resaltado-sql";
 import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
 
-type Tabla = { columnas: readonly string[]; filas: readonly (readonly unknown[])[] };
-
-export function tablaLaboratorio(
-  { columnas, filas }: Tabla, nombre: string,
-  marcas: { borradas?: readonly number[]; enConflicto?: readonly number[] } = {},
-): HTMLElement {
-  const region = nodo("div", undefined, "lab-tabla-scroll");
-  if (!columnas.length || !filas.length) {
-    region.append(nodo("p", "La consulta no devolvió filas.", "nota"));
-    return region;
-  }
-  region.tabIndex = 0;
-  region.setAttribute("role", "region");
-  region.setAttribute("aria-label", nombre);
-  const tabla = nodo("table");
-  const cabecera = tabla.createTHead().insertRow();
-  for (const columna of columnas) {
-    const celda = nodo("th", columna);
-    celda.scope = "col";
-    cabecera.append(celda);
-  }
-  const cuerpo = tabla.createTBody();
-  for (const [posicion, fila] of filas.entries()) {
-    const tr = cuerpo.insertRow();
-    if (marcas.borradas?.includes(posicion)) tr.className = "lab-fila-borrada";
-    if (marcas.enConflicto?.includes(posicion)) tr.className = "lab-fila-conflicto";
-    for (const valor of fila) {
-      const celda = tr.insertCell();
-      celda.textContent = valor == null ? "NULL" : String(valor);
-      if (valor == null) celda.className = "nota";
-    }
-  }
-  region.append(tabla);
-  return region;
-}
+import { tablaLaboratorio, type Tabla } from "./tabla";
+export { tablaLaboratorio };
 
 const ejemplos = [
   {
@@ -216,7 +183,7 @@ export function montarConsola(csvInicial: string) {
       guia: true, verificoDuraciones: true, activo: retoActivo, libre, retos: borradores, comprobados: [...retosVerificados],
     });
     guardado.textContent = disponible
-      ? "Este navegador guarda tu SQL, tu copia del CSV y los ejercicios comprobados. El archivo publicado queda intacto."
+      ? "Este navegador guarda tus consultas, el CSV de prueba y tu progreso."
       : "El navegador no pudo guardar los borradores. Permanecen disponibles mientras esta página siga abierta.";
   }
 
@@ -228,7 +195,7 @@ export function montarConsola(csvInicial: string) {
 
   function actualizarProgreso() {
     const completados = guia.filter((_, i) => retosVerificados.has(i)).length;
-    elemento("lab-reto-progreso").textContent = "Paso 2 de 6 · SQL con DuckDB · " + completados + " de " + guia.length + " ejercicios comprobados";
+    elemento("lab-reto-progreso").textContent = completados + " de " + guia.length + " ejercicios comprobados";
   }
 
   elemento("lab-ver-tabla").addEventListener("click", () => {
@@ -282,9 +249,9 @@ export function montarConsola(csvInicial: string) {
     elemento("lab-vista").hidden = !enGuia;
     elemento("lab-contexto").hidden = !enGuia;
     elemento("lab-extra").hidden = enGuia;
-    enlaceRetos.textContent = enGuia ? "Ejercicios guiados" : "Volver a los ejercicios del DL752";
     elemento("lab-reto-progreso").hidden = !enGuia;
-    elemento("duckdb-titulo").textContent = enGuia ? "2. Tu primera consulta con DuckDB" : "Práctica adicional de SQL";
+    elemento("duckdb-titulo").textContent = enGuia ? "Consulta los dos DL752 en SQL"
+      : modo === "libre" ? "SQL libre con salidas ficticias" : "Ejercicios con salidas ficticias";
     const actual = borradorActual();
     sql.value = actual.sql;
     pintarCodigo();
@@ -313,7 +280,7 @@ export function montarConsola(csvInicial: string) {
     elemento("lab-reto-resultados").replaceChildren(tablaLaboratorio(
       { columnas: reto.columnas, filas: reto.esperado }, "Filas esperadas para el ejercicio",
     ));
-    const prefijo = retoActivo < guia.length ? "Ejercicio " + (retoActivo + 1) + " de " + guia.length + (retoActivo < 2 ? " · Aprendo · " : " · Practico · ") : "Práctica extra · ";
+    const prefijo = retoActivo < guia.length ? "Ejercicio " + (retoActivo + 1) + " de " + guia.length + " · " : "Práctica extra · ";
     const titulo = nodo("strong", prefijo + reto.titulo + ". ");
     objetivo.replaceChildren(titulo, document.createTextNode(reto.objetivo));
   }
@@ -330,10 +297,10 @@ export function montarConsola(csvInicial: string) {
     } else {
       enlaceLibre.setAttribute("aria-current", "location");
       enlaceRetos.removeAttribute("aria-current");
-      objetivo.textContent = "Escribe SQL o abre un ejemplo. La consulta en esta consola tiene su propio borrador.";
+      objetivo.textContent = "";
     }
     cargarBorrador();
-    limpiarResultado(conReto ? "Ejecuta la consulta y compara sus filas con el objetivo del ejercicio." : "Ejecuta la consulta para ver sus resultados.");
+    limpiarResultado("");
   }
 
   function abrirReto(indice: number) {

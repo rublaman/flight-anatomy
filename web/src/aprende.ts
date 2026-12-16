@@ -8,7 +8,7 @@ import { abrirMotor } from "./laboratorio-duckdb";
 import { resaltarSql } from "./resaltado-sql";
 import sencillo from "./laboratorio-ducklake.json";
 import vuelos from "./dl752-ducklake.json";
-import csv from "./dl752.csv?raw";
+import { salida25, minutosHastaDespegue } from "./dl752";
 
 montarGuia();
 montarTema();
@@ -24,7 +24,12 @@ let filtro = "DL752";
 let revision = 0;
 const total = elemento("mini-total");
 
+const operacion = elemento<HTMLSelectElement>("mini-operacion");
+
 async function consultar(vuelo: string) {
+  const media = operacion.value === "media";
+  const contar = operacion.value === "cuenta";
+  const expresion = media ? "round(avg(minutos), 2)" : contar ? "count(*)" : "sum(minutos)";
   const turno = ++revision;
   filtro = vuelo;
   total.textContent = "Calculando…";
@@ -32,7 +37,7 @@ async function consultar(vuelo: string) {
   botones.forEach((boton) => {
     boton.setAttribute("aria-pressed", String(boton.dataset.filtro === vuelo));
   });
-  const sql = "SELECT sum(minutos) AS total\nFROM 'salidas.csv'" + (vuelo ? "\nWHERE vuelo = '" + vuelo + "'" : "") + ";";
+  const sql = "SELECT " + expresion + " AS total\nFROM 'salidas.csv'" + (vuelo ? "\nWHERE vuelo = '" + vuelo + "'" : "") + ";";
   resaltarSql(elemento("mini-sql"), sql);
   const duraciones: number[] = [];
   cuerpo.replaceChildren(...filas.map(([id, , numero, minutos]) => {
@@ -63,11 +68,14 @@ async function consultar(vuelo: string) {
     const sesion = await motor;
     const tabla = await sesion.conexion.query(sql);
     if (turno !== revision) return;
-    const suma = String(tabla.get(0)?.total);
-    resultado.textContent = suma + " min";
-    total.textContent = (vuelo || "Todos") + " · " + suma + " min";
-    cuenta.textContent = duraciones.length === 1 ? "Una sola salida de " + suma + " minutos."
-      : duraciones.join(" + ") + " = " + suma + " minutos acumulados en " + duraciones.length + " viajes.";
+    const valor = Number(tabla.get(0)?.total).toLocaleString("es-ES");
+    const unidad = contar ? (duraciones.length === 1 ? " viaje" : " viajes") : media ? " min/viaje" : " min";
+    resultado.textContent = valor + unidad;
+    total.textContent = (vuelo || "Todos") + " · " + valor + unidad;
+    cuenta.textContent = contar ? "count(*) cuenta cada fila elegida una vez, dure lo que dure el viaje."
+      : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + " minutos de media. round limita el resultado a dos decimales."
+      : duraciones.length === 1 ? "Una sola salida de " + valor + " minutos."
+      : duraciones.join(" + ") + " = " + valor + " minutos acumulados en " + duraciones.length + " viajes.";
   } catch {
     if (turno !== revision) return;
     total.textContent = "Error al consultar";
@@ -78,15 +86,11 @@ async function consultar(vuelo: string) {
   }
 }
 botones.forEach((boton) => boton.addEventListener("click", () => consultar(boton.dataset.filtro!)));
+operacion.addEventListener("change", () => consultar(filtro));
 reintentar.addEventListener("click", () => consultar(filtro));
 void consultar(filtro);
 
 const instantaneas = document.querySelectorAll<HTMLButtonElement>("[data-version]");
-const salida = csv.trim().split(/\r?\n/)[2].split(",")[1].slice(11, 16);
-function minutos(hora: string) {
-  const [h, m] = hora.split(":").map(Number);
-  return 60 * h + m;
-}
 function mostrarVersion(indice: number) {
   const { version, filas } = vuelos.capturas[indice];
   instantaneas.forEach((boton, i) => boton.setAttribute("aria-pressed", String(i === indice)));
@@ -97,13 +101,13 @@ function mostrarVersion(indice: number) {
   elemento("tec-archivos").replaceChildren(...filas.map(([archivo, , fecha, reloj, baja]) => {
     const fila = nodo("div", undefined, baja ? "excluida" : "incluida");
     fila.append(nodo("small", String(archivo) + (baja ? " · excluida" : " · visible")),
-      nodo(baja ? "del" : "strong", String(fecha).slice(-2) + " sept · " + reloj + " UTC"));
+      nodo(baja ? "del" : "strong", String(fecha).slice(-2) + " sept · " + reloj + " UTC (+1)"));
     return fila;
   }));
   elemento("tec-borrado").textContent = indice ? "Una marca de borrado excluye la hora anterior. Tres filas físicas, dos visibles."
     : "El primer archivo contiene ambos días. Las dos filas son visibles.";
   elemento("tec-hora").textContent = despegue + " UTC";
-  elemento("tec-minutos").textContent = "Desde las " + salida + " transcurren " + (minutos(despegue) - minutos(salida)) + " minutos antes de despegar.";
+  elemento("tec-minutos").textContent = "Desde las " + salida25 + " transcurren " + minutosHastaDespegue(despegue) + " minutos antes de despegar.";
   elemento("tec-estable").textContent = "El 18 mantiene su despegue a las " + hora("2026-09-18") + " UTC.";
 }
 instantaneas.forEach((boton, i) => boton.addEventListener("click", () => mostrarVersion(i)));
