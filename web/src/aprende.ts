@@ -7,8 +7,6 @@ import { elemento, nodo } from "./formato";
 import { abrirMotor } from "./laboratorio-duckdb";
 import { resaltarSql } from "./resaltado-sql";
 import sencillo from "./laboratorio-ducklake.json";
-import vuelos from "./dl752-ducklake.json";
-import { salida25, minutosHastaDespegue } from "./dl752";
 
 montarGuia();
 montarTema();
@@ -90,28 +88,6 @@ operacion.addEventListener("change", () => consultar(filtro));
 reintentar.addEventListener("click", () => consultar(filtro));
 void consultar(filtro);
 
-const instantaneas = document.querySelectorAll<HTMLButtonElement>("[data-version]");
-function mostrarVersion(indice: number) {
-  const { version, filas } = vuelos.capturas[indice];
-  instantaneas.forEach((boton, i) => boton.setAttribute("aria-pressed", String(i === indice)));
-  const hora = (dia: string) => String(filas.find((fila) => fila[2] === dia && !fila[4])![3]);
-  const despegue = hora("2026-09-25");
-  elemento("tec-catalogo").textContent = "Snapshot " + version + " · " + (indice ? "Corrección confirmada" : "Carga inicial");
-  resaltarSql(elemento("tec-consulta"), "SELECT * FROM lago.vuelos\nAT (VERSION => " + version + ");");
-  elemento("tec-archivos").replaceChildren(...filas.map(([archivo, , fecha, reloj, baja]) => {
-    const fila = nodo("div", undefined, baja ? "excluida" : "incluida");
-    fila.append(nodo("small", String(archivo) + (baja ? " · excluida" : " · visible")),
-      nodo(baja ? "del" : "strong", String(fecha).slice(-2) + " sept · " + reloj + " UTC (+1)"));
-    return fila;
-  }));
-  elemento("tec-borrado").textContent = indice ? "Una marca de borrado excluye la hora anterior. Tres filas físicas, dos visibles."
-    : "El primer archivo contiene ambos días. Las dos filas son visibles.";
-  elemento("tec-hora").textContent = despegue + " UTC";
-  elemento("tec-minutos").textContent = "Desde las " + salida25 + " transcurren " + minutosHastaDespegue(despegue) + " minutos antes de despegar.";
-  elemento("tec-estable").textContent = "El 18 mantiene su despegue a las " + hora("2026-09-18") + " UTC.";
-}
-instantaneas.forEach((boton, i) => boton.addEventListener("click", () => mostrarVersion(i)));
-mostrarVersion(0);
 
 // Este selector reproduce la captura del catálogo ficticio, independiente del DL752 real.
 const opciones = document.querySelectorAll<HTMLButtonElement>("[data-informe]");

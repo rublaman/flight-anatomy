@@ -1,0 +1,95 @@
+{
+  "duckdb": "2.0.1",
+  "ducklake": "1.1",
+  "ventas": "CREATE TEMP TABLE ventas AS\nSELECT i + 1 AS id, i % 3 + 1 AS mes, 10 AS importe, 'papel' AS producto\nFROM range(12288) AS serie(i);",
+  "archivos": [
+    {
+      "escritura": "COPY (SELECT * FROM ventas ORDER BY mes)\nTO 'ventas-mes.parquet' (FORMAT PARQUET, ROW_GROUP_SIZE 4096);",
+      "limites": "SELECT stats_min_value::INTEGER AS minimo, stats_max_value::INTEGER AS maximo\nFROM parquet_metadata('ventas-mes.parquet')\nWHERE path_in_schema = 'mes'\nORDER BY row_group_id;",
+      "sql": "SELECT sum(importe) AS total\nFROM 'ventas-mes.parquet'\nWHERE mes = 2;",
+      "grupos": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "total": 40960
+    },
+    {
+      "escritura": "COPY (SELECT * FROM ventas ORDER BY id)\nTO 'ventas-id.parquet' (FORMAT PARQUET, ROW_GROUP_SIZE 4096);",
+      "limites": "SELECT stats_min_value::INTEGER AS minimo, stats_max_value::INTEGER AS maximo\nFROM parquet_metadata('ventas-id.parquet')\nWHERE path_in_schema = 'mes'\nORDER BY row_group_id;",
+      "sql": "SELECT sum(importe) AS total\nFROM 'ventas-id.parquet'\nWHERE mes = 2;",
+      "grupos": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "total": 40960
+    }
+  ],
+  "versiones": [
+    {
+      "version": 1,
+      "cambio": "CREATE TABLE lago.ventas AS SELECT * FROM ventas ORDER BY id;",
+      "sql": "SELECT sum(importe) AS total\nFROM lago.ventas AT (VERSION => 1)\nWHERE mes = 2;",
+      "total": 40960,
+      "importe": 10,
+      "columnas": [
+        "id",
+        "mes",
+        "importe",
+        "producto"
+      ],
+      "datos": 1,
+      "bajas": 0
+    },
+    {
+      "version": 2,
+      "cambio": "UPDATE lago.ventas SET importe = 15 WHERE id = 2;",
+      "sql": "SELECT sum(importe) AS total\nFROM lago.ventas AT (VERSION => 2)\nWHERE mes = 2;",
+      "total": 40965,
+      "importe": 15,
+      "columnas": [
+        "id",
+        "mes",
+        "importe",
+        "producto"
+      ],
+      "datos": 2,
+      "bajas": 1
+    },
+    {
+      "version": 3,
+      "cambio": "ALTER TABLE lago.ventas ADD COLUMN canal VARCHAR;",
+      "sql": "SELECT sum(importe) AS total\nFROM lago.ventas AT (VERSION => 3)\nWHERE mes = 2;",
+      "total": 40965,
+      "importe": 15,
+      "columnas": [
+        "id",
+        "mes",
+        "importe",
+        "producto",
+        "canal"
+      ],
+      "datos": 2,
+      "bajas": 1
+    }
+  ]
+}

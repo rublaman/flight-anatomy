@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Dos vuelos de Nueva York a Los Ángeles, 97 minutos de diferencia. Aprende SQL con DuckDB, inspecciona el historial de DuckLake y verifica los horarios del DL752.">
+  <meta name="description" content="Aprende DuckDB y DuckLake con ejemplos y ejercicios de SQL. Descubre en qué tramo dos vuelos de Nueva York a Los Ángeles acumularon 97 minutos de diferencia.">
   <title>DuckDB y DuckLake en aviación · Anatomía de un vuelo</title>
   <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
   <script>
@@ -36,18 +36,18 @@
       <div class="frame portada-texto">
         <p class="ruta-portada"><strong>DL752</strong> JFK <span aria-hidden="true">→</span> LAX</p>
         <h1 id="titular">¿Dónde se fueron<br> 97 minutos?</h1>
-        <p class="entradilla">El mismo avión voló de Nueva York a Los Ángeles dos viernes seguidos. El segundo viaje duró 97 minutos más. Sigue los tiempos con <strong>DuckDB</strong> y aprende a reconstruir el informe con <strong>DuckLake</strong>.</p>
+        <p class="entradilla">Aprende a consultar datos con <strong>DuckDB</strong> y a conservar sus versiones con <strong>DuckLake</strong>. Con ejemplos y ejercicios de SQL descubrirás dónde se acumularon los 97 minutos de diferencia entre dos vuelos reales.</p>
         <div class="portada-acciones">
-          <a class="hero-accion" href="%BASE_URL%caso/">Investigar el DL752</a>
-          <a href="%BASE_URL%aprende/">Aprender desde cero</a>
+          <a class="hero-accion" href="%BASE_URL%aprende/">Empezar desde cero</a>
+          <a href="%BASE_URL%caso/">Ir al caso DL752</a>
         </div>
       </div>
     </section>
 
     <section class="frame cronica" id="dos-vuelos" aria-labelledby="cronica-titulo">
       <div>
-        <h2 id="cronica-titulo">Dos vuelos en el mismo reloj</h2>
-        <p>Ambos empiezan en el minuto cero, cuando el avión deja la puerta de JFK. Mueve el reloj para comparar dónde estaba cada uno.</p>
+        <h2 id="cronica-titulo">Dos viernes, un mismo reloj</h2>
+        <p>El DL752 voló de Nueva York a Los Ángeles el 18 y el 25 de septiembre. Mueve el reloj desde la salida de puerta en JFK y compara dónde estaba el avión en cada viaje.</p>
         <div class="control-reloj">
           <button type="button" class="secondary" id="reproducir">Reproducir</button>
           <output for="minutero" id="minuto" aria-live="off"></output>
@@ -73,16 +73,11 @@
     <section class="ingenieria" id="stack" aria-labelledby="stack-titulo">
       <div class="frame">
         <div>
-          <h2 id="stack-titulo">Del registro de vuelo a una consulta SQL</h2>
-          <p>El 25 de septiembre, el DL752 dejó la puerta a las 20:33 y despegó a las 22:18. ¿Cómo llegan esos dos relojes al gráfico como 105 minutos?</p>
-          <a href="%BASE_URL%arquitectura/#mapa">Recorrer la arquitectura</a>
+          <h2 id="stack-titulo">De tu primera consulta a tu propio informe</h2>
+          <p>Puedes hacer el recorrido en el navegador. Empieza con tres filas ficticias y termina comparando dos vuelos reales que elijas tú.</p>
+          <p>Si ya conoces SQL, descubre <a href="%BASE_URL%tecnologia/#duckdb">qué hace rápido a DuckDB</a> o <a href="%BASE_URL%tecnologia/#ducklake">cómo funciona el catálogo de DuckLake</a>.</p>
         </div>
-        <ol class="etapas-portada">
-          <li><a href="%BASE_URL%aprende/"><strong>Leer una tabla</strong>Filtra tres salidas ficticias. Mira qué filas entran en la suma y cambia el filtro.</a></li>
-          <li><a href="%BASE_URL%tecnologia/#motor"><strong>Consultar el mes con DuckDB</strong>Pasa de 874 operaciones a dos filas del DL752. Ejecuta el SQL sobre el Parquet de septiembre.</a></li>
-          <li><a href="%BASE_URL%tecnologia/#almacenamiento"><strong>Seguir una corrección en DuckLake</strong>Inspecciona qué fila se excluye y cómo se recupera el despegue original.</a></li>
-          <li><a href="%BASE_URL%otro-vuelo/"><strong>Investigar otro vuelo</strong>Elige tu pareja, contrasta los hitos y descarga un informe con tus cálculos.</a></li>
-        </ol>
+        <ol class="etapas-portada" id="etapas-portada" aria-labelledby="stack-titulo"></ol>
       </div>
     </section>
     <section class="frame autor" aria-labelledby="decisiones-portada">

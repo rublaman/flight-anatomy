@@ -25,7 +25,7 @@
 .entradilla { max-width: min(42%, 46ch); font-size: clamp(1.03rem, 1.43vw, 1.22rem); line-height: 1.55; color: #1d385a; }
 .portada-acciones { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 26px; }
 .portada-acciones a { font-weight: 670; }
-.portada-acciones a:not(.hero-accion) { color: #0b3165; text-underline-offset: .27em; }
+.portada-acciones a:not(.hero-accion) { display: inline-flex; align-items: center; min-height: 44px; color: #0b3165; text-underline-offset: .27em; }
 [data-tema] .portada .hero-accion { background: var(--azul); }
 [data-tema] .portada .hero-accion:hover { background: #103991; }
 .cronica, .ingenieria .frame {
@@ -63,12 +63,14 @@
 .cronica #lectura { color: var(--ink); margin: 0; max-width: 80ch; }
 .ingenieria { background: var(--inset); }
 .ingenieria .frame { align-items: start; }
-.etapas-portada { list-style: none; padding: 0; margin: 0; }
+.etapas-portada { padding: 0; margin: 0; counter-reset: etapa; list-style: none; }
+.etapas-portada li { counter-increment: etapa; }
 .etapas-portada li + li { border-top: 1px solid var(--line); }
 .etapas-portada a { display: grid; grid-template-columns: 35% 1fr; gap: 8px 5%; font-weight: 490; padding-block: 22px; color: var(--muted); text-decoration: none; }
 .etapas-portada li:first-child a { padding-top: 0; }
 .etapas-portada li:last-child a { padding-bottom: 0; }
-.etapas-portada strong { color: var(--a); font-size: 1.14rem; line-height: 1.3; }
+.etapas-portada strong { color: var(--a); font-size: 1.12rem; line-height: 1.3; display: flex; gap: 12px; }
+.etapas-portada strong::before { content: counter(etapa) "."; color: var(--muted); font-variant-numeric: tabular-nums; }
 .etapas-portada a:hover strong { text-decoration: underline; }
 .autor { padding-block: clamp(36px, 4vw, 64px); }
 .autor h2 { margin-bottom: 24px; }
@@ -108,10 +110,17 @@
   .portada .hero-accion { padding-inline: 13px; }
   .ruta-portada { font-size: .94rem; }
   .etapas-portada a { grid-template-columns: 1fr; }
+  .etapas-portada a span { margin-left: 1.6rem; }
   .cronologia { --origen: 75px; --fin: 62px; font-size: .88rem; }
   .cronologia figcaption span, .franja strong span { font-size: .8rem; }
   .pista i { font-size: .78rem; }
   .pista i:first-child { font-size: 0; }
   .clave-tramos { font-size: .8rem; gap: 6px 11px; }
   .lectura-vuelo { padding: 16px; }
+}
+@media (max-width: 360px) {
+  .portada h1 { font-size: 11vw; }
+  .portada-acciones { gap: 4px 12px; }
+  .portada-acciones a { font-size: .87rem; }
+  .portada .hero-accion { padding-inline: 10px; }
 }

@@ -4,6 +4,7 @@ import "./tecnologia.css";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { montarCatalogo } from "./catalogos";
+import { montarVentas } from "./ventas";
 import { elemento, nodo } from "./formato";
 import { resaltarSql } from "./resaltado-sql";
 import escritura from "./sql/catalogo-practica.sql?raw";
@@ -18,6 +19,7 @@ import descarga from "../ejemplos/primer_lago.py?url&no-inline";
 
 montarGuia();
 montarTema();
+montarVentas();
 montarCatalogo();
 montarConsultas();
 montarProyeccion();
@@ -53,6 +55,19 @@ function mostrarVersion(indice: number) {
 }
 versiones.forEach((b, i) => b.addEventListener("click", () => mostrarVersion(i)));
 mostrarVersion(0);
+
+// Conservar los enlaces directos a los ejercicios ahora plegables.
+function abrirPractica() {
+  const destino = document.getElementById(location.hash.slice(1));
+  if (!destino) return;
+  const practica = destino.closest<HTMLDetailsElement>("details.practica");
+  if (practica && !practica.open) {
+    practica.open = true;
+    destino.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", abrirPractica);
+abrirPractica();
 
 resaltarSql(elemento("escribir-tabla"), escritura.trim());
 resaltarSql(elemento("consultar-version"), historia.trim());

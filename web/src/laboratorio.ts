@@ -302,7 +302,7 @@ function mostrarSeccion() {
     salida = 1;
     elegirOperacion(datos.operaciones.findIndex(({ clave }) => clave === "corregir"));
   }
-  const actual = document.getElementById(id)?.closest(".lab-seccion") ?? elemento("conceptos");
+  const actual = document.getElementById(id)?.closest(".lab-seccion") ?? elemento("sql-libre");
   for (const seccion of document.querySelectorAll<HTMLElement>(".lab-seccion")) {
     seccion.hidden = seccion !== actual;
   }

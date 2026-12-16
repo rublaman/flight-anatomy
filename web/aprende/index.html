@@ -30,23 +30,24 @@
     </div>
   </header>
 
-  <main class="frame tec-cuerpo" id="aprende">
+  <main class="frame tec-cuerpo" id="aprende" tabindex="-1">
     <h1>Tu primera consulta con DuckDB</h1>
       <section id="ejemplo" aria-labelledby="mini-titulo">
-        <p class="tec-lead">Imagina que trabajas en JFK. Te pasan un archivo con tres salidas y te piden un informe del DL752. Con <strong>SQL</strong> escribes la pregunta. <strong>DuckDB</strong> lee el archivo y calcula la respuesta aquí mismo, en tu navegador.</p>
+        <p class="tec-lead">Imagina que trabajas en JFK. Recibes un archivo con tres salidas. ¿Cuántos minutos pasó el DL752 en tierra antes de despegar, sumando todos sus viajes? Con <strong>SQL</strong> escribes la pregunta. <strong>DuckDB</strong> lee el archivo y calcula la respuesta en tu navegador.</p>
         <figure class="infografia" aria-labelledby="mini-titulo">
-          <figcaption><h2 id="mini-titulo">¿Cuánto tiempo pasó en tierra el DL752?</h2></figcaption>
+          <figcaption><h2 id="mini-titulo">¿Qué salidas entran en el cálculo?</h2></figcaption>
           <p>Prueba con tres salidas ficticias. Cada fila es un viaje y cada columna recoge un dato. El color señala qué filas entran en la cuenta.</p>
           <div class="tec-opciones" role="group" aria-label="Vuelo y operación">
             <button type="button" aria-pressed="true" data-filtro="DL752">DL752</button>
             <button type="button" aria-pressed="false" data-filtro="DL810">DL810</button>
             <button type="button" aria-pressed="false" data-filtro="">Todos</button>
-            <label for="mini-operacion">Calcular</label>
-            <select id="mini-operacion">
-              <option value="suma">Minutos totales</option>
-              <option value="media">Media por viaje</option>
-              <option value="cuenta">Número de viajes</option>
-            </select>
+            <label for="mini-operacion">Calcular
+              <select id="mini-operacion">
+                <option value="suma">Minutos totales</option>
+                <option value="media">Media por viaje</option>
+                <option value="cuenta">Número de viajes</option>
+              </select>
+            </label>
             <output id="mini-total" aria-label="Resultado del filtro">Calculando…</output>
           </div>
           <div class="tec-flujo">
@@ -94,25 +95,23 @@ ORDER BY vuelo;</code></pre>
           <div><h3>¿Y si falta un dato?</h3>
             <p>Imagina que desconoces la duración del viaje 3. En SQL se representa con <code>NULL</code>. El DL752 sigue teniendo dos viajes, pero solo uno tiene minutos registrados.</p>
             <details class="lectura-tecnica"><summary>¿La media sería 5 o 10 minutos?</summary><p><code>avg(minutos)</code> toma solo el valor conocido, 10. Obtener 5 supondría asignar cero al viaje sin medir. Compara <code>count(*)</code> (dos filas) con <code>count(minutos)</code> (un valor conocido) para avisar de esa diferencia.</p></details>
-            <h3>En el vuelo real</h3>
-            <p>En los registros de BTS, la oficina estadounidense de estadísticas de transporte, partimos de cuatro horas. DuckDB calcula la diferencia entre salida y despegue, entre despegue y aterrizaje y entre aterrizaje y llegada a la puerta.</p>
-            <p>Para el DL752 del 25 de septiembre, de 00:33 a 02:18 UTC hay 105 minutos. El día 18 hubo 13. La pregunta ahora es cuánto cambiaron entre viajes. Restamos 105 − 13 y obtenemos 92 minutos.</p>
-            <a href="%BASE_URL%caso/#duckdb">Calcular los tramos con SQL</a>
+            <h3>Prueba otra pregunta</h3>
+            <p>En el ejemplo de arriba, selecciona «Todos» y después «Media por viaje». ¿Por qué baja la media al incluir un viaje más?</p>
+            <details class="lectura-tecnica"><summary>Comprobar mi respuesta</summary><p>El DL810 añade 4 minutos, menos que los 8 de media del DL752. Al repartir los 20 minutos entre los tres viajes, la media baja a 6,67.</p></details>
           </div>
         </div>
         <div class="siguiente"><div><h3>¿Y si había un error en la primera fila?</h3><p>El informe del DL752 suma 10 + 6 = 16 minutos. Vamos a corregir una de las salidas conservando el informe original.</p></div>
           <a class="hero-accion" href="#historia">Conservar el informe →</a></div>
       </section>
       <section id="historia">
-        <p class="tec-ruta">Ejemplo ficticio · Historial grabado con DuckLake</p>
         <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span> DuckLake conserva la historia</h2>
-        <p class="tec-lead">Volvamos a los tres viajes ficticios. El primer registro tenía un error. La espera del DL752 fue de 14 minutos. Si sobrescribes el CSV, ¿cómo justificas los 16 minutos del informe anterior?</p>
+        <p class="tec-lead">En las tres salidas ficticias, la primera espera duró 14 minutos en lugar de 10. Si sobrescribes el CSV, ¿cómo justificas los 16 minutos del informe anterior?</p>
         <p>DuckLake es un formato para organizar tablas y sus versiones sobre archivos. Combina una base de metadatos, el <strong>catálogo</strong>, con archivos de datos, normalmente Parquet. DuckDB puede trabajar con ese formato mediante la extensión DuckLake. Cada estado coherente que se puede consultar se llama <strong>snapshot</strong>.</p>
         <div class="tec-versiones">
           <div><h3>Snapshot 2 · Antes de corregir</h3><p>Septiembre · Solo DL752</p><strong><mark>10</mark> + 6 = 16 min</strong></div>
           <div><h3>Snapshot 3 · Después de corregir</h3><p>Septiembre · Solo DL752</p><strong><mark>14</mark> + 6 = 20 min</strong></div>
         </div>
-        <p>En esta práctica el snapshot 1 contiene septiembre. El 2 añade agosto y el 3 corrige el ID 1. La consulta sigue filtrando septiembre y DL752. El ID 3 conserva sus 6 minutos. Los 4 del DL810 quedan fuera de ambas sumas.</p>
+        <p>Esta grabación de DuckLake empieza con septiembre en el snapshot 1. El 2 añade agosto y el 3 corrige el ID 1. La consulta sigue filtrando septiembre y DL752. El ID 3 conserva sus 6 minutos. Los 4 del DL810 quedan fuera de ambas sumas.</p>
         <p>Para repetir el cálculo, mantenemos el mismo vuelo y mes en las dos consultas. En la tabla ficticia <code>salidas</code>, <code>mes</code> guarda el año y el mes como texto. Cambia solo el número de versión de 2 a 3.</p>
         <div class="tec-opciones" role="group" aria-label="Versión de las salidas ficticias">
           <button type="button" data-informe="2">Versión 2</button><button type="button" data-informe="3">Versión 3</button>
@@ -120,51 +119,11 @@ ORDER BY vuelo;</code></pre>
         </div>
         <pre class="tec-filtro"><code id="sql-informe"></code></pre>
         <p>Los 20 minutos de «Todos» eran 10 + 4 + 6 antes de la corrección. Los 20 del DL752 corregido salen de 14 + 6. Coincide la cifra, cambian las filas.</p>
-        <div class="siguiente"><div><h3>Ahora investiga un vuelo real</h3><p>En el ejemplo ficticio recibimos minutos. En el caso real tendrás que calcularlos a partir de cuatro horas. DuckDB hará las restas y DuckLake permitirá comparar versiones.</p></div>
-          <a class="hero-accion" href="%BASE_URL%caso/#horarios">1. Ver los horarios del DL752 →</a></div>
-        <p class="tec-ruta">Para profundizar · Grabación del DL752</p>
-        <h3 id="historial-real">Del ejemplo sencillo al vuelo real</h3>
-        <figure class="infografia historia-tec">
-          <figcaption>Dos consultas, un mismo catálogo</figcaption>
-          <p>Ahora usamos otro catálogo de prueba, con su propia numeración. Partimos de los horarios reales de BTS y grabamos en DuckLake una corrección hipotética del despegue. Elige una versión y sigue la fila del 25 de septiembre.</p>
-          <div class="tec-opciones" role="group" aria-label="Estado del catálogo de prueba">
-            <button type="button" aria-pressed="true" data-version="1">1 · Informe original</button>
-            <button type="button" aria-pressed="false" data-version="2">2 · Tras la corrección</button>
-          </div>
-          <div class="tec-flujo">
-            <div>
-              <h3>1. Catálogo</h3>
-              <p id="tec-catalogo"></p>
-              <pre tabindex="0"><code id="tec-consulta"></code></pre>
-              <p><code>lago.vuelos</code> identifica la tabla vuelos en el catálogo lago. <code>AT</code> elige el estado que quieres leer.</p>
-            </div>
-            <div>
-              <h3>2. Filas físicas</h3>
-              <div id="tec-archivos"></div>
-              <p id="tec-borrado"></p>
-            </div>
-            <div aria-live="polite">
-              <h3>3. Fila del día 25</h3>
-              <strong class="tec-numero" id="tec-hora"></strong>
-              <p id="tec-minutos"></p>
-              <p id="tec-estable"></p>
-            </div>
-          </div>
-          <p class="tec-pie">Los nombres de archivo están abreviados. Es una reproducción de lecturas nativas. Elegir una versión cambia la lectura, sin editar el catálogo ni los vuelos publicados.</p>
-        </figure>
-        <div class="tec-columnas">
-          <div><h3>Por qué siguen disponibles las dos horas</h3>
-            <p>En esta captura la primera carga escribe las dos filas juntas. Al corregir el día 25 se escribe otra fila y se registra qué posición del archivo anterior debe ignorarse. El catálogo indica desde qué versión se aplica ese borrado. Por eso el día 18 se puede reutilizar y el informe anterior sigue siendo reproducible.</p>
-            <p>El catálogo también registra el esquema, es decir, los nombres y tipos de las columnas. Así pueden coexistir archivos escritos antes y después de añadir una columna. Para algunas escrituras pequeñas DuckLake puede guardar datos en el propio catálogo. En estas grabaciones desactivamos esa opción para ver los archivos.</p>
-            <a href="%BASE_URL%laboratorio/#corregir">Seguir la salida de 10 a 14 minutos</a>
-          </div>
-          <div><h3>Qué protege una transacción</h3>
-            <p>Al volver a procesar septiembre, agrupamos el borrado de la ventana antigua y la inserción de las filas nuevas en una transacción. Antes de confirmar, comprobamos identificadores, horas y recuentos. Son reglas que aporta este proyecto.</p>
-            <p>Con <code>COMMIT</code> se confirma el conjunto. Si algo falla antes, <code>ROLLBACK</code> descarta la operación. Agosto debe quedar intacto. Consultar el snapshot anterior permite auditar una carga ya confirmada. Para convertir una corrección posterior en el estado actual hay que escribir otro cambio.</p>
-            <a href="%BASE_URL%laboratorio/#practicar-cargas">Simular un lote duplicado</a>
-          </div>
-        </div>
+        <h3>¿Qué ha cambiado al corregir la fila?</h3>
+        <p>El filtro y la suma son iguales. Lo que cambia es la versión de la tabla que lee DuckDB. Para repetir el informe necesitas conservar tanto la consulta como el identificador de esa versión en su catálogo.</p>
+        <p>En la guía siguiente podrás ver qué partes de un archivo se salta DuckDB y cómo registra DuckLake una corrección sin copiar la tabla entera.</p>
       </section>
+      <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
   </main>
   <script type="module" src="/src/aprende.ts"></script>
 </body>

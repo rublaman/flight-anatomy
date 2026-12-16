@@ -6,11 +6,10 @@ const secciones: Record<string, Capitulo[]> = {
   "": [],
   "aprende/": [
     ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["historia", "Corregir un dato"],
-    ["historial-real", "El despegue del DL752"],
   ],
   "tecnologia/": [
-    ["motor", "DuckDB"], ["parquet", "Parquet"], ["almacenamiento", "DuckLake"],
-    ["catalogos", "Práctica local"], ["escritura", "Historial en SQL"], ["decisiones", "Decisiones"],
+    ["duckdb", "DuckDB"], ["ducklake", "DuckLake"], ["decisiones", "Qué elegir"],
+    ["practicas", "Ejercicios en el navegador"], ["local", "Práctica local"],
   ],
   "laboratorio/": [
     ["sql-libre", "SQL libre"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
@@ -25,11 +24,48 @@ const secciones: Record<string, Capitulo[]> = {
     ["prueba-historia", "3. Recuperar una versión"], ["prueba-conceptos", "4. Elegir herramienta"], ["prueba-fin", "Informe"],
   ],
 };
+// Un mismo orden para el menú, el recorrido de portada y el final de cada página.
 const paginas = [
-  ["", "Inicio"], ["aprende/", "Desde cero"], ["caso/", "Caso DL752"],
-  ["tecnologia/", "DuckDB y DuckLake"], ["laboratorio/", "Laboratorio"],
-  ["arquitectura/", "Arquitectura"], ["otro-vuelo/", "Reto final"],
+  { ruta: "", nombre: "Inicio" },
+  { ruta: "aprende/", nombre: "Desde cero", accion: "Empezar desde cero",
+    objetivo: "Filtra tres salidas, suma los minutos y recupera el total anterior a una corrección." },
+  { ruta: "tecnologia/", nombre: "DuckDB y DuckLake", accion: "Ver cómo funcionan DuckDB y DuckLake",
+    objetivo: "Descubre cómo el motor evita lecturas y cómo el catálogo conserva versiones de una tabla." },
+  { ruta: "caso/", nombre: "Caso DL752", accion: "Investigar el DL752",
+    objetivo: "Calcula los tres tramos con SQL y comprueba los 97 minutos con los horarios reales." },
+  { ruta: "arquitectura/", nombre: "Arquitectura", accion: "Recorrer la arquitectura",
+    objetivo: "Sigue los datos desde los archivos originales hasta el gráfico que ves en el navegador." },
+  { ruta: "laboratorio/", nombre: "Laboratorio", accion: "Practicar en el laboratorio",
+    objetivo: "Escribe SQL libremente y prueba qué pasa si una carga contiene un duplicado." },
+  { ruta: "otro-vuelo/", nombre: "Reto final", accion: "Resolver el reto final",
+    objetivo: "Elige otros dos viajes, contrasta sus horarios y descarga tu informe." },
 ];
+
+function montarRecorrido(ruta: string, enlaces: HTMLAnchorElement[]) {
+  const portada = document.getElementById("etapas-portada");
+  if (portada) {
+    paginas.forEach(({ nombre, objetivo }, i) => {
+      if (!objetivo) return;
+      const paso = nodo("li");
+      const enlace = nodo("a");
+      enlace.href = enlaces[i].href;
+      enlace.append(nodo("strong", nombre), nodo("span", objetivo));
+      paso.append(enlace);
+      portada.append(paso);
+    });
+  }
+  const pie = document.querySelector(".continuacion");
+  const i = paginas.findIndex(pagina => pagina.ruta === ruta);
+  if (!pie || i <= 0 || i === paginas.length - 1) return;
+  const anterior = nodo("a", paginas[i - 1].nombre);
+  anterior.rel = "prev";
+  anterior.prepend(nodo("span", "Página anterior, ", "sr-only"));
+  anterior.href = enlaces[i - 1].href;
+  const siguiente = nodo("a", paginas[i + 1].accion, "hero-accion");
+  siguiente.rel = "next";
+  siguiente.href = enlaces[i + 1].href;
+  pie.append(anterior, siguiente);
+}
 
 function plegable(nav: HTMLElement, boton: HTMLButtonElement, lista: HTMLElement) {
   boton.type = "button";
@@ -66,7 +102,11 @@ export function montarGuia() {
     location.replace(base + "caso/" + location.search + location.hash);
     return;
   }
-  if (ruta === "tecnologia/" && ["ejemplo","historia","historial-real"].includes(hash)) {
+  if (["aprende/", "tecnologia/"].includes(ruta) && hash === "historial-real") {
+    location.replace(base + "tecnologia/#almacenamiento");
+    return;
+  }
+  if (ruta === "tecnologia/" && ["ejemplo","historia"].includes(hash)) {
     location.replace(base + "aprende/" + location.hash);
     return;
   }
@@ -78,12 +118,13 @@ export function montarGuia() {
   const lista = nodo("div");
   lista.id = "paginas";
   plegable(nav, abrir, lista);
-  const anclas = paginas.map(([pagina, nombre]) => {
+  const anclas = paginas.map(({ ruta: pagina, nombre }) => {
     const enlace = nodo("a", nombre);
     enlace.href = base + pagina + (pagina === "laboratorio/" ? "#sql-libre" : "");
     lista.append(enlace);
-    return { pagina, enlace };
+    return enlace;
   });
+  montarRecorrido(ruta, anclas);
 
   const indice = nodo("nav", undefined, "capitulos");
   indice.setAttribute("aria-label", "En esta página");
@@ -96,7 +137,7 @@ export function montarGuia() {
   nav.closest("header")!.append(indice);
   const laboratorio = ruta === "laboratorio/";
   const pagina = origenReto ? "otro-vuelo/" : ruta;
-  anclas.find(ancla => ancla.pagina === pagina)?.enlace.setAttribute("aria-current", "page");
+  anclas[paginas.findIndex(p => p.ruta === pagina)]?.setAttribute("aria-current", "page");
   // El índice del caso sigue los pasos en el orden en que se leen al bajar.
   const items: Capitulo[] = pagina === "caso/"
     ? Array.from(document.querySelectorAll<HTMLElement>("main [data-capitulo]"),
@@ -111,25 +152,26 @@ export function montarGuia() {
     fila.append(enlace);
     return enlace;
   });
-  const alias: Record<string, string> = {
-    corregir: "ducklake-nativo", prestaciones: "ducklake-nativo", ducklake: "practicar-cargas",
-  };
   let anterior: HTMLAnchorElement | undefined;
   function actualizar() {
     let posicion = 0;
     if (origenReto) posicion = 1;
     else if (laboratorio) {
-      const hash = location.hash.slice(1);
-      const id = Object.hasOwn(alias, hash) ? alias[hash] : hash;
-      posicion = items.findIndex(([clave]) => clave === id);
-      if (posicion < 0) posicion = 1;
+      const visible = document.querySelector(".lab-seccion:not([hidden])");
+      posicion = Math.max(0, items.findIndex(([clave]) => clave === visible?.id));
     } else {
-      const limite = Math.max(0, indice.getBoundingClientRect().bottom) + Math.min(innerHeight * .2, 130);
+      const cabecera = Math.max(0, indice.getBoundingClientRect().bottom);
+      const limite = cabecera + Math.min(innerHeight * .2, 130);
+      const alFinal = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const destino = alFinal && location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      if (alFinal) posicion = items.length - 1;
       items.forEach(([clave], i) => {
         const el = document.getElementById(clave);
-        if (el?.getClientRects().length && el.getBoundingClientRect().top <= limite) posicion = i;
+        if (!el?.getClientRects().length) return;
+        const top = el.getBoundingClientRect().top;
+        // Al final pueden caber varios capítulos enteros. Respetar el que se ha pedido.
+        if (alFinal ? el.contains(destino) && top >= cabecera : top <= limite) posicion = i;
       });
-      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) posicion = items.length - 1;
     }
     const activo = capitulos[posicion];
     if (activo === anterior) return;
@@ -138,7 +180,12 @@ export function montarGuia() {
     anterior = activo;
     actual.textContent = activo.textContent;
   }
-  if (!laboratorio && !origenReto) {
+  if (laboratorio) {
+    const observador = new MutationObserver(actualizar);
+    for (const seccion of document.querySelectorAll(".lab-seccion")) {
+      observador.observe(seccion, { attributes: true, attributeFilter: ["hidden"] });
+    }
+  } else if (!origenReto) {
     window.addEventListener("scroll", actualizar, { passive: true });
     new ResizeObserver(actualizar).observe(document.querySelector("main")!);
   }

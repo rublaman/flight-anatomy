@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDuckDB, NODE_RUNTIME, PACKAGE_VERSION, VoidLogger } from "@duckdb/duckdb-wasm/blocking";
@@ -74,7 +75,7 @@ function comprobarLote(manifiesto, vuelos, hitos) {
     }
 }
 
-async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm) {
+async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, temporal) {
     const fuente = new URL("../src/dl752.csv", import.meta.url);
     db.registerFileText("dl752.csv", await readFile(fuente, "utf8"));
     const sql = (nombre) => readFile(new URL(`../src/sql/lab-${nombre}.sql`, import.meta.url), "utf8");
@@ -99,6 +100,22 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm) {
     const columnas = comparar(await guia("columnas"));
     assert.equal(columnas.length, 25);
     assert(columnas.every(([, grupos, bytes]) => grupos === 1 && bytes > 0));
+    const ventas = JSON.parse(await readFile(new URL("../src/ventas.json", import.meta.url), "utf8"));
+    // En Node, COPY escribe en disco. Ambos motores leen los mismos archivos temporales.
+    const enTemporal = sql => sql.replaceAll("'ventas-", "'" + temporal.replaceAll("\\", "/").replaceAll("'", "''") + "/ventas-");
+    conexion.query(ventas.ventas);
+    for (const archivo of ventas.archivos) {
+        conexion.query(enTemporal(archivo.escritura));
+        assert.deepEqual(comparar(enTemporal(archivo.limites)), archivo.grupos);
+        const sql = enTemporal(archivo.sql);
+        const total = Number(conexion.query(sql).get(0).total);
+        assert.equal(total, 40960);
+        assert.equal(total, archivo.total);
+        consultas.push([sql, []]);
+        wasm.push([[total]]);
+    }
+    assert.deepEqual(ventas.versiones.map(v => [v.total, v.importe, v.datos, v.bajas, v.columnas.length]),
+        [[40960, 10, 1, 0, 4], [40965, 15, 2, 1, 4], [40965, 15, 2, 1, 5]]);
     const taller = await readFile(new URL("../src/sql/taller.sql", import.meta.url), "utf8");
     const retos = JSON.parse(await readFile(new URL("../src/retos-dl752.json", import.meta.url), "utf8"));
     for (const reto of retos) {
@@ -207,6 +224,7 @@ async function comprobar(ruta, mes) {
     const db = await createDuckDB({ mvp: { mainModule, mainWorker: null } }, new VoidLogger(), NODE_RUNTIME);
     await db.instantiate();
     const conexion = db.connect();
+    const temporal = await mkdtemp(join(tmpdir(), "paridad-vuelos-"));
     try {
         const consultas = [];
         const wasm = [];
@@ -257,7 +275,7 @@ async function comprobar(ruta, mes) {
                 consulta.close();
             }
         }
-        if (mes === "2026-09") await comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm);
+        if (mes === "2026-09") await comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, temporal);
         const nativo = leerNativo(ruta, consultas);
         assert.equal(wasm.length, nativo.resultados.length);
         wasm.forEach((filas, i) => assert.deepEqual(filas, nativo.resultados[i], consultas[i][0]));
@@ -265,6 +283,7 @@ async function comprobar(ruta, mes) {
         console.log(`Paridad de ${archivos.length} Parquet y del SQL web. DuckDB ${nativo.version} y DuckDB-Wasm ${PACKAGE_VERSION} (motor ${motorWasm.version}).`);
     } finally {
         conexion.close();
+        await rm(temporal, { recursive: true, force: true });
     }
 }
 

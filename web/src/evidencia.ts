@@ -145,7 +145,7 @@ export function ficha(
   const tarjeta = nodo("article", undefined, "ficha marca-" + letra.toLowerCase());
   const cabecera = nodo("header", undefined, "ficha-cabecera");
   const marca = nodo("span", letra, "vuelo-marca");
-  marca.setAttribute("aria-label", "Vuelo " + letra);
+  marca.prepend(nodo("span", "Vuelo ", "sr-only"));
   const identidad = nodo("div");
   identidad.append(nodo("h3", nombreVuelo(vuelo)));
   if (vuelo.matricula) identidad.append(nodo("p", vuelo.matricula, "nota"));
