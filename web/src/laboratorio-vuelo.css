@@ -32,7 +32,7 @@
   align-content: space-between;
   margin: 0;
   padding: clamp(20px, 2.6vw, 34px);
-  background: #222326;
+  background: #19212b;
   color: #f0f8ff;
   border-radius: 12px 0 0 12px;
   font-variant-numeric: tabular-nums;
@@ -47,9 +47,9 @@
 .perfil-dibujo strong { font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 640; letter-spacing: -.04em; color: white; line-height: 1.2; }
 .perfil-fases { display: grid; grid-template-columns: 1.15fr 1fr auto; gap: 10px; }
 .perfil-fases dt { color: #d1d1d4; font-size: .94rem; }
-.perfil-fases dd { color: #ffda47; font-size: clamp(1.5rem, 2.6vw, 2.25rem); font-weight: 620; line-height: 1.2; letter-spacing: -.025em; }
+.perfil-fases dd { color: var(--accent); font-size: clamp(1.5rem, 2.6vw, 2.25rem); font-weight: 620; line-height: 1.2; letter-spacing: -.025em; }
 .perfil-fases small { font-size: .55em; font-weight: 550; letter-spacing: 0; }
-.perfil-fases div:nth-child(2) dd { color: #adcbff; }
+.perfil-fases div:nth-child(2) dd { color: #a2d4f7; }
 .vuelo-mandos {
   align-self: center;
   display: grid;
@@ -79,7 +79,7 @@
 #vuelo-panel > * + * { margin-top: 10px; }
 #vuelo-panel summary { color: var(--a); font-weight: 650; font-size: .9rem; padding-bottom: 8px; }
 .vuelo-captura { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.vuelo-captura p { max-width: 82ch; }
+.vuelo-captura p { max-width: var(--lectura); }
 .vuelo-captura select { font-weight: 640; }
 .vuelo-captura .lab-fila-borrada td:last-child { text-decoration: none; font-weight: 680; }
 .vuelo-contexto { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 5vw; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }

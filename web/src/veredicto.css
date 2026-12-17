@@ -1,11 +1,11 @@
 .veredicto {
-  --tono: var(--a);
-  --fondo: var(--a-light);
+  --tono: var(--exito);
+  --fondo: var(--exito-suave);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--fondo);
@@ -24,7 +24,7 @@
   --fondo: var(--b-light);
 }
 
-.veredicto-texto { display: grid; gap: 2px; font-weight: 480; }
+.veredicto-texto { display: grid; gap: 4px; font-weight: 480; }
 .veredicto-texto strong { color: var(--tono); font-weight: 720; }
 
 .veredicto-pista {

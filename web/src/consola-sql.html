@@ -6,15 +6,13 @@
         <select id="lab-reto" aria-describedby="lab-sql-objetivo"></select>
         <span id="lab-titulo-reto" aria-hidden="true"></span>
       </div>
-      <div id="lab-reto-progreso">
-        <span id="lab-reto-cuenta" class="nota"></span>
-        <div id="lab-reto-marcas" aria-hidden="true"></div>
-      </div>
+      <span id="lab-reto-cuenta" class="nota"></span>
+      <div id="lab-reto-marcas" role="group" aria-label="Ir a un ejercicio"></div>
     </div>
     <p id="lab-sql-objetivo" aria-live="polite"></p>
   </div>
   <details id="lab-opciones-libre" class="lab-sql-barra" hidden>
-    <summary>Ejemplos de SQL</summary>
+    <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 9l3 3-3 3m6 0h4"/></svg>Ejemplos de SQL</summary>
     <div class="lab-reto-selector">
       <select id="lab-ejemplo" aria-label="Ejemplo SQL" aria-describedby="lab-ejemplo-ayuda"></select>
       <button id="lab-cargar-ejemplo" class="secondary" type="button">Usar ejemplo</button>
@@ -53,34 +51,34 @@
     <p id="lab-borrador-aviso" class="nota" hidden></p>
     <div id="lab-intermedia" hidden></div>
     <details id="lab-editar-csv">
-      <summary>Editar el CSV · <span id="lab-archivo">dl752.csv</span></summary>
+      <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l1-5L17 3l4 4L9 19zM14 6l4 4"/></svg>Editar el CSV <span id="lab-archivo">dl752.csv</span></summary>
       <label for="lab-csv" class="sr-only">Datos de entrada en CSV</label>
       <textarea id="lab-csv" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="lab-csv-ayuda"></textarea>
       <p id="lab-csv-ayuda" class="nota">Un CSV guarda una fila por línea y separa los campos con comas. Puedes editar esta copia.</p>
     </details>
     <div id="lab-ayuda">
       <details id="lab-reto-pista">
-        <summary>Ver pista</summary>
+        <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 21h4m-2-4v-6"/></svg>Ver pista</summary>
         <p id="lab-pista-texto"></p>
       </details>
       <details id="lab-reto-esperado">
-        <summary>Resultado esperado</summary>
+        <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></svg>Resultado esperado</summary>
         <div id="lab-reto-resultados"></div>
       </details>
       <details id="lab-reto-solucion">
-        <summary>Ver solución</summary>
+        <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></svg>Ver solución</summary>
         <pre class="lab-codigo" tabindex="0"><code id="lab-solucion-sql"></code></pre>
         <button id="lab-usar-solucion" class="secondary" type="button">Usar solución en el editor</button>
       </details>
     </div>
-    <details id="lab-vista"><summary>Cómo se crea la tabla vuelos</summary>
+    <details id="lab-vista"><summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.7 16 4.7 16 0v-13M4 12c0 4.7 16 4.7 16 0"/></svg>Cómo se crea la tabla vuelos</summary>
       <p>Antes de cada ejercicio, DuckDB lee el CSV, añade el número de vuelo y extrae el día de la fecha. La tabla temporal se crea de nuevo en cada ejecución.</p>
       <pre class="lab-codigo" tabindex="0"><code id="lab-vista-sql"></code></pre>
     </details>
     <button id="lab-volver-sql" type="button" class="lab-enlace-control">Volver al editor</button>
   </div>
   <details id="lab-sesion">
-    <summary>Borrador y motor SQL</summary>
+    <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Borrador y motor SQL</summary>
     <p class="nota">Las tablas temporales y los Parquet del motor se recrean al ejecutar los comandos que los generan.</p>
     <div class="lab-acciones">
       <button id="lab-restablecer" class="secondary" type="button">Restablecer este borrador</button>

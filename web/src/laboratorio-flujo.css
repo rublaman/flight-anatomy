@@ -5,7 +5,7 @@
 }
 .sim-barra {
   grid-column: 1 / -1;
-  padding: 10px 14px;
+  padding: 14px 18px;
   justify-content: space-between;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
@@ -23,7 +23,7 @@
 .sim-vistas { gap: 3px; background: color-mix(in srgb, var(--control) 22%, var(--surface)); border-radius: 4px; padding: 4px; }
 .sim-vistas button { color: var(--ink); font-weight: 540; }
 .sim-vistas button:hover { color: var(--a); background: var(--surface); }
-.sim-vistas button[aria-pressed=true] { color: #0c4068; background: white; font-weight: 740; box-shadow: 0 2px 6px #09253930; }
+.sim-vistas button[aria-pressed=true] { color: var(--sobre-seleccion); background: var(--seleccion); font-weight: 680; }
 .sim-control { gap: 18px; }
 #sim-estado { color: var(--muted); font-size: .86rem; }
 #sim-ejecutar { background: var(--accent); color: var(--on-accent); min-height: 44px; font-weight: 740; padding-inline: 18px; }
@@ -35,7 +35,7 @@
 .banco-vuelo .perfil { border-top-left-radius: 0; }
 .sim-grafo {
   color: #eef7ff;
-  background: #202124;
+  background: #19212b;
   --cable: #708ca2;
   --activo: #78e1be;
   --fallo: #ff9186;
@@ -56,7 +56,7 @@
 .sim-rutas .recorrido { stroke: var(--activo); stroke-width: 2; }
 .sim-rutas .vuelta { stroke: var(--fallo); }
 .sim-plano [data-punto] {
-  --color: #adcbff;
+  --color: #a2d4f7;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -64,7 +64,7 @@
   position: relative;
   padding: 14px;
   min-height: 84px;
-  background: #303135;
+  background: #273442;
   border: 1px solid #56585e;
   color: inherit;
   border-radius: 4px;
@@ -76,7 +76,7 @@
 .sim-plano .marca-duckdb { background-image: url("./marcas/duckdb-dark.svg"); }
 .sim-plano [data-punto=csv] { grid-area: csv; }
 .sim-plano [data-punto=cambio] { grid-area: cambio; --color: #c69cff; }
-.sim-plano [data-punto=motor] { grid-area: motor; --color: #ffda47; }
+.sim-plano [data-punto=motor] { grid-area: motor; --color: var(--accent); }
 .sim-plano [data-punto=validar] { grid-area: validar; --color: #83b9fc; }
 .sim-plano [data-punto=guardar] { grid-area: guardar; --color: var(--activo); }
 .sim-plano [data-punto=revertir] { grid-area: revertir; --color: var(--fallo); }
@@ -98,7 +98,7 @@
 #sim-tiempo:hover strong { text-decoration: underline; }
 .sim-escala {
   height: 6px;
-  background: linear-gradient(to right, #ffda47 var(--salida), #adcbff var(--salida) var(--hasta), #ffda47 var(--hasta));
+  background: linear-gradient(to right, var(--accent) var(--salida), #a2d4f7 var(--salida) var(--hasta), var(--accent) var(--hasta));
 }
 .sim-plano [data-punto]::before, .sim-plano [data-punto]::after {
   content: "";
@@ -106,7 +106,7 @@
   top: calc(50% - 4px);
   width: 8px;
   height: 8px;
-  background: #202124;
+  background: #19212b;
   border: 2px solid var(--cable);
   border-radius: 50%;
 }
@@ -119,7 +119,7 @@
 .sim-plano [data-hecho] small { color: var(--color); }
 .sim-plano [data-punto]:hover { border-color: var(--color); background: #424449; }
 .sim-plano button[aria-pressed=true] {
-  background: #fff2b0;
+  background: var(--accent);
   color: #292517;
   border-color: transparent;
   box-shadow: 0 6px 15px #020d1966;
@@ -128,7 +128,7 @@
 .sim-plano [aria-pressed=true] strong { font-weight: 770; }
 .sim-plano [aria-pressed=true] .marca-duckdb { background-image: url("./marcas/duckdb-light.svg"); }
 .sim-detalle { justify-content: space-between; padding: 8px 3.2%; background: #2b2c30; color: #e4f2fd; font-size: .9rem; }
-.sim-detalle button { flex: none; color: #adcbff; text-decoration: underline; text-underline-offset: .2em; }
+.sim-detalle button { flex: none; color: #a2d4f7; text-decoration: underline; text-underline-offset: .2em; }
 .vuelo-explicacion, .vuelo-operacion { display: grid; gap: 10px; }
 [data-modo=flujo] .vuelo-mandos { grid-template-columns: minmax(0, 1fr) minmax(300px, auto); align-items: center; padding: 18px 3.2% 22px; gap: 14px 4%; }
 [data-modo=flujo] .vuelo-explicacion { gap: 4px; }

@@ -1,14 +1,16 @@
 .masthead { position: sticky; inset-block-start: 0; z-index: 20; background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); }
 .masthead-inner { min-height: calc(var(--alto-masthead) - 1px); display: flex; align-items: center; gap: clamp(8px, 1.7vw, 26px); }
 .brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; font-size: 1.12rem; font-weight: 720; line-height: 1.12; letter-spacing: -.025em; color: inherit; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 50%; color: white; background: var(--azul); }
+.brand-mark { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 50%; color: var(--sobre-seleccion); background: var(--seleccion); }
 .brand-mark .icono { transform: rotate(38deg); fill: currentColor; stroke-width: .8; }
 .tema, .abrir-guia { flex: none; font: 650 .94rem var(--font); min-height: 44px; border: 0; color: var(--ink); background: transparent; }
 .tema { display: grid; place-items: center; width: 44px; border-radius: 50%; }
 .tema:hover, .abrir-guia:hover { background: var(--inset); }
 .tema-texto { display: none; }
-.tema-icono { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset -4px -3px 0 0 currentColor; }
-[data-tema="oscuro"] .tema-icono { box-shadow: none; border: 2px dotted currentColor; background: currentColor; background-clip: content-box; padding: 2px; }
+.tema-icono { display: grid; width: 22px; height: 22px; }
+.tema-icono .icono { width: 100%; height: 100%; grid-area: 1 / 1; transition: opacity .16s, transform .24s; }
+.tema[aria-pressed=false] .sol, .tema[aria-pressed=true] .luna { opacity: 0; transform: rotate(-45deg) scale(.7); }
+.tema[aria-pressed=true] .sol { color: var(--accent); }
 .abrir-guia { display: none; }
 #paginas, .capitulos div.frame { display: flex; gap: clamp(16px, 1.8vw, 28px); }
 .masthead nav a { display: inline-flex; align-items: center; font-weight: 590; font-size: .94rem; min-height: 44px; text-decoration: none; color: var(--muted); white-space: nowrap; }
@@ -17,7 +19,7 @@
 .masthead nav a:focus-visible { outline-offset: -3px; }
 #paginas a { min-height: calc(var(--alto-masthead) - 1px); }
 .indice-movil { display: none; }
-.capitulos { position: relative; border-top: 1px solid var(--line); background: var(--inset); }
+.capitulos { position: relative; border-top: 1px solid var(--line); background: var(--canvas); }
 .masthead .capitulos a, .masthead .capitulos a[aria-current] { font-size: .9rem; font-weight: 630; }
 :root.con-capitulos { scroll-padding-block-start: calc(var(--alto-masthead) + 45px); }
 .continuacion {

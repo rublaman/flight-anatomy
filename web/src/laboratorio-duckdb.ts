@@ -179,13 +179,30 @@ export function montarConsola(modo: ModoSql) {
     guardar();
   }
 
+  const accesos = retos.map((_, indice) => {
+    const numero = indice < guia.length ? indice + 1 : indice + 1 - guia.length;
+    const boton = nodo("button", String(numero));
+    boton.type = "button";
+    boton.addEventListener("click", () => {
+      if (indice !== retoActivo) abrirReto(indice, false);
+    });
+    return boton;
+  });
+  if (modo === "retos") elemento("lab-reto-marcas").append(...accesos);
+
   function actualizarProgreso() {
     const inicio = retoActivo < guia.length ? 0 : guia.length;
     const grupo = inicio === 0 ? guia : adicionales;
     const comprobados = grupo.map((_, i) => retosVerificados.has(inicio + i));
     elemento("lab-reto-cuenta").textContent = comprobados.filter(Boolean).length + " de " + grupo.length + " comprobados";
-    elemento("lab-reto-marcas").replaceChildren(...comprobados.map(hecho =>
-      nodo("span", "", hecho ? "comprobado" : "")));
+    accesos.forEach((boton, indice) => {
+      boton.hidden = indice < inicio || indice >= inicio + grupo.length;
+      const hecho = retosVerificados.has(indice);
+      boton.classList.toggle("comprobado", hecho);
+      boton.title = retoSelector.options[indice].text + (hecho ? ", comprobado" : "");
+      boton.setAttribute("aria-label", boton.title);
+      boton.ariaCurrent = indice === retoActivo ? "step" : null;
+    });
   }
 
   elemento("lab-ver-tabla").addEventListener("click", () => {
@@ -322,7 +339,8 @@ export function montarConsola(modo: ModoSql) {
   }
 
   function bloquearEdicion(bloqueado: boolean) {
-    for (const control of [ejecutar, deshacer, reiniciar, restablecer, selector, cargarEjemplo, retoSelector, retoSolucion, retoSiguiente]) {
+    ejecutar.setAttribute("aria-busy", String(bloqueado));
+    for (const control of [ejecutar, deshacer, reiniciar, restablecer, selector, cargarEjemplo, retoSelector, retoSolucion, retoSiguiente, ...accesos]) {
       control.disabled = bloqueado;
     }
     sql.readOnly = csv.readOnly = bloqueado;

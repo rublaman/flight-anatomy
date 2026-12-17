@@ -6,28 +6,40 @@
   background: #d6ecfe;
   --focus: #04255a;
 }
-.cartel {
+.portada::before {
+  content: "";
   position: absolute;
   right: max(0px, (100% - 1900px) / 2);
   bottom: 0;
   width: min(91%, 1640px);
   height: 100%;
   z-index: -1;
-  object-fit: cover;
-  object-position: right center;
+  background: url("./despegue.jpg") right center / cover no-repeat;
   mask-image: linear-gradient(90deg, transparent, black 13%);
 }
 .portada-texto { padding-block: clamp(42px, 4vw, 72px); }
 .ruta-portada { display: flex; align-items: center; gap: .75em; margin-block: var(--grupo) 12px; font-weight: 690; font-size: 1.03rem; }
 .ruta-portada strong { padding-right: 1em; margin-right: .25em; border-right: 1px solid #6c8dae; color: #0e41b0; }
 .ruta-portada span { color: #315581; }
-.portada h1 { font-size: clamp(3rem, 5.3vw, 5rem); font-weight: 730; line-height: 1.02; letter-spacing: -.04em; }
+.portada h1 { font-size: clamp(3rem, 5.3vw, 5rem); font-weight: 665; line-height: 1.02; letter-spacing: -.04em; }
 .entradilla { max-width: min(42%, 46ch); font-size: clamp(1.03rem, 1.43vw, 1.22rem); line-height: 1.55; color: #1d385a; text-wrap: pretty; }
 .portada-acciones { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: var(--grupo); }
 .portada-acciones a { font-weight: 670; }
 .portada-acciones a:not(.hero-accion) { display: inline-flex; align-items: center; min-height: 44px; color: #0b3165; text-underline-offset: .27em; }
-[data-tema] .portada .hero-accion { background: var(--azul); }
-[data-tema] .portada .hero-accion:hover { background: #103991; }
+[data-tema="oscuro"] .portada {
+  background: #161f2e;
+  color: #f3f6fa;
+  --focus: #a3d8ff;
+}
+[data-tema="oscuro"] .portada::before {
+  background-image: url("./despegue-nocturno.jpg");
+}
+[data-tema="oscuro"] .ruta-portada strong { color: var(--accent); }
+[data-tema="oscuro"] .ruta-portada span,
+[data-tema="oscuro"] .portada-acciones a:not(.hero-accion) { color: var(--a); }
+[data-tema="oscuro"] .entradilla { color: #c3ceda; }
+[data-tema="oscuro"] .portada .hero-accion { background: var(--accent); color: var(--on-accent); }
+[data-tema="oscuro"] .portada .hero-accion:hover { background: var(--accent-hover); }
 .cronica, .ingenieria .frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -43,6 +55,7 @@
 #reproducir[data-reproduccion] { background: var(--a-light); }
 #minuto { font-size: 1.28rem; font-weight: 660; font-variant-numeric: tabular-nums; }
 .cronologia { margin: 0; --origen: 96px; --fin: 84px; --salida: #ffb737; --aire: #215bd2; --llegada: #159187; font-variant-numeric: tabular-nums; }
+[data-tema="oscuro"] .cronologia { --salida: var(--accent); --aire: #3569a2; --llegada: var(--exito); }
 .cronica, .ingenieria { scroll-margin-block-start: 0; }
 .cronologia figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; justify-content: space-between; font-weight: 670; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .cronologia figcaption span { font-size: .9rem; color: var(--muted); font-weight: 500; }
@@ -97,17 +110,16 @@
 .autor details p { margin-top: 0; }
 .autor div { display: flex; flex-wrap: wrap; gap: 14px 28px; border-top: 1px solid var(--line); padding-top: 26px; }
 @media (min-width: 1900px) {
-  .cartel { mask-image: linear-gradient(90deg, transparent, black 13% 96%, transparent); }
+  .portada::before { mask-image: linear-gradient(90deg, transparent, black 13% 96%, transparent); }
 }
 @media (max-width: 1150px) {
-  .cartel { width: 90%; height: auto; mask-image: linear-gradient(180deg, transparent, black 12%); }
+  .portada::before { width: 90%; height: auto; aspect-ratio: 1983 / 793; mask-image: linear-gradient(180deg, transparent, black 12%); }
   .portada-texto { padding-block: 32px; }
   .entradilla { max-width: 44%; }
   .cronologia { --origen: 83px; --fin: 74px; }
 }
 @media (max-width: 895px) {
   .portada-texto { padding-block: 32px 20px; }
-  .cartel { width: 90%; }
   .entradilla { max-width: 43%; }
   .portada-acciones { display: grid; justify-items: start; }
   .cronica, .ingenieria .frame { grid-template-columns: minmax(0, 1fr); }
@@ -115,7 +127,7 @@
 }
 @media (max-width: 720px) {
   .portada { display: flex; flex-direction: column-reverse; }
-  .cartel { position: static; width: 100%; aspect-ratio: 1.72; height: auto; margin-top: -6px; }
+  .portada::before { position: static; width: 100%; aspect-ratio: 1.72; margin-top: -6px; }
   .portada-texto { padding-block: 32px 16px; }
   .portada h1 { font-size: clamp(2.5rem, 10.1vw, 3.2rem); }
   .entradilla { max-width: 49ch; font-size: 1rem; }
