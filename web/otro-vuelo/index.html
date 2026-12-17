@@ -36,11 +36,11 @@
           <p>Compara dos viajes de JFK a LAX en septiembre. Entrega un informe que otra persona pueda reproducir con tu SQL. Tus borradores se conservan en esta pestaña.</p>
           <p id="aviso-reto" class="nota" role="status"></p>
           <form id="prueba-sql">
-            <h2><label for="consulta-final">1. Escribe tu propia consulta</label></h2>
+            <h2>1. Escribe tu propia consulta</h2>
             <div class="reto-consulta">
               <div class="reto-muestra">
                 <div>
-                  <p>En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una única consulta de lectura.</p>
+                  <p id="objetivo-filtro">En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una única consulta de lectura.</p>
                   <p class="nota">Probaremos tu filtro con filas desordenadas, días sin vuelos y varios viajes en la misma fecha. ¿Necesitas practicar? <a href="%BASE_URL%caso/#duckdb">Abrir el taller guiado</a>.</p>
                 </div>
                 <table>
@@ -50,11 +50,15 @@
                 </table>
               </div>
               <div class="reto-editor">
-                <textarea id="consulta-final" rows="5" placeholder="Escribe aquí tu SELECT…" spellcheck="false" autocapitalize="off" required></textarea>
-                <button type="submit" class="hero-accion">Comprobar con DuckDB</button>
+                <label for="consulta-final">SQL editable</label>
+                <textarea id="consulta-final" aria-describedby="objetivo-filtro" rows="5" placeholder="Escribe aquí tu SELECT…" spellcheck="false" autocapitalize="off" required></textarea>
+                <div class="acciones-sql"><button type="submit" class="ejecutar-sql">Comprobar con DuckDB</button></div>
                 <p id="respuesta-sql" role="status"></p>
-                <ul id="casos-sql"></ul>
-                <details><summary>Necesito una pista</summary>Elige columnas con SELECT, indica la tabla con FROM y filtra el día con WHERE.</details>
+                <details id="detalle-muestras" hidden>
+                  <summary>Ver comprobaciones</summary>
+                  <ul id="casos-sql"></ul>
+                </details>
+                <details><summary>Ver pista</summary>Elige columnas con SELECT, indica la tabla con FROM y filtra el día con WHERE.</details>
               </div>
             </div>
           </form>
@@ -65,17 +69,23 @@
             <p id="estado-par" role="status"></p>
             <div id="buscar-par" class="paso-reto" hidden>
               <h3>A · Busca vuelos con DuckDB</h3>
-              <p>La vista <code>viajes</code> reúne los cuatro horarios de cada viaje del mes. Es una tabla que DuckDB construye al consultar los archivos publicados. Usa el buscador para identificar un número de vuelo.</p>
-              <label for="buscar-numero">Buscar un vuelo de septiembre</label>
-              <input id="buscar-numero" type="search" list="numeros-reto" placeholder="Ej. AA171" autocomplete="off">
-              <datalist id="numeros-reto"></datalist>
-              <p id="coincidencias-reto" class="nota" role="status"></p>
-              <label for="sql-fechas"><strong>Devuelve vuelo y dia para todas las fechas de uno o dos números de vuelo.</strong></label>
-              <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="SELECT … FROM viajes WHERE …"></textarea>
-              <details><summary>Pista 1 · Filtrar texto</summary>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</details>
-              <details><summary>Pista 2 · Adaptar un ejemplo</summary>Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.</details>
-              <button type="button" class="secondary" id="consultar-fechas">Buscar fechas con SQL</button>
-              <p id="resultado-fechas" role="status"></p>
+              <div class="reto-consulta">
+                <div class="reto-muestra">
+                  <p>La vista <code>viajes</code> reúne los cuatro horarios de cada viaje del mes. Es una tabla que DuckDB construye al consultar los archivos publicados. Usa el buscador para identificar un número de vuelo.</p>
+                  <label for="buscar-numero">Buscar un vuelo de septiembre</label>
+                  <input id="buscar-numero" type="search" list="numeros-reto" placeholder="Ej. AA171" autocomplete="off">
+                  <datalist id="numeros-reto"></datalist>
+                  <p id="coincidencias-reto" class="nota" role="status"></p>
+                </div>
+                <div class="reto-editor">
+                  <label for="sql-fechas"><strong>Devuelve vuelo y dia para todas las fechas de uno o dos números de vuelo.</strong></label>
+                  <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="SELECT … FROM viajes WHERE …"></textarea>
+                  <div class="acciones-sql"><button type="button" class="ejecutar-sql" id="consultar-fechas">Buscar fechas con SQL</button></div>
+                  <p id="resultado-fechas" role="status"></p>
+                  <details><summary>Pista 1 · Filtrar texto</summary>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</details>
+                  <details><summary>Pista 2 · Adaptar un ejemplo</summary>Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.</details>
+                </div>
+              </div>
             </div>
             <div class="par-selectores" id="elegir-par" hidden>
               <label>Vuelo A<select id="reto-a"></select></label>
@@ -84,21 +94,27 @@
             </div>
             <div id="ejercicio-par" hidden>
               <h3>B · Calcula los tres tramos con SQL</h3>
-              <p>Las fechas de los selectores son locales de Nueva York. Las cuatro columnas de horas contienen fecha y hora UTC para que DuckDB pueda restarlas incluso al cruzar la medianoche.</p>
-              <div class="prueba-tabla" tabindex="0" role="region" aria-label="Cuatro horas de los dos vuelos"><table>
-                <thead><tr><th>Hora UTC</th><th>A</th><th>B</th></tr></thead>
-                <tbody id="relojes-par"></tbody>
-              </table></div>
-              <label for="sql-fases"><strong>De ambos viajes, devuelve vuelo, dia y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.</label>
-              <p class="nota">Columnas disponibles · <code>vuelo</code> (texto), <code>dia</code> (número), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> y <code>llegada</code> (horas UTC con fecha).</p>
-              <textarea id="sql-fases" rows="7" spellcheck="false" autocapitalize="off" placeholder="SELECT vuelo, dia, …"></textarea>
-              <details><summary>Pista 1 · Restar dos horas</summary><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</details>
-              <details><summary>Pista 2 · Elegir las dos filas</summary><p id="pista-filtro"></p><code id="filtro-par"></code></details>
-              <details><summary>Pista 3 · Completar una plantilla</summary><pre id="plantilla-par"></pre></details>
-              <button id="consultar-fases" type="button" class="secondary">Calcular fases con DuckDB</button>
-              <p id="resultado-fases" role="status"></p>
-              <div class="prueba-tabla" id="tabla-calculo" hidden tabindex="0" role="region" aria-label="Resultado de la consulta">
-                <table><thead><tr><th>Vuelo</th><th>Día</th><th>Antes</th><th>Aire</th><th>Tras aterrizar</th></tr></thead><tbody id="resultado-filas"></tbody></table>
+              <div class="reto-consulta">
+                <div class="reto-muestra">
+                  <p>Las fechas de los selectores son locales de Nueva York. Las cuatro columnas de horas contienen fecha y hora UTC para que DuckDB pueda restarlas incluso al cruzar la medianoche.</p>
+                  <div class="prueba-tabla" tabindex="0" role="region" aria-label="Cuatro horas de los dos vuelos"><table>
+                    <thead><tr><th>Hora UTC</th><th>A</th><th>B</th></tr></thead>
+                    <tbody id="relojes-par"></tbody>
+                  </table></div>
+                </div>
+                <div class="reto-editor">
+                  <label for="sql-fases"><strong>De ambos viajes, devuelve vuelo, dia y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.</label>
+                  <p class="nota">Columnas disponibles · <code>vuelo</code> (texto), <code>dia</code> (número), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> y <code>llegada</code> (horas UTC con fecha).</p>
+                  <textarea id="sql-fases" rows="7" spellcheck="false" autocapitalize="off" placeholder="SELECT vuelo, dia, …"></textarea>
+                  <div class="acciones-sql"><button id="consultar-fases" type="button" class="ejecutar-sql">Calcular fases con DuckDB</button></div>
+                  <p id="resultado-fases" role="status"></p>
+                  <div class="prueba-tabla" id="tabla-calculo" hidden tabindex="0" role="region" aria-label="Resultado de la consulta">
+                    <table><thead><tr><th>Vuelo</th><th>Día</th><th>Antes</th><th>Aire</th><th>Tras aterrizar</th></tr></thead><tbody id="resultado-filas"></tbody></table>
+                  </div>
+                  <details><summary>Pista 1 · Restar dos horas</summary><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</details>
+                  <details><summary>Pista 2 · Elegir las dos filas</summary><p id="pista-filtro"></p><code id="filtro-par"></code></details>
+                  <details><summary>Pista 3 · Completar una plantilla</summary><pre id="plantilla-par"></pre></details>
+                </div>
               </div>
               <div id="interpretar" tabindex="-1" class="paso-reto" hidden>
               <h3>C · Explica la diferencia</h3>

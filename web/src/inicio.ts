@@ -67,6 +67,7 @@ function pintar() {
 function pausar() {
   cancelAnimationFrame(fotograma);
   fotograma = 0;
+  delete mando.dataset.reproduccion;
   mando.textContent = reloj.valueAsNumber === b.total ? "Repetir" : "Reproducir";
 }
 mando.addEventListener("click", () => {
@@ -74,6 +75,7 @@ mando.addEventListener("click", () => {
   if (reloj.valueAsNumber === b.total) reloj.value = "0";
   const inicial = reloj.valueAsNumber;
   const inicio = performance.now();
+  mando.dataset.reproduccion = "reproduciendo";
   mando.textContent = "Pausar";
   function avanzar(ahora: number) {
     const nuevo = Math.min(b.total, inicial + Math.max(0, Math.floor((ahora - inicio) / 55)));

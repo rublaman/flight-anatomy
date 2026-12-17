@@ -33,22 +33,22 @@ const meses = {
 } as const;
 const casos = [
   {
-    titulo: "Corregir septiembre sin cambiar agosto",
+    titulo: "Corregir solo septiembre",
     objetivo: "Primero añade la revisión de septiembre y busca el ID que choca con la tabla. Descarta el borrador, sustituye septiembre y compara las dos versiones para comprobar qué pasó con agosto.",
     mes: "2026-09", lote: "revisado", modo: "anexar",
   },
   {
-    titulo: "Recibir dos veces la misma salida",
+    titulo: "Repetir una carga",
     objetivo: "Añade la salida nueva de agosto y confirma. Prepara de nuevo el mismo lote sin cambiar nada. Comprueba en qué momento aparece el ID repetido.",
     mes: "2026-08", lote: "nuevo", modo: "anexar",
   },
   {
-    titulo: "Detectar un duplicado en el archivo",
+    titulo: "Detectar un ID duplicado",
     objetivo: "Sustituye septiembre con un lote que contiene dos filas con el mismo ID. Comprueba si el problema ya estaba en el origen o si aparece al juntar las filas.",
     mes: "2026-09", lote: "duplicado", modo: "sustituir",
   },
   {
-    titulo: "Detectar una fila de otro mes",
+    titulo: "Detectar filas de otro mes",
     objetivo: "La revisión de septiembre trae una salida de agosto. Sustituye septiembre y comprueba qué regla detecta la fila ajena. Descarta y prueba con «Revisión del mes».",
     mes: "2026-09", lote: "fuera", modo: "sustituir",
   },
@@ -196,7 +196,6 @@ export function montarPracticaCargas(filasIniciales: readonly (readonly unknown[
   const configuracion = elemento<HTMLFieldSetElement>("carga-config");
   const ajustes = elemento<HTMLDetailsElement>("carga-ajustes");
   const selectorCaso = elemento<HTMLSelectElement>("carga-caso");
-  const cargarCaso = elemento<HTMLButtonElement>("carga-cargar-caso");
   const selectorMes = elemento<HTMLSelectElement>("carga-mes");
   const selectorLote = elemento<HTMLSelectElement>("carga-lote");
   const minutos = elemento<HTMLInputElement>("carga-minutos");
@@ -446,8 +445,7 @@ WHERE mes IS DISTINCT FROM '${borrador.mes}';`;
     selectorLote.value = caso.config.lote;
     minutos.value = caso.config.minutos;
     for (const radio of radios) radio.checked = radio.value === caso.config.modo;
-    const { titulo, objetivo } = casos[activo];
-    elemento("carga-caso-meta").replaceChildren(nodo("strong", titulo + ". "), document.createTextNode(objetivo));
+    elemento("carga-caso-meta").textContent = casos[activo].objetivo;
     comprobaciones.hidden = true;
     sqlDetalle.hidden = true;
     sqlDetalle.open = false;
@@ -495,20 +493,16 @@ WHERE mes IS DISTINCT FROM '${borrador.mes}';`;
   });
   confirmar.addEventListener("click", () => cerrar(true));
   revertir.addEventListener("click", () => cerrar(false));
-  cargarCaso.addEventListener("click", () => {
+  selectorCaso.addEventListener("change", () => {
     const elegido = Number(selectorCaso.value);
-    if (!casos[elegido]) return;
-    const cambio = elegido !== activo;
-    const borradorAnterior = cambio && Boolean(borrador);
-    if (cambio) {
-      activo = elegido;
-      abrirCaso();
-    }
+    if (!casos[elegido] || elegido === activo) return;
+    const borradorAnterior = Boolean(borrador);
+    activo = elegido;
+    abrirCaso();
     const aviso = borrador
       ? "Puedes continuar con el borrador de este caso."
       : "Caso abierto. Pulsa «Preparar la carga» cuando quieras empezar.";
     guardar(borradorAnterior ? aviso + " Puedes volver al borrador del caso anterior." : aviso);
-    elemento("carga-caso-meta").focus();
   });
   elemento("carga-reiniciar").addEventListener("click", () => {
     anteriores[activo] = actual();

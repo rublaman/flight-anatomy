@@ -1,4 +1,5 @@
 import type { Vuelo, Hito } from "./datos";
+import { alTerminarConsulta } from "./editor-sql";
 import type { Marcar, Sesion } from "./progreso";
 import { elemento, nombreVuelo, nodo, reloj, fechaUtc, minutos } from "./formato";
 import { mostrarVeredicto } from "./veredicto";
@@ -179,6 +180,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   }
 
   buscar.addEventListener("click", async () => {
+    const mostrarSalida = alTerminarConsulta(buscar, fechas);
     invalidarFechas();
     fechas.readOnly = buscar.disabled = true;
     mensaje.textContent = "Consultando las fechas…";
@@ -199,11 +201,13 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       mostrarVeredicto(mensaje, "error", "No se pudieron consultar las fechas", diagnostico(error));
     } finally {
       fechas.readOnly = buscar.disabled = false;
+      mostrarSalida(mensaje);
     }
   });
 
   calcular.addEventListener("click", async () => {
     if (!solucion) return;
+    const mostrarSalida = alTerminarConsulta(calcular, calculo);
     const turno = revision;
     invalidarCalculo();
     calculo.readOnly = calcular.disabled = true;
@@ -228,6 +232,8 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       if (turno === revision) mostrarVeredicto(resultado, "error", "No se pudieron calcular las fases", diagnostico(error));
     } finally {
       calculo.readOnly = calcular.disabled = false;
+      const tabla = elemento("tabla-calculo");
+      if (turno === revision) mostrarSalida(tabla.hidden ? resultado : tabla);
     }
   });
 

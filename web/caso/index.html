@@ -82,7 +82,9 @@
           <header class="lab-intro">
             <h2 id="duckdb-titulo">2. Calcula la diferencia con SQL</h2>
             <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee los horarios del DL752 de un archivo CSV y crea la tabla <code>vuelos</code>. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
-            <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias. <a id="lab-modo-retos" href="#duckdb">Volver a los ejercicios del DL752</a></p>
+            <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias.
+              <button id="lab-modo-retos" class="lab-enlace-control" type="button">Volver a los ejercicios del DL752</button>
+            </p>
           </header>
           <div id="consola-sql"></div>
           <p class="nota" id="lab-guardado"></p>
@@ -426,8 +428,8 @@
                   </dl>
                 </div>
                 <div class="acciones-sql">
-                  <button id="sql-ejecutar" class="secondary sql-primaria" type="button">Ejecutar SQL</button>
-                  <button id="sql-ver-plan" class="secondary" type="button" aria-controls="sql-plan">Ver plan de ejecución</button>
+                  <button id="sql-ejecutar" class="ejecutar-sql" type="button">Ejecutar SQL</button>
+                  <button id="sql-ver-plan" class="secondary" type="button" aria-controls="sql-plan">Medir el plan</button>
                 </div>
               </div>
               <section id="sql-salida" class="mesa-salida" aria-labelledby="sql-salida-titulo">
@@ -689,7 +691,7 @@
           <p><code>AND</code> exige que se cumplan las dos condiciones. <code>IN</code> acepta cualquiera de los días de la lista. ¿Qué filas quedarán si filtras solo por vuelo? ¿Y al añadir los dos días?</p>
           <label><input id="dos-fechas" type="checkbox"> Limitar a los días 18 y 25</label>
           <pre class="ensayo-sql"><code id="consulta-ensayo"></code></pre>
-          <button type="button" class="secondary" id="ejecutar-ensayo">Probar en DuckDB</button>
+          <button type="button" class="ejecutar-sql" id="ejecutar-ensayo">Probar en DuckDB</button>
           <p role="status" id="filas-ensayo"></p>
         </section>
         <p>Ya puedes justificar los 97 minutos. Sigue el recorrido de los datos hasta el comparador o <a href="%BASE_URL%otro-vuelo/">pasa directamente al reto final</a>.</p>

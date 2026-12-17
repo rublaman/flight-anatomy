@@ -39,7 +39,8 @@
 .cronica div > p, .ingenieria p, .autor p { margin-block: 14px; max-width: 68ch; color: var(--muted); line-height: 1.6; font-size: 1.05rem; }
 .cronica a, .ingenieria a, .autor a { font-weight: 670; }
 .control-reloj { margin-top: var(--grupo); display: flex; align-items: center; gap: 20px; }
-#reproducir { min-width: 8.6em; color: var(--a); border-color: var(--a); border-radius: 8px; }
+#reproducir { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 9.5em; color: var(--a); border-color: var(--a); }
+#reproducir[data-reproduccion] { background: var(--a-light); }
 #minuto { font-size: 1.28rem; font-weight: 660; font-variant-numeric: tabular-nums; }
 .cronologia { margin: 0; --origen: 96px; --fin: 84px; --salida: #ffb737; --aire: #215bd2; --llegada: #159187; font-variant-numeric: tabular-nums; }
 .cronica, .ingenieria { scroll-margin-block-start: 0; }
@@ -58,7 +59,8 @@
 .pista i:nth-child(3), .clave-tramos span:last-child::before { background: var(--llegada); }
 #barras::after { content: ""; position: absolute; inset: 0 var(--fin) -14px var(--origen); background: linear-gradient(to right, transparent calc(var(--instante) - 1px), var(--ink) calc(var(--instante) - 1px) calc(var(--instante) + 1px), transparent calc(var(--instante) + 1px)); pointer-events: none; }
 .escala { padding-block: 4px; }
-#minutero { grid-column: 2; width: calc(100% + 16px); margin: 0 -8px; height: 38px; cursor: ew-resize; accent-color: var(--a); }
+#minutero { grid-column: 2; width: calc(100% + 16px); margin: 0 -8px; height: 44px; cursor: ew-resize; accent-color: var(--a); }
+#minutero:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .clave-tramos { display: flex; gap: 6px 22px; justify-content: center; flex-wrap: wrap; color: var(--muted); font-size: .89rem; }
 .clave-tramos span::before { content: ""; display: inline-block; height: .75em; width: .75em; margin-right: 7px; background: var(--aire); border-radius: 2px; }
 .lectura-vuelo { grid-column: 1/-1; display: flex; gap: var(--campo) var(--grupo); align-items: center; justify-content: space-between; padding: 16px var(--grupo); background: var(--a-light); }
@@ -70,12 +72,22 @@
 .etapas-portada { padding: 0; margin: 0; counter-reset: etapa; list-style: none; }
 .etapas-portada li { counter-increment: etapa; }
 .etapas-portada li + li { border-top: 1px solid var(--line); }
-.etapas-portada a { display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: var(--campo) var(--grupo); font-weight: 490; padding-block: 20px; color: var(--muted); text-decoration: none; }
+.etapas-portada a { display: grid; grid-template-columns: 30% minmax(0, 1fr) auto; gap: var(--campo) var(--grupo); align-items: start; font-weight: 490; padding-block: 20px; color: var(--muted); text-decoration: none; }
+.etapas-portada a::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin: 7px 4px 0 0;
+  border: solid var(--a);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
 .etapas-portada li:first-child a { padding-top: 0; }
 .etapas-portada li:last-child a { padding-bottom: 0; }
 .etapas-portada strong { color: var(--a); font-size: 1.12rem; line-height: 1.3; display: flex; gap: 12px; }
 .etapas-portada strong::before { content: counter(etapa) "."; color: var(--muted); font-variant-numeric: tabular-nums; }
-.etapas-portada a:hover strong { text-decoration: underline; }
+.etapas-portada a:is(:hover, :focus-visible) strong { text-decoration: underline; }
+.etapas-portada a:is(:hover, :focus-visible) span { color: var(--ink); }
 .autor { padding-block: var(--capitulo); }
 .autor h2 { margin-bottom: var(--grupo); }
 .autor details { border-top: 1px solid var(--line); }
@@ -111,8 +123,9 @@
   .portada-acciones a { font-size: .92rem; }
   .portada .hero-accion { padding-inline: 13px; }
   .ruta-portada { font-size: .94rem; }
-  .etapas-portada a { grid-template-columns: 1fr; row-gap: 4px; }
-  .etapas-portada a span { margin-left: 1.6rem; }
+  .etapas-portada a { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .etapas-portada a::after { grid-area: 1 / 2; }
+  .etapas-portada a span { grid-column: 1 / -1; margin-left: 1.6rem; }
   .cronologia { --origen: 75px; --fin: 62px; font-size: .88rem; }
   .cronologia figcaption span, .franja strong span { font-size: .8rem; }
   .pista i { font-size: .78rem; }
@@ -135,7 +148,6 @@
     z-index: 1;
     pointer-events: none;
   }
-  #minutero { height: 44px; }
 }
 @media (max-width: 360px) {
   .portada h1 { font-size: 11vw; }

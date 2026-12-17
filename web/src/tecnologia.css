@@ -61,7 +61,8 @@
 }
 .tec-filtro { padding:18px; background:#222326; color:#f3f9ff; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .tec-opciones label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: 12px; }
-#mini-operacion { color: white; background: #1b3968; border-color: #6488b1; min-height: 44px; }
+#mini-operacion { color: white; background: #1b3968; border-color: #6488b1; }
+#mini-operacion:hover { border-color: var(--tinta); }
 .lectura-sql { margin: var(--grupo) 0 0; }
 .lectura-sql div { display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: var(--campo) var(--columnas); padding-block: 16px; border-block-start: 1px solid var(--line); }
 .lectura-sql div:last-child { padding-bottom: 0; }
@@ -71,7 +72,7 @@
   .lectura-sql div { grid-template-columns: minmax(0,1fr); }
   .tec-opciones label { margin-left: 0; }
 }
-#mini-total { color:var(--tinta); font-weight:720; padding-block:4px; font-variant-numeric:tabular-nums; }
+#mini-total { color: var(--tinta); font-weight: 720; padding-block: 4px; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 @media (max-width: 720px) {
   #ejemplo .tec-opciones button, #mini-operacion { flex: 1; }
   #ejemplo .tec-opciones label, #mini-total { flex-basis: 100%; }
@@ -82,15 +83,21 @@
 #tecnologia .tec-cuerpo h3 { margin-top: 28px; font-size: 1.35rem; }
 #tecnologia .tec-lista h4, #tecnologia .cabecera-sql h3 { margin-top: 0; }
 .cabecera-sql { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 28px; }
-#historia > .tec-opciones button { font: inherit; padding: 9px 14px; cursor:pointer; border:1px solid var(--control); border-radius:4px; background:var(--surface); color:var(--ink); }
+#historia > .tec-opciones button { min-height: 44px; padding: 8px 14px; font-weight: 660; border: 1px solid var(--control); border-radius: 6px; background: var(--surface); color: var(--ink); }
+#historia > .tec-opciones button:hover { border-color: var(--focus); background: var(--a-light); }
 #historia > .tec-opciones button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-#suma-informe { font-weight: 680; padding-left: 10px; }
+#suma-informe { font-weight: 680; padding-inline-start: 10px; font-variant-numeric: tabular-nums; }
+@media (max-width: 450px) {
+  #historia > .tec-opciones button { flex: 1; }
+  #suma-informe { flex-basis: 100%; padding-inline-start: 0; }
+}
 
 #duckdb { padding-top: var(--apertura); }
 #tecnologia .tec-cuerpo > section > h3 { margin-top: 36px; font-size: 1.55rem; }
 #tecnologia .tec-cuerpo > section > h2 { font-size: clamp(1.65rem, 3vw, 2.25rem); }
 .tec-cuerpo code { font-family: var(--mono); }
 .tec-cuerpo :is(p, dd) code { font-size: .92em; color: var(--ink); }
+.tec-cuerpo .infografia :is(p, dd) code { color: inherit; }
 .tec-cuerpo :is(p,dd) { text-wrap: pretty; }
 .tec-cuerpo details > summary { cursor: pointer; color: var(--a); font-weight: 650; padding-block: 12px; }
 .lectura-tecnica { border-block: 1px solid var(--line); margin-block: 20px; }
@@ -155,8 +162,6 @@
 .ventas .resultado-ventas { align-items: center; justify-content: start; margin: auto 0 0; padding-top: 16px; }
 .resultado-ventas strong { color: var(--tinta); font-size: 1.65rem; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .resultado-ventas span { font-size: .96rem; }
-#ventas-ejecutar { border: none; }
-#ventas-ejecutar:disabled { opacity: .7; }
 #ventas-estado:empty { margin: 0; }
 @media (max-width: 960px) {
   .principio, .pruebas-ventas { grid-template-columns: minmax(0, 1fr); }
@@ -193,13 +198,15 @@
 .preguntas button { display: block; width: 100%; color: var(--a); font: inherit; font-weight: 610; text-align: left; min-height: 46px; background: none; border: 0; border-radius: 6px; padding: 8px 12px; }
 .preguntas button:hover { text-decoration: underline; }
 .preguntas button[aria-pressed=true] { font-weight: 690; }
+#guia-pregunta { display: none; }
 .preguntas p, .consulta-viva p, .lector p, .receta p { color: var(--muted); line-height: 1.6; }
 .preguntas p { font-size: .97rem; }
 .consulta-viva { padding: var(--pad); }
 .consulta-viva pre { margin: 0; padding: 18px; font: .95rem/1.65 var(--mono); color: var(--code-ink); background: var(--code); border-radius: 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
-.acciones-lectura { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 14px; }
-.acciones-lectura button { border-radius: 7px; min-height: 44px; }
-.acciones-lectura .hero-accion { border: none; font-family: var(--font); }
+.consulta-viva .acciones-sql { margin-block: 12px; }
+.consulta-viva, .preguntas { min-width: 0; }
+.preguntas p:last-child, .consulta-viva p:last-of-type { margin-bottom: 0; }
+#guia-tabla:not(:empty) { margin-top: 12px; }
 #guia-estado { font-size: .93rem; overflow-wrap: anywhere; }
 #guia-lectura, #tecnologia #sql-plan { grid-column: 1/-1; }
 #guia-lectura { margin: 0; padding: 20px var(--pad); max-width: none; background: var(--a-light); border-radius: 0 0 12px 12px; }
@@ -267,6 +274,17 @@
 @media (max-width: 960px) {
   .cuaderno { grid-template-columns: minmax(0, 1fr); }
   .preguntas { border-radius: 12px 12px 0 0; }
+  #guia-pregunta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--control);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  #guia-pregunta[aria-expanded=false] + #guia-preguntas { display: none; }
+  #guia-pregunta[aria-expanded=true] + #guia-preguntas { margin-top: 8px; }
 }
 @media (max-width: 780px) {
   #mapa-columnas { grid-template-columns: repeat(5, 1fr); }
@@ -274,7 +292,12 @@
   .traza-lago { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .traza-lago > div + div::before { content: "↓"; top: 0; right: 4px; }
   .consulta-viva pre, #tecnologia .tec-filtro { font-size: .82rem; padding: 12px; }
-  .acciones-lectura button { font-size: .9rem; padding-inline: 10px; }
+  .consulta-viva .acciones-sql { gap: var(--campo); }
+}
+@media (max-width: 510px) {
+  .consulta-viva .acciones-sql { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #guia-ejecutar { grid-column: 1/-1; }
+  .consulta-viva .secondary { padding-inline: 6px; }
 }
 @media (max-width: 550px) {
   .tec-cuerpo h2 { gap: 8px; }

@@ -1,6 +1,7 @@
 import { elemento, nodo } from "./formato";
 import { montarProgreso, type Marcar, type Sesion } from "./progreso";
 import { montarInvestigacion } from "./investigacion";
+import { alTerminarConsulta, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
 import casos from "./casos-filtro.json";
 import grabacion from "./laboratorio-ducklake.json";
@@ -68,7 +69,10 @@ export function montarPrueba() {
   const formulario = elemento<HTMLFormElement>("prueba-sql");
   const boton = formulario.querySelector("button")!;
   const resultados = elemento("casos-sql");
+  const muestras = elemento<HTMLDetailsElement>("detalle-muestras");
   function reiniciarSql() {
+    muestras.open = false;
+    muestras.hidden = true;
     respuesta.textContent = "";
     resultados.replaceChildren();
     marcar("sql", false);
@@ -84,6 +88,7 @@ export function montarPrueba() {
         "Escribe una sola consulta. Si usas punto y coma, déjalo al final.");
       return;
     }
+    const mostrarSalida = alTerminarConsulta(boton, sql);
     boton.disabled = sql.readOnly = true;
     respuesta.textContent = "Abriendo la muestra en DuckDB…";
     try {
@@ -107,6 +112,7 @@ export function montarPrueba() {
             (tabla.numRows > filas.length ? "…" : "") + (correcto ? "." : ". Esperamos " + (esperado.join(", ") || "cero filas") + ".")));
           resultados.append(detalle);
           if (!correcto) {
+            muestras.open = true;
             mostrarVeredicto(respuesta, "revisar", "Ajusta la consulta",
               columnas.length !== 2 ? "Devuelve únicamente el número de vuelo y el día, en ese orden." : caso.pista);
             return;
@@ -124,6 +130,8 @@ export function montarPrueba() {
       mostrarVeredicto(respuesta, "error", "No se pudo abrir DuckDB", "Vuelve a intentarlo.");
     } finally {
       boton.disabled = sql.readOnly = false;
+      muestras.hidden = !resultados.childElementCount;
+      mostrarSalida(muestras.hidden ? respuesta : muestras);
     }
   });
 
@@ -168,6 +176,9 @@ export function montarPrueba() {
       preguntas.map((p) => p.texto + "\n" + p.opciones[p.correcta]).join("\n\n"));
   });
   sesion.recuperar();
+  montarEditorSql(sql, boton);
+  montarEditorSql(elemento("sql-fechas"), elemento("consultar-fechas"));
+  montarEditorSql(elemento("sql-fases"), elemento("consultar-fases"));
   if (partes.has("sql")) respuesta.textContent = "Consulta comprobada en las cuatro muestras. Puedes volver a ejecutarla.";
   if (partes.has("conceptos")) conceptos.requestSubmit();
   montarHistorial(marcar, sesion);

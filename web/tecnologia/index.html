@@ -319,7 +319,7 @@
               <summary>Reproducir la comparación en DuckDB</summary>
               <p>El gráfico usa los mínimos y máximos de <code>parquet_metadata</code> capturados en DuckDB nativo. Muestra qué grupos podría descartar el lector. El tiempo real depende también de la compresión, la caché y el equipo. Ordenar al escribir tiene un coste que puede compensar si filtras a menudo por mes.</p>
               <p>Puedes ejecutar el ejemplo en la memoria del navegador o copiar el SQL y probarlo en una carpeta vacía con DuckDB. La instrucción <code>COPY</code> crea dos archivos con las mismas filas.</p>
-              <button type="button" class="hero-accion" id="ventas-ejecutar">Comprobar con DuckDB-Wasm</button>
+              <button type="button" class="ejecutar-sql" id="ventas-ejecutar">Comprobar con DuckDB-Wasm</button>
               <p id="ventas-estado" role="status"></p>
               <div class="cabecera-sql"><h3>Dos órdenes de escritura</h3><button type="button" class="secondary" data-copiar="ventas-repetir">Copiar SQL</button></div>
               <pre class="tec-filtro"><code id="ventas-repetir"></code></pre>
@@ -363,7 +363,8 @@
           <div class="cuaderno">
             <div class="preguntas">
               <h3>Elige una pregunta</h3>
-              <div role="group" aria-label="Consultas de septiembre">
+              <button type="button" id="guia-pregunta" aria-expanded="false" aria-controls="guia-preguntas"></button>
+              <div id="guia-preguntas" role="group" aria-label="Consultas de septiembre">
                 <button type="button" aria-pressed="true" data-consulta="par">¿Cuánto tardaron en despegar?</button>
                 <button type="button" aria-pressed="false" data-consulta="fases">¿Son 97 minutos de retraso?</button>
                 <button type="button" aria-pressed="false" data-consulta="cobertura">¿Por qué hay solo 869 comparables?</button>
@@ -373,9 +374,9 @@
               <p id="guia-pista"></p>
             </div>
             <div class="consulta-viva">
-              <pre tabindex="0"><code id="guia-sql"></code></pre>
-              <div class="acciones-lectura">
-                <button type="button" id="guia-ejecutar" class="hero-accion">Ejecutar SQL</button>
+              <pre tabindex="0" aria-label="Consulta SQL"><code id="guia-sql"></code></pre>
+              <div class="acciones-sql">
+                <button type="button" id="guia-ejecutar" class="ejecutar-sql">Ejecutar SQL</button>
                 <button type="button" id="guia-plan" class="secondary">Medir el plan</button>
                 <button type="button" class="secondary" data-copiar="guia-sql">Copiar SQL</button>
               </div>

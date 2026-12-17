@@ -12,6 +12,7 @@ import dl752 from "./dl752.csv?raw";
 import prepararTaller from "./sql/taller.sql?raw";
 import { leerCsv, retos as adicionales } from "./laboratorio-retos";
 import { resaltarSql } from "./resaltado-sql";
+import { alTerminarConsulta, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
 import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
 
@@ -50,7 +51,7 @@ const ejemplos = [
     sql: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;`,
   },
   {
-    titulo: "Ver el plan de una consulta Parquet",
+    titulo: "Plan de lectura de Parquet",
     ayuda: "Ejecuta primero «Escribir y leer un Parquet». Busca en el plan las columnas proyectadas y el filtro que recibe el lector.",
     sql: "EXPLAIN SELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;",
   },
@@ -113,40 +114,24 @@ export function montarConsola(modo: ModoSql) {
   const csvBase = salidas.trimEnd();
   const csv = elemento<HTMLTextAreaElement>("lab-csv");
   const sql = elemento<HTMLTextAreaElement>("lab-sql");
-  const color = elemento("lab-sql-color");
-  // El textarea mantiene la edición nativa, el cursor y la selección.
-  // La capa de color replica su área útil, descontando las barras de desplazamiento.
-  function alinearCodigo() {
-    color.style.width = sql.clientWidth + "px";
-    color.style.height = sql.clientHeight + "px";
-    color.scrollTop = sql.scrollTop;
-    color.scrollLeft = sql.scrollLeft;
-  }
-  function pintarCodigo() {
-    resaltarSql(color, sql.value);
-    alinearCodigo();
-  }
-  new ResizeObserver(alinearCodigo).observe(sql);
-  sql.addEventListener("scroll", alinearCodigo);
-  sql.addEventListener("input", pintarCodigo);
   const selector = elemento<HTMLSelectElement>("lab-ejemplo");
   const ejecutar = elemento<HTMLButtonElement>("lab-ejecutar");
-  const irHerramientas = elemento<HTMLButtonElement>("lab-ir-herramientas");
+  const pintarCodigo = montarEditorSql(sql, ejecutar);
   const deshacer = elemento<HTMLButtonElement>("lab-deshacer");
   const reiniciar = elemento<HTMLButtonElement>("lab-reiniciar");
   const restablecer = elemento<HTMLButtonElement>("lab-restablecer");
   const cargarEjemplo = elemento<HTMLButtonElement>("lab-cargar-ejemplo");
   const estado = elemento("lab-sql-estado");
   const resultados = elemento("lab-sql-resultados");
+  const salida = resultados.closest<HTMLElement>(".lab-resultado")!;
   const objetivo = elemento("lab-sql-objetivo");
   const errorSql = elemento("lab-error-sql");
   const guardado = elemento("lab-guardado");
   const retoSelector = elemento<HTMLSelectElement>("lab-reto");
-  const retoCargar = elemento<HTMLButtonElement>("lab-cargar-reto");
   const retoSolucion = elemento<HTMLButtonElement>("lab-usar-solucion");
   const retoSiguiente = elemento<HTMLButtonElement>("lab-reto-siguiente");
   const retoEstado = elemento("lab-reto-estado");
-  const panelRetos = elemento<HTMLDetailsElement>("lab-opciones-reto");
+  const panelRetos = elemento("lab-opciones-reto");
   const panelLibre = elemento<HTMLDetailsElement>("lab-opciones-libre");
 
   const defectoLibre = { sql: ejemplos[0].sql, csv: csvBase };
@@ -189,17 +174,22 @@ export function montarConsola(modo: ModoSql) {
   }
 
   function editarBorrador() {
-    if (!retoEstado.hidden) limpiarResultado("Ejecuta de nuevo para comprobar los cambios.");
+    if (!salida.hidden) limpiarResultado("");
     Object.assign(borradorActual(), { sql: sql.value, csv: csv.value });
     guardar();
   }
 
   function actualizarProgreso() {
-    const completados = guia.filter((_, i) => retosVerificados.has(i)).length;
-    elemento("lab-reto-progreso").textContent = completados + " de " + guia.length + " ejercicios comprobados";
+    const inicio = retoActivo < guia.length ? 0 : guia.length;
+    const grupo = inicio === 0 ? guia : adicionales;
+    const comprobados = grupo.map((_, i) => retosVerificados.has(inicio + i));
+    elemento("lab-reto-cuenta").textContent = comprobados.filter(Boolean).length + " de " + grupo.length + " comprobados";
+    elemento("lab-reto-marcas").replaceChildren(...comprobados.map(hecho =>
+      nodo("span", "", hecho ? "comprobado" : "")));
   }
 
   elemento("lab-ver-tabla").addEventListener("click", () => {
+    if (muestra.hidden) edicion.open = true;
     elemento("lab-origen").focus({ preventScroll: true });
     elemento("lab-origen").scrollIntoView({ block: "start" });
   });
@@ -216,6 +206,12 @@ export function montarConsola(modo: ModoSql) {
   muestra.append(nodo("strong", "Tabla vuelos · horas UTC"),
     tablaLaboratorio({ columnas, filas }, "Muestra original del DL752"),
     nodo("p", "Se resaltan los campos usados en SELECT. Cada fila es un viaje.", "nota"));
+  const tablaOrigen = muestra.querySelector<HTMLElement>(".lab-tabla-scroll")!;
+  const deslizar = nodo("p", "Desplaza la tabla para ver las demás columnas.", "nota");
+  muestra.append(deslizar);
+  new ResizeObserver(() => {
+    deslizar.hidden = tablaOrigen.scrollWidth <= tablaOrigen.clientWidth;
+  }).observe(tablaOrigen);
   const intermedia = elemento("lab-intermedia");
   intermedia.append(nodo("strong", "Ejemplo de referencia · tiempos"),
     tablaLaboratorio({ columnas: ["dia", "total"], filas: [dia18, dia25].map((fila) => [
@@ -238,7 +234,6 @@ export function montarConsola(modo: ModoSql) {
   function mostrarMuestra() {
     muestra.hidden = modo !== "retos" || retoActivo >= guia.length || csv.value.trimEnd() !== dl752.trimEnd().replaceAll("\r", "");
     intermedia.hidden = muestra.hidden || retoActivo !== guia.length - 1;
-    elemento("lab-ver-tabla").hidden = elemento("lab-deslizar").hidden = muestra.hidden;
     elemento("lab-borrador-aviso").hidden = true;
     if (muestra.hidden) edicion.open = true;
     else resaltarColumnas();
@@ -252,9 +247,10 @@ export function montarConsola(modo: ModoSql) {
       elemento("lab-contexto").hidden = !enGuia;
       elemento("lab-extra").hidden = enGuia;
     }
-    elemento("lab-reto-progreso").hidden = !enGuia;
     const actual = borradorActual();
     sql.value = actual.sql;
+    sql.rows = Math.min(12, Math.max(5, actual.sql.split("\n").length + 1));
+    sql.scrollTop = 0;
     pintarCodigo();
     csv.value = actual.csv;
     edicion.open = false;
@@ -263,6 +259,7 @@ export function montarConsola(modo: ModoSql) {
   }
 
   function limpiarResultado(mensaje: string) {
+    salida.hidden = !mensaje;
     resultados.replaceChildren();
     estado.textContent = mensaje;
     errorSql.hidden = true;
@@ -273,6 +270,8 @@ export function montarConsola(modo: ModoSql) {
   function rellenarReto() {
     const reto = retos[retoActivo];
     retoSelector.value = String(retoActivo);
+    elemento("lab-titulo-reto").textContent = retoSelector.selectedOptions[0].text;
+    actualizarProgreso();
     for (const id of ["lab-reto-pista", "lab-reto-esperado", "lab-reto-solucion"]) {
       elemento<HTMLDetailsElement>(id).open = false;
     }
@@ -281,31 +280,30 @@ export function montarConsola(modo: ModoSql) {
     elemento("lab-reto-resultados").replaceChildren(tablaLaboratorio(
       { columnas: reto.columnas, filas: reto.esperado }, "Filas esperadas para el ejercicio",
     ));
-    const prefijo = retoActivo < guia.length ? "Ejercicio " + (retoActivo + 1) + " de " + guia.length + " · " : "Práctica extra · ";
-    const titulo = nodo("strong", prefijo + reto.titulo + ". ");
-    objetivo.replaceChildren(titulo, document.createTextNode(reto.objetivo));
+    objetivo.textContent = reto.objetivo;
   }
 
   function mostrarModo() {
     const conReto = modo === "retos";
-    irHerramientas.textContent = conReto ? "Ejercicios y pistas" : "Ver ejemplos de SQL";
-    panelRetos.hidden = !conReto;
+    elemento("lab-ver-tabla").textContent = conReto ? "Datos y pistas" : "Ver CSV";
+    panelRetos.hidden = elemento("lab-ayuda").hidden = !conReto;
     panelLibre.hidden = conReto;
     if (conReto) rellenarReto();
     cargarBorrador();
     limpiarResultado("");
   }
 
-  function abrirReto(indice: number) {
+  function abrirReto(indice: number, enfocar = true) {
     if (!retoValido(indice)) return;
     retoActivo = indice;
-    panelRetos.open = false;
     rellenarReto();
     cargarBorrador();
-    limpiarResultado("Ejercicio listo. Ejecuta la consulta para comprobar las filas.");
+    limpiarResultado("");
     guardar();
-    objetivo.focus({ preventScroll: true });
-    objetivo.closest(".lab-sql-barra")!.scrollIntoView({ block: "start" });
+    if (enfocar) {
+      retoSelector.focus({ preventScroll: true });
+      panelRetos.scrollIntoView({ block: "start" });
+    }
   }
 
   function sustituirBorrador(entrada: EntradaSql, mensaje: string) {
@@ -324,7 +322,7 @@ export function montarConsola(modo: ModoSql) {
   }
 
   function bloquearEdicion(bloqueado: boolean) {
-    for (const control of [ejecutar, deshacer, reiniciar, restablecer, selector, cargarEjemplo, retoSelector, retoCargar, retoSolucion, retoSiguiente]) {
+    for (const control of [ejecutar, deshacer, reiniciar, restablecer, selector, cargarEjemplo, retoSelector, retoSolucion, retoSiguiente]) {
       control.disabled = bloqueado;
     }
     sql.readOnly = csv.readOnly = bloqueado;
@@ -338,23 +336,25 @@ export function montarConsola(modo: ModoSql) {
   }
   mostrarEjemplo();
   selector.addEventListener("change", mostrarEjemplo);
-  irHerramientas.addEventListener("click", () => {
-    const panel = modo === "retos" ? panelRetos : panelLibre;
-    panel.open = true;
-    panel.querySelector("summary")?.focus();
+  cargarEjemplo.addEventListener("click", () => {
+    panelLibre.open = false;
+    sustituirBorrador(
+      { sql: ejemplos[Number(selector.value)].sql, csv: csv.value },
+      "Ejemplo listo. Puedes deshacer el cambio para recuperar tu consulta.",
+    );
   });
-  cargarEjemplo.addEventListener("click", () => sustituirBorrador(
-    { sql: ejemplos[Number(selector.value)].sql, csv: csv.value },
-    "Ejemplo listo. Puedes deshacer el cambio para recuperar tu consulta.",
-  ));
 
   const grupo = nodo("optgroup"), extras = nodo("optgroup");
   grupo.label = "Guía del DL752";
   extras.label = "Práctica adicional con salidas";
-  retos.forEach(({ titulo }, i) => (i < guia.length ? grupo : extras).append(new Option(titulo, String(i))));
+  retos.forEach(({ titulo }, i) => {
+    const principal = i < guia.length;
+    const prefijo = principal ? (i + 1) + ". " : "Extra " + (i + 1 - guia.length) + ". ";
+    (principal ? grupo : extras).append(new Option(prefijo + titulo, String(i)));
+  });
   retoSelector.replaceChildren(grupo, extras);
   if (modo === "retos") elemento("lab-modo-retos").addEventListener("click", () => abrirReto(0));
-  retoCargar.addEventListener("click", () => abrirReto(Number(retoSelector.value)));
+  retoSelector.addEventListener("change", () => abrirReto(Number(retoSelector.value), false));
   retoSiguiente.addEventListener("click", () => abrirReto(retoActivo + 1));
   retoSolucion.addEventListener("click", () => sustituirBorrador(
     { sql: retos[retoActivo].solucion, csv: csv.value },
@@ -377,23 +377,18 @@ export function montarConsola(modo: ModoSql) {
   csv.addEventListener("input", mostrarMuestra);
   csv.addEventListener("input", editarBorrador);
   sql.addEventListener("input", editarBorrador);
-  sql.addEventListener("keydown", (evento) => {
-    if (evento.key === "Enter" && (evento.ctrlKey || evento.metaKey)) {
-      evento.preventDefault();
-      ejecutar.click();
-    }
-  });
 
   ejecutar.addEventListener("click", async () => {
     const consulta = sql.value.trim();
     if (!consulta) {
-      estado.textContent = "Escribe una consulta o usa un ejemplo de SQL.";
+      limpiarResultado(modo === "libre" ? "Escribe una consulta o usa un ejemplo de SQL." : "Escribe una consulta o abre la pista del ejercicio.");
       sql.focus();
       return;
     }
     const entrada = csv.value;
     const retoEjecutado = retoActivo;
     const mismoEjercicio = () => modo === "libre" || retoEjecutado === retoActivo;
+    const mostrarSalida = alTerminarConsulta(ejecutar, sql);
     bloquearEdicion(true);
     limpiarResultado(sesion ? "Ejecutando la consulta…" : "Iniciando DuckDB en el navegador…");
     try {
@@ -442,6 +437,7 @@ export function montarConsola(modo: ModoSql) {
       }
     } finally {
       bloquearEdicion(false);
+      mostrarSalida(salida);
     }
   });
 
@@ -500,7 +496,6 @@ export function montarConsola(modo: ModoSql) {
       const ver = nodo("button", "Ver resultado esperado", "lab-enlace-control");
       ver.type = "button";
       ver.addEventListener("click", () => {
-        panelRetos.open = true;
         const esperado = elemento<HTMLDetailsElement>("lab-reto-esperado");
         esperado.open = true;
         esperado.querySelector("summary")!.focus({ preventScroll: true });
@@ -529,12 +524,6 @@ export function montarConsola(modo: ModoSql) {
     else estado.textContent = resumen;
     resultados.append(tablaLaboratorio({ columnas, filas }, "Resultado de DuckDB"));
     comprobarReto(filas, tabla.numRows, comparaDuraciones);
-    const cabecera = document.querySelector(".masthead")!.getBoundingClientRect().bottom;
-    const fin = resultados.closest(".lab-resultado")!.getBoundingClientRect().bottom;
-    const inicio = objetivo.closest(".lab-sql-barra")!.getBoundingClientRect().top;
-    if (fin > innerHeight && inicio < innerHeight && inicio > cabecera + 12) {
-      window.scrollBy(0, Math.min(fin - innerHeight + 8, inicio - cabecera - 12));
-    }
   }
 
   reiniciar.addEventListener("click", async () => {
@@ -553,6 +542,5 @@ export function montarConsola(modo: ModoSql) {
   });
 
   mostrarModo();
-  actualizarProgreso();
   guardar();
 }

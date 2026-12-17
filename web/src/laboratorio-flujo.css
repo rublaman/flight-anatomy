@@ -211,8 +211,5 @@
 .lectura-version { display: grid; gap: 6px; padding: 16px; background: var(--a-light); }
 .lectura-version strong { font-size: 1.3rem; }
 .lectura-version code { margin-top: 6px; }
-#lab-vista { min-width: 0; }
-#lab-vista summary { color: var(--a); font-weight: 650; }
-#lab-vista p { margin-top: 10px; }
 #vuelo-texto strong { display: block; color: var(--ink); margin-block: 6px; }
 
