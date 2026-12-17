@@ -1,6 +1,7 @@
 import { elemento, nodo } from "./formato";
 import { montarProgreso, type Marcar, type Sesion } from "./progreso";
 import { montarInvestigacion } from "./investigacion";
+import { mostrarVeredicto } from "./veredicto";
 import casos from "./casos-filtro.json";
 import grabacion from "./laboratorio-ducklake.json";
 import csv from "./dl752.csv?raw";
@@ -79,7 +80,8 @@ export function montarPrueba() {
     reiniciarSql();
     const consulta = sql.value.trim().replace(/;\s*$/, "");
     if (!consulta || consulta.includes(";")) {
-      respuesta.textContent = "Escribe una sola consulta. Si usas punto y coma, déjalo al final.";
+      mostrarVeredicto(respuesta, "revisar", "Ajusta la consulta",
+        "Escribe una sola consulta. Si usas punto y coma, déjalo al final.");
       return;
     }
     boton.disabled = sql.readOnly = true;
@@ -105,19 +107,21 @@ export function montarPrueba() {
             (tabla.numRows > filas.length ? "…" : "") + (correcto ? "." : ". Esperamos " + (esperado.join(", ") || "cero filas") + ".")));
           resultados.append(detalle);
           if (!correcto) {
-            respuesta.textContent = columnas.length !== 2 ? "Devuelve únicamente el número de vuelo y el día, en ese orden." : caso.pista;
+            mostrarVeredicto(respuesta, "revisar", "Ajusta la consulta",
+              columnas.length !== 2 ? "Devuelve únicamente el número de vuelo y el día, en ese orden." : caso.pista);
             return;
           }
         }
-        respuesta.textContent = "Tu consulta supera las cuatro muestras. Selecciona las filas del día pedido aunque cambien el orden y la cantidad de viajes.";
+        mostrarVeredicto(respuesta, "correcto", "Cuatro muestras superadas",
+          "Tu filtro selecciona las filas del día pedido aunque cambien el orden y la cantidad de viajes.");
         marcar("sql", true, sql.value.trim());
       } catch (error) {
-        respuesta.textContent = mensajeSql(error, true).mensaje;
+        mostrarVeredicto(respuesta, "error", "DuckDB no pudo ejecutar el SQL", mensajeSql(error, true).mensaje);
       } finally {
         await motor.terminate();
       }
     } catch {
-      respuesta.textContent = "No se pudo abrir DuckDB. Vuelve a intentarlo.";
+      mostrarVeredicto(respuesta, "error", "No se pudo abrir DuckDB", "Vuelve a intentarlo.");
     } finally {
       boton.disabled = sql.readOnly = false;
     }
@@ -156,7 +160,10 @@ export function montarPrueba() {
       if (bien) aciertos++;
       nota.textContent = (bien ? "Correcto. " : "Inténtalo de nuevo. ") + pregunta.explicacion;
     });
-    elemento("respuesta-conceptos").textContent = aciertos + " de " + preguntas.length + " respuestas correctas.";
+    const completo = aciertos === preguntas.length;
+    mostrarVeredicto(elemento("respuesta-conceptos"), completo ? "correcto" : "revisar",
+      completo ? "Decisiones comprobadas" : "Revisa las explicaciones",
+      aciertos + " de " + preguntas.length + " respuestas correctas.");
     marcar("conceptos", aciertos === preguntas.length,
       preguntas.map((p) => p.texto + "\n" + p.opciones[p.correcta]).join("\n\n"));
   });
@@ -221,7 +228,8 @@ function montarHistorial(marcar: Marcar, sesion: Sesion) {
       " conserva sus " + leer(2, estable) + " minutos. Consultar el snapshot anterior permite repetir el informe sin deshacer la corrección." +
       "\nDL752 de septiembre · " + previo + " min en el snapshot 2 y " + actual + " min en el snapshot 3.";
     marcar("historia", !pista, resumen);
-    respuesta.textContent = pista || "Correcto. " + resumen;
+    mostrarVeredicto(respuesta, pista ? "revisar" : "correcto",
+      pista ? "Revisa los snapshots" : "Cambio reconstruido", pista || resumen);
   });
   if (sesion.estado.partes.historia) form.requestSubmit();
 }

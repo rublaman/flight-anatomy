@@ -82,9 +82,6 @@
 .lab-entrada { grid-area: csv; border-inline-start: 1px solid var(--line); background: var(--inset); }
 .lab-resultado { grid-area: resultado; display: grid; align-content: start; gap: 8px; border-top: 1px solid var(--line); }
 .lab-resultado > p { font-weight: 660; }
-.lab-feedback { padding: 9px 12px; border: 1px solid var(--line); border-radius: 5px; background: var(--inset); }
-.lab-feedback[data-resultado="correcto"] { color: var(--a); background: var(--a-light); }
-.lab-feedback[data-resultado="error"] { color: var(--error); background: var(--b-light); }
 #lab-error-sql summary { min-height: 40px; padding-block: 8px; color: var(--a); font-weight: 700; }
 
 .lab-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

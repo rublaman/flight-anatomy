@@ -1,6 +1,7 @@
 import type { Vuelo, Hito } from "./datos";
 import type { Marcar, Sesion } from "./progreso";
 import { elemento, nombreVuelo, nodo, reloj, fechaUtc, minutos } from "./formato";
+import { mostrarVeredicto } from "./veredicto";
 import periodos from "./periodos.json";
 import vista from "./sql/viajes.sql?raw";
 
@@ -93,7 +94,8 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
 
   function aceptarCalculo(filas: string[][]) {
     mostrarFilas(filas);
-    resultado.textContent = "Las tres duraciones coinciden con BTS. Tu consulta también recalcula los minutos cuando cambian las horas de prueba.";
+    mostrarVeredicto(resultado, "correcto", "Tres fases comprobadas",
+      "Las duraciones coinciden con BTS. Tu consulta también recalcula los minutos cuando cambian las horas de prueba.");
     elemento("interpretar").hidden = false;
     memoria.calculado = true;
     guardar();
@@ -165,7 +167,8 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     opciones = vuelos.filter(v => numeros.includes(numero(v)));
     if (opciones.length < 2) throw new Error("Elige otro vuelo con al menos dos viajes.");
     memoria.numeros = numeros;
-    mensaje.textContent = numeros.join(" y ") + " · " + opciones.length + " viajes. Elige dos fechas para continuar.";
+    mostrarVeredicto(mensaje, "correcto", "Fechas comprobadas",
+      numeros.join(" y ") + " · " + opciones.length + " viajes. Elige dos fechas para continuar.");
     for (const [i, selector] of selectores.entries()) {
       selector.replaceChildren(...opciones.map((v) => new Option(nombreVuelo(v) + " · " + reloj(v.programada), v.id_vuelo)));
       const indice = restaurar ? opciones.findIndex(v => v.id_vuelo === campos[selector.id]) : -1;
@@ -182,13 +185,18 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     try {
       const filas = await consultar(fechas.value);
       const numeros = [...new Set(filas.map(f => f[0]))];
-      if (!filas.length) mensaje.textContent = "Sin coincidencias. Comprueba el código del vuelo y las mayúsculas.";
-      else if (numeros.length > 2) mensaje.textContent = "Limita la búsqueda a uno o dos números de vuelo con WHERE.";
+      if (!filas.length) mostrarVeredicto(mensaje, "revisar", "Sin coincidencias",
+        "Comprueba el código del vuelo y las mayúsculas.");
+      else if (numeros.length > 2) mostrarVeredicto(mensaje, "revisar", "Acota la búsqueda",
+        "Limita la búsqueda a uno o dos números de vuelo con WHERE.");
       else if (!coinciden(filas, vuelos.filter(v => numeros.includes(numero(v))).map(clave))) {
-        mensaje.textContent = "Devuelve solo vuelo y dia, en ese orden, para todas las fechas de los vuelos elegidos.";
+        mostrarVeredicto(mensaje, "revisar", "Ajusta la consulta",
+          "Devuelve solo vuelo y dia, en ese orden, para todas las fechas de los vuelos elegidos.");
+      } else if (filas.length < 2) {
+        mostrarVeredicto(mensaje, "revisar", "Hace falta otro viaje", "Elige otro vuelo con al menos dos viajes.");
       } else await ofrecer(numeros);
     } catch (error) {
-      mensaje.textContent = diagnostico(error);
+      mostrarVeredicto(mensaje, "error", "No se pudieron consultar las fechas", diagnostico(error));
     } finally {
       fechas.readOnly = buscar.disabled = false;
     }
@@ -204,17 +212,20 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       const filas = await consultar(calculo.value);
       if (turno !== revision) return;
       mostrarFilas(filas);
-      if (filas.length !== 2) resultado.textContent = "Has obtenido " + filas.length + " filas. Filtra las dos parejas de vuelo y día.";
-      else if (!coinciden(filas, solucion.filas)) resultado.textContent = "Revisa el orden de las cinco columnas y las dos horas de cada tramo. Comprueba también el vuelo y día de cada fila.";
+      if (filas.length !== 2) mostrarVeredicto(resultado, "revisar", "Ajusta el filtro",
+        "Has obtenido " + filas.length + " filas. Filtra las dos parejas de vuelo y día.");
+      else if (!coinciden(filas, solucion.filas)) mostrarVeredicto(resultado, "revisar", "Revisa las filas",
+        "Comprueba el orden de las cinco columnas, las dos horas de cada tramo y el vuelo y día de cada fila.");
       else {
         const prueba = await consultar(calculo.value, true);
         if (turno !== revision) return;
         const esperadas = solucion.filas.map(f => f.map((v, i) => i < 2 ? v : String(Number(v) + i - 1)));
         if (coinciden(prueba, esperadas)) aceptarCalculo(filas);
-        else resultado.textContent = "Las cifras coinciden, pero no se actualizan con otros horarios. Calcula las tres diferencias a partir de las horas de viajes.";
+        else mostrarVeredicto(resultado, "revisar", "Prueba con otros horarios",
+          "Las cifras coinciden, pero no se actualizan con otros horarios. Calcula las tres diferencias a partir de las horas de viajes.");
       }
     } catch (error) {
-      if (turno === revision) resultado.textContent = diagnostico(error);
+      if (turno === revision) mostrarVeredicto(resultado, "error", "No se pudieron calcular las fases", diagnostico(error));
     } finally {
       calculo.readOnly = calcular.disabled = false;
     }
@@ -290,7 +301,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       : conclusion.value.trim().length < 20 ? "Incluye en tu explicación el cambio y el límite de la evidencia. Escribe al menos 20 caracteres." : "";
     if (pista) {
       invalidar();
-      respuesta.textContent = pista;
+      mostrarVeredicto(respuesta, "revisar", "Afina la interpretación", pista);
       return;
     }
     const resumen = "B duró " + b + " min y A duró " + a + " min. B − A = " + total + " min. " + tramos[indice] +
@@ -311,8 +322,8 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       "Comparar los viajes\n" + ver.href,
     ].join("\n\n"));
     ver.hidden = false;
-    respuesta.textContent = "Cifras correctas. " + resumen + (cambio * total < 0
-      ? " Aquí medimos el cambio más grande en cualquier sentido. El comparador destaca el que más contribuyó al sentido del total." : "");
+    mostrarVeredicto(respuesta, "correcto", "Cifras comprobadas", resumen + (cambio * total < 0
+      ? " Aquí medimos el cambio más grande en cualquier sentido. El comparador destaca el que más contribuyó al sentido del total." : ""));
   }
   elemento("prueba-vuelos").addEventListener("submit", (evento) => {
     evento.preventDefault();

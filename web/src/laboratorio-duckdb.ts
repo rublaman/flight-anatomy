@@ -12,6 +12,7 @@ import dl752 from "./dl752.csv?raw";
 import prepararTaller from "./sql/taller.sql?raw";
 import { leerCsv, retos as adicionales } from "./laboratorio-retos";
 import { resaltarSql } from "./resaltado-sql";
+import { mostrarVeredicto } from "./veredicto";
 import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
 
 import { tablaLaboratorio, type Tabla } from "./tabla";
@@ -437,7 +438,7 @@ export function montarConsola(modo: ModoSql) {
         diagnostico.textContent = detalle;
         errorSql.querySelector("details")!.open = false;
         errorSql.hidden = false;
-        elemento("lab-error-mensaje").textContent = mensaje;
+        mostrarVeredicto(elemento("lab-error-mensaje"), "error", "DuckDB no pudo ejecutar el SQL", mensaje);
       }
     } finally {
       bloquearEdicion(false);
@@ -452,13 +453,12 @@ export function montarConsola(modo: ModoSql) {
     const coincide = total === esperado.length && resultado.length === esperado.length
       && resultado.every((fila, i) => fila === esperado[i]);
     const correcto = coincide && comparaDuraciones;
-    retoEstado.hidden = false;
-    retoEstado.dataset.resultado = correcto ? "correcto" : "pendiente";
+    let mensaje: string;
     if (correcto) {
       retosVerificados.add(retoActivo);
       actualizarProgreso();
       guardar();
-      retoEstado.textContent = `Las filas coinciden. ${reto.explicacion}`;
+      mensaje = reto.explicacion;
       const finGuia = retoActivo + 1 === guia.length;
       elemento("lab-sql-continuar").hidden = retoActivo + 1 === retos.length;
       retoSiguiente.hidden = finGuia;
@@ -467,32 +467,35 @@ export function montarConsola(modo: ModoSql) {
       retosVerificados.delete(retoActivo);
       actualizarProgreso();
       guardar();
-      retoEstado.textContent = "Con estos datos aciertas, pero en la segunda muestra el 18 dura 442 minutos. Escribe una única consulta que compare duraciones aunque cambie el día ganador.";
+      mensaje = "Con estos datos aciertas, pero en la segunda muestra el 18 dura 442 minutos. Escribe una única consulta que compare duraciones aunque cambie el día ganador.";
     } else if (csv.value.trimEnd() !== (reto.csv ?? csvBase).replaceAll("\r", "")) {
-      retoEstado.textContent = "El CSV ha cambiado. Puedes volver a los datos del ejercicio con «Restablecer este borrador».";
+      mensaje = "El CSV ha cambiado. Puedes volver a los datos del ejercicio con «Restablecer este borrador».";
     } else if (retoActivo === 1 && resultado[0] === JSON.stringify(["DL752", "18"]) && total === 1) {
-      retoEstado.textContent = "Has aislado el 18. Ahora cambia la condición para que quede solo el 25.";
+      mensaje = "Has aislado el 18. Ahora cambia la condición para que quede solo el 25.";
     } else if (retoActivo === 1 && total === 2) {
-      retoEstado.textContent = "Aún aparecen dos viajes. Queremos una sola fila, la del 25. ¿Qué condición excluirá el día 18?";
+      mensaje = "Aún aparecen dos viajes. Queremos una sola fila, la del 25. ¿Qué condición excluirá el día 18?";
     } else if (retoActivo === 2 && total === 2 && filas.every((fila) => Number(fila[1]) === (Number(fila[0]) === 18 ? 322 : 419))) {
-      retoEstado.textContent = "Has medido el viaje completo. AS tierra solo da nombre a la columna. La espera empieza en la puerta y termina al despegar. ¿Qué hora debe sustituir a llegada?";
+      mensaje = "Has medido el viaje completo. AS tierra solo da nombre a la columna. La espera empieza en la puerta y termina al despegar. ¿Qué hora debe sustituir a llegada?";
     } else if (retoActivo === 2 && filas.some((fila) => Number(fila[1]) < 0)) {
-      retoEstado.textContent = "Tu duración es negativa. En date_diff escribe primero el instante inicial y después el final.";
+      mensaje = "Tu duración es negativa. En date_diff escribe primero el instante inicial y después el final.";
     } else if (retoActivo === 3 && filas[0]?.length === 3) {
-      retoEstado.textContent = "Ya están el día y dos tramos. ¿Qué dos relojes delimitan el recorrido desde la pista hasta la puerta de llegada?";
+      mensaje = "Ya están el día y dos tramos. ¿Qué dos relojes delimitan el recorrido desde la pista hasta la puerta de llegada?";
     } else if (retoActivo === 4 && total > 1) {
-      retoEstado.textContent = "Aún hay más de un viaje. Ordena por total de mayor a menor y limita el resultado a la primera fila.";
+      mensaje = "Aún hay más de un viaje. Ordena por total de mayor a menor y limita el resultado a la primera fila.";
     } else if (retoActivo === 4 && Number(filas[0]?.[0]) === 18) {
-      retoEstado.textContent = "Has elegido el viaje corto. Revisa en qué dirección ordenaste los minutos antes de aplicar LIMIT.";
+      mensaje = "Has elegido el viaje corto. Revisa en qué dirección ordenaste los minutos antes de aplicar LIMIT.";
     } else if (retoActivo === 5 && Number(filas[0]?.[0]) === 419) {
-      retoEstado.textContent = "419 es el viaje más largo. ¿Qué cifra de la tabla tiempos tienes que restarle para medir la distancia entre ambos?";
+      mensaje = "419 es el viaje más largo. ¿Qué cifra de la tabla tiempos tienes que restarle para medir la distancia entre ambos?";
     } else if (retoActivo === guia.length && sql.value.trim() === reto.inicio && total === 3) {
-      retoEstado.textContent = "La consulta de partida devuelve las tres salidas. Añade un filtro para quedarte con las dos del DL752. Puedes abrir «Ver pista».";
+      mensaje = "La consulta de partida devuelve las tres salidas. Añade un filtro para quedarte con las dos del DL752. Puedes abrir «Ver pista».";
     } else if (total !== esperado.length) {
-      retoEstado.textContent = `El ejercicio pide ${esperado.length} ${esperado.length === 1 ? "fila" : "filas"} y tu consulta devolvió ${total}.`;
+      mensaje = `El ejercicio pide ${esperado.length} ${esperado.length === 1 ? "fila" : "filas"} y tu consulta devolvió ${total}.`;
     } else {
-      retoEstado.textContent = "El número de filas coincide. Compara los valores y el orden de las columnas con el resultado esperado.";
+      mensaje = "El número de filas coincide. Compara los valores y el orden de las columnas con el resultado esperado.";
     }
+    retoEstado.hidden = false;
+    const detalle = mostrarVeredicto(retoEstado, correcto ? "correcto" : "revisar",
+      correcto ? "Ejercicio comprobado" : "Ajusta la consulta", mensaje);
     if (!correcto) {
       const ver = nodo("button", "Ver resultado esperado", "lab-enlace-control");
       ver.type = "button";
@@ -503,14 +506,15 @@ export function montarConsola(modo: ModoSql) {
         esperado.querySelector("summary")!.focus({ preventScroll: true });
         esperado.scrollIntoView({ block: "nearest" });
       });
-      retoEstado.append(" ", ver);
+      detalle.append(" ", ver);
     }
   }
 
   function mostrarResultado(tabla: Awaited<ReturnType<AsyncDuckDBConnection["query"]>>, comparaDuraciones: boolean) {
     const columnas = tabla.schema.fields.map(({ name }) => name);
     if (columnas.includes("explain_value")) {
-      estado.textContent = "Plan de ejecución";
+      if (modo === "libre") mostrarVeredicto(estado, "correcto", "Consulta ejecutada", "DuckDB generó el plan de ejecución.");
+      else estado.textContent = "Plan de ejecución";
       const plan = nodo("pre", tabla.toArray().map((fila) => String(fila.explain_value)).join("\n"), "lab-codigo");
       plan.tabIndex = 0;
       resultados.append(plan);
@@ -518,9 +522,11 @@ export function montarConsola(modo: ModoSql) {
       return;
     }
     const filas = tabla.slice(0, 40).toArray().map((fila) => columnas.map((columna) => fila[columna]));
-    estado.textContent = tabla.numRows > filas.length
+    const resumen = tabla.numRows > filas.length
       ? `Mostrando ${filas.length} de ${tabla.numRows} filas de la última sentencia.`
       : `${tabla.numRows} ${tabla.numRows === 1 ? "fila devuelta" : "filas devueltas"} por la última sentencia.`;
+    if (modo === "libre") mostrarVeredicto(estado, "correcto", "Consulta ejecutada", resumen);
+    else estado.textContent = resumen;
     resultados.append(tablaLaboratorio({ columnas, filas }, "Resultado de DuckDB"));
     comprobarReto(filas, tabla.numRows, comparaDuraciones);
     const cabecera = document.querySelector(".masthead")!.getBoundingClientRect().bottom;
