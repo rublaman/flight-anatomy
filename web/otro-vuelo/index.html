@@ -37,22 +37,26 @@
           <p id="aviso-reto" class="nota" role="status"></p>
           <form id="prueba-sql">
             <h2><label for="consulta-final">1. Escribe tu propia consulta</label></h2>
-            <div class="reto-muestra">
-              <div>
-                <p>En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una única consulta de lectura.</p>
-                <p class="nota">Probaremos tu filtro con filas desordenadas, días sin vuelos y varios viajes en la misma fecha. ¿Necesitas practicar? <a href="%BASE_URL%caso/#duckdb">Abrir el taller guiado</a>.</p>
+            <div class="reto-consulta">
+              <div class="reto-muestra">
+                <div>
+                  <p>En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una única consulta de lectura.</p>
+                  <p class="nota">Probaremos tu filtro con filas desordenadas, días sin vuelos y varios viajes en la misma fecha. ¿Necesitas practicar? <a href="%BASE_URL%caso/#duckdb">Abrir el taller guiado</a>.</p>
+                </div>
+                <table>
+                  <caption>Tabla vuelos · Muestra inicial</caption>
+                  <thead><tr><th scope="col">vuelo</th><th scope="col">dia</th></tr></thead>
+                  <tbody><tr><td>DL752</td><td>18</td></tr><tr><td>DL752</td><td>25</td></tr></tbody>
+                </table>
               </div>
-              <table>
-                <caption>Tabla vuelos · Muestra inicial</caption>
-                <thead><tr><th scope="col">vuelo</th><th scope="col">dia</th></tr></thead>
-                <tbody><tr><td>DL752</td><td>18</td></tr><tr><td>DL752</td><td>25</td></tr></tbody>
-              </table>
+              <div class="reto-editor">
+                <textarea id="consulta-final" rows="5" placeholder="Escribe aquí tu SELECT…" spellcheck="false" autocapitalize="off" required></textarea>
+                <button type="submit" class="hero-accion">Comprobar con DuckDB</button>
+                <p id="respuesta-sql" role="status"></p>
+                <ul id="casos-sql"></ul>
+                <details><summary>Necesito una pista</summary>Elige columnas con SELECT, indica la tabla con FROM y filtra el día con WHERE.</details>
+              </div>
             </div>
-            <textarea id="consulta-final" rows="4" placeholder="Escribe aquí tu SELECT…" spellcheck="false" autocapitalize="off" required></textarea>
-            <button type="submit" class="hero-accion">Comprobar con DuckDB</button>
-            <p id="respuesta-sql" role="status"></p>
-            <ul id="casos-sql"></ul>
-            <details><summary>Necesito una pista</summary>Elige columnas con SELECT, indica la tabla con FROM y filtra el día con WHERE.</details>
           </form>
           <form id="prueba-vuelos">
             <h2>2. Investiga dos vuelos reales</h2>

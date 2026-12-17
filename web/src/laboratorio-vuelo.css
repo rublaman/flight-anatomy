@@ -2,8 +2,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 26px 32px;
-  padding-block: 32px 48px;
+  gap: var(--apertura);
+  padding-top: var(--apertura);
 }
 .lab-portada, .vuelo-opciones, .perfil figcaption, .vuelo-mandos label {
   display: flex;
@@ -12,14 +12,12 @@
 }
 .lab-portada { grid-column: 1/-1; }
 .lab-contenido:has(#sql-libre:not([hidden])) .lab-portada { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-#sql-libre #libre-titulo { font-size: clamp(2rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -.035em; }
-.lab-portada h1 { font-size: 2.25rem; letter-spacing: -.036em; line-height: 1.15; font-weight: 690; }
+#sql-libre #libre-titulo { font-size: var(--titulo-pagina); line-height: 1.08; letter-spacing: -.033em; }
+#libre-titulo + p { margin-top: 12px; }
 .lab-portada div { display: flex; align-items: center; gap: 8px; font-size: .96rem; font-weight: 660; }
 .lab-portada .marca-ducklake { margin-left: 12px; }
 @media (max-width: 700px) {
   .lab-portada div { display: none; }
-  .lab-contenido { gap: 14px; padding-top: 18px; }
-  .lab-portada h1 { font-size: 1.78rem; }
 }
 .lab-seccion { min-width: 0; overflow-wrap: anywhere; }
 .banco-vuelo {
@@ -61,7 +59,7 @@
 .vuelo-mandos h3 { font-size: clamp(1.6rem, 2.5vw, 2rem); line-height: 1.1; text-wrap: balance; }
 .vuelo-mandos p { color: var(--muted); }
 .vuelo-opciones button {
-  min-height: 32px; border: 0; padding: 2px 0; color: var(--a); background: transparent;
+  min-height: 44px; border: 0; padding: 2px 0; color: var(--a); background: transparent;
   font-size: .85rem; text-decoration: underline; text-underline-offset: .22em;
 }
 .vuelo-mandos label { font-weight: 640; }

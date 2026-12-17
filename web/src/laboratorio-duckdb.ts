@@ -205,7 +205,7 @@ export function montarConsola(modo: ModoSql) {
   });
   elemento("lab-volver-sql").addEventListener("click", () => {
     sql.focus({ preventScroll: true });
-    objetivo.scrollIntoView({ block: "start" });
+    sql.scrollIntoView({ block: "center" });
   });
   const muestra = elemento("lab-muestra");
   const edicion = elemento<HTMLDetailsElement>("lab-editar-csv");

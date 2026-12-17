@@ -36,6 +36,16 @@
   --mono: "Cascadia Mono", Consolas, monospace;
   --gutter: clamp(16px, 4vw, 56px);
   --pad: clamp(16px, 2.6vw, 32px);
+  /* Ritmo en múltiplos de 4 px. Cada capítulo aporta una pausa a cada lado
+     del separador. Dentro de él, los campos quedan más cerca de su enunciado. */
+  --campo: 8px;
+  --grupo: clamp(16px, 2vw, 24px);
+  --apertura: clamp(24px, 3vw, 40px);
+  --capitulo: clamp(32px, 4vw, 48px);
+  --columnas: clamp(24px, 4vw, 56px);
+  --lectura: 72ch;
+  --titulo-pagina: clamp(2rem, 4vw, 3.5rem);
+  --texto-intro: clamp(1rem, 1.4vw, 1.125rem);
   --alto-masthead: 68px;
   accent-color: var(--a);
   scroll-padding-block-start: var(--alto-masthead);
@@ -78,7 +88,7 @@ button, summary { cursor: pointer; }
 button:disabled { cursor: wait; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 ::selection { color: var(--on-accent); background: var(--accent); }
-[id] { scroll-margin-block-start: 24px; }
+[id] { scroll-margin-block-start: var(--grupo); }
 .sr-only, .skip:not(:focus) {
   position: absolute;
   width: 1px;
@@ -90,7 +100,9 @@ button:disabled { cursor: wait; }
 }
 .skip:focus { position: fixed; top: 8px; left: 8px; z-index: 30; background: var(--surface); padding: 10px 14px; }
 .frame { width: min(1192px, calc(100% - var(--gutter) * 2)); margin-inline: auto; }
+main h1 { font-weight: 690; line-height: 1.08; letter-spacing: -.033em; font-size: var(--titulo-pagina); }
 h2, h3, h4 { line-height: 1.15; }
+h1, h2, h3 { text-wrap: balance; }
 h2 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); font-weight: 670; letter-spacing: -.027em; }
 h3 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); font-weight: 700; letter-spacing: -.025em; }
 h4 { font-size: .99rem; font-weight: 700; }
@@ -108,7 +120,7 @@ h4 { font-size: .99rem; font-weight: 700; }
 [data-tema="oscuro"] .hero-accion { background: #255be1; }
 [data-tema="oscuro"] .hero-accion:hover { background: #1b4ac0; }
 
-.contenido { padding-block: clamp(24px, 2.7vw, 39px) clamp(40px, 7vw, 90px); }
+.contenido { padding-top: var(--apertura); }
 .comparador-indice {
   display: flex;
   flex-wrap: wrap;
@@ -123,7 +135,7 @@ h4 { font-size: .99rem; font-weight: 700; }
 .comparador-indice a:hover { color: var(--a); text-decoration: underline; }
 .comparador-indice a[aria-current] { color: var(--seleccion); font-weight: 750; box-shadow: inset 0 -4px; }
 .section-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
-.seleccion-titulo { margin-top: 40px; margin-bottom: 12px; }
+.seleccion-titulo { margin-block: var(--capitulo) 12px; gap: 16px var(--grupo); }
 .seleccion-titulo .nota { margin-top: 5px; }
 .periodo, .campo-tecnico { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; }
 .periodo label, .campo-tecnico label { font-size: .85rem; font-weight: 680; }
@@ -206,7 +218,7 @@ td.falta { white-space: normal; }
 .operacion { margin-top: 9px; }
 
 .tecnica { margin-top: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); padding-top: clamp(24px, 4vw, 48px); }
-.tecnica-cabecera h2 { font-size: clamp(1.9rem, 4.5vw, 3.25rem); }
+.tecnica-cabecera h2 { font-size: clamp(1.4rem, 2.6vw, 1.875rem); }
 .tecnica-cabecera p { margin-top: 6px; color: var(--muted); max-width: 68ch; }
 .recorrido { margin-top: 18px; padding: var(--pad); border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .recorrido-ejemplo { margin-top: 10px; }
@@ -308,7 +320,7 @@ td.falta { white-space: normal; }
 .lago-metricas { display: grid; align-content: start; gap: 8px; background: var(--a-light); }
 .lago-metricas .nota { color: var(--a); }
 .lago-archivos { color: var(--a); font-weight: 680; }
-.lago-archivos strong { display: block; font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 720; line-height: .95; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.lago-archivos strong { display: block; font-size: clamp(2.4rem, 5vw, 3.7rem); font-weight: 720; line-height: .95; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .mesa-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: 12px; margin-top: 14px; }
 .mesa-editor { min-width: 0; }
 .sql-explicacion { max-width: 58ch; margin-top: 7px; }
@@ -375,7 +387,7 @@ td.falta { white-space: normal; }
 .entrega li { font-size: .83rem; color: var(--muted); }
 
 footer { background: var(--surface); border-top: 1px solid var(--line); }
-.footer-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: 16px 38px; padding-block: 25px 32px; font-size: .89rem; color: var(--muted); }
+.footer-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: var(--grupo) var(--columnas); padding-block: var(--apertura); font-size: .89rem; color: var(--muted); }
 .footer-inner h2 { font-size: 1.3rem; color: var(--ink); margin-bottom: 5px; }
 .footer-inner ul { margin: 0; list-style: none; padding: 0; }
 
@@ -399,7 +411,8 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
   .hero-accion { font-size: .92rem; text-shadow: none; }
   .periodo { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 100%; }
   .periodo label { grid-column: 1 / -1; }
-  .selectores { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+  .selectores { grid-template-columns: minmax(0, 1fr) auto; gap: 12px var(--campo); }
+  .buscador-vuelo input { width: 100%; }
   .selector.marca-a { grid-row: 1; }
   .selector.marca-b { grid-row: 2; }
   .swap { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
@@ -444,16 +457,18 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
   flex-wrap: wrap;
   gap: 12px;
 }
-.guia-intro p, .siguiente p, .guia-resumen p { margin-top: 10px; color: var(--muted); max-width: 76ch; }
+.guia-intro p, .siguiente p, .guia-resumen p { margin-top: 12px; color: var(--muted); max-width: var(--lectura); line-height: 1.6; }
+.guia-intro p { font-size: var(--texto-intro); }
 .guia-intro strong { color: var(--ink); }
-.horarios-panel, #historia-dl752 { margin: 20px 0 12px; background: var(--surface); padding: clamp(14px, 2.4vw, 30px); border-radius: 4px; border: 1px solid var(--line); }
+.horarios-panel, #historia-dl752 { margin-top: var(--grupo); padding-top: var(--grupo); }
+.horarios-panel + .nota { margin-top: 12px; }
 .continuar-caso:has(a:not([hidden])) { margin-block: 28px; text-align: right; }
-.horarios-barra { margin-bottom: 14px; }
-.horarios-barra label { display: flex; align-items: center; min-height: 40px; gap: 6px; cursor: pointer; }
+.horarios-barra { margin-bottom: 12px; gap: 4px 12px; }
+.horarios-barra label { display: flex; align-items: center; min-height: 44px; gap: 6px; cursor: pointer; }
 .horarios-barra input { width: 18px; height: 18px; }
 .horarios-tabla { table-layout: fixed; }
 .horarios-tabla :is(th,td) { text-align: center; padding: 12px 3px; }
-.horarios-tabla thead th { font-size: .94rem; }
+.horarios-tabla thead th { font-size: .94rem; vertical-align: top; }
 .horarios-tabla th:first-child { text-align: left; width: 14%; }
 .horarios-tabla tbody th { color: var(--serie); font-size: 1.05rem; }
 .horarios-tabla td { font-size: clamp(1rem, 2vw, 1.45rem); font-weight: 600; }
@@ -463,7 +478,7 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 .horarios-barra h2 { font-size: clamp(1.25rem, 2.3vw, 1.65rem); }
 .horarios-tabla thead .icono { display: block; font-size: 1.38rem; margin: 0 auto 6px; color: var(--a); }
 .horarios-tabla thead code { display: block; color: var(--muted); font: 400 .86em/1.5 var(--mono); }
-#lectura-tramo { margin-top: 20px; max-width: 75ch; }
+#lectura-tramo { margin-top: var(--grupo); max-width: var(--lectura); }
 .conclusion-caso { margin-block: 14px 28px; }
 .proporcion-subfases { margin: 12px 0; display: flex; height: 14px; border-radius: 2px; overflow: hidden; }
 .tono-0 { --relleno: var(--a-bar); }
@@ -477,30 +492,32 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 .tramos button { flex: 1; background: var(--inset); border: none; color: var(--a); font-weight: 680; min-height: 46px; padding: 8px; }
 .tramos button[aria-pressed=true] { color: var(--sobre-seleccion); background: var(--seleccion); }
 .tramos button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
-#cuenta { margin-top: 18px; font-variant-numeric: tabular-nums; }
+#cuenta { margin-top: var(--grupo); font-variant-numeric: tabular-nums; justify-content: start; gap: 12px var(--columnas); }
+#cuenta p strong { margin-right: var(--campo); }
 #cuenta > strong { color: var(--accent-ink); background: var(--accent-subtle); padding: 6px 12px; border-radius: 5px; }
-.siguiente { margin-block: 24px 38px; padding-block: 22px; border-block: 1px solid var(--line); gap: 18px 32px; }
+.siguiente { margin-block: var(--apertura) var(--capitulo); padding-block: var(--grupo); border-block: 1px solid var(--line); gap: 16px var(--columnas); }
 .siguiente div { flex: 1 1 360px; }
 .siguiente h3 { font-size: clamp(1.17rem, 2vw, 1.42rem); }
-.siguiente p { margin-top: 6px; }
-.guia-resumen { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px 42px; margin-block: 24px; }
+.siguiente p { margin-top: var(--campo); }
+.guia-resumen { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--grupo) var(--columnas); margin-block: var(--grupo); }
 .guia-salto { margin-block: 18px; }
 #ampliacion { margin-top: 32px; }
 #ampliacion > summary { padding-block: 16px; font-size: 1.1rem; font-weight: 680; color: var(--a); }
 #ampliacion .tecnica { padding-top: 0; border-top: 0; margin-top: 12px; }
 @media (max-width: 800px) {
-
-  .guia-resumen { grid-template-columns: 1fr; }
+  .guia-resumen { grid-template-columns: minmax(0,1fr); }
+  #cuenta { display: grid; justify-items: start; gap: var(--campo); }
+  #cuenta > strong { margin-top: 4px; }
 }
 @media (max-width: 580px) {
-
-  .horarios-panel { padding: 10px; margin-inline: -6px; }
+  .horarios-tabla :is(th,td) { padding: 10px 1px; }
+  .horarios-tabla th:first-child { width: 16%; }
   .horarios-tabla thead th { font-size: clamp(.64rem, 2.85vw, .81rem); overflow-wrap: anywhere; }
   .horarios-tabla tbody th, .tramos button { font-size: .84rem; }
   .horarios-tabla td { font-size: clamp(.77rem, 3.6vw, 1rem); }
   .tramos button { padding: 6px 3px; }
-  #cuenta { display: grid; justify-content: start; gap: 6px; }
-
+  #cuenta { font-size: clamp(.85rem, 4.2vw, 1rem); }
+  .siguiente .hero-accion { width: 100%; }
 }
 
 .reloj-activo small { display: block; font-size: .73rem; }
@@ -516,15 +533,11 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 .cadena-datos strong { display: block; color: var(--accent); font-size: 1rem; }
 .cadena-datos li + li::before { content: "→"; position: absolute; left: -19px; }
 
-main h1 { font-weight: 690; line-height: 1.08; letter-spacing: -.033em; font-size: clamp(2.15rem, 4vw, 3.65rem); text-wrap: balance; }
-#aprende > h1, #prueba h1 { margin-bottom: 20px; }
-#aprende { padding-top: clamp(24px, 3.2vw, 44px); }
-#aprende > #ejemplo { padding-top: 0; }
 .comparacion, .recorrido, .flujo-ducklake, .lectura-lago, .mesa-sql, .horarios-panel, #historia-dl752, .ficha {
   border: none; border-top: 1px solid var(--line); background: transparent; padding-inline: 0; border-radius: 0;
 }
 .detalle-vuelos { column-gap: 4%; }
-.cierre-caso { padding-top: 36px; margin-top: 52px; border-top: 1px solid var(--line); }
+.cierre-caso { padding-top: var(--apertura); margin-top: var(--capitulo); border-top: 1px solid var(--line); }
 @media (max-width: 880px) {
   .cadena-datos { grid-template-columns: 1fr; gap: 14px; }
   .cadena-datos li { display: grid; grid-template-columns: minmax(110px, 35%) 1fr; }
@@ -540,5 +553,8 @@ main h1 { font-weight: 690; line-height: 1.08; letter-spacing: -.033em; font-siz
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; }
 }
 .lab-tabla-scroll { max-width: 100%; overflow: auto; }
+@media (pointer: coarse), (max-width: 760px) {
+  .sql-vistas button, .sql-copiar, .secondary, select { min-height: 44px; }
+}
 .lab-tabla-scroll th, .lab-tabla-scroll td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; white-space: nowrap; }
 .lab-tabla-scroll th { color: var(--a); background: var(--a-light); font-weight: 710; font-size: .9rem; }

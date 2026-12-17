@@ -26,7 +26,7 @@ const filas = vuelos.map(({ dia, tiempos }) => {
     const tramo = nodo("i");
     tramo.style.flex = String(minutos);
     const texto = minutos + " min";
-    if (minutos > 70) tramo.textContent = texto;
+    if (minutos > 70) tramo.append(nodo("span", texto));
     tramo.setAttribute("aria-hidden", "true");
     pista.append(tramo);
   }
