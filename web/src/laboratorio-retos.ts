@@ -36,8 +36,8 @@ const leerLimpias = "SELECT id, minutos FROM salidas_limpias ORDER BY id;";
 export const retos: Reto[] = [
   {
     titulo: "Filtrar las salidas del DL752",
-    objetivo: "En el registro de salidas, busca el DL752. Devuelve el número de salida (ID) y los minutos de cada una.",
-    pista: "Para elegir filas, añade WHERE vuelo = 'DL752' después de FROM. SELECT ya elige las columnas.",
+    objetivo: "En el registro de salidas, busca el DL752. Devuelve el número de salida (`id`) y los minutos de cada una.",
+    pista: "Para elegir filas, añade `WHERE vuelo = 'DL752'` después de `FROM`. `SELECT` ya elige las columnas.",
     inicio: `SELECT id, minutos\nFROM ${leerCsv};`,
     solucion: `SELECT id, minutos\nFROM ${leerCsv}\nWHERE vuelo = 'DL752';`,
     columnas: ["id", "minutos"],
@@ -47,7 +47,7 @@ export const retos: Reto[] = [
   {
     titulo: "Sumar minutos por vuelo",
     objetivo: "Calcula cuántos minutos acumuló cada vuelo antes de despegar. Devuelve una fila por vuelo.",
-    pista: "Agrupa con GROUP BY vuelo y pide SUM(minutos) en SELECT para obtener un total de cada grupo.",
+    pista: "Agrupa con `GROUP BY vuelo` y pide `SUM(minutos)` en `SELECT` para obtener un total de cada grupo.",
     inicio: `SELECT vuelo, minutos\nFROM ${leerCsv};`,
     solucion: `SELECT vuelo, sum(minutos) AS total_minutos\nFROM ${leerCsv}\nGROUP BY vuelo;`,
     columnas: ["vuelo", "total_minutos"],
@@ -56,8 +56,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Detectar una duración inválida",
-    objetivo: "El CSV trae «sin dato» donde debería haber un número. Devuelve el ID y el texto original de cada salida cuya cantidad no se pueda convertir.",
-    pista: "TRY_CAST devuelve NULL cuando falla la conversión. Añade WHERE cantidad IS NULL a la última consulta.",
+    objetivo: "El CSV trae «sin dato» donde debería haber un número. Devuelve el `id` y el texto original de cada salida cuya cantidad no se pueda convertir.",
+    pista: "`TRY_CAST` devuelve `NULL` cuando falla la conversión. Añade `WHERE cantidad IS NULL` a la última consulta.",
     inicio: revisarCantidades + ";",
     solucion: revisarCantidades + "\nWHERE cantidad IS NULL;",
     columnas: ["id", "texto_original"],
@@ -67,8 +67,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Cargar las salidas válidas",
-    objetivo: "Usa el mismo CSV defectuoso. Crea una tabla temporal con las salidas que tienen una duración válida y devuelve sus ID y minutos.",
-    pista: "La primera sentencia ya convierte las cantidades. Añade WHERE minutos IS NOT NULL antes de su punto y coma. El último SELECT lee la tabla que acabas de crear.",
+    objetivo: "Usa el mismo CSV defectuoso. Crea una tabla temporal con las salidas que tienen una duración válida y devuelve las columnas `id` y `minutos`.",
+    pista: "La primera sentencia ya convierte las cantidades. Añade `WHERE minutos IS NOT NULL` antes de su punto y coma. El último `SELECT` lee la tabla que acabas de crear.",
     inicio: cargarLimpias + ";\n\n" + leerLimpias,
     solucion: cargarLimpias + "\nWHERE minutos IS NOT NULL;\n\n" + leerLimpias,
     columnas: ["id", "minutos"],
@@ -79,7 +79,7 @@ export const retos: Reto[] = [
   {
     titulo: "Cruzar salidas y costes",
     objetivo: "El CSV contiene minutos y los costes ficticios por minuto están en otra tabla. Cruza las dos tablas para calcular el coste total de cada vuelo.",
-    pista: "JOIN ya asocia el coste por minuto a cada salida. Suma minutos * coste y agrupa por salidas.vuelo.",
+    pista: "`JOIN` ya asocia el coste por minuto a cada salida. Suma `minutos * coste` y agrupa por `salidas.vuelo`.",
     inicio: `WITH costes(vuelo, coste) AS (\n  VALUES ('DL752', 2), ('DL810', 5)\n)\nSELECT salidas.vuelo, minutos * coste AS importe\nFROM ${leerCsv} AS salidas\nJOIN costes ON salidas.vuelo = costes.vuelo;`,
     solucion: `WITH costes(vuelo, coste) AS (\n  VALUES ('DL752', 2), ('DL810', 5)\n)\nSELECT salidas.vuelo, sum(minutos * coste) AS importe\nFROM ${leerCsv} AS salidas\nJOIN costes ON salidas.vuelo = costes.vuelo\nGROUP BY salidas.vuelo;`,
     columnas: ["vuelo", "importe"],
@@ -88,8 +88,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Filtrar un Parquet recién escrito",
-    objetivo: "Exporta las salidas a un Parquet. Al abrir la copia, pide solo vuelo y minutos para las salidas de 6 minutos o más.",
-    pista: "COPY ya prepara el archivo. En el último SELECT, sustituye * por las dos columnas pedidas y añade WHERE minutos >= 6.",
+    objetivo: "Exporta las salidas a un Parquet. Al abrir la copia, pide solo `vuelo` y `minutos` para las salidas de 6 minutos o más.",
+    pista: "`COPY` ya prepara el archivo. En el último `SELECT`, sustituye `*` por las dos columnas pedidas y añade `WHERE minutos >= 6`.",
     inicio: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT * FROM read_parquet('salidas.parquet');`,
     solucion: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;`,
     columnas: ["vuelo", "minutos"],

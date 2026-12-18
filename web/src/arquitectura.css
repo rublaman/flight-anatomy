@@ -487,7 +487,10 @@
 #prueba .paso-reto > label, #prueba-historia > label { margin-top: 12px; max-width: var(--lectura); }
 #prueba h3 { border-top: 1px solid var(--line); font-size: 1.3rem; margin: 12px 0 6px; padding-top: var(--grupo); }
 #prueba details code, #prueba details pre { overflow-wrap:anywhere; white-space:pre-wrap; }
-#prueba #plantilla-par { padding: 14px; border-radius: 6px; color: var(--code-ink); background: var(--code); font: .94rem/1.6 var(--mono); }
+#prueba .sql-solucion { padding: 14px; border-radius: 6px; color: var(--code-ink); background: var(--code); font: .94rem/1.6 var(--mono); }
+#prueba .ver-solucion { display: block; margin-block: 12px; }
+#solucion-conceptos { padding-inline-start: 1.5em; line-height: 1.6; }
+#solucion-conceptos li + li { margin-top: 8px; }
 #prueba #elegir-par { padding: var(--grupo); background: var(--inset); border-radius: 8px; }
 .historia-reto { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--grupo); margin-block:12px; }
 .historia-reto span { padding-top: 12px; border-top: 1px solid var(--line); }

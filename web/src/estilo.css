@@ -97,7 +97,16 @@ button:disabled { cursor: wait; }
 :where(a, button, summary, select, input, textarea, [tabindex]):focus-visible { scroll-margin-block: 12px; }
 pre, .lab-tabla-scroll, .prueba-tabla, .tabla-tecnica-scroll, .sql-muestra { scrollbar-color: var(--control) var(--inset); }
 pre:focus-visible { outline-offset: -3px; outline-color: #97d4ff; }
-:where(p, li, label, td) > code { font: .92em/1.5 var(--mono); overflow-wrap: anywhere; }
+:where(p, li, label, label > strong, td) > code { font: .92em/1.5 var(--mono); overflow-wrap: anywhere; }
+:where(p, li, label, label > strong) > code {
+  padding: .07em .28em;
+  border-radius: .24em;
+  background: var(--a-light);
+  color: var(--a);
+  font-weight: 650;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 input::placeholder { color: var(--muted); opacity: 1; }
 :where(.lab-consola, .reto-editor) summary {
   display: flex;
