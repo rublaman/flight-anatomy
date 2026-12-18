@@ -10,7 +10,7 @@ export function alTerminarConsulta(boton: HTMLButtonElement, sql: HTMLTextAreaEl
     if (desdeBoton && document.activeElement === document.body) boton.focus({ preventScroll: true });
     if (document.activeElement !== boton && document.activeElement !== sql) return;
     const fin = salida.getBoundingClientRect().bottom;
-    const cabecera = Math.max(0, document.querySelector(".masthead")!.getBoundingClientRect().bottom);
+    const cabecera = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart) || 0;
     const margen = boton.getBoundingClientRect().top - cabecera - 12;
     if (fin > innerHeight && margen > 0) window.scrollBy(0, Math.min(fin - innerHeight + 16, margen));
   };

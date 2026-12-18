@@ -121,7 +121,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 }
 :where(.lab-consola, .reto-editor) summary::-webkit-details-marker { display: none; }
 :where(.lab-consola, #prueba) summary:hover { text-decoration: underline; text-underline-offset: .2em; }
-:where(.lab-consola summary, .reto-editor summary, #guia-pregunta, .indice-movil span, #lab-titulo-reto)::after {
+:where(.lab-consola summary, .reto-editor summary, #guia-pregunta, #lab-titulo-reto)::after {
   content: "";
   display: inline-block;
   flex: none;
@@ -132,7 +132,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-:where(.lab-consola details[open] > summary, .reto-editor details[open] > summary, #guia-pregunta[aria-expanded=true], .indice-movil[aria-expanded=true] span)::after {
+:where(.lab-consola details[open] > summary, .reto-editor details[open] > summary, #guia-pregunta[aria-expanded=true])::after {
   transform: rotate(225deg);
   margin-block: 4px 0;
 }
@@ -249,8 +249,9 @@ select { padding-right: 22px; }
 .resultado-enlace { align-self: center; display: inline-flex; align-items: center; min-height: 36px; color: var(--accent-ink); font-size: .88rem; font-weight: 720; }
 .mediciones { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: var(--pad); }
 .grafica { min-width: 0; }
-#grafico { min-height: 235px; overflow: hidden; }
-.leyenda { padding: 6px 0 4px 5px; justify-content: center; }
+#grafico { min-height: 252px; overflow: hidden; }
+#grafico .bartext-outside { translate: 4px; }
+.leyenda { padding-block: 4px 8px; justify-content: center; column-gap: 16px; }
 .leyenda span { display: inline-flex; gap: 6px; align-items: center; font-size: .83rem; color: var(--muted); }
 .leyenda span::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--serie-grafico); }
 .tabla-fases { align-self: stretch; min-width: 0; padding-right: var(--pad); border-right: 1px solid var(--line); }
@@ -655,7 +656,7 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
   :where(.hero-accion, .ejecutar-sql, .secondary, .lab-acciones button, .tramos button, .tec-opciones button) {
     transition: border-color 150ms, translate 120ms;
   }
-  :where(.lab-consola summary, .reto-editor summary, #guia-pregunta, .indice-movil span)::after {
+  :where(.lab-consola summary, .reto-editor summary, #guia-pregunta)::after {
     transition: transform 180ms ease-out;
   }
   :where(.lab-consola, .reto-editor, .practica, .autor) details[open] > :not(summary),

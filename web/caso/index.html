@@ -34,7 +34,7 @@
     <header class="masthead">
       <div class="frame masthead-inner">
         <a class="brand" href="%BASE_URL%"><span class="brand-mark"><svg class="icono" aria-hidden="true"><use href="#icono-avion"/></svg></span>Anatomía de un vuelo</a>
-        <nav id="guia" class="masthead-nav" aria-label="Páginas y secciones"></nav>
+        <nav id="guia" aria-label="Páginas"></nav>
         <button id="tema" class="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Cambiar tema">
           <span class="tema-icono" aria-hidden="true"></span><span class="tema-texto">Oscuro</span>
         </button>
@@ -94,6 +94,7 @@
           <div class="section-title seleccion-titulo">
             <div>
               <h2 id="comparar" data-capitulo="Comparador" tabindex="-1">3. Compara dos vuelos</h2>
+              <a id="volver-reto" href="%BASE_URL%otro-vuelo/#prueba-fin" hidden>Volver a mi informe</a>
               <p id="ruta-recuento" class="nota"></p>
             </div>
             <form id="periodo" class="periodo" method="get" action="#comparar" hidden>
@@ -163,7 +164,6 @@
           <div class="siguiente">
             <div><h3 id="balance"></h3><p id="conclusion"></p></div>
             <a id="ver-hitos-reto" class="hero-accion" href="#detalle-titulo" hidden>Ver los hitos de mi pareja ↓</a>
-            <a id="volver-reto" href="%BASE_URL%otro-vuelo/#prueba-fin" hidden>Volver a mi informe →</a>
           </div>
           <section id="detalle" class="detalle" aria-labelledby="detalle-titulo">
             <div class="section-title">

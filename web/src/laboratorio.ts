@@ -285,7 +285,7 @@ document.querySelector(".skip")!.addEventListener("click", e => {
   elemento("inicio").focus();
 });
 
-function mostrarSeccion() {
+function mostrarSeccion(enfocar = false) {
   const destino = location.hash.slice(1);
   const alias: Record<string, string> = {
     inicio: "conceptos", vuelos: "experimento",
@@ -316,12 +316,12 @@ function mostrarSeccion() {
   if (destino === "prestaciones") elemento(destino).scrollIntoView();
   else {
     window.scrollTo(0, 0);
-    if (destino && document.activeElement !== document.body && actual instanceof HTMLElement) {
+    if (enfocar && actual instanceof HTMLElement) {
       actual.tabIndex = -1;
       actual.focus({ preventScroll: true });
     }
   }
 }
-window.addEventListener("hashchange", mostrarSeccion);
-window.addEventListener("load", mostrarSeccion, { once: true });
+window.addEventListener("hashchange", () => mostrarSeccion(true));
+window.addEventListener("load", () => mostrarSeccion(), { once: true });
 mostrarSeccion();

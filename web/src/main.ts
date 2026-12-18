@@ -1,4 +1,5 @@
 import "@fontsource-variable/instrument-sans";
+import type { Layout, LayoutAxis } from "plotly.js";
 import "./estilo.css";
 import "./plan.css";
 import "./laboratorio.css";
@@ -33,11 +34,17 @@ const estadoGrafico = elemento("estado-grafico");
 montarGuia();
 const botonTema = montarTema();
 const raiz = document.documentElement;
-const numero = new Intl.NumberFormat("es-ES");
+const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const parametros = new URLSearchParams(location.search);
 const interpretando = parametros.get("reto") === "interpretar";
 const desdeReto = interpretando || parametros.get("reto") === "1";
 if (desdeReto) {
+  const volver = elemento<HTMLAnchorElement>("volver-reto");
+  volver.hidden = false;
+  if (interpretando) {
+    volver.href = import.meta.env.BASE_URL + "otro-vuelo/#interpretar";
+    volver.textContent = "Volver a mi investigación";
+  }
   for (const paso of document.querySelectorAll<HTMLElement>("[data-solo-caso]")) paso.hidden = true;
   for (const enlace of document.querySelectorAll<HTMLAnchorElement>("[data-paso-caso]")) {
     enlace.href = import.meta.env.BASE_URL + "caso/" + enlace.hash;
@@ -189,7 +196,6 @@ function dibujarRelojes(a: Vuelo, b: Vuelo, medicion: Medicion, hitos?: Detalle[
 async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
   const { default: Plotly } = await import("plotly.js-basic-dist-min");
   if (!vigente()) return;
-  const etiquetas = mediciones.map(({ etiqueta, delta }) => etiqueta + (delta === null ? "" : "<br><b>" + diferencia(delta) + "</b>"));
   const hayMediciones = mediciones.some(({ a, b }) => a !== null || b !== null);
   grafico.hidden = !hayMediciones;
   estadoGrafico.hidden = hayMediciones;
@@ -199,30 +205,46 @@ async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
   }
   const estilos = getComputedStyle(raiz);
   const color = (variable: string) => estilos.getPropertyValue(variable).trim();
-  await Plotly.react(grafico, (["a", "b"] as const).map((lado) => ({
-    type: "bar",
-    orientation: "h",
-    name: "Vuelo " + lado.toUpperCase(),
-    marker: { color: color("--" + lado + "-bar") },
-    y: etiquetas,
-    x: mediciones.map((medicion) => {
-      const valor = medicion[lado];
-      return valor === null ? NaN : minutos(valor);
-    }),
-    hovertemplate: "%{x} min<extra>%{fullData.name}</extra>",
-  })), {
+  const fasesGrafico = mediciones.map(({ fase }) => fase);
+  const etiquetas = mediciones.map(({ etiqueta, delta }) =>
+    "<b>" + etiqueta + "</b>" + (delta === null ? "" : "<br>" + diferencia(delta)));
+  const disposicion = {
     barmode: "group",
-    bargap: 0.30,
-    bargroupgap: 0.14,
+    barcornerradius: 4,
+    bargap: 0.43,
+    bargroupgap: 0.24,
     showlegend: false,
-    height: 235,
+    height: 252,
     font: { family: "Instrument Sans Variable, sans-serif", size: 12, color: color("--muted") },
-    margin: { t: 4, l: 5, r: 20, b: 28 },
+    margin: { t: 6, l: 8, r: 36, b: 44 },
     paper_bgcolor: "rgba(0,0,0,0)",
     plot_bgcolor: "rgba(0,0,0,0)",
-    xaxis: { fixedrange: true, rangemode: "tozero", gridcolor: color("--line"), ticksuffix: " min", nticks: 5, zerolinecolor: color("--control") },
-    yaxis: { fixedrange: true, automargin: true, autorange: "reversed", categoryorder: "array", categoryarray: etiquetas },
-  }, { displayModeBar: false, responsive: true });
+    xaxis: {
+      fixedrange: true, rangemode: "tozero", gridcolor: color("--line"), nticks: 4, zerolinecolor: color("--control"),
+      title: { text: "Minutos", font: { size: 12 }, standoff: 8 },
+    },
+    yaxis: {
+      fixedrange: true, automargin: true, autorange: "reversed", categoryorder: "array", categoryarray: fasesGrafico,
+      tickmode: "array", tickvals: fasesGrafico, ticktext: etiquetas, ticklabelstandoff: 14,
+    },
+  } satisfies Partial<Layout> & { barcornerradius: number; yaxis: Partial<LayoutAxis> & { ticklabelstandoff: number } };
+  await Plotly.react(grafico, (["a", "b"] as const).map((lado) => {
+    const valores = mediciones.map((medicion) => medicion[lado] === null ? NaN : minutos(medicion[lado]));
+    return {
+      type: "bar",
+      orientation: "h",
+      name: "Vuelo " + lado.toUpperCase(),
+      marker: { color: color("--" + lado + "-bar") },
+      y: fasesGrafico,
+      x: valores,
+      text: valores.map(valor => Number.isFinite(valor) ? numero.format(valor) : ""),
+      textposition: "outside",
+      textangle: 0,
+      textfont: { size: 12, color: color("--ink") },
+      cliponaxis: false,
+      hovertemplate: "%{text} min<extra>%{fullData.name}</extra>",
+    };
+  }), disposicion, { displayModeBar: false, responsive: true });
 }
 
 function iniciar(datos: Datos) {
@@ -336,19 +358,12 @@ function iniciar(datos: Datos) {
     });
     const mismoPar = seleccion && ((seleccion.a === a && seleccion.b === b) || (seleccion.a === b && seleccion.b === a));
     const recorrido = resumen(mediciones);
-    const volver = elemento<HTMLAnchorElement>("volver-reto");
-    volver.hidden = !desdeReto;
     if (desdeReto) {
       const titulo = elemento("comparar");
       titulo.setAttribute("aria-level", "1");
       const codigo = (v: Vuelo) => v.aerolinea + v.numero;
       titulo.textContent = "Tu investigación · " + [...new Set([codigo(a), codigo(b)])].join(" y ");
-      titulo.after(volver);
       document.title = titulo.textContent;
-    }
-    if (interpretando) {
-      volver.href = import.meta.env.BASE_URL + "otro-vuelo/#interpretar";
-      volver.textContent = "Volver a mi investigación →";
     }
     elemento("ver-hitos-reto").hidden = !desdeReto;
     elemento("paso-simular").hidden = desdeReto;
