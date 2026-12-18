@@ -139,9 +139,10 @@ export function montarGuia() {
 
 function montarIndice(main: HTMLElement, items: Capitulo[], laboratorio: boolean) {
   const etiqueta = laboratorio ? "Actividades" : "En esta página";
+  const nombreIndice = laboratorio ? "Actividades del laboratorio" : etiqueta;
   const indice = nodo("nav", undefined, "capitulos");
-  indice.setAttribute("aria-label", laboratorio ? "Actividades del laboratorio" : etiqueta);
-  indice.append(nodo("p", etiqueta, "capitulos-titulo"));
+  indice.setAttribute("aria-label", nombreIndice);
+  indice.append(nodo("p", nombreIndice, "capitulos-titulo"));
   const lista = nodo("div", undefined, "capitulos-lista");
   lista.id = "lista-capitulos";
   const desplegar = nodo("button", undefined, "capitulos-abrir");
