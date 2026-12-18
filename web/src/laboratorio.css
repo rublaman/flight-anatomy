@@ -24,11 +24,12 @@
 .lab-eleccion label, .lab-editor-titulo, #lab-muestra strong { font-weight: 660; }
 #lab-reto { font-weight: 610; min-width: 0; }
 #lab-reto-cuenta { margin-inline-start: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#lab-reto-marcas { display: flex; gap: clamp(4px, .7vw, 10px); }
+#lab-reto-marcas { display: flex; flex-wrap: wrap; gap: clamp(4px, .7vw, 10px); }
 #lab-reto-marcas button {
   position: relative;
   min-height: 44px;
   min-width: 0;
+  flex-shrink: 0;
   width: 44px;
   padding: 0;
   border: 1px solid var(--control);
@@ -346,7 +347,7 @@
   .lab-eleccion-reto { grid-area: 2 / 1 / 3 / -1; }
   #lab-reto { width: 100%; }
   #lab-reto-cuenta { grid-area: 1 / 2; }
-  #lab-reto-marcas { grid-column: 1 / -1; justify-content: space-between; max-width: 344px; gap: 6px; }
+  #lab-reto-marcas { grid-column: 1 / -1; gap: 6px; }
 }
 @media (max-width: 450px) {
   #lab-reto-marcas button { border-radius: 10px; }

@@ -12,7 +12,7 @@ const secciones: Record<string, Capitulo[]> = {
     ["tienda", "Práctica con ventas"], ["practicas", "Ejercicios con vuelos"], ["local", "Práctica local"],
   ],
   "laboratorio/": [
-    ["sql-libre", "SQL libre"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
+    ["sql-libre", "SQL libre"], ["practicar-sql", "Ejercicios de SQL"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
     ["practicar-cargas", "Cargar un lote"], ["ducklake-nativo", "Historial de archivos"],
   ],
   "arquitectura/": [
@@ -20,7 +20,7 @@ const secciones: Record<string, Capitulo[]> = {
     ["modelo-del-vuelo", "Modelo"], ["del-dato-al-grafico", "Cálculo y web"],
   ],
   "otro-vuelo/": [
-    ["prueba-sql", "1. Filtrar con SQL"], ["prueba-vuelos", "2. Investigar vuelos"],
+    ["prueba-sql", "1. Filtrar con SQL"], ["practica-reloj", "Practicar con horarios"], ["prueba-vuelos", "2. Investigar vuelos"],
     ["prueba-historia", "3. Recuperar una versión"], ["prueba-conceptos", "4. Elegir herramienta"], ["prueba-fin", "Informe"],
   ],
 };
@@ -158,7 +158,8 @@ export function montarGuia() {
     if (origenReto) posicion = 1;
     else if (laboratorio) {
       const visible = document.querySelector(".lab-seccion:not([hidden])");
-      posicion = Math.max(0, items.findIndex(([clave]) => clave === visible?.id));
+      const id = visible?.id === "sql-libre" && location.hash === "#practicar-sql" ? "practicar-sql" : visible?.id;
+      posicion = Math.max(0, items.findIndex(([clave]) => clave === id));
     } else {
       const cabecera = Math.max(0, indice.getBoundingClientRect().bottom);
       const limite = cabecera + Math.min(innerHeight * .2, 130);

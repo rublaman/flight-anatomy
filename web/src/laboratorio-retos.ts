@@ -32,6 +32,8 @@ WITH revisadas AS (
 )
 SELECT * FROM revisadas`;
 const leerLimpias = "SELECT id, minutos FROM salidas_limpias ORDER BY id;";
+const totalesPorVuelo = `SELECT vuelo, sum(minutos) AS total\nFROM ${leerCsv}\nGROUP BY vuelo;`;
+const recuentoPorId = `SELECT id, count(*) AS filas\nFROM ${leerCsv}\nGROUP BY id`;
 
 export const retos: Reto[] = [
   {
@@ -95,5 +97,37 @@ export const retos: Reto[] = [
     columnas: ["vuelo", "minutos"],
     esperado: [["DL752", 10], ["DL752", 6]],
     explicacion: "COPY guarda una copia que puedes volver a consultar. Aquí DuckDB lee solo vuelo y minutos del Parquet y devuelve las dos salidas que pasan el filtro.",
+  },
+  {
+    titulo: "Comparar el total y la media",
+    objetivo: "Devuelve `vuelo`, `total` y `media`, en ese orden. Compara los minutos acumulados de cada vuelo con los minutos por salida.",
+    pista: "La consulta ya calcula `SUM(minutos)` por vuelo. Añade `AVG(minutos)` a la lista de columnas.",
+    inicio: totalesPorVuelo,
+    solucion: totalesPorVuelo.replace("AS total", "AS total, avg(minutos) AS media"),
+    columnas: ["vuelo", "total", "media"],
+    esperado: [["DL752", 16, 8], ["DL810", 4, 4]],
+    explicacion: "El DL752 acumula 16 minutos en dos salidas, con una media de 8. El DL810 tiene una sola salida, así que su total y su media coinciden.",
+  },
+  {
+    titulo: "Distinguir un cero de un dato ausente",
+    objetivo: "El CSV tiene una duración de cero y otra vacía. Devuelve cuántas `filas` hay y cuántas duraciones `medidas` contienen.",
+    pista: "`COUNT(*)` cuenta todas las filas. Usa `COUNT(minutos)` para contar las que tienen una duración, incluido el cero.",
+    inicio: `SELECT count(*) AS filas\nFROM ${leerCsv};`,
+    solucion: `SELECT count(*) AS filas, count(minutos) AS medidas\nFROM ${leerCsv};`,
+    columnas: ["filas", "medidas"],
+    esperado: [[3, 2]],
+    explicacion: "Hay tres salidas y dos mediciones. Cero es un valor medido. El campo vacío se lee como NULL y queda fuera de COUNT(minutos).",
+    csv: "id,mes,vuelo,minutos\n1,2026-09,DL752,0\n2,2026-09,DL810,\n3,2026-09,DL752,6",
+  },
+  {
+    titulo: "Encontrar identificadores repetidos",
+    objetivo: "Antes de cargar el lote, devuelve solo los `id` repetidos y cuántas `filas` tienen, en ese orden.",
+    pista: "Usa `HAVING count(*) > 1` después de `GROUP BY id` para filtrar los grupos con más de una fila.",
+    inicio: recuentoPorId + ";",
+    solucion: recuentoPorId + "\nHAVING count(*) > 1;",
+    columnas: ["id", "filas"],
+    esperado: [[1, 2]],
+    explicacion: "El ID 1 aparece dos veces. El recuento detecta el conflicto incluso cuando las dos filas guardan minutos distintos.",
+    csv: "id,mes,vuelo,minutos\n1,2026-09,DL752,10\n2,2026-09,DL810,4\n1,2026-09,DL752,14",
   },
 ];
