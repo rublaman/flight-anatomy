@@ -58,7 +58,14 @@
                   <summary>Ver comprobaciones</summary>
                   <ul id="casos-sql"></ul>
                 </details>
-                <details><summary>Ver pista</summary>Elige columnas con SELECT, indica la tabla con FROM y filtra el día con WHERE.</details>
+                <details>
+                  <summary>Ver pista</summary>
+                  <p>Elige columnas con <code>SELECT</code>, indica la tabla con <code>FROM</code> y filtra el día con <code>WHERE</code>.</p>
+                  <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-filtro">Ver solución</button>
+                  <pre id="solucion-filtro" class="sql-solucion" hidden><code>SELECT vuelo, dia
+FROM vuelos
+WHERE dia = 18;</code></pre>
+                </details>
               </div>
             </div>
           </form>
@@ -78,12 +85,23 @@
                   <p id="coincidencias-reto" class="nota" role="status"></p>
                 </div>
                 <div class="reto-editor">
-                  <label for="sql-fechas"><strong>Devuelve vuelo y dia para todas las fechas de uno o dos números de vuelo.</strong></label>
+                  <label for="sql-fechas"><strong>Devuelve <code>vuelo</code> y <code>dia</code> para todas las fechas de uno o dos números de vuelo.</strong></label>
                   <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="SELECT … FROM viajes WHERE …"></textarea>
                   <div class="acciones-sql"><button type="button" class="ejecutar-sql" id="consultar-fechas">Buscar fechas con SQL</button></div>
                   <p id="resultado-fechas" role="status"></p>
-                  <details><summary>Pista 1 · Filtrar texto</summary>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</details>
-                  <details><summary>Pista 2 · Adaptar un ejemplo</summary>Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.</details>
+                  <details><summary>Pista 1 · Filtrar texto</summary><p>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</p></details>
+                  <details>
+                    <summary>Pista 2 · Adaptar un ejemplo</summary>
+                    <p>Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.</p>
+                    <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-fechas">Ver solución</button>
+                    <div id="solucion-fechas" hidden>
+                      <p>Esta consulta devuelve todas las fechas del AA171. Cambia el código si quieres investigar otro vuelo.</p>
+                      <pre class="sql-solucion"><code>SELECT vuelo, dia
+FROM viajes
+WHERE vuelo = 'AA171'
+ORDER BY dia;</code></pre>
+                    </div>
+                  </details>
                 </div>
               </div>
             </div>
@@ -103,7 +121,7 @@
                   </table></div>
                 </div>
                 <div class="reto-editor">
-                  <label for="sql-fases"><strong>De ambos viajes, devuelve vuelo, dia y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.</label>
+                  <label for="sql-fases"><strong>De ambos viajes, devuelve <code>vuelo</code>, <code>dia</code> y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.</label>
                   <p class="nota">Columnas disponibles · <code>vuelo</code> (texto), <code>dia</code> (número), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> y <code>llegada</code> (horas UTC con fecha).</p>
                   <textarea id="sql-fases" rows="7" spellcheck="false" autocapitalize="off" placeholder="SELECT vuelo, dia, …"></textarea>
                   <div class="acciones-sql"><button id="consultar-fases" type="button" class="ejecutar-sql">Calcular fases con DuckDB</button></div>
@@ -111,9 +129,14 @@
                   <div class="prueba-tabla" id="tabla-calculo" hidden tabindex="0" role="region" aria-label="Resultado de la consulta">
                     <table><thead><tr><th>Vuelo</th><th>Día</th><th>Antes</th><th>Aire</th><th>Tras aterrizar</th></tr></thead><tbody id="resultado-filas"></tbody></table>
                   </div>
-                  <details><summary>Pista 1 · Restar dos horas</summary><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</details>
+                  <details><summary>Pista 1 · Restar dos horas</summary><p><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</p></details>
                   <details><summary>Pista 2 · Elegir las dos filas</summary><p id="pista-filtro"></p><code id="filtro-par"></code></details>
-                  <details><summary>Pista 3 · Completar una plantilla</summary><pre id="plantilla-par"></pre></details>
+                  <details>
+                    <summary>Pista 3 · Completar una plantilla</summary>
+                    <pre id="plantilla-par" class="sql-solucion"></pre>
+                    <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-calculo">Ver solución</button>
+                    <pre id="solucion-calculo" class="sql-solucion" hidden><code id="solucion-fases"></code></pre>
+                  </details>
                 </div>
               </div>
               <div id="interpretar" tabindex="-1" class="paso-reto" hidden>
@@ -122,6 +145,12 @@
               <details id="ayuda-par"><summary>Ayuda para calcular las fases</summary>
                 <p>Resta el inicio de cada tramo a su final. Al cruzar medianoche, cuenta también los minutos hasta las 00:00. Suma las tres fases para cada viaje.</p>
                 <table><thead><tr><th>Minutos</th><th>A</th><th>B</th></tr></thead><tbody id="fases-par"></tbody></table>
+                <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-interpretar">Ver solución</button>
+                <div id="solucion-interpretar" hidden>
+                  <p id="solucion-diferencia"></p>
+                  <p id="solucion-tramo"></p>
+                  <p>Los cuatro relojes de BTS permiten calcular cuánto duró cada tramo. Para explicar la causa harían falta otras observaciones, como las trazas ADS-B o los registros de operaciones del aeropuerto.</p>
+                </div>
               </details>
               <label for="diferencia-final">Diferencia total de puerta a puerta en minutos (B − A). Usa un valor negativo si B tardó menos.</label>
               <input id="diferencia-final" type="number" step="1" required>
@@ -171,13 +200,27 @@
             </div>
             <button type="submit" class="secondary">Comprobar las dos versiones</button>
             <p id="respuesta-historia" role="status"></p>
-            <details><summary>Necesito una pista</summary>El ID identifica una salida aunque cambien sus minutos. Lee el snapshot 2, apunta los valores por ID y compáralos con el 3.</details>
+            <details>
+              <summary>Necesito una pista</summary>
+              <p>El ID identifica una salida aunque cambien sus minutos. Lee el snapshot 2, apunta los valores por ID y compáralos con el 3.</p>
+              <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-historia">Ver solución</button>
+              <div id="solucion-historia" hidden>
+                <p id="solucion-cambio"></p>
+                <p id="solucion-totales"></p>
+              </div>
+            </details>
           </form>
           <form id="prueba-conceptos">
             <h2>4. Decide qué herramienta usar</h2>
             <div id="preguntas"></div>
             <button type="submit" class="secondary">Comprobar mis respuestas</button>
             <p id="respuesta-conceptos" role="status"></p>
+            <details>
+              <summary>Ver pistas</summary>
+              <p>Piensa qué componente ejecuta las consultas, dónde se guardan las versiones y cuánto dura una tabla en memoria.</p>
+              <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-conceptos">Ver solución</button>
+              <ol id="solucion-conceptos" hidden></ol>
+            </details>
           </form>
           <p id="prueba-fin" tabindex="-1" role="status">0 de 4 partes resueltas.</p>
           <div id="informe-reto" hidden>

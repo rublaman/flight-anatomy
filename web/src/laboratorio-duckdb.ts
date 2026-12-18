@@ -284,6 +284,11 @@ export function montarConsola(modo: ModoSql) {
     elemento("lab-sql-continuar").hidden = true;
   }
 
+  function textoConCodigo(destino: HTMLElement, texto: string) {
+    destino.replaceChildren(...texto.split(/`([^`]+)`/g).map((parte, i) =>
+      i % 2 === 0 ? parte : nodo("code", parte)));
+  }
+
   function rellenarReto() {
     const reto = retos[retoActivo];
     retoSelector.value = String(retoActivo);
@@ -292,12 +297,12 @@ export function montarConsola(modo: ModoSql) {
     for (const id of ["lab-reto-pista", "lab-reto-esperado", "lab-reto-solucion"]) {
       elemento<HTMLDetailsElement>(id).open = false;
     }
-    elemento("lab-pista-texto").textContent = reto.pista;
+    textoConCodigo(elemento("lab-pista-texto"), reto.pista);
     resaltarSql(elemento("lab-solucion-sql"), reto.solucion);
     elemento("lab-reto-resultados").replaceChildren(tablaLaboratorio(
       { columnas: reto.columnas, filas: reto.esperado }, "Filas esperadas para el ejercicio",
     ));
-    objetivo.textContent = reto.objetivo;
+    textoConCodigo(objetivo, reto.objetivo);
   }
 
   function mostrarModo() {

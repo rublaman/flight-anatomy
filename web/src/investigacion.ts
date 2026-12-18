@@ -11,6 +11,11 @@ type Consulta = Awaited<ReturnType<Datos["prepararInvestigacion"]>>;
 const numero = (v: Vuelo) => v.aerolinea + v.numero;
 const dia = (v: Vuelo) => Number(v.dof.slice(-2));
 const clave = (v: Vuelo) => [numero(v), String(dia(v))];
+const restasSql = [
+  "date_diff('minute', salida, despegue)",
+  "date_diff('minute', despegue, aterrizaje)",
+  "date_diff('minute', aterrizaje, llegada)",
+];
 
 function coinciden(filas: string[][], esperadas: string[][]) {
   const ordenar = (lista: string[][]) => lista.map(f => JSON.stringify(f)).sort().join("\n");
@@ -140,7 +145,16 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
         ...relojes.map((tipo) => nombresHitos[tipo] + " · " + horas(v, tipo)),
         ...fases.map(({ etiqueta }, j) => etiqueta + " · " + valores[j][i] + " min"),
       ].join("\n")).join("\n\n");
-      solucion = { totales, cambios: valores.map(([a, b]) => b - a), tramos: fases.map((f) => f.etiqueta), evidencia, filas };
+      const cambios = valores.map(([a, b]) => b - a);
+      const tramos = fases.map((f) => f.etiqueta);
+      solucion = { totales, cambios, tramos, evidencia, filas };
+      const total = totales[1] - totales[0];
+      const sentidoTotal = total > 0 ? "B tardó más que A." : total < 0 ? "B tardó menos que A." : "Ambos duraron lo mismo.";
+      const mayor = Math.max(...cambios.map(Math.abs));
+      const tramosMayores = tramos.flatMap((tramo, i) =>
+        Math.abs(cambios[i]) === mayor ? [`${tramo} (${cambios[i]} min)`] : []);
+      elemento("solucion-diferencia").textContent = `B duró ${totales[1]} min y A duró ${totales[0]} min. B − A = ${total} min. ${sentidoTotal}`;
+      elemento("solucion-tramo").textContent = "Mayor cambio en valor absoluto · " + tramosMayores.join(" y ") + ".";
       ver.href = import.meta.env.BASE_URL + "caso/?" + new URLSearchParams({ mes: periodo.mes, a, b, reto: "1" }) + "#comparar";
       const evidencias = new URL(ver.href);
       evidencias.searchParams.set("reto", "interpretar");
@@ -148,7 +162,10 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       const condicion = "WHERE " + par.map(v => "(vuelo = '" + numero(v) + "' AND dia = " + dia(v) + ")").join("\n   OR ");
       elemento("pista-filtro").textContent = "AND exige que coincidan el vuelo y el día. OR acepta cualquiera de los dos viajes.";
       elemento("filtro-par").textContent = condicion;
-      elemento("plantilla-par").textContent = "SELECT vuelo, dia,\n  date_diff('minute', salida, despegue),\n  date_diff('minute', …, …),\n  date_diff('minute', …, …)\nFROM viajes\n" + condicion + ";";
+      const consultaFases = (restas: string[]) => "SELECT vuelo, dia,\n  " + restas.join(",\n  ") + "\nFROM viajes\n" + condicion + ";";
+      const hueco = "date_diff('minute', …, …)";
+      elemento("plantilla-par").textContent = consultaFases([restasSql[0], hueco, hueco]);
+      elemento("solucion-fases").textContent = consultaFases(restasSql);
       estado.textContent = "BTS · Septiembre de 2026 · " + vuelos.length + " viajes comparables.";
       ejercicio.hidden = false;
       preparar.hidden = true;

@@ -28,6 +28,14 @@ const preguntas = [
 
 export function montarPrueba() {
   const sesion = montarProgreso();
+  for (const boton of elemento("prueba").querySelectorAll<HTMLButtonElement>(".ver-solucion")) {
+    const solucion = elemento(boton.getAttribute("aria-controls")!);
+    boton.addEventListener("click", () => {
+      solucion.hidden = !solucion.hidden;
+      boton.setAttribute("aria-expanded", String(!solucion.hidden));
+      boton.textContent = solucion.hidden ? "Ver solución" : "Ocultar solución";
+    });
+  }
   const partes = new Map(Object.entries(sesion.estado.partes).filter(([id]) => id !== "vuelos"));
   const informe = elemento("informe-reto");
   const descarga = elemento<HTMLAnchorElement>("descargar-reto");
@@ -137,6 +145,8 @@ export function montarPrueba() {
 
 
   const conceptos = elemento<HTMLFormElement>("prueba-conceptos");
+  elemento("solucion-conceptos").append(...preguntas.map(({ correcta, opciones, explicacion }) =>
+    nodo("li", opciones[correcta] + ". " + explicacion)));
   const grupos = preguntas.map(({ texto, opciones }, i) => {
     const grupo = nodo("fieldset");
     grupo.append(nodo("legend", texto));
@@ -225,6 +235,13 @@ function montarHistorial(marcar: Marcar, sesion: Sesion) {
     return historial[version].tabla.filas.reduce((total, f) =>
       f[1] === "2026-09" && f[2] === "DL752" ? total + Number(f[3]) : total, 0);
   }
+  const ids = historial[2].tabla.filas.map(([id]) => Number(id));
+  const corregido = ids.find(id => leer(3, id) !== undefined && leer(2, id) !== leer(3, id));
+  const sinCambios = ids.find(id => leer(2, id) === leer(3, id));
+  if (corregido !== undefined && sinCambios !== undefined) {
+    elemento("solucion-cambio").textContent = `El ID ${corregido} pasó de ${leer(2, corregido)} a ${leer(3, corregido)} minutos. El ID ${sinCambios}, por ejemplo, mantuvo ${leer(2, sinCambios)} minutos.`;
+  }
+  elemento("solucion-totales").textContent = `Al sumar solo las salidas del DL752 de septiembre obtienes ${sumar(2)} minutos en el snapshot 2 y ${sumar(3)} minutos en el snapshot 3.`;
   const form = elemento<HTMLFormElement>("prueba-historia");
   form.addEventListener("submit", (evento) => {
     evento.preventDefault();
