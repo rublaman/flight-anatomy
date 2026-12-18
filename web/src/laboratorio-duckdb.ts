@@ -109,7 +109,10 @@ export function mensajeSql(error: unknown, motorIniciado: boolean) {
   return { mensaje, detalle };
 }
 
-export function montarConsola(modo: ModoSql) {
+export function montarConsola(modoInicial: ModoSql) {
+  const enLaboratorio = modoInicial === "libre";
+  const clave = enLaboratorio ? claveSql + "-laboratorio" : claveSql;
+  let modo = modoInicial;
   elemento("consola-sql").innerHTML = consola;
   const csvBase = salidas.trimEnd();
   const csv = elemento<HTMLTextAreaElement>("lab-csv");
@@ -136,7 +139,7 @@ export function montarConsola(modo: ModoSql) {
 
   const defectoLibre = { sql: ejemplos[0].sql, csv: csvBase };
   const defectosRetos = retos.map((reto) => ({ sql: reto.inicio, csv: reto.csv ?? csvBase }));
-  const leido = leerEstadoLocal(claveSql);
+  const leido = leerEstadoLocal(clave) ?? leerEstadoLocal(claveSql);
   // Solo la guía del DL752 comparte datos con la versión anterior del taller.
   const antiguo = leido === undefined ? leerEstadoLocal("flight-anatomy-playground-sql-v1") : undefined;
   const previo: Record<string, unknown> = esRegistro(leido) ? leido
@@ -155,7 +158,9 @@ export function montarConsola(modo: ModoSql) {
     Array.isArray(previo.comprobados) ? previo.comprobados.filter(retoValido) : [],
   );
   if (!previo.verificoDuraciones) retosVerificados.delete(4);
-  let retoActivo = previo.guia && retoValido(previo.activo) && previo.activo < guia.length ? previo.activo : 0;
+  let retoActivo = enLaboratorio
+    ? retoValido(previo.practica) && previo.practica >= guia.length ? previo.practica : guia.length
+    : previo.guia && retoValido(previo.activo) && previo.activo < guia.length ? previo.activo : 0;
   let archivo = "";
   let sesion: Awaited<ReturnType<typeof abrirMotor>> | undefined;
   let csvRegistrado: string | undefined;
@@ -165,8 +170,9 @@ export function montarConsola(modo: ModoSql) {
   }
 
   function guardar() {
-    const disponible = guardarEstadoLocal(claveSql, {
+    const disponible = guardarEstadoLocal(clave, {
       guia: true, verificoDuraciones: true, activo: retoActivo, libre, retos: borradores, comprobados: [...retosVerificados],
+      practica: enLaboratorio ? retoActivo : undefined,
     });
     guardado.textContent = disponible
       ? "Este navegador guarda tus consultas, el CSV de prueba y tu progreso."
@@ -188,7 +194,7 @@ export function montarConsola(modo: ModoSql) {
     });
     return boton;
   });
-  if (modo === "retos") elemento("lab-reto-marcas").append(...accesos);
+  elemento("lab-reto-marcas").append(...accesos);
 
   function actualizarProgreso() {
     const inicio = retoActivo < guia.length ? 0 : guia.length;
@@ -199,7 +205,7 @@ export function montarConsola(modo: ModoSql) {
       boton.hidden = indice < inicio || indice >= inicio + grupo.length;
       const hecho = retosVerificados.has(indice);
       boton.classList.toggle("comprobado", hecho);
-      boton.title = retoSelector.options[indice].text + (hecho ? ", comprobado" : "");
+      boton.title = opcionesRetos[indice].text + (hecho ? ", comprobado" : "");
       boton.setAttribute("aria-label", boton.title);
       boton.ariaCurrent = indice === retoActivo ? "step" : null;
     });
@@ -260,7 +266,7 @@ export function montarConsola(modo: ModoSql) {
     const enGuia = modo === "retos" && retoActivo < guia.length;
     elemento("lab-archivo").textContent = enGuia ? "dl752.csv" : "salidas.csv";
     elemento("lab-vista").hidden = !enGuia;
-    if (modo === "retos") {
+    if (!enLaboratorio) {
       elemento("lab-contexto").hidden = !enGuia;
       elemento("lab-extra").hidden = enGuia;
     }
@@ -370,13 +376,15 @@ export function montarConsola(modo: ModoSql) {
   const grupo = nodo("optgroup"), extras = nodo("optgroup");
   grupo.label = "Guía del DL752";
   extras.label = "Práctica adicional con salidas";
-  retos.forEach(({ titulo }, i) => {
+  const opcionesRetos = retos.map(({ titulo }, i) => {
     const principal = i < guia.length;
-    const prefijo = principal ? (i + 1) + ". " : "Extra " + (i + 1 - guia.length) + ". ";
-    (principal ? grupo : extras).append(new Option(prefijo + titulo, String(i)));
+    const prefijo = principal ? (i + 1) + ". " : (enLaboratorio ? "" : "Extra ") + (i + 1 - guia.length) + ". ";
+    const opcion = new Option(prefijo + titulo, String(i));
+    (principal ? grupo : extras).append(opcion);
+    return opcion;
   });
-  retoSelector.replaceChildren(grupo, extras);
-  if (modo === "retos") elemento("lab-modo-retos").addEventListener("click", () => abrirReto(0));
+  retoSelector.replaceChildren(...(enLaboratorio ? [extras] : [grupo, extras]));
+  if (!enLaboratorio) elemento("lab-modo-retos").addEventListener("click", () => abrirReto(0));
   retoSelector.addEventListener("change", () => abrirReto(Number(retoSelector.value), false));
   retoSiguiente.addEventListener("click", () => abrirReto(retoActivo + 1));
   retoSolucion.addEventListener("click", () => sustituirBorrador(
@@ -410,14 +418,15 @@ export function montarConsola(modo: ModoSql) {
     }
     const entrada = csv.value;
     const retoEjecutado = retoActivo;
-    const mismoEjercicio = () => modo === "libre" || retoEjecutado === retoActivo;
+    const modoEjecutado = modo;
+    const mismoEjercicio = () => modo === modoEjecutado && (modo === "libre" || retoEjecutado === retoActivo);
     const mostrarSalida = alTerminarConsulta(ejecutar, sql);
     bloquearEdicion(true);
     limpiarResultado(sesion ? "Ejecutando la consulta…" : "Iniciando DuckDB en el navegador…");
     try {
       sesion ??= await abrirMotor();
       const { motor, conexion } = sesion;
-      const enGuia = modo === "retos" && retoEjecutado < guia.length;
+      const enGuia = modoEjecutado === "retos" && retoEjecutado < guia.length;
       const nombre = enGuia ? "dl752.csv" : "salidas.csv";
       if (entrada !== csvRegistrado || nombre !== archivo) {
         if (csvRegistrado !== undefined) await motor.dropFile(archivo);
@@ -445,8 +454,6 @@ export function montarConsola(modo: ModoSql) {
       }
       if (mismoEjercicio()) {
         mostrarResultado(tabla, comparaDuraciones);
-      } else {
-        estado.textContent = "La consola está lista para ejecutar la consulta.";
       }
     } catch (error) {
       if (mismoEjercicio()) {
@@ -460,7 +467,7 @@ export function montarConsola(modo: ModoSql) {
       }
     } finally {
       bloquearEdicion(false);
-      mostrarSalida(salida);
+      if (mismoEjercicio()) mostrarSalida(salida);
     }
   });
 
@@ -566,4 +573,9 @@ export function montarConsola(modo: ModoSql) {
 
   mostrarModo();
   guardar();
+  return (nuevoModo: ModoSql) => {
+    if (modo === nuevoModo) return;
+    modo = nuevoModo;
+    mostrarModo();
+  };
 }

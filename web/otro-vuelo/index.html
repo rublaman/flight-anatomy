@@ -69,6 +69,40 @@ WHERE dia = 18;</code></pre>
               </div>
             </div>
           </form>
+          <form id="practica-reloj" aria-labelledby="practica-reloj-titulo">
+            <h2 id="practica-reloj-titulo">Practica con dos horarios ficticios</h2>
+            <p>Calcula los minutos desde la salida de la puerta hasta el despegue en cada viaje. Después resta B − A para ver cuánto cambió el tramo. Puedes hacer esta práctica antes de investigar los vuelos reales.</p>
+            <div class="reto-consulta">
+              <div class="reto-muestra">
+                <table>
+                  <caption>Muestra de horarios en UTC</caption>
+                  <thead><tr><th scope="col">Viaje</th><th scope="col">Salida</th><th scope="col">Despegue</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">A</th><td>6 sep · 23:50</td><td>7 sep · 00:13</td></tr>
+                    <tr><th scope="row">B</th><td>13 sep · 22:10</td><td>13 sep · 22:28</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="reto-editor">
+                <div class="reloj-respuestas">
+                  <label for="practica-min-a">Minutos de A<input id="practica-min-a" type="number" min="0" step="1" required></label>
+                  <label for="practica-min-b">Minutos de B<input id="practica-min-b" type="number" min="0" step="1" required></label>
+                  <label for="practica-delta">B − A en minutos<input id="practica-delta" type="number" step="1" required></label>
+                </div>
+                <button type="submit" class="secondary">Comprobar los minutos</button>
+                <p id="respuesta-reloj" role="status"></p>
+                <details>
+                  <summary>Ver pista</summary>
+                  <p>Divide el viaje A en dos intervalos, uno hasta las 00:00 y otro desde medianoche. Para B, ambos horarios caen en la misma hora.</p>
+                  <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-reloj">Ver solución</button>
+                  <div id="solucion-reloj" hidden>
+                    <p>A tarda 23 minutos (10 antes de medianoche y 13 después). B tarda 18 minutos.</p>
+                    <p>B − A = 18 − 23 = −5 minutos. B tardó 5 minutos menos antes de despegar.</p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </form>
           <form id="prueba-vuelos">
             <h2>2. Investiga dos vuelos reales</h2>
             <p>Ahora usarás los viajes comparables de JFK a LAX de septiembre de 2026. Busca las fechas de un vuelo, elige dos y calcula sus tres fases. Puedes investigar el AA171 de los días 8 y 15 o elegir tu propio caso.</p>

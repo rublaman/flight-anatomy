@@ -276,7 +276,7 @@ if (periodo) {
 montarGuia();
 montarTema();
 montarMotor();
-montarConsola("libre");
+const cambiarModoSql = montarConsola("libre");
 montarPracticaCargas(datos.versiones[2].tabla.filas);
 elegirOperacion(0);
 
@@ -303,6 +303,13 @@ function mostrarSeccion() {
     elegirOperacion(datos.operaciones.findIndex(({ clave }) => clave === "corregir"));
   }
   const actual = document.getElementById(id)?.closest(".lab-seccion") ?? elemento("sql-libre");
+  if (actual.id === "sql-libre") {
+    const practicar = id === "practicar-sql";
+    elemento("intro-sql-libre").hidden = practicar;
+    elemento("practicar-sql").hidden = !practicar;
+    actual.setAttribute("aria-labelledby", practicar ? "practicar-sql-titulo" : "libre-titulo");
+    cambiarModoSql(practicar ? "retos" : "libre");
+  }
   for (const seccion of document.querySelectorAll<HTMLElement>(".lab-seccion")) {
     seccion.hidden = seccion !== actual;
   }

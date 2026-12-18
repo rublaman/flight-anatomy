@@ -409,6 +409,8 @@
 .reto-muestra .nota { margin-top: 12px; font-size: .94rem; }
 .reto-muestra table { max-width: 26rem; }
 .reto-muestra caption { color: var(--muted); font-weight: 640; text-align: left; padding-bottom: 4px; }
+.reloj-respuestas { display: flex; flex-wrap: wrap; gap: var(--campo) var(--grupo); }
+.reloj-respuestas label { display: grid; gap: var(--campo); }
 @media (max-width: 860px) {
   .reto-consulta { grid-template-columns: minmax(0,1fr); }
   #prueba-sql .reto-muestra { grid-template-columns: minmax(0, 1fr) minmax(210px, 32%); align-items: start; }

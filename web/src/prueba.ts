@@ -143,6 +143,19 @@ export function montarPrueba() {
     }
   });
 
+  const [minA, minB, resta] = ["practica-min-a", "practica-min-b", "practica-delta"].map(id => elemento<HTMLInputElement>(id));
+  const respuestaReloj = elemento("respuesta-reloj");
+  const practicaReloj = elemento("practica-reloj");
+  practicaReloj.addEventListener("input", () => { respuestaReloj.textContent = ""; });
+  practicaReloj.addEventListener("submit", evento => {
+    evento.preventDefault();
+    const pista = minA.valueAsNumber !== 23 ? "Para A, suma los minutos hasta medianoche y los que pasan desde las 00:00."
+      : minB.valueAsNumber !== 18 ? "A está bien. Para B, resta los minutos de los dos horarios de las 22."
+      : resta.valueAsNumber !== -5 ? "Las duraciones están bien. Resta A a B y conserva el signo del resultado." : "";
+    mostrarVeredicto(respuestaReloj, pista ? "revisar" : "correcto",
+      pista ? "Revisa el cálculo" : "Minutos comprobados",
+      pista || "B tardó 5 minutos menos que A desde la salida de la puerta hasta el despegue.");
+  });
 
   const conceptos = elemento<HTMLFormElement>("prueba-conceptos");
   elemento("solucion-conceptos").append(...preguntas.map(({ correcta, opciones, explicacion }) =>
