@@ -3,7 +3,6 @@ import "./guia.css";
 
 type Capitulo = [id: string, titulo: string];
 const secciones: Record<string, Capitulo[]> = {
-  "": [],
   "aprende/": [
     ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["historia", "Corregir un dato"],
   ],
@@ -76,13 +75,15 @@ function plegable(nav: HTMLElement, boton: HTMLButtonElement, lista: HTMLElement
     boton.setAttribute("aria-expanded", String(boton.getAttribute("aria-expanded") !== "true"));
   });
   document.addEventListener("click", e => {
-    if (e.target instanceof Element && (!nav.contains(e.target) || e.target.closest("a"))) cerrar();
+    if (!(e.target instanceof Element)) return;
+    if (!nav.contains(e.target) || (e.target.closest("a") && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey)) cerrar();
   });
   nav.addEventListener("focusout", e => {
     if (e.relatedTarget && !nav.contains(e.relatedTarget as Node)) cerrar();
   });
   nav.addEventListener("keydown", e => {
     if (e.key === "Escape" && boton.getAttribute("aria-expanded") === "true") {
+      e.preventDefault();
       cerrar();
       boton.focus();
     }
@@ -114,84 +115,106 @@ export function montarGuia() {
     location.replace(base + (hash === "resumen-guia" ? "caso/" : "otro-vuelo/") + location.hash);
     return;
   }
-  const abrir = nodo("button", "Menú", "abrir-guia");
+  const abrir = nodo("button", "Páginas", "abrir-guia");
   const lista = nodo("div");
   lista.id = "paginas";
   plegable(nav, abrir, lista);
   const anclas = paginas.map(({ ruta: pagina, nombre }) => {
     const enlace = nodo("a", nombre);
     enlace.href = base + pagina + (pagina === "laboratorio/" ? "#sql-libre" : "");
+    if (pagina === ruta) enlace.setAttribute("aria-current", "page");
     lista.append(enlace);
     return enlace;
   });
   montarRecorrido(ruta, anclas);
+  if (origenReto) return;
 
+  const main = document.querySelector("main")!;
+  const items: Capitulo[] = ruta === "caso/"
+    ? Array.from(main.querySelectorAll<HTMLElement>("[data-capitulo]"),
+        (paso, i) => [paso.id, `${i + 1}. ${paso.dataset.capitulo}`])
+    : secciones[ruta] ?? [];
+  if (items.length) montarIndice(main, items, ruta === "laboratorio/");
+}
+
+function montarIndice(main: HTMLElement, items: Capitulo[], laboratorio: boolean) {
+  const etiqueta = laboratorio ? "Actividades" : "En esta página";
   const indice = nodo("nav", undefined, "capitulos");
-  indice.setAttribute("aria-label", "En esta página");
-  const fila = nodo("div", undefined, "frame");
-  fila.id = "lista-capitulos";
-  const desplegar = nodo("button", undefined, "indice-movil frame");
-  const actual = nodo("strong");
-  desplegar.append(actual, nodo("span", "Índice"));
-  plegable(indice, desplegar, fila);
-  nav.closest("header")!.append(indice);
-  const laboratorio = ruta === "laboratorio/";
-  const pagina = origenReto ? "otro-vuelo/" : ruta;
-  anclas[paginas.findIndex(p => p.ruta === pagina)]?.setAttribute("aria-current", "page");
-  // El índice del caso sigue los pasos en el orden en que se leen al bajar.
-  const items: Capitulo[] = pagina === "caso/"
-    ? Array.from(document.querySelectorAll<HTMLElement>("main [data-capitulo]"),
-        (paso, i): Capitulo => [paso.id, (i + 1) + ". " + paso.dataset.capitulo])
-    : secciones[pagina] ?? [];
-  indice.hidden = !items.length;
-  document.documentElement.classList.toggle("con-capitulos", !!items.length);
-  if (!items.length) return;
+  indice.setAttribute("aria-label", laboratorio ? "Actividades del laboratorio" : etiqueta);
+  indice.append(nodo("p", etiqueta, "capitulos-titulo"));
+  const lista = nodo("div", undefined, "capitulos-lista");
+  lista.id = "lista-capitulos";
+  const desplegar = nodo("button", undefined, "capitulos-abrir");
+  const actual = nodo("span", undefined, "capitulos-actual");
+  actual.id = "capitulo-actual";
+  desplegar.setAttribute("aria-label", etiqueta);
+  desplegar.setAttribute("aria-describedby", actual.id);
+  desplegar.append(nodo("span", etiqueta), actual);
+  plegable(indice, desplegar, lista);
+
+  const marco = nodo("div", undefined, laboratorio ? undefined : "marco-lectura");
+  main.before(marco);
+  marco.append(indice, main);
+  const raiz = document.documentElement;
+  raiz.classList.add(laboratorio ? "con-actividades" : "con-capitulos");
   const capitulos = items.map(([id, nombre]) => {
+    const destino = elemento(id);
     const enlace = nodo("a", nombre);
-    enlace.href = origenReto ? base + pagina + "#" + id : "#" + id;
-    fila.append(enlace);
-    return enlace;
+    enlace.href = "#" + id;
+    destino.tabIndex = -1;
+    lista.append(enlace);
+    return { destino, enlace, nombre };
   });
-  let anterior: HTMLAnchorElement | undefined;
-  function actualizar() {
-    let posicion = 0;
-    if (origenReto) posicion = 1;
-    else if (laboratorio) {
-      const visible = document.querySelector(".lab-seccion:not([hidden])");
-      const id = visible?.id === "sql-libre" && location.hash === "#practicar-sql" ? "practicar-sql" : visible?.id;
-      posicion = Math.max(0, items.findIndex(([clave]) => clave === id));
-    } else {
-      const cabecera = Math.max(0, indice.getBoundingClientRect().bottom);
-      const limite = cabecera + Math.min(innerHeight * .2, 130);
-      const alFinal = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-      const destino = alFinal && location.hash ? document.getElementById(location.hash.slice(1)) : null;
-      if (alFinal) posicion = items.length - 1;
-      items.forEach(([clave], i) => {
-        const el = document.getElementById(clave);
-        if (!el?.getClientRects().length) return;
-        const top = el.getBoundingClientRect().top;
-        // Al final pueden caber varios capítulos enteros. Respetar el que se ha pedido.
-        if (alFinal ? el.contains(destino) && top >= cabecera : top <= limite) posicion = i;
-      });
-    }
-    const activo = capitulos[posicion];
-    if (activo === anterior) return;
-    anterior?.removeAttribute("aria-current");
-    activo.setAttribute("aria-current", "location");
-    anterior = activo;
-    actual.textContent = activo.textContent;
+  let anterior: typeof capitulos[number] | undefined;
+  function marcar(capitulo: typeof capitulos[number]) {
+    if (capitulo === anterior) return;
+    anterior?.enlace.removeAttribute("aria-current");
+    capitulo.enlace.setAttribute("aria-current", "location");
+    anterior = capitulo;
+    actual.textContent = capitulo.nombre;
   }
+
   if (laboratorio) {
-    const observador = new MutationObserver(actualizar);
-    for (const seccion of document.querySelectorAll(".lab-seccion")) {
-      observador.observe(seccion, { attributes: true, attributeFilter: ["hidden"] });
+    const ejercicios = elemento("practicar-sql");
+    function actualizar() {
+      const visible = main.querySelector(".lab-seccion:not([hidden])");
+      const id = visible?.id === "sql-libre" && !ejercicios.hidden ? ejercicios.id : visible?.id;
+      marcar(capitulos.find(({ destino }) => destino.id === id) ?? capitulos[0]);
     }
-  } else if (!origenReto) {
-    window.addEventListener("scroll", actualizar, { passive: true });
-    new ResizeObserver(actualizar).observe(document.querySelector("main")!);
+    const observador = new MutationObserver(actualizar);
+    for (const { destino } of capitulos) {
+      observador.observe(destino, { attributes: true, attributeFilter: ["hidden"] });
+    }
+    actualizar();
+    return;
   }
-  window.addEventListener("resize", actualizar);
-  window.addEventListener("pageshow", actualizar);
-  window.addEventListener("hashchange", actualizar);
+
+  function actualizar() {
+    const cabecera = parseFloat(getComputedStyle(raiz).scrollPaddingBlockStart) || 0;
+    const limite = cabecera + Math.min(innerHeight * .12, 72);
+    const alFinal = scrollY > 0 && innerHeight + scrollY >= raiz.scrollHeight - 2;
+    const ancla = alFinal ? document.getElementById(location.hash.slice(1)) : null;
+    let visible = alFinal ? capitulos[capitulos.length - 1] : capitulos[0];
+    for (const capitulo of capitulos) {
+      const { destino } = capitulo;
+      const top = destino.getBoundingClientRect().top;
+      // Si el último tramo no llena la pantalla, respetar el ancla elegida.
+      if (alFinal ? destino.contains(ancla) && top >= cabecera : top <= limite) visible = capitulo;
+    }
+    marcar(visible);
+  }
+  let cuadro = 0;
+  function programar() {
+    if (cuadro) return;
+    cuadro = requestAnimationFrame(() => {
+      cuadro = 0;
+      actualizar();
+    });
+  }
+  window.addEventListener("scroll", programar, { passive: true });
+  window.addEventListener("resize", programar);
+  window.addEventListener("pageshow", programar);
+  window.addEventListener("hashchange", programar);
+  new ResizeObserver(programar).observe(main);
   actualizar();
 }
