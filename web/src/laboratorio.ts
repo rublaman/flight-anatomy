@@ -1,6 +1,7 @@
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./laboratorio.css";
+import { abrirPractica } from "./primeros";
 import "./laboratorio-vuelo.css";
 import { montarMotor } from "./laboratorio-motor";
 import { elemento, nodo } from "./formato";
@@ -303,6 +304,7 @@ function mostrarSeccion(enfocar = false) {
     elegirOperacion(datos.operaciones.findIndex(({ clave }) => clave === "corregir"));
   }
   const actual = document.getElementById(id)?.closest(".lab-seccion") ?? elemento("sql-libre");
+  if (actual.id === "primeros") abrirPractica(id);
   if (actual.id === "sql-libre") {
     const practicar = id === "practicar-sql";
     elemento("intro-sql-libre").hidden = practicar;

@@ -411,6 +411,11 @@ export function montarConsola(modoInicial: ModoSql) {
 
   ejecutar.addEventListener("click", async () => {
     const consulta = sql.value.trim();
+    if (consulta.startsWith(".")) {
+      limpiarResultado("Los comandos con punto pertenecen a la CLI de DuckDB. Ejecuta SHOW TABLES; para ver las tablas y vistas de esta sesión. Leer un CSV directamente no crea una tabla.");
+      sql.focus();
+      return;
+    }
     if (!consulta) {
       limpiarResultado(modo === "libre" ? "Escribe una consulta o usa un ejemplo de SQL." : "Escribe una consulta o abre la pista del ejercicio.");
       sql.focus();

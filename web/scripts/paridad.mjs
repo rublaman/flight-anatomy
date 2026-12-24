@@ -144,6 +144,41 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     assert.deepEqual(anterior.filter((f, i) => f[3] !== posterior[i][3]), [[1, "2026-09", "DL752", 10]]);
     assert.equal(posterior[0][3], 14);
     db.registerFileText("salidas.csv", practica.csv);
+    // Prácticas de sesión y entrada. La inferencia del CSV puede variar entre motores.
+    for (const [orden, limite, ids] of [["ASC", "", [1, 2, 3]], ["ASC", " LIMIT 1", [1]], ["DESC", " LIMIT 1", [3]]]) {
+        const pedido = "SELECT id, vuelo, minutos FROM 'salidas.csv' ORDER BY id " + orden + limite;
+        assert.deepEqual(comparar(`WITH pedido AS (${pedido}) SELECT id, count(*) OVER () AS total FROM pedido ORDER BY id ${orden}`),
+            ids.map(id => [id, ids.length]));
+    }
+    const crear = await sql("vista");
+    const sumar = await sql("sumandos");
+    const vistaInicial = [[1, 10, 10], [3, 6, 6]];
+    assert.deepEqual(comparar(crear + sumar), vistaInicial);
+    assert.deepEqual(comparar("UPDATE origen SET minutos = 14 WHERE id = 2;" + sumar), vistaInicial);
+    assert.deepEqual(comparar("UPDATE origen SET minutos = 14 WHERE id = 1;" + sumar), [[1, 14, 10], [3, 6, 6]]);
+    assert.deepEqual(comparar("CREATE OR REPLACE TEMP TABLE copia AS SELECT * FROM vista;" + sumar), [[1, 14, 14], [3, 6, 6]]);
+    for (const nombre of ["equipajes.csv", "equipajes-extra.csv"]) {
+        const archivo = new URL("../src/" + nombre, import.meta.url);
+        db.registerFileText(nombre, await readFile(archivo, "utf8"));
+        const tipo = conexion.query(`DESCRIBE SELECT * FROM read_csv('${nombre}', header = true)`).get(0);
+        assert.equal(tipo.column_name, "lote");
+        const esperado = [["003", 3, 3], ["03", 3, 3], ["3", 3, 3]];
+        if (nombre.includes("extra")) esperado.push(["A03", null, 0]);
+        assert.deepEqual(comparar((await sql("codigos")).replace("equipajes.csv", nombre)), esperado);
+        consultas.at(-1)[0] = consultas.at(-1)[0].replace(nombre, fileURLToPath(archivo).replaceAll("'", "''"));
+    }
+    const lotes = await sql("lotes");
+    const verificar = [[1, 10, 14, 2, 2], [2, 4, null, 1, 1], [3, 6, 6, 2, 1]];
+    assert.deepEqual(comparar(lotes), verificar);
+    assert.deepEqual(comparar(lotes.replace(/FROM (primero|segundo)/g, (_, nombre) =>
+        nombre === "primero" ? "FROM segundo" : "FROM primero")), verificar);
+    const meses = "SELECT mes, count(*), sum(minutos)::INT FROM activa GROUP BY mes ORDER BY mes";
+    assert.deepEqual(comparar("CREATE TEMP TABLE activa AS SELECT * FROM 'salidas.csv';"
+        + "INSERT INTO activa VALUES (4,'2026-08','DL810',8), (5,'2026-08','DL752',12);" + meses),
+        [["2026-08", 2, 20], ["2026-09", 3, 20]]);
+    for (let intento = 0; intento < 2; intento++) {
+        assert.deepEqual(comparar((await sql("revision")) + meses), [["2026-08", 2, 20], ["2026-09", 3, 24]]);
+    }
     for (const [vuelo, total, media, cantidad] of [["DL752", 16, 8, 2], ["DL810", 4, 4, 1], ["", 20, 6.67, 3]]) {
         for (const [operacion, esperado] of [["sum(minutos)", total], ["round(avg(minutos), 2)", media], ["count(*)", cantidad]]) {
             const sql = "SELECT " + operacion + " AS total FROM 'salidas.csv'" + (vuelo ? " WHERE vuelo = '" + vuelo + "'" : "");
@@ -153,6 +188,11 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
             wasm.push([[valor]]);
         }
     }
+    const grupos = await guia("grupos");
+    assert.deepEqual(comparar(grupos), [["DL752", 2, 2, 16, 8], ["DL810", 1, 1, 4, 4]]);
+    assert.deepEqual(comparar(grupos.replace("FROM 'salidas.csv'",
+        "FROM (SELECT vuelo, CASE WHEN id = 3 THEN NULL ELSE minutos END AS minutos FROM 'salidas.csv') AS muestra")),
+        [["DL752", 2, 1, 10, 10], ["DL810", 1, 1, 4, 4]]);
     const agrupar = "SELECT vuelo, sum(minutos) AS total FROM 'salidas.csv' GROUP BY vuelo ORDER BY vuelo";
     // Arrow representa SUM de enteros como DecimalBigNum. Los totales del ejercicio caben en Number.
     const porVuelo = conexion.query(agrupar).toArray().map(f => [f.vuelo, Number(f.total)]);

@@ -13,4 +13,6 @@ El reloj de Inicio abre en el minuto 80. La comparación de puerta y despegue id
 
 Inicio, Horarios y el mapa calculan las duraciones con el extracto real `dl752.csv`. El comparador consulta los Parquet del mes. El taller opera sobre una copia temporal. Desde cero parte de tres filas ficticias. La guía técnica explica cómo DuckDB ejecuta una consulta y cómo DuckLake publica y reconstruye versiones. Compara los formatos de tabla y, por separado, los motores de consulta. La tienda y los vuelos sirven para poner a prueba esos conceptos. El proyecto usa DuckDB local como catálogo. PostgreSQL y SQLite se presentan como alternativas.
 
+Desde cero distingue el recuento de viajes del de duraciones medidas. En Laboratorio, Filas y archivos agrupa F1, M1, F2 y M2. El lector predice el resultado, ejecuta SQL en el navegador y puede restaurar una práctica sin borrar el trabajo de SQL libre. M2 simula la decisión de publicación con envíos ficticios.
+
 La tabla y las barras de contribuciones del comparador actualizan las horas BTS, el parte METAR y las estimaciones ADS-B. El retraso se mide respecto al horario de cada operación. Arquitectura incluye F8 para comparar cobertura por operación o por hito. M8 usa la pareja seleccionada y conserva la conclusión en la pestaña. Se puede acceder desde el caso o desde el reto sin añadir una quinta parte obligatoria.

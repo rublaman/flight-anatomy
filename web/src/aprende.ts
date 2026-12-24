@@ -6,6 +6,7 @@ import { montarTema } from "./tema";
 import { elemento, nodo } from "./formato";
 import { abrirMotor } from "./laboratorio-duckdb";
 import { resaltarSql } from "./resaltado-sql";
+import grupos from "./sql/guia-grupos.sql?raw";
 import sencillo from "./laboratorio-ducklake.json";
 
 montarGuia();
@@ -24,6 +25,55 @@ let revision = 0;
 const total = elemento("mini-total");
 
 const operacion = elemento<HTMLSelectElement>("mini-operacion");
+
+function obtenerMotor() {
+  motor ??= abrirMotor().then(async (sesion) => {
+    try {
+      await sesion.motor.registerFileText("salidas.csv", sencillo.csv);
+      return sesion;
+    } catch (error) {
+      await sesion.motor.terminate();
+      throw error;
+    }
+  });
+  return motor;
+}
+
+const sinMedida = elemento<HTMLInputElement>("sin-medida");
+let turnoGrupos = 0;
+async function agrupar() {
+  const turno = ++turnoGrupos;
+  const falta = sinMedida.checked;
+  const sql = falta ? grupos.replace("FROM 'salidas.csv'", `FROM (
+  SELECT vuelo, CASE WHEN id = 3
+    THEN NULL ELSE minutos END AS minutos
+  FROM 'salidas.csv'
+) AS muestra`) : grupos;
+  const lectura = elemento("lectura-grupos");
+  const cuerpoGrupos = elemento("filas-grupos");
+  resaltarSql(elemento("sql-grupos"), sql);
+  cuerpoGrupos.replaceChildren();
+  lectura.textContent = "Agrupando las salidas…";
+  try {
+    const sesion = await obtenerMotor();
+    const tabla = await sesion.conexion.query(sql);
+    if (turno !== turnoGrupos) return;
+    for (const grupo of tabla.toArray()) {
+      const fila = nodo("tr");
+      fila.append(...[grupo.vuelo, grupo.viajes, grupo.medidos, grupo.suma, grupo.media].map(v => nodo("td", String(v))));
+      if (falta && grupo.vuelo === "DL752") {
+        fila.className = "incluida";
+        fila.cells[2].className = "campo-sql";
+      }
+      cuerpoGrupos.append(fila);
+    }
+    lectura.textContent = falta ? "DL752 · El ID 3 sigue contando como viaje. La media usa solo los 10 minutos del ID 1." :
+      "DL752 · Los ID 1 y 3 aportan 10 y 6 minutos. La media es 16 ÷ 2 = 8.";
+  } catch {
+    if (turno === turnoGrupos) lectura.textContent = "No se pudo leer el CSV. Comprueba la conexión y recarga la página.";
+  }
+}
+sinMedida.addEventListener("change", agrupar);
 
 async function consultar(vuelo: string) {
   const media = operacion.value === "media";
@@ -46,7 +96,11 @@ async function consultar(vuelo: string) {
       fila.className = "incluida";
       duraciones.push(Number(minutos));
     }
-    fila.append(nodo("td", String(id)), nodo("td", String(numero)), nodo("td", String(minutos)));
+    fila.append(nodo("td", (fila.className ? "✓ " : "") + id), nodo("td", String(numero)), nodo("td", String(minutos)));
+    if (fila.className) {
+      if (vuelo) fila.cells[1].className = "campo-sql";
+      if (!contar) fila.cells[2].className = "campo-sql";
+    }
     return fila;
   }));
   elemento("mini-lectura").textContent = vuelo
@@ -56,16 +110,7 @@ async function consultar(vuelo: string) {
   resultado.textContent = "…";
   cuenta.textContent = "Consultando el CSV en este navegador…";
   try {
-    motor ??= abrirMotor().then(async (sesion) => {
-      try {
-        await sesion.motor.registerFileText("salidas.csv", sencillo.csv);
-        return sesion;
-      } catch (error) {
-        await sesion.motor.terminate();
-        throw error;
-      }
-    });
-    const sesion = await motor;
+    const sesion = await obtenerMotor();
     const tabla = await sesion.conexion.query(sql);
     if (turno !== revision) return;
     const valor = Number(tabla.get(0)?.total).toLocaleString("es-ES");
@@ -88,8 +133,9 @@ async function consultar(vuelo: string) {
 }
 botones.forEach((boton) => boton.addEventListener("click", () => consultar(boton.dataset.filtro!)));
 operacion.addEventListener("change", () => consultar(filtro));
-reintentar.addEventListener("click", () => consultar(filtro));
+reintentar.addEventListener("click", () => { void consultar(filtro); void agrupar(); });
 void consultar(filtro);
+void agrupar();
 
 
 // Este selector reproduce la captura del catálogo ficticio, independiente del DL752 real.

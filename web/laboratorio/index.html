@@ -111,11 +111,21 @@ WHERE id = 1;</code></pre>
         </div>
       </section>
 
+      <section id="primeros" hidden class="lab-seccion primeros" aria-labelledby="pregunta">
+        <nav aria-label="Prácticas de filas y archivos">
+          <a id="f1" href="#f1">F1 · Filas</a>
+          <a id="m1" href="#m1">M1 · Vista y copia</a>
+          <a id="f2" href="#f2">F2 · Tipos</a>
+          <a id="m2" href="#m2">M2 · Conflictos</a>
+        </nav>
+        <div id="practica-filas"></div>
+        <p><a href="%BASE_URL%aprende/#sesion">Volver a Desde cero</a> · <a href="#sql-libre">Abrir SQL libre</a></p>
+      </section>
       <section id="sql-libre" hidden class="lab-seccion" aria-labelledby="libre-titulo" tabindex="-1">
         <header id="intro-sql-libre" class="lab-intro">
           <h2 id="libre-titulo">SQL libre con salidas ficticias</h2>
           <p>Ejecuta la consulta sobre tres viajes ficticios. Después cambia <code>*</code> por <code>vuelo, minutos</code> y comprueba qué columnas desaparecen. Puedes editar también el CSV.</p>
-          <p><a href="#practicar-sql">Abrir los ejercicios guiados de SQL</a></p>
+          <p><a href="#f1">Seguir las filas del CSV</a> · <a href="#f2">Inspeccionar códigos</a> · <a href="#practicar-sql">Abrir los ejercicios guiados de SQL</a></p>
         </header>
         <header id="practicar-sql" class="lab-intro" hidden>
           <h2 id="practicar-sql-titulo">Ejercicios guiados de SQL</h2>
@@ -129,7 +139,7 @@ WHERE id = 1;</code></pre>
 
       <section id="practicar-cargas" hidden class="lab-seccion" aria-labelledby="practica-titulo" tabindex="-1">
         <header class="lab-intro">
-          <h2 id="practica-titulo">Simulador de cargas por lotes</h2>
+          <h2 id="practica-titulo">Simulador de cargas por lotes</h2><p><a href="#m2">M2 · Distinguir repeticiones y conflictos antes de cargar</a></p>
           <p>Un lote es un grupo de filas que cargamos juntas. Corrige las salidas de septiembre y comprueba que las de agosto siguen igual. Puedes cambiar los datos y la estrategia durante la práctica.</p>
           <p class="nota">Usamos minutos ficticios antes de despegar para DL752 y DL810. Este simulador guarda sus versiones solo en tu navegador. Después puedes inspeccionar los <a href="#ducklake-nativo">archivos de una ejecución real de DuckLake</a>.</p>
         </header>

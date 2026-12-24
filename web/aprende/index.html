@@ -36,7 +36,7 @@
         <p class="tec-lead">Imagina que trabajas en JFK. Recibes un archivo con tres salidas. ¿Cuántos minutos pasó el DL752 en tierra antes de despegar, sumando todos sus viajes? Con <strong>SQL</strong> escribes la pregunta. <strong>DuckDB</strong> lee el archivo y calcula la respuesta en tu navegador.</p>
         <figure class="infografia" aria-labelledby="mini-titulo">
           <figcaption><h2 id="mini-titulo">¿Qué salidas entran en el cálculo?</h2></figcaption>
-          <p>Prueba con tres salidas ficticias. Cada fila es un viaje y cada columna recoge un dato. El color señala qué filas entran en la cuenta.</p>
+          <p>Prueba con tres salidas ficticias. Cada fila es un viaje y cada columna recoge un dato. Cada ID identifica una salida inventada de septiembre de 2026. La marca ✓ indica qué filas participan.</p>
           <div class="tec-opciones" role="group" aria-label="Vuelo y operación">
             <button type="button" aria-pressed="true" data-filtro="DL752">DL752</button>
             <button type="button" aria-pressed="false" data-filtro="DL810">DL810</button>
@@ -53,7 +53,7 @@
           <div class="tec-flujo">
             <div>
               <h3>1. Leer el archivo</h3>
-              <table><caption>salidas.csv · tres filas</caption>
+              <table><caption>salidas.csv · datos ficticios</caption>
                 <thead><tr><th>ID</th><th>Vuelo</th><th>Minutos</th></tr></thead>
                 <tbody id="mini-datos"></tbody>
               </table>
@@ -71,12 +71,12 @@
               <button type="button" id="mini-reintentar" hidden>Volver a ejecutar</button>
             </div>
           </div>
-          <p class="tec-pie">DuckDB-Wasm ejecuta el SQL sobre una copia del CSV en este navegador. Cambia la operación para volver a usar las mismas filas. El archivo queda intacto.</p>
+          <p class="tec-pie">Estos minutos ficticios quedan fuera de la comparación de los dos viernes reales. DuckDB-Wasm ejecuta el SQL sobre una copia del CSV en este navegador. Cambia la operación para volver a usar las mismas filas. El archivo queda intacto.</p>
         </figure>
       </section>
       <section id="vocabulario">
         <h2>Cómo leer una tabla y hacerle preguntas</h2>
-        <p>Fíjate en los identificadores 1 y 3. Ambos llevan el número DL752. Un vuelo puede repetirse cada viernes, así que usamos una columna <code>id</code> para distinguir los viajes. Antes de sumar, decide qué representa una fila.</p>
+        <p>Fíjate en los identificadores 1 y 3. Ambos llevan el número DL752. Un vuelo puede repetirse cada viernes, así que usamos una columna <code>id</code> para distinguir los viajes. Esa columna es la <strong>clave</strong> de la tabla, el conjunto de filas con las mismas columnas. Una consulta es una pregunta escrita en SQL. El motor DuckDB la ejecuta y devuelve otra tabla, incluso si solo tiene una celda.</p>
         <dl class="lectura-sql">
           <div><dt><code>FROM 'salidas.csv'</code></dt><dd><strong>¿De dónde salen los datos?</strong> DuckDB lee el archivo como una tabla, reconoce los nombres de las columnas e interpreta los minutos como números.</dd></div>
           <div><dt><code>WHERE vuelo = 'DL752'</code></dt><dd><strong>¿Qué filas me interesan?</strong> Conserva las que cumplen la condición. Las comillas simples delimitan un valor de texto. Sin este filtro también entran los 4 minutos del DL810.</dd></div>
@@ -85,23 +85,62 @@
         <div class="tec-columnas">
           <div><h3>De una cifra a un informe</h3>
             <p>¿Y si necesitas un resultado para cada vuelo? <code>GROUP BY</code> reúne las filas con el mismo número. DuckDB aplica la suma a cada grupo por separado. <code>ORDER BY</code> ordena las dos respuestas por vuelo.</p>
-            <pre class="tec-filtro"><code>SELECT vuelo, sum(minutos) AS total
-FROM 'salidas.csv'
-GROUP BY vuelo
-ORDER BY vuelo;</code></pre>
-            <details class="lectura-tecnica"><summary>Comprueba el resultado antes de ejecutar</summary><p>DL752 suma 16 minutos en dos viajes. DL810 suma 4 en uno. Con <code>avg(minutos)</code> obtendrías 8 y 4 minutos por viaje.</p></details>
+            <p><strong>Resultado del ejemplo.</strong> Con las tres duraciones, DL752 suma 16 minutos en dos viajes y DL810 suma 4 en uno. Sus medias son 8 y 4 minutos por viaje.</p>
             <a href="%BASE_URL%laboratorio/#sql-libre">Probar el CSV en la consola SQL →</a>
           </div>
           <div><h3>¿Y si falta un dato?</h3>
             <p>Imagina que desconoces la duración del viaje 3. En SQL se representa con <code>NULL</code>. El DL752 sigue teniendo dos viajes, pero solo uno tiene minutos registrados.</p>
-            <details class="lectura-tecnica"><summary>¿La media sería 5 o 10 minutos?</summary><p><code>avg(minutos)</code> toma solo el valor conocido, 10. Obtener 5 supondría asignar cero al viaje sin medir. Compara <code>count(*)</code> (dos filas) con <code>count(minutos)</code> (un valor conocido) para avisar de esa diferencia.</p></details>
+            <p>La media sería 10 minutos. <code>avg(minutos)</code> toma solo el valor conocido, 10. Obtener 5 supondría asignar cero al viaje sin medir. Compara <code>count(*)</code> (dos filas) con <code>count(minutos)</code> (un valor conocido) para avisar de esa diferencia.</p>
             <h3>Prueba otra pregunta</h3>
             <p>En el ejemplo de arriba, selecciona «Todos» y después «Media por viaje». ¿Por qué baja la media al incluir un viaje más?</p>
             <details class="lectura-tecnica"><summary>Comprobar mi respuesta</summary><p>El DL810 añade 4 minutos, menos que los 8 de media del DL752. Al repartir los 20 minutos entre los tres viajes, la media baja a 6,67.</p></details>
           </div>
         </div>
-        <div class="siguiente"><div><h3>¿Y si había un error en la primera fila?</h3><p>El informe del DL752 suma 10 + 6 = 16 minutos. Vamos a corregir una de las salidas conservando el informe original.</p></div>
+        <figure class="infografia" aria-labelledby="grupos-titulo">
+          <figcaption><h3 id="grupos-titulo">¿Cuántos viajes tienen minutos registrados?</h3></figcaption>
+          <div class="tec-opciones">
+            <label><input id="sin-medida" type="checkbox"> Simular que faltan los minutos del ID 3</label>
+          </div>
+          <div class="tec-flujo grupos-sql">
+            <div><h3>Agrupar por vuelo</h3><pre tabindex="0"><code id="sql-grupos"></code></pre></div>
+            <div>
+              <h3>Un resultado por grupo</h3>
+              <table><caption>Salidas ficticias · suma y media en minutos</caption>
+                <thead><tr><th>Vuelo</th><th>Viajes</th><th>Medidos</th><th>Suma</th><th>Media</th></tr></thead>
+                <tbody id="filas-grupos"></tbody>
+              </table>
+              <p role="status" id="lectura-grupos"></p>
+            </div>
+          </div>
+          <p class="tec-pie">SQL en vivo · DuckDB-Wasm lee las tres filas de salidas.csv sin aplicar el filtro anterior. CASE cambia solo el valor indicado en esta consulta.</p>
+        </figure>
+        <div class="siguiente"><div><h3>¿Y si había un error en la primera fila?</h3><p>Con ambos valores conocidos, el informe del DL752 suma 10 + 6 = 16 minutos. Vamos a corregir una de las salidas conservando el informe original.</p></div>
           <a class="hero-accion" href="#historia">Conservar el informe →</a></div>
+      </section>
+      <section id="sesion">
+        <h2>¿Qué queda al cerrar la página?</h2>
+        <p>Una <strong>base de datos</strong> organiza tablas y otros objetos. Aquí DuckDB-Wasm ejecuta DuckDB en un hilo de trabajo del navegador. La página abre una <strong>conexión</strong> con el motor. Mientras está abierta, las consultas comparten una <strong>sesión</strong> y pueden reutilizar sus tablas temporales.</p>
+        <div class="tec-columnas">
+          <div><h3>Del archivo a la tabla</h3>
+            <p>La primera salida en CSV tiene campos separados por comas. En JSON, un objeto asocia cada nombre con su valor y puede contener listas.</p>
+            <pre class="tec-filtro">id,mes,vuelo,minutos
+1,2026-09,DL752,10
+
+{"id":1,"mes":"2026-09",
+ "vuelo":"DL752","minutos":10}</pre>
+            <p>DuckDB examina una muestra del CSV para proponer tipos. Esta <strong>inferencia</strong> permite sumar minutos, pero un código como 003 podría perder ceros al tratarlo como número. Parquet guarda los tipos y organiza los datos por columnas. Una exportación conserva las filas de ese momento.</p>
+            <a href="%BASE_URL%laboratorio/#f2">F2 · Proteger los códigos</a> · <a href="%BASE_URL%laboratorio/#m2">M2 · Revisar dos envíos</a>
+          </div>
+          <div><h3>De la consulta a la copia</h3>
+            <p>Si el ID 1 cambia de 10 a 14 minutos, ¿qué muestra el informe del DL752?</p>
+            <dl class="lectura-sql">
+              <div><dt>Origen → vista → 20 min</dt><dd>Una vista guarda la consulta. Al leerla vuelve al origen y suma 14 + 6. Si desaparece la fuente, la lectura puede fallar.</dd></div>
+              <div><dt>Origen → copia → 16 min</dt><dd>Materializar guarda las filas. Evita repetir el cálculo, ocupa espacio y conserva 10 + 6 hasta actualizar la copia.</dd></div>
+            </dl>
+            <p>Aquí la base vive en memoria. Al cerrar la conexión se pierden sus objetos temporales. El navegador puede recuperar el texto del borrador por separado. En una base local en disco, las tablas ordinarias confirmadas permanecen al reabrir el mismo archivo.</p>
+            <a href="%BASE_URL%laboratorio/#f1">F1 · Contar lo que ves</a> · <a href="%BASE_URL%laboratorio/#m1">M1 · Corregir el origen</a>
+          </div>
+        </div>
       </section>
       <section id="historia">
         <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span> DuckLake conserva la historia</h2>

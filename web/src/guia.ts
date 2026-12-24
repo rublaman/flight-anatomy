@@ -4,14 +4,14 @@ import "./guia.css";
 type Capitulo = [id: string, titulo: string];
 const secciones: Record<string, Capitulo[]> = {
   "aprende/": [
-    ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["historia", "Corregir un dato"],
+    ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["sesion", "Archivos y sesión"], ["historia", "Corregir un dato"],
   ],
   "tecnologia/": [
     ["duckdb", "DuckDB"], ["ducklake", "DuckLake"], ["decisiones", "Comparativa"],
     ["tienda", "Práctica con ventas"], ["practicas", "Ejercicios con vuelos"], ["local", "Práctica local"],
   ],
   "laboratorio/": [
-    ["sql-libre", "SQL libre"], ["practicar-sql", "Ejercicios de SQL"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
+    ["sql-libre", "SQL libre"], ["primeros", "Filas y archivos"], ["practicar-sql", "Ejercicios de SQL"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
     ["practicar-cargas", "Cargar un lote"], ["ducklake-nativo", "Historial de archivos"],
   ],
   "arquitectura/": [

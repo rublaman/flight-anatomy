@@ -1,0 +1,291 @@
+import "./primeros.css";
+import { elemento } from "./formato";
+import { motorVuelo } from "./laboratorio-motor";
+import { guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
+import { resaltarSql } from "./resaltado-sql";
+import datos from "./laboratorio-ducklake.json";
+import base from "./equipajes.csv?raw";
+import extra from "./equipajes-extra.csv?raw";
+import crear from "./sql/lab-vista.sql?raw";
+import sumandos from "./sql/lab-sumandos.sql?raw";
+import codigos from "./sql/lab-codigos.sql?raw";
+import sustituir from "./sql/lab-revision.sql?raw";
+import lotes from "./sql/lab-lotes.sql?raw";
+
+const fichas = {
+  f1: {
+    titulo: "¿Cuántas filas has pedido?", nivel: "Fácil · 3 min",
+    ejemplo: "SELECT elige columnas. ORDER BY id ordena las tres salidas por su clave. Si dibujas las tres, ves 3 de 3. ¿Qué cuenta DuckDB cuando solo muestras una?",
+    opciones: ["Solo una en pantalla", "Pedir una con LIMIT 1", "Mostrar todo"],
+    variante: "Invertir el orden (DESC)", prevision: "Filas que contará el motor", respuestas: ["1", "3"],
+    pista: "Cuenta la consulta interior. LIMIT después de count(*) solo limita la fila que contiene el total.",
+    solucion: "La pantalla puede ocultar dos filas sin cambiar el resultado. LIMIT 1 dentro de la consulta sí reduce el conjunto. En orden descendente el primer ID pasa de 1 a 3.",
+    siguiente: "#m1", paso: "M1 · Corregir una salida", fuente: "sql/query_syntax/limit",
+  },
+  m1: {
+    titulo: "¿Vista o copia?", nivel: "Medio · 7 min",
+    ejemplo: "El DL752 suma 10 + 6 = 16 min. La vista guarda la consulta y la copia guarda esas dos filas. Si corriges el ID 1 de 10 a 14 en el origen, ¿qué total leerás en cada una?",
+    opciones: ["Corregir el origen", "Regenerar tras corregir", "Estado inicial"],
+    variante: "Cambiar solo el ID 2 de 4 a 14", prevision: "Vista y copia, en minutos", respuestas: ["16 y 16", "20 y 16", "20 y 20"],
+    pista: "Localiza el ID modificado. ¿Pasa el filtro del DL752? ¿Cuándo se escribió la copia?",
+    solucion: "La vista relee 14 + 6. La copia sigue en 10 + 6 hasta regenerarla. El ID 2 pertenece al DL810 y queda fuera de ambas sumas.",
+    siguiente: "#f2", paso: "F2 · Proteger los códigos", fuente: "sql/statements/create_view",
+  },
+  f2: {
+    titulo: "Un código con ceros", nivel: "Fácil · 5 min",
+    ejemplo: "Cada fila de equipajes.csv identifica un lote distinto. Como texto, 003 y 03 conservan su grafía. Por ejemplo, convertir 007 en 7 elimina dos ceros. DESCRIBE revela qué tipo propone DuckDB al leer la muestra. ¿Cuántas etiquetas distintas quedan al convertirlas a entero?",
+    opciones: ["Convertir a entero", "Conservar como texto"],
+    variante: "Añadir el lote A03", prevision: "Valores distintos sin contar NULL", respuestas: ["1", "3", "4"],
+    pista: "Compara los caracteres originales con el número. ¿Podrías reconstruir los ceros sin el CSV?",
+    solucion: "Los tres códigos numéricos producen el mismo 3. A03 hace fallar CAST a entero. TRY_CAST devuelve NULL en esa fila. Una celda vacía puede indicar ausencia, A03 contiene texto no convertible y 0 sí es un número.",
+    siguiente: "#m2", paso: "M2 · Revisar dos envíos", fuente: "data/csv/overview",
+  },
+  m2: {
+    titulo: "¿Repetición o contradicción?", nivel: "Medio · 8 min",
+    ejemplo: "Septiembre tiene 3 salidas y 20 min confirmados. Si dos archivos repiten el ID 3 con DL752 y 6 min, representan la misma salida. ¿Puedes aceptar el envío completo sin inventar una prioridad?",
+    opciones: ["Validar A y B", "Aplicar revisión autorizada", "Repetir la revisión"],
+    variante: "Leer B antes que A", prevision: "Minutos confirmados en septiembre", respuestas: ["20", "24", "40"],
+    pista: "Compara mes, vuelo y minutos dentro de cada ID. El nombre del archivo sirve para rastrear la fila.",
+    solucion: "El ID 1 conserva dos duraciones incompatibles. ROW_NUMBER con QUALIFY permite elegir entre reintentos equivalentes. El orden de archivo no decide qué duración es válida. Solo la revisión completa autorizada permite sustituir septiembre.",
+    siguiente: "#practicar-cargas", paso: "Probar la validación y ROLLBACK", fuente: "sql/query_syntax/qualify",
+  },
+};
+type Id = keyof typeof fichas;
+const panel = elemento("practica-filas");
+const salidas = datos.versiones[1].tabla.filas;
+const agosto = datos.versiones[2].tabla.filas.filter(f => f[1] === "2026-08");
+let actual: Id | undefined;
+let revision = 0;
+
+// Solo las muestras internas y los números calculados entran en estas tablas.
+function tabla(cabecera: string[], filas: (string | number)[][]) {
+  return `<table><thead><tr>${cabecera.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
+    <tbody>${filas.map(f => `<tr>${f.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function entrada(id: Id, variante: boolean, modo: number, conAgosto: boolean) {
+  if (id === "f2") return tabla(["Archivo", "Códigos originales"], [
+    [variante ? "equipajes-extra.csv" : "equipajes.csv", (variante ? extra : base).trim().split(/\s+/).slice(1).join(" · ")],
+  ]);
+  if (id === "m2") {
+    const b = ["14", "—", "6"];
+    return tabla(["ID", "Vuelo", ...(variante ? ["B", "A"] : ["A", "B"]), "Revisión"],
+      salidas.map(([clave,,vuelo,min], i) => [clave, vuelo, ...(variante ? [b[i],min] : [min,b[i]]), [14,4,6][i]]))
+      + "<p>A y B son archivos candidatos de septiembre. La revisión es un envío completo autorizado aparte. Todas las duraciones se expresan en minutos.</p>"
+      + (conAgosto ? "<p>Agosto · ID 4 y 5 · 8 + 12 = 20 min.</p>" : "");
+  }
+  return tabla(["ID", "Vuelo", "Minutos"], salidas.map(([clave,,vuelo,min]) =>
+    [clave, vuelo, id === "m1" && modo !== 2 && clave === (variante ? 2 : 1) ? `<strong>${min} → 14</strong>` : min]));
+}
+
+let archivos: Promise<void> | undefined;
+async function conectar() {
+  const { motor } = await motorVuelo();
+  archivos ??= (async () => {
+    await motor.registerFileText("salidas.csv", datos.csv);
+    await motor.registerFileText("equipajes.csv", base);
+    await motor.registerFileText("equipajes-extra.csv", extra);
+  })().catch(error => { archivos = undefined; throw error; });
+  await archivos;
+  return motor.connect();
+}
+
+function consulta(id: Id, modo: number, variante: boolean, incluir: boolean) {
+  switch (id) {
+    case "f1": {
+      const interior = "SELECT id, vuelo, minutos FROM 'salidas.csv'\nORDER BY id" + (variante ? " DESC" : "") + (modo === 1 ? " LIMIT 1" : "");
+      return `WITH pedido AS (\n  ${interior.replace("\n","\n  ")}\n)\nSELECT *, count(*) OVER () AS total\nFROM pedido ORDER BY id${variante ? " DESC" : ""};`;
+    }
+    case "m1":
+      return crear + (modo === 2 ? "" : `\nUPDATE origen SET minutos = 14 WHERE id = ${variante ? 2 : 1};\n`)
+        + (modo === 1 ? "CREATE OR REPLACE TEMP TABLE copia AS SELECT * FROM vista;\n" : "") + sumandos;
+    case "f2": {
+      const archivo = variante ? "equipajes-extra.csv" : "equipajes.csv";
+      return `DESCRIBE SELECT * FROM read_csv('${archivo}', header = true);\n` + codigos.replace("equipajes.csv", archivo);
+    }
+    case "m2": {
+      if (!modo) {
+        return variante ? lotes.replace(/FROM (primero|segundo)/g, (_, nombre) => nombre === "primero" ? "FROM segundo" : "FROM primero") : lotes;
+      }
+      return "CREATE TEMP TABLE activa AS SELECT * FROM 'salidas.csv';\n"
+        + (incluir ? "INSERT INTO activa VALUES (4,'2026-08','DL810',8), (5,'2026-08','DL752',12);\n" : "")
+        + (sustituir.trim() + "\n").repeat(modo) + "SELECT mes, count(*) AS filas, sum(minutos)::INT AS total FROM activa GROUP BY mes ORDER BY mes;";
+    }
+  }
+}
+
+async function calcular(id: Id, modo: number, sql: string, incluir: boolean) {
+  const conexion = await conectar();
+  try {
+    if (id === "f2") {
+      const corte = sql.indexOf(";") + 1;
+      const tipo = (await conexion.query(sql.slice(0,corte))).get(0)?.column_type;
+      const tipoBase = sql.includes("equipajes-extra")
+        ? (await conexion.query(sql.slice(0,corte).replace("equipajes-extra.csv", "equipajes.csv"))).get(0)?.column_type
+        : tipo;
+      const originales = (sql.includes("equipajes-extra") ? extra : base).trim().split(/\s+/).slice(1);
+      const filas = (await conexion.query(sql.slice(corte))).toArray();
+      if (filas.length !== originales.length || filas.some((f,i) => f.lote !== originales[i])) {
+        throw new Error("La lectura de texto perdió algún código original.");
+      }
+      const distintos = new Set(filas.map(f => modo ? f.lote : f.numero).filter(v => v != null)).size;
+      return {
+        valor: String(distintos),
+        html: `<p>DESCRIBE → <strong>${tipo}</strong> inferido. ${sql.includes("equipajes-extra") ? "Sin A03 se infería " + tipoBase + "." : ""} Con all_varchar se lee texto. Cada coincidencia cuenta un lote con el mismo entero.</p>`
+          + tabla(["Texto", "Entero", "Coinciden"], filas.map(f => [f.lote, f.numero ?? "NULL", Number(f.coincidencias)]))
+          + `<p>${modo ? "Texto recuperable" : "Se pierde la grafía original"} · ${distintos} valores distintos. ${filas.some(f => f.numero == null) ? "A03 no se convierte en entero." : ""}</p>`,
+      };
+    }
+    const filas = (await conexion.query(sql)).toArray();
+    if (id === "f1") {
+      const visibles = modo === 0 ? 1 : filas.length;
+      return {
+        valor: String(filas[0].total),
+        html: tabla(["Origen", "Resultado", "Pantalla"], salidas.map(([clave]) => {
+          const pos = filas.findIndex(f => Number(f.id) === clave);
+          const celda = "ID " + clave;
+          return [celda, pos < 0 ? "Fuera" : `${pos+1}º · ${celda}`, pos < 0 || pos >= visibles ? "—" : `<strong>✓ ${celda}</strong>`];
+        })) + `<p>Ves ${visibles} de ${filas.length}. ${modo === 0 ? "La pantalla oculta dos filas." : modo === 1 ? "LIMIT deja una fila antes de contar." : "Se muestran todas las filas."} OVER () cuenta el resultado completo junto a cada fila.</p>`,
+      };
+    }
+    if (id === "m1") {
+      const valores = ["actual","guardado"].map(c => filas.map(f => Number(f[c])));
+      const totales = valores.map(v => v.reduce((a,b) => a+b, 0));
+      const barras = totales.map((total,i) => `<button class="barra-suma" type="button" aria-pressed="${!i}" data-suma="${i}">
+        ${i ? "Copia" : "Vista"}<span><i style="width:${total*5}%"></i></span>${total} min</button>`).join("");
+      return {
+        valor: totales.join(" y "),
+        html: `<p>Origen DL752 → <strong>${totales[0]} min</strong>. Copia ${modo === 1 ? "regenerada tras el cambio" : "creada al inicio"}. Elige una barra para seguir la suma de 0 a 20 min.</p>`
+          + barras + tabla(["ID", "Vista", "Copia"], filas.map(f => [Number(f.id), Number(f.actual), Number(f.guardado)])),
+      };
+    }
+    if (modo) {
+      return {
+        valor: String(filas.at(-1).total),
+        html: "<h3>Confirmado · versión simulada 2</h3>" + tabla(["Mes", "Filas", "Minutos"], filas.map(f => [f.mes, Number(f.filas), f.total]))
+          + (modo === 2 ? "<p>Dos sustituciones producen las mismas filas. El modelo conserva la versión al reconocer el mismo envío.</p>" : ""),
+      };
+    }
+    const cantidad = filas.reduce((n,f) => n + Number(f.filas), 0);
+    const diferentes = filas.reduce((n,f) => n + Number(f.variantes), 0);
+    const conflictos = filas.filter(f => Number(f.variantes) > 1).length;
+    return {
+      valor: String(salidas.reduce((n,f) => n + Number(f[3]),0)),
+      html: `<h3>Candidato · ${conflictos ? "rechazado" : "sin conflictos"}</h3>
+        <ol class="flujo-lotes"><li>${cantidad} filas</li><li>${diferentes} distintas</li><li>${filas.length} IDs</li></ol>
+        <p>${cantidad-diferentes} repetición exacta · ${conflictos} clave en conflicto</p>`
+        + tabla(["ID", "A", "B", "Contenido"], filas.map(f => [Number(f.id), Number(f.a), f.b ?? "—",
+          Number(f.variantes) > 1 ? "<strong>Contradictorio</strong>" : Number(f.filas) > 1 ? "Idéntico" : "Único"]))
+        + "<h3>Confirmado · versión simulada 1</h3><p>Septiembre · 3 filas · 20 min. El borrador se descarta.</p>"
+        + (incluir ? `<p>Agosto · ${agosto.length} filas · ${agosto.reduce((n,f) => n + Number(f[3]),0)} min intactos.</p>` : ""),
+    };
+  } finally {
+    await conexion.close();
+  }
+}
+
+
+export function abrirPractica(destino: string, reiniciar = false) {
+  const id: Id = destino === "m1" || destino === "f2" || destino === "m2" ? destino : "f1";
+  if (actual === id && !reiniciar) return;
+  actual = id;
+  const ficha = fichas[id];
+  const clave = "flight-anatomy-filas-" + id;
+  for (const enlace of document.querySelectorAll(".primeros nav a")) {
+    if (enlace.id === id) enlace.setAttribute("aria-current", "step");
+    else enlace.removeAttribute("aria-current");
+  }
+  panel.innerHTML = `
+    <header class="lab-intro">
+      <p>${ficha.nivel} · ${id === "f2" ? "Equipajes sintéticos" : "Salidas ficticias · septiembre de 2026"} · SQL en vivo${id === "m2" ? " · Publicación simulada" : ""}</p>
+      <h2 id="pregunta">${ficha.titulo}</h2><p>${ficha.ejemplo}</p>
+    </header>
+    <form>
+      <div class="ensayo">
+        <div>
+          <label>Operación<select id="modo-filas">${ficha.opciones.map(o => `<option>${o}</option>`).join("")}</select></label>
+          <label><input id="variante-filas" type="checkbox"> ${ficha.variante}</label>
+          ${id === "m2" ? '<label><input id="agosto-filas" type="checkbox"> Añadir agosto</label>' : ""}
+          <div id="entrada-filas"></div>
+          <label>Tu predicción · ${ficha.prevision}
+            <select id="prevision" required><option value="">Elige una respuesta</option>${ficha.respuestas.map(r => `<option>${r}</option>`).join("")}</select>
+          </label>
+          <div class="lab-acciones"><button class="primary">Comprobar con SQL</button>
+            <button type="button" class="secondary" id="restaurar-filas">Restaurar</button></div>
+        </div>
+        <div>
+          <h3>Consulta · DuckDB-Wasm</h3>
+          <pre class="lab-codigo" tabindex="0"><code id="consulta-filas"></code></pre>
+          <div id="resultado-filas" role="status"></div>
+        </div>
+      </div>
+    </form>
+    <details><summary>Pista</summary><p>${ficha.pista}</p></details>
+    <details><summary>Solución razonada</summary><p>${ficha.solucion}</p></details>
+    ${id === "f1" ? `<details><summary>En local · PowerShell y CLI</summary>
+      <p>En PowerShell, comprueba la instalación con <code>Get-Command duckdb</code>. Si está disponible, ejecuta <code>duckdb --version</code> y abre <code>duckdb prueba.duckdb</code> para trabajar en disco.</p>
+      <p>Dentro de la CLI, <code>.tables</code> lista tablas y <code>.maxrows</code> controla la presentación en modos compatibles. En el editor web usa SQL, por ejemplo <code>SHOW TABLES;</code>. Puedes consultar un CSV sin crear una tabla.</p>
+      <a href="https://duckdb.org/docs/stable/clients/cli/dot_commands">Comandos de la CLI</a></details>` : ""}
+    <p class="nota">Cada ejecución empieza con la muestra original y cierra su conexión al terminar. El borrador de SQL libre se guarda aparte. <a href="https://duckdb.org/docs/stable/${ficha.fuente}">Referencia de DuckDB</a></p>
+    <p><a href="${ficha.siguiente}">${ficha.paso} →</a></p>`;
+  const modo = elemento<HTMLSelectElement>("modo-filas");
+  const variante = elemento<HTMLInputElement>("variante-filas");
+  const incluir = panel.querySelector<HTMLInputElement>("#agosto-filas");
+  const respuesta = elemento<HTMLSelectElement>("prevision");
+  const salida = elemento("resultado-filas");
+  let sentencia: string;
+  const form = panel.querySelector("form")!;
+  const previo = leerEstadoLocal(clave);
+  if (!reiniciar && Array.isArray(previo)) {
+    if (Number.isInteger(previo[0]) && modo.options[previo[0]]) modo.selectedIndex = previo[0];
+    variante.checked = previo[1] === true;
+    if (incluir) incluir.checked = previo[2] === true;
+    if (ficha.respuestas.includes(previo[3])) respuesta.value = previo[3];
+  }
+  function preparar() {
+    revision++;
+    const conAgosto = !!incluir?.checked;
+    const indice = modo.selectedIndex;
+    elemento("entrada-filas").innerHTML = entrada(id, variante.checked, indice, conAgosto);
+    sentencia = consulta(id, indice, variante.checked, conAgosto);
+    resaltarSql(elemento("consulta-filas"), sentencia);
+    salida.textContent = "";
+    guardarEstadoLocal(clave, [indice, variante.checked, conAgosto, respuesta.value]);
+  }
+  preparar();
+  form.addEventListener("change", e => {
+    if (e.target !== respuesta) respuesta.value = "";
+    preparar();
+  });
+  elemento("restaurar-filas").onclick = () => {
+    abrirPractica(id, true);
+    elemento("modo-filas").focus();
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const boton = form.querySelector("button")!;
+    if (boton.hasAttribute("aria-busy")) return;
+    const turno = ++revision;
+    boton.setAttribute("aria-busy", "true");
+    salida.textContent = "Ejecutando en DuckDB-Wasm…";
+    try {
+      const resultado = await calcular(id, modo.selectedIndex, sentencia, !!incluir?.checked);
+      if (turno !== revision) return;
+      salida.innerHTML = `<p><strong>${respuesta.value === resultado.valor ? "Acertaste" : "Revisa tu predicción"} · ${resultado.valor}</strong></p>` + resultado.html;
+      function destacar(indice: number) {
+        salida.querySelectorAll("button").forEach((b,i) => b.setAttribute("aria-pressed", String(i === indice)));
+        salida.querySelectorAll("tr").forEach(f => Array.from(f.cells).forEach((c,i) => c.classList.toggle("sumando", i === indice+1)));
+      }
+      if (id === "m1") {
+        salida.querySelectorAll("button").forEach((b,i) => b.onclick = () => destacar(i));
+        destacar(0);
+      }
+      if (salida.getBoundingClientRect().bottom > window.innerHeight) salida.scrollIntoView({ block: "center" });
+      if (id === "f2") salida.querySelectorAll("tr").forEach(f => f.cells[modo.selectedIndex ? 0 : 1].classList.add("sumando"));
+    } catch (error) {
+      if (turno === revision) salida.textContent = "La consulta falló. Vuelve a comprobarla. " + String(error);
+    } finally {
+      boton.removeAttribute("aria-busy");
+    }
+  };
+}

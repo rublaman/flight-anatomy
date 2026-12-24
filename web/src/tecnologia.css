@@ -326,3 +326,12 @@
   .tec-opciones label { margin-left: 0; }
   .tec-cuerpo .marca-motor { width: .95em; height: .95em; }
 }
+.tec-flujo .campo-sql { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
+.grupos-sql { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.grupos-sql :is(td,th) { padding-inline: 4px; }
+@media (max-width: 1050px) {
+  .grupos-sql { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 480px) {
+  .grupos-sql :is(td,th) { font-size: .8rem; padding-inline: 2px; }
+}

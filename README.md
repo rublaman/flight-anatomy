@@ -20,6 +20,8 @@ Los [ejercicios con vuelos](http://localhost:5173/flight-anatomy/tecnologia/#pra
 
 Para escribir versiones en tu equipo, sigue la [práctica local](http://localhost:5173/flight-anatomy/tecnologia/#catalogos) con Python 3.13 y `uv`. Desde la raíz del proyecto, `uv run --no-python-downloads web/ejemplos/primer_lago.py` crea una carpeta de prueba en el directorio actual. La primera ejecución necesita conexión a internet. Puedes comprobar que el DL752 ficticio suma 16 minutos en el primer snapshot y 20 en el segundo. La alternativa con SQL nativo permite escoger un catálogo DuckDB, PostgreSQL o SQLite.
 
+En [Desde cero](web/aprende/index.html#vocabulario), simula que falta una duración y compara los dos recuentos. En [Filas y archivos](web/laboratorio/index.html#primeros), elige una operación y una predicción y pulsa «Comprobar con SQL». Las cuatro prácticas funcionan en el navegador sin instalar la CLI. «Restaurar» recupera la muestra inicial de esa práctica.
+
 ## Investigar el DL752
 
 Los seis pasos se leen en una misma página. El índice sigue el desplazamiento y permite volver a cualquier paso sin perder los resultados.
