@@ -15,7 +15,7 @@ const secciones: Record<string, Capitulo[]> = {
     ["practicar-cargas", "Cargar un lote"], ["ducklake-nativo", "Historial de archivos"],
   ],
   "arquitectura/": [
-    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["datos-del-vuelo", "Fuentes"],
+    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["cobertura", "F8 · Cobertura"], ["datos-del-vuelo", "Fuentes"],
     ["modelo-del-vuelo", "Modelo"], ["del-dato-al-grafico", "Cálculo y web"],
   ],
   "otro-vuelo/": [

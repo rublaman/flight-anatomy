@@ -61,6 +61,8 @@ La web incluye JFK → LAX de agosto y septiembre de 2026. Abre en septiembre co
 - [Almacenamiento, rutas y cargas de DuckLake](docs/datalake.md)
 - [Comandos para regenerar y verificar la entrega](docs/architecture.md#6-operación-publicación-y-verificación)
 
+En [F8 · Dos denominadores](http://localhost:5173/flight-anatomy/arquitectura/#cobertura), compara meses y cambia de operaciones a hitos. En [M8 · Defender un informe](http://localhost:5173/flight-anatomy/caso/#informe-m8), comprueba el viaje y el tramo con mayor cambio absoluto. Intercambia A y B para repetirlo con los signos invertidos. El texto se guarda en la pestaña.
+
 ## Abrir el comparador
 
 Usa Node.js 24 o posterior y ejecuta estos comandos desde la raíz.

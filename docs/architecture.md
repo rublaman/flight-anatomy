@@ -178,11 +178,17 @@ Los valores temporales viajan en microsegundos enteros. Los instantes son UTC y 
 | --- | --- |
 | Error del manifiesto, Wasm o Parquet de vuelos | El comparador muestra que no pudo abrir el piloto y ofrece volver a cargar. |
 | Error de lectura, integridad o consulta de hitos | Se conserva la comparación de tiempos y el panel de evidencia ofrece reintentar el detalle. |
-| Error de ADS-B cuando figura en el manifiesto | Se conserva la comparación de tiempos. El fallo interrumpe el detalle completo, incluidos los hitos BTS y el METAR ya consultados. El panel ofrece reintentar. |
+| Error de ADS-B cuando figura en el manifiesto | El comparador muestra los hitos BTS y el METAR antes de solicitar las trazas. El reintento vuelve a consultar solo ADS-B y conserva las fichas visibles. |
 | Ausencia de traza, METAR o fase según los estados de datos | Se conserva la evidencia disponible y se indica el dato ausente. |
 | Error al renderizar Plotly | La tabla sigue disponible. Sus botones permiten abrir los hitos con teclado. |
 
 Un cambio incompatible de nombres, tipos, unidades o semántica requiere incrementar la versión del contrato y actualizar juntos exportador, manifiesto, SQL web, tipos y pruebas. Una corrección de datos o de una regla compatible genera una nueva identidad de lote o entrega según qué parte cambie.
+
+### Cobertura e informe
+
+Al llegar a F8, Arquitectura abre los Parquet del mes seleccionado con el lector verificado. El segundo mes se solicita bajo demanda. Cada lectura usa su propio worker, que se cierra tras obtener los grupos de operaciones y de hitos. La página conserva los agregados en memoria para cambiar de unidad sin repetir la descarga. Si los recuentos difieren del manifiesto se detiene la comparación. La variante ficticia resta un comparable en memoria.
+
+M8 usa la conexión del comparador. Contrasta los seis intervalos con las diferencias de sus extremos UTC en microsegundos. El texto se guarda en `sessionStorage` junto a la referencia de catálogo, snapshot, huellas, pareja y fase. Un cambio de referencia exige volver a comprobarlo. No se altera el contrato de exportación.
 
 ### Demostración de consultas
 
@@ -293,6 +299,8 @@ La prueba del piloto en Edge cubrió la comparación inicial, el intercambio, un
 ## 7. Evolución propuesta
 
 ### Prioridad 1 · Mantener la evidencia BTS si falla ADS-B
+
+**Resuelta en la fase 2.** Se comprobó en Edge la ausencia en agosto y, en septiembre, la espera, el error HTTP 503, una huella incorrecta y la recuperación tras reintentar. El siguiente diagnóstico describe el comportamiento anterior.
 
 **Reproducido en Edge.** Para el par DL752 de septiembre, una respuesta HTTP 503 de `adsb.parquet` dejó visible la diferencia de 97 min. Aunque `hitos.parquet` respondió 200, las dos fichas de hitos y meteorología quedaron ocultas hasta reintentar tras restablecer ADS-B.
 

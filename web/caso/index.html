@@ -169,6 +169,13 @@
                 <p id="estado-grafico" class="nota" hidden></p>
               </div>
             </div>
+            <div class="aportes" id="aportes" tabindex="-1">
+              <div><h3>¿Dónde se gana o se pierde tiempo?</h3>
+                <p class="nota">Desde cero, hacia la izquierda B tarda menos y hacia la derecha tarda más. Elige un tramo para revisar sus horas.</p>
+              </div>
+              <div id="contribuciones"></div>
+            </div>
+            <div id="puntualidad"></div>
           </section>
           <div class="siguiente">
             <div><h3 id="balance"></h3><p id="conclusion"></p></div>
@@ -181,7 +188,9 @@
               </div>
               <p id="detalle-intervalo" class="nota"></p>
             </div>
-            <p class="nota">Cada tarjeta muestra las dos horas que delimitan el tramo. METAR es el informe meteorológico del aeropuerto. Las posiciones de radio del avión (ADS-B) ayudan a estimar el movimiento y las paradas.</p>
+            <div id="cronologia"></div>
+            <p class="nota"><a href="https://mesonet.agron.iastate.edu/request/download.phtml">IEM</a> proporciona los informes meteorológicos METAR. El rombo marca la observación y la barra une los dos hitos en la misma escala UTC. El viento se mide en nudos (kt). Usamos el último de la estación en los 60 minutos anteriores al hito, incluidos ambos extremos. El viento aporta contexto y no demuestra la causa de una espera.</p>
+            <p class="nota">Las trazas <a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>) permiten estimar cantidades acumuladas. Cada barra mide una parte de la duración BTS. Se desconoce el orden de los intervalos sin clasificar.</p>
             <p id="estado-detalle" class="nota" role="status"></p>
             <button id="reintentar-detalle" class="secondary" type="button" hidden>Reintentar detalle</button>
             <div id="detalle-vuelos" class="detalle-vuelos"></div>
@@ -212,6 +221,30 @@
               <a id="recorrido-manifiesto" class="flujo-link" hidden>Ver el manifiesto</a>
               <a class="flujo-link" href="#experimento" data-paso-caso>Probar una corrección del DL752</a>
             </div>
+          </section>
+          <section id="informe-m8" class="practica-ocho" tabindex="-1" aria-labelledby="m8-titulo">
+            <p class="nota">M8 · Media · 12 min · Revisión opcional</p>
+            <h2 id="m8-titulo">Defiende tu informe con dos filas</h2>
+            <p id="m8-contexto"></p>
+            <p>¿Qué fase cambia más en valor absoluto? <a href="#aportes">Elige el tramo en las barras</a> y usa las dos filas de <a href="#recorrido">relojes BTS</a> como evidencia. Si inviertes A y B, ¿qué signos cambiarán?</p>
+            <p id="m8-evidencia"></p>
+            <form id="m8-form">
+              <div class="controles-ocho">
+                <label>Viaje B − A (min)<input type="number" step="any" id="m8-total" required></label>
+                <label id="m8-etiqueta"><span></span><input type="number" step="any" id="m8-tramo" required></label>
+                <label>¿Qué demuestra el METAR?<select id="m8-causa" required><option value="">Elige una interpretación</option><option value="causa">Explica el cambio de duración</option><option value="contexto">Aporta contexto meteorológico</option></select></label>
+              </div>
+              <label>Conclusión en dos frases<textarea id="m8-texto" rows="3" required placeholder="Compara los viajes y el tramo. Indica qué queda sin explicar."></textarea></label>
+              <div class="controles-ocho">
+                <button class="hero-accion" type="submit" id="m8-comprobar">Comprobar cifras y evidencia</button>
+                <button class="secondary" type="reset">Restaurar M8</button>
+              </div>
+              <p role="status" id="m8-estado"></p>
+              <pre id="m8-informe" hidden></pre>
+            </form>
+            <details><summary>Pista</summary>Resta inicio de fin en UTC en cada fila. Después resta A de B. Suma en microsegundos antes de pasar a minutos.</details>
+            <details><summary>Solución razonada de la pareja</summary><p id="m8-solucion"></p></details>
+            <a href="%BASE_URL%otro-vuelo/" id="m8-siguiente">Aplicarlo a otra pareja en el reto final</a>
           </section>
           <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="#experimento">Continuar a la simulación →</a></div>
         </div>
@@ -669,13 +702,14 @@
           <h2>6. ¿Qué puedes afirmar sobre el DL752?</h2>
         </header>
         <div class="guia-resumen conclusion-caso">
-          <div><h3>97 minutos más de viaje</h3>
-            <p>Antes de despegar, el día 25 tardó 92 minutos más. En el aire sumó otros 7 y en LAX recuperó 2. La llegada se retrasó <strong>49 minutos</strong> frente al horario previsto para ese viernes. Para medir ese retraso basta un vuelo y su horario.</p>
+          <div><h3>419 − 322 = 97 minutos más de viaje</h3>
+            <p>Antes de despegar, el día 25 tardó 92 minutos más. En el aire sumó otros 7 y en LAX recuperó 2. La llegada se retrasó <strong>49 minutos</strong> frente al horario previsto para ese viernes. El 18 llegó 5 minutos antes. La diferencia de puntualidad es 49 − (−5) = 54 minutos.</p>
           </div>
           <div><h3>55 minutos sin clasificar</h3>
             <p>De los 105 minutos en JFK, la traza ADS-B permite estimar unos 40 detenido o muy lento y 10 en movimiento. El resto queda sin clasificar. El parte del despegue registra lluvia ligera y rachas de 38 nudos. Con estos datos no podemos atribuir la espera al mal tiempo.</p>
           </div>
         </div>
+        <p><a href="#informe-m8">M8 · Defender la pareja seleccionada</a> o <a href="%BASE_URL%arquitectura/#cobertura" data-arquitectura>F8 · Comprobar la cobertura del mes</a></p>
         <ol class="cadena-datos" aria-label="Recorrido de los datos del DL752">
           <li><strong>Python</strong>Descarga las horas</li>
           <li><strong>DuckDB</strong>Calcula los tramos</li>

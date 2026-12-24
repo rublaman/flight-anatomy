@@ -195,6 +195,13 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
         const hitos = porArchivo["hitos.parquet"].filter((h) => h.id_vuelo === v.id_vuelo)
             .sort((a, b) => Number(a.instante_utc_us) - Number(b.instante_utc_us));
         assert.deepEqual(hitos.map(h => h.campo_bts), campos);
+        assert.equal(Number(hitos[1].instante_utc_us) - Number(hitos[1].metar_utc_us), [38, 27][i] * 60_000_000);
+        if (porArchivo["adsb.parquet"]) {
+            for (const fase of ["tierra_salida", "aire", "tierra_llegada"]) {
+                const piezas = porArchivo["adsb.parquet"].filter(r => r.id_vuelo === v.id_vuelo && r.fase === fase);
+                assert.equal(piezas.reduce((s, r) => s + BigInt(r.duracion_us), 0n), BigInt(v[fase + "_us"]));
+            }
+        }
         assert.deepEqual(hitos.map(h => h.aeropuerto), ["JFK", "JFK", "LAX", "LAX"]);
         assert.deepEqual(hitos.map(h => h.reloj_local), locales[i]);
         const instantes = hitos.map(h => Number(h.instante_utc_us));
@@ -264,6 +271,17 @@ async function comprobar(ruta, mes) {
         }
         const vuelos = porArchivo["vuelos.parquet"];
         comprobarLote(manifiesto, vuelos, porArchivo["hitos.parquet"]);
+        for (const tipo of ["operaciones", "hitos"]) {
+            const sql = await readFile(new URL(`../src/sql/cobertura-${tipo}.sql`, import.meta.url), "utf8");
+            const grupos = conexion.query(sql).toArray().map(r => [r.grupo, r.filas]);
+            consultas.push([sql, []]);
+            wasm.push(grupos);
+            const r = manifiesto.recuentos;
+            const operaciones = tipo === "operaciones";
+            assert.equal(grupos.reduce((s, [, n]) => s + n, 0), operaciones ? r.vuelos : r.hitos);
+            assert.equal(new Map(grupos).get(operaciones ? "comparable" : "con_informe") ?? 0,
+                operaciones ? r.vuelos_comparables : r.hitos_con_meteo);
+        }
         const [idA, idB] = manifiesto.par_inicial;
         if (idA && idB) {
             const a = vuelos.find((v) => v.id_vuelo === idA);

@@ -12,6 +12,14 @@ El diagnóstico y los bocetos siguientes describen la revisión inicial. En la p
 
 **Verificación técnica.** Se comprobó el recorrido en Edge con Playwright a 320, 390, 768, 1366 y 1920 px, con teclado, temas claro y oscuro y movimiento reducido. Se probaron el cambio de tramo, el retorno, la recuperación de un borrador, agosto sin archivo ADS-B y el rechazo de un Parquet alterado seguido de un reintento con el original. La prueba de paridad contrasta cada reloj con su campo y aeropuerto. Queda pendiente comprobar la comprensión con participantes.
 
+## Fase 2 implementada · Explicar los 97 minutos
+
+En [el comparador](../web/caso/index.html#comparar), la tabla y las barras con origen en cero seleccionan el mismo tramo. El 25, el DL752 duró 419 min frente a 322 el 18. Las fases aportan +92, +7 y −2 min. El retraso de llegada del 25 fue de 49 min frente a su propio horario. El 18 llegó 5 min antes de lo previsto. El cambio entre retrasos es de +54 min.
+
+[F8](../web/arquitectura/index.html#cobertura) contrasta cada mes con su manifiesto. [M8](../web/caso/index.html#informe-m8) recalcula las tres fases desde los ocho hitos y usa las dos filas del tramo elegido para defender el resultado. La conclusión del caso sigue refiriéndose al par de septiembre. El reto final conserva sus cuatro partes y permite volver a M8 con otra pareja.
+
+**Verificación técnica.** Edge con Playwright a 390, 768, 1366 y 1920 px, temas claro y oscuro y movimiento reducido. Se probaron teclado, cambio de tramo, inversión de signos, cancelación, borrador, filtros, regreso al reto y ausencia o fallo de ADS-B. La paridad incluye las dos consultas de F8, las edades de los partes del despegue y las seis sumas de subfases. Está pendiente medir la comprensión con participantes. Las fases 3 a 7 quedan fuera de esta entrega.
+
 ## Por dónde empezaría
 
 **Empezaría por el minuto 80 del reloj de portada.** El 18 de septiembre el DL752 ya volaba. El 25 seguía en JFK. Antes de pedir SQL, la pantalla debe permitir responder «¿Cómo sabemos que tardó 105 minutos en despegar?» con dos horas y una fuente. Después el lector podrá investigar por qué una consulta perfectamente válida llega a sumar [472 minutos](practicas-duckdb-ducklake.md#3-uniones).
@@ -90,8 +98,8 @@ Rutas relativas a `/flight-anatomy/`. Los enlaces de esta tabla identifican secc
 | [Guía de DuckLake](../web/tecnologia/index.html) · `tecnologia/#ducklake`, `#almacenamiento` | Lectura, escritura, visibilidad, corrección grabada y riesgo de leer la carpeta entera. | Añadir una ruta por las claves de metadatos. Enlazar al historial del laboratorio para comprobar el mecanismo con F4 y M4. Mantener el ejemplo real separado del ficticio. |
 | [Tienda](../web/src/ventas.ts) y [perfil del lago](../web/src/perfil-lago.json) · `tecnologia/#tienda`, `#parquet` | Grupos de filas candidatos, bytes por columna y prueba de la suma. En arquitectura hay un perfil de archivos. | Antes de revelar el resultado dejar que el lector marque los descartes (F5). Añadir el experimento de dos lotes ordenados y un filtro móvil (M5). Remitir al perfil medido. |
 | [Historial de archivos](../web/src/laboratorio.ts) · `laboratorio/#ducklake-nativo` | Nueve operaciones registradas, tabla, catálogo, Parquet y rastro de una fila. | Usar esas cuatro vistas para F4 y M4. Tras compactar, ofrecer F6 y M6 desde `tecnologia/#mantenimiento`. Mantener la grabación original como referencia. |
-| [Arquitectura](../web/arquitectura/index.html) · `arquitectura/#entrega` | Flujo local, manifiestos y meses. | Añadir «¿Qué cuenta este porcentaje?» (F8) y enlazar con la decisión de retención (M6). La entrega de un mes sigue siendo independiente de la del otro. |
-| [Caso](../web/caso/index.html) y [reto final](../web/otro-vuelo/index.html) · `caso/#resumen-guia`, `otro-vuelo/#prueba-fin` | Evidencia del par inicial y un informe para otra pareja. | Añadir la revisión opcional M8 antes de cambiar de vuelo. Reutilizar el informe y sus cuatro partes. No exigir el simulador de ramas para terminarlo. |
+| [Arquitectura](../web/arquitectura/index.html) · `arquitectura/#entrega` | Flujo local, manifiestos y meses. | F8 disponible en `#cobertura`. Queda enlazar con la decisión de retención (M6). La entrega de un mes sigue siendo independiente de la del otro. |
+| [Caso](../web/caso/index.html) y [reto final](../web/otro-vuelo/index.html) · `caso/#resumen-guia`, `otro-vuelo/#prueba-fin` | Evidencia del par inicial y un informe para otra pareja. | La revisión opcional M8 está en `caso/#informe-m8`. El informe conserva sus cuatro partes. No exigir el simulador de ramas para terminarlo. |
 | [Simulador de cargas](../web/src/laboratorio-cargas.ts) · `laboratorio/#practicar-cargas` | Validar una ventana, confirmar o deshacer y comparar estados locales. | F7 y M7 como caso opcional «Revisar una propuesta». El ejercicio usa una copia aislada y enlaza con `tecnologia/#concurrencia`. |
 
 ### Dos recorridos sin separar a los lectores

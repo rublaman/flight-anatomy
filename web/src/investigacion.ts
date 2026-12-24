@@ -52,6 +52,12 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   const evidenciaReto = elemento<HTMLSelectElement>("evidencia-reto");
   const conclusion = elemento<HTMLTextAreaElement>("conclusion-reto");
   const ver = elemento<HTMLAnchorElement>("ver-investigacion");
+  const enlaceM8 = elemento<HTMLAnchorElement>("revisar-m8");
+  const ejemploM8 = enlaceM8.href;
+  function restablecerRevision() {
+    enlaceM8.href = ejemploM8;
+    enlaceM8.textContent = "M8 · Ensayar el informe con el DL752";
+  }
   const ejercicio = elemento("ejercicio-par");
   const elegir = elemento("elegir-par");
   const filtro = elemento<HTMLInputElement>("buscar-numero");
@@ -81,6 +87,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     invalidar();
   }
   function invalidarFechas() {
+    restablecerRevision();
     revision++;
     if (vuelos.length) estado.textContent = "BTS · Septiembre de 2026 · " + vuelos.length + " viajes comparables.";
     memoria.numeros = undefined;
@@ -108,6 +115,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   }
 
   async function cargarPar(restaurar = false) {
+    restablecerRevision();
     const turno = ++revision;
     solucion = undefined;
     ejercicio.hidden = true;
@@ -156,6 +164,8 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       elemento("solucion-diferencia").textContent = `B duró ${totales[1]} min y A duró ${totales[0]} min. B − A = ${total} min. ${sentidoTotal}`;
       elemento("solucion-tramo").textContent = "Mayor cambio en valor absoluto · " + tramosMayores.join(" y ") + ".";
       ver.href = import.meta.env.BASE_URL + "caso/?" + new URLSearchParams({ mes: periodo.mes, a, b, reto: "1" }) + "#comparar";
+      enlaceM8.href = ver.href.replace("#comparar", "#informe-m8");
+      enlaceM8.textContent = "M8 · Defender esta pareja con dos filas";
       const evidencias = new URL(ver.href);
       evidencias.searchParams.set("reto", "interpretar");
       elemento<HTMLAnchorElement>("consultar-evidencias").href = evidencias.href;

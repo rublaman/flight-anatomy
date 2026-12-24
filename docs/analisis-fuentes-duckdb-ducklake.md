@@ -16,6 +16,8 @@ Las ocho lecturas de esta revisión inspiran las explicaciones de ingeniería. P
 
 **Aplicación en la fase 1.** [Horarios](../web/caso/index.html#horarios) presenta los campos de [BTS](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ) junto a las horas reconstruidas desde el extracto UTC. [El mapa](../web/arquitectura/index.html#mapa) usa ese mismo extracto para ilustrar el recorrido. Los enlaces a los originales se leen del manifiesto del mes. La consulta en vivo de los Parquet se puede comprobar en [el comparador](../web/caso/index.html#recorrido).
 
+**Aplicación en la fase 2.** [F8](../web/arquitectura/index.html#cobertura) cuenta [operaciones](../web/src/sql/cobertura-operaciones.sql) e [hitos](../web/src/sql/cobertura-hitos.sql) por separado. Un METAR puede corresponder a varios hitos. [M8](../web/caso/index.html#informe-m8) contrasta los intervalos BTS con el parte de [IEM](https://mesonet.agron.iastate.edu/request/download.phtml) y las cantidades acumuladas de [adsb.lol](https://www.adsb.lol/docs/open-data/historical) bajo ODbL 1.0. Las observaciones por sí solas no explican la causa del cambio.
+
 ## Ocho lecturas para diseñar las prácticas
 
 Revisión del 19 de diciembre de 2026 sobre la web en `e507faa`. Los seis artículos de Hoyt Emerson se leen aquí en orden de aprendizaje. El artículo de Starlake y el repositorio cubren un mismo caso desde dos perspectivas. Se enlazan los originales para profundizar. Los escenarios, cifras de ejercicios y diseños propuestos se construyen con el proyecto o con muestras nuevas.

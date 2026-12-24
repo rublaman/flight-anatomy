@@ -4,7 +4,7 @@
 
 Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante fácil y otra media. En la variante, reservar la solución para cuando el lector la pida o compruebe su trabajo. Mantener visibles las filas de partida, la pregunta y la evidencia necesaria para intentarlo. Los tiempos son orientativos. [Criterios de interacción y navegación](plan-aprendizaje-duckdb-ducklake.md#qué-dejar-a-la-vista)
 
-**Estado tras la fase 1.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Las 16 prácticas de este documento siguen siendo propuestas.
+**Estado tras la fase 2.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). Las otras 14 prácticas siguen siendo propuestas.
 
 ## Qué datos tiene delante el lector
 
@@ -269,6 +269,8 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 
 ### F8 · Dos denominadores
 
+**Implementada.** Cambia de pregunta y filtra el desglose. En septiembre hay 20 hitos no aplicables y 2 sin parte válido. En agosto son 160 y 8. La variante simula el efecto de perder una hora sobre los recuentos en memoria. Los archivos permanecen intactos.
+
 **Fácil · 5 min · En vivo sobre Parquet y contraste con el manifiesto elegido.** Comparar la cobertura de cada mes de JFK → LAX por separado. Elegir primero la pregunta «¿Qué operaciones tienen tres fases válidas?» y después «¿Qué hitos tienen informe meteorológico?». La selección cambia la unidad del eje, la cabecera y la consulta.
 
 | Mes local BTS | Operaciones | Canceladas | Desviadas | Comparables | Hitos con METAR | Sin METAR |
@@ -281,6 +283,8 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 **Pista y control.** El número 3.496 significa cosas distintas en las dos filas. En agosto cuenta informes asociados a hitos, en septiembre cuenta todos los hitos. Las fases usan como elegibles los vuelos operados sin desvío, una base distinta de todas las operaciones. En una variante sintética quitar un extremo de una fase a un vuelo completado. Debe bajar el número de comparables y mantenerse el de completados. Un mes sin archivo ADS-B opcional conserva sus resultados BTS.
 
 ### M8 · Defender un informe
+
+**Implementada.** Elige en el comparador el tramo con mayor cambio absoluto. La práctica admite empates, comprueba los minutos con signo y la interpretación del METAR. El texto se conserva en la pestaña y queda a revisión del lector. Restaurar M8 borra el borrador sin cambiar la pareja ni el progreso del reto.
 
 **Medio · 12 min · En vivo con la entrega de septiembre y comprobación del manifiesto.** Variante de preparación antes del reto final. Pedir una conclusión de dos frases y las dos filas de evidencia que permiten comprobarla. El informe debe identificar origen, destino, fechas locales, versión y unidades. Para usarlo después con otra pareja, recalcular la respuesta a partir de sus hitos.
 

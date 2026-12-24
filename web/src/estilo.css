@@ -624,13 +624,13 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
   #cuenta { padding: 12px 16px; }
 }
 .conclusion-caso { margin-block: 14px 28px; }
-.proporcion-subfases { margin: 12px 0; display: flex; height: 14px; border-radius: 2px; overflow: hidden; }
+.ficha .leyenda-subfases div { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
+.leyenda-subfases div::after { content: ""; width: var(--porcion); grid-row: 2; grid-column: 1 / -1; height: 8px; background: var(--relleno); }
+.leyenda-subfases dd { text-align: right; }
 .tono-0 { --relleno: var(--a-bar); }
 .tono-1 { --relleno: var(--accent); }
 .tono-2 { --relleno: var(--b-bar); }
 .incierto { --relleno: repeating-linear-gradient(130deg,var(--inset) 0 3px,var(--control) 3px 5px); }
-.proporcion-subfases i, .leyenda-subfases dt::before { background: var(--relleno); }
-.leyenda-subfases dt::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; }
 .leyenda-subfases + p { margin-top: 8px; }
 .tramos { display: flex; gap: 8px; margin-bottom: 12px; }
 .tramos button { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-weight: 680; min-height: 46px; padding: 8px; }

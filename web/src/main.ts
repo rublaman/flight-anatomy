@@ -9,7 +9,8 @@ import { montarVuelo } from "./laboratorio-vuelo";
 import { tramoInicial } from "./rastro";
 import { montarHorarios } from "./horarios";
 import { abrirDatos, fases, nombresHitos, type Detalle, type Fase, type Vuelo } from "./datos";
-import { ficha } from "./evidencia";
+import { aportes, cronologia, montarInforme, type Medicion } from "./informe";
+import { estimaciones, ficha } from "./evidencia";
 import { montarFlujo } from "./flujo";
 import { diferencia, duracion, elemento, estadoMedicion, fechaUtc, minutos, nodo, nombreVuelo, reloj } from "./formato";
 import { icono, iconosFase } from "./iconos";
@@ -19,7 +20,6 @@ import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 
 type Datos = Awaited<ReturnType<typeof abrirDatos>>;
-type Medicion = (typeof fases)[number] & { a: bigint | null; b: bigint | null; delta: bigint | null };
 
 const mvp = elemento("mvp");
 const carga = elemento("carga");
@@ -136,9 +136,9 @@ function resumen(mediciones: Medicion[]): Medicion {
   elemento("balance").textContent = totalDiferencia === null ? titulo :
     mediciones.map(({ delta }, i) => {
       const valor = minutos(delta ?? 0n);
-      const signo = valor < 0 ? "− " : i === 0 ? "" : "+ ";
+      const signo = valor < 0 ? "− " : i === 0 ? "+" : "+ ";
       return signo + Math.abs(valor);
-    }).join(" ") + " = " + duracion(totalDiferencia);
+    }).join(" ") + " = " + diferencia(totalDiferencia);
   elemento("conclusion").textContent = totalDiferencia === null
     ? "Faltan tiempos para sumar las tres fases. Puedes seguir practicando con el ejemplo completo de septiembre."
     : "Esta suma explica la diferencia total. Comprueba los dos hitos del tramo seleccionado y cuánta evidencia hay entre ellos.";
@@ -194,7 +194,7 @@ function dibujarRelojes(a: Vuelo, b: Vuelo, medicion: Medicion, hitos?: Detalle[
   elemento("recorrido-relojes").replaceChildren(...filas);
 }
 
-async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
+async function dibujarGrafico(mediciones: Medicion[], activa: Fase, vigente: () => boolean) {
   const { default: Plotly } = await import("plotly.js-basic-dist-min");
   if (!vigente()) return;
   const hayMediciones = mediciones.some(({ a, b }) => a !== null || b !== null);
@@ -207,8 +207,8 @@ async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
   const estilos = getComputedStyle(raiz);
   const color = (variable: string) => estilos.getPropertyValue(variable).trim();
   const fasesGrafico = mediciones.map(({ fase }) => fase);
-  const etiquetas = mediciones.map(({ etiqueta, delta }) =>
-    "<b>" + etiqueta + "</b>" + (delta === null ? "" : "<br>" + diferencia(delta)));
+  const etiquetas = mediciones.map(({ fase, etiqueta, delta }) =>
+    "<b>" + (fase === activa ? "▸ " : "") + etiqueta + "</b>" + (delta === null ? "" : "<br>" + diferencia(delta)));
   const disposicion = {
     barmode: "group",
     barcornerradius: 4,
@@ -249,6 +249,12 @@ async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
 }
 
 function iniciar(datos: Datos) {
+  const informe = montarInforme(datos);
+  if (desdeReto) {
+    const volver = elemento<HTMLAnchorElement>("m8-siguiente");
+    volver.href = elemento<HTMLAnchorElement>("volver-reto").href;
+    volver.textContent = "Volver al reto final";
+  }
   const indice = new Map(datos.vuelos.map((vuelo) => [vuelo.id_vuelo, vuelo]));
   const actualizarTecnica = montarTecnica(datos);
   const manifiesto = elemento<HTMLAnchorElement>("recorrido-manifiesto");
@@ -295,12 +301,12 @@ function iniciar(datos: Datos) {
 
   let revisionGrafico = 0;
   let faseActiva: Fase;
-  let seleccion: { a: Vuelo; b: Vuelo; mediciones: Medicion[]; detalle: Promise<Detalle> };
+  let seleccion: { a: Vuelo; b: Vuelo; mediciones: Medicion[]; detalle: Promise<Detalle>; trazas?: ReturnType<Datos["trazas"]> };
 
   function actualizarGrafico() {
     const actual = ++revisionGrafico;
     estadoGrafico.hidden = true;
-    void dibujarGrafico(seleccion.mediciones, () => actual === revisionGrafico).catch((error: unknown) => {
+    void dibujarGrafico(seleccion.mediciones, faseActiva, () => actual === revisionGrafico).catch((error: unknown) => {
       if (actual !== revisionGrafico) return;
       console.error(error);
       grafico.hidden = true;
@@ -314,12 +320,32 @@ function iniciar(datos: Datos) {
       && b.id_vuelo === datos.manifiesto.par_inicial[1];
   }
 
+  async function verTrazas(actual: typeof seleccion, m: Medicion) {
+    const disponible = Boolean(datos.manifiesto.archivos["adsb.parquet"]);
+    estado.textContent = disponible ? "Consultando ADS-B…" : "Este mes no incluye trazas ADS-B.";
+    reintentarDetalle.hidden = true;
+    const consulta = disponible ? actual.trazas ??= datos.trazas(actual.a.id_vuelo, actual.b.id_vuelo) : undefined;
+    const filas = consulta ? await consulta.catch(() => null) : [];
+    if (seleccion !== actual || faseActiva !== m.fase || consulta !== actual.trazas) return;
+    if (!filas) {
+      estado.textContent = "No se pudo verificar ADS-B. Se conservan BTS y METAR.";
+      reintentarDetalle.textContent = "Reintentar ADS-B";
+      reintentarDetalle.hidden = false;
+    } else if (disponible) estado.textContent = "";
+    detalleVuelos.querySelectorAll(".estimaciones").forEach((bloque, i) => {
+      const vuelo = i ? actual.b : actual.a;
+      const registros = filas?.filter(r => r.id_vuelo === vuelo.id_vuelo && r.fase === m.fase);
+      bloque.replaceWith(estimaciones(registros ?? [], i ? m.b : m.a, filas ? undefined : "Traza no verificada."));
+    });
+  }
+
   async function verDetalle(fase: Fase, enfocar = false) {
     faseActiva = fase;
+    actualizarGrafico();
     const actual = seleccion;
     const medicion = actual.mediciones.find((m) => m.fase === fase);
     if (!medicion) return;
-    for (const boton of tabla.querySelectorAll<HTMLButtonElement>("button[data-fase]")) {
+    for (const boton of mvp.querySelectorAll<HTMLButtonElement>("button[data-fase]")) {
       boton.setAttribute("aria-pressed", String(boton.dataset.fase === fase));
     }
     const mapa = elemento<HTMLAnchorElement>("recorrido-mapa");
@@ -337,6 +363,8 @@ function iniciar(datos: Datos) {
       ? " · Comparación incompleta" : " · " + minutos(medicion.b!) + " − " + minutos(medicion.a!) + " = " + diferencia(medicion.delta) + " (B − A)");
     elemento("recorrido-inicio").textContent = nombresHitos[medicion.inicio];
     elemento("recorrido-fin").textContent = nombresHitos[medicion.fin];
+    elemento("cronologia").replaceChildren();
+    informe([actual.a, actual.b], medicion);
     dibujarRelojes(actual.a, actual.b, medicion);
     estadoRecorrido.textContent = "Abriendo los relojes BTS…";
     estadoRecorrido.hidden = false;
@@ -352,18 +380,21 @@ function iniciar(datos: Datos) {
       const detalle = await actual.detalle;
       if (seleccion !== actual || faseActiva !== fase) return;
       dibujarRelojes(actual.a, actual.b, medicion, detalle.hitos);
+      cronologia([actual.a, actual.b], medicion, detalle);
+      informe([actual.a, actual.b], medicion, detalle);
       estadoRecorrido.hidden = true;
       detalleVuelos.replaceChildren(
         ficha(actual.a, "A", medicion, medicion.a, detalle),
         ficha(actual.b, "B", medicion, medicion.b, detalle),
       );
-      estado.textContent = "";
+      void verTrazas(actual, medicion);
     } catch (error) {
       if (seleccion !== actual || faseActiva !== fase) return;
       console.error(error);
       estadoRecorrido.textContent = "No se pudieron abrir los relojes de estos vuelos.";
       estadoRecorrido.hidden = false;
-      estado.textContent = "No se pudo abrir la evidencia de esta fase.";
+      estado.textContent = elemento("m8-estado").textContent = "No se pudo abrir la evidencia de esta fase. Reintenta el detalle.";
+      reintentarDetalle.textContent = "Reintentar detalle";
       reintentarDetalle.hidden = false;
     }
   }
@@ -398,15 +429,18 @@ function iniciar(datos: Datos) {
         ? "Comprueba los dos relojes del tramo destacado y fíjate en qué observaciones hay para explicar la diferencia."
         : "Has cambiado la selección del gráfico. Tu investigación conserva la pareja original.";
     }
-    seleccion = { a, b, mediciones, detalle: mismoPar ? seleccion.detalle : datos.detalle(a.id_vuelo, b.id_vuelo) };
+    seleccion = {
+      a, b, mediciones, trazas: mismoPar ? seleccion.trazas : undefined,
+      detalle: mismoPar ? seleccion.detalle : datos.detalle(a.id_vuelo, b.id_vuelo),
+    };
     dibujarTabla(mediciones, a, b);
+    aportes(mediciones, a, b);
     elemento("leyenda").replaceChildren(
       nodo("span", "A · " + nombreVuelo(a), "marca-a"),
       nodo("span", "B · " + nombreVuelo(b), "marca-b"),
     );
-    actualizarGrafico();
     const tramo = primeraSeleccion && new URLSearchParams(location.search).has("tramo") && !desdeReto
-      ? mediciones[tramoInicial()] : recorrido;
+      ? mediciones[tramoInicial()] : mismoPar ? mediciones.find(m => m.fase === faseActiva)! : recorrido;
     void verDetalle(tramo.fase);
   }
 
@@ -416,7 +450,7 @@ function iniciar(datos: Datos) {
     [selectorA.value, selectorB.value] = [selectorB.value, selectorA.value];
     comparar();
   });
-  tabla.addEventListener("click", (evento) => {
+  mvp.addEventListener("click", (evento) => {
     const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-fase]");
     if (boton) void verDetalle(boton.dataset.fase as Fase, true);
   });
@@ -426,6 +460,11 @@ function iniciar(datos: Datos) {
     });
   });
   reintentarDetalle.addEventListener("click", () => {
+    if (seleccion.trazas) {
+      seleccion.trazas = undefined;
+      void verTrazas(seleccion, seleccion.mediciones.find(m => m.fase === faseActiva)!);
+      return;
+    }
     seleccion.detalle = datos.detalle(seleccion.a.id_vuelo, seleccion.b.id_vuelo);
     estadoRecorrido.textContent = "Abriendo los relojes BTS…";
     void verDetalle(faseActiva);

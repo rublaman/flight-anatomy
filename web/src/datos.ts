@@ -73,7 +73,7 @@ export type Subfase = {
   fin_utc_us: string | null;
 };
 
-export type Detalle = { hitos: Hito[]; adsb: Subfase[] };
+export type Detalle = { hitos: Hito[] };
 type Archivo = "vuelos.parquet" | "hitos.parquet" | "adsb.parquet";
 type Manifiesto = {
   version: number;
@@ -82,7 +82,7 @@ type Manifiesto = {
   id_catalogo: string;
   snapshots: { id: number };
   par_inicial: string[];
-  recuentos: { vuelos_comparables: number; cancelados: number; desviados: number };
+  recuentos: { vuelos: number; operados: number; hitos: number; hitos_con_meteo: number; vuelos_comparables: number; cancelados: number; desviados: number };
   archivos: Record<string, { sha256: string; filas: number } | undefined>;
 };
 
@@ -174,12 +174,12 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
     async function detalle(a: string, b: string): Promise<Detalle> {
       await registrar("hitos.parquet");
       const hitos = filas<Hito>(await consultarTabla(consultasTecnicas.hitos.sql, [a, b]));
-      let adsb: Subfase[] = [];
-      if (manifiesto.archivos["adsb.parquet"]) {
-        await registrar("adsb.parquet");
-        adsb = filas<Subfase>(await consultarTabla(consultasTecnicas.adsb.sql, [a, b]));
-      }
-      return { hitos, adsb };
+      return { hitos };
+    }
+
+    async function trazas(a: string, b: string) {
+      await registrar("adsb.parquet");
+      return filas<Subfase>(await consultarTabla(consultasTecnicas.adsb.sql, [a, b]));
     }
 
     async function ejecutarConsulta(
@@ -230,7 +230,7 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
       };
     }
 
-    return { manifiesto, vuelos, detalle, baseDatos, ejecutarConsulta, inicioWorkerMs, ejemplo, prepararInvestigacion };
+    return { cerrar: () => db.terminate(), manifiesto, vuelos, detalle, trazas, baseDatos, ejecutarConsulta, inicioWorkerMs, ejemplo, prepararInvestigacion };
   } catch (error) {
     await db.terminate();
     throw error;

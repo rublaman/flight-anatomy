@@ -1,3 +1,4 @@
+import { montarCobertura } from "./cobertura";
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./arquitectura.css";
@@ -269,6 +270,7 @@ for (const { mes } of periodos.entregas) {
   meses.append(opcion);
 }
 elemento("entrega-controles").hidden = false;
+const elegirCobertura = montarCobertura(meses);
 
 const estado = elemento("entrega-estado");
 const datos = elemento("entrega-datos");
@@ -359,6 +361,7 @@ function mostrarOriginales(fuentes: Manifiesto["fuentes"]) {
 async function mostrarEntrega() {
   const periodo = periodos.entregas.find(({ mes }) => mes === meses.value);
   if (!periodo) return;
+  elegirCobertura(periodo.mes);
   lectura?.abort();
   lectura = new AbortController();
   const { signal } = lectura;
