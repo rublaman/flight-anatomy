@@ -212,7 +212,9 @@ Los ejercicios de septiembre de la guía se despliegan bajo demanda, incluidos l
 
 Las consultas históricas de la web reproducen capturas. El ejemplo descargable `web/ejemplos/primer_lago.py` ejecuta las escrituras con DuckDB nativo en una carpeta nueva. El catálogo de la práctica y sus dos transacciones son independientes del lago del piloto.
 
-El enlace **Cómo salen los 92 min** del par inicial abre el recorrido de la fase destacada con los relojes BTS, sus instantes UTC y las duraciones de los vuelos seleccionados. El recorrido enlaza el manifiesto del mes y abre la consulta de hitos en DuckDB-Wasm con los mismos vuelos.
+Inicio, Horarios y el mapa de Arquitectura comparten `web/src/rastro.ts`. Presentan el extracto UTC de `dl752.csv` en la zona del aeropuerto y restan los instantes del extracto con precisión de minuto. El parámetro `tramo` selecciona salida (0), aire (1) o llegada (2). El parámetro `utc=1` da prioridad a UTC en Horarios. El mapa consulta el manifiesto para identificar la versión y los originales. Las cifras del ejemplo proceden del extracto y se contrastan con los Parquet en `check:data`. El mapa no descarga el ZIP ni lee el catálogo local.
+
+El enlace **Cómo salen los 92 min** del par inicial lleva al recorrido visible de la fase seleccionada con los relojes BTS, sus instantes UTC y las duraciones de los vuelos seleccionados. El recorrido enlaza el manifiesto del mes y abre la consulta de hitos en DuckDB-Wasm con los mismos vuelos.
 
 El esquema interactivo del comparador recorre la ingesta, las transformaciones, el modelo y la publicación. La página de arquitectura incluye la consulta nativa que contrasta los 13 y 105 minutos del DL752 en el snapshot 7, además del comando de carga y el SQL de inventario por snapshot. La vista del modelo muestra columnas, tipos, recuentos y Parquet visibles de los snapshots locales 1, 7 y 13. Las claves del diagrama describen las relaciones lógicas que valida la carga. Los perfiles se generan con conexiones de solo lectura y la web estática sirve el resultado.
 

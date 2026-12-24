@@ -14,6 +14,8 @@ Las ocho lecturas de esta revisión inspiran las explicaciones de ingeniería. P
 | «La suma cambió de 16 a 20» | [Muestra ficticia y corrección](practicas-duckdb-ducklake.md#1-sesión) | Las dos filas de DL752 y la celda modificada. |
 | «Una versión anterior sigue mostrando 10» | [Captura del laboratorio](../web/src/laboratorio-ducklake.json) y [mecanismo del catálogo](#4-metadatos) | Id de la fila, versión, archivo y marca de borrado. Distinguir la observación de la regla del formato. |
 
+**Aplicación en la fase 1.** [Horarios](../web/caso/index.html#horarios) presenta los campos de [BTS](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ) junto a las horas reconstruidas desde el extracto UTC. [El mapa](../web/arquitectura/index.html#mapa) usa ese mismo extracto para ilustrar el recorrido. Los enlaces a los originales se leen del manifiesto del mes. La consulta en vivo de los Parquet se puede comprobar en [el comparador](../web/caso/index.html#recorrido).
+
 ## Ocho lecturas para diseñar las prácticas
 
 Revisión del 19 de diciembre de 2026 sobre la web en `e507faa`. Los seis artículos de Hoyt Emerson se leen aquí en orden de aprendizaje. El artículo de Starlake y el repositorio cubren un mismo caso desde dos perspectivas. Se enlazan los originales para profundizar. Los escenarios, cifras de ejercicios y diseños propuestos se construyen con el proyecto o con muestras nuevas.

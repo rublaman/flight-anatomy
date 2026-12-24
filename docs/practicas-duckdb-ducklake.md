@@ -4,6 +4,8 @@
 
 Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante fácil y otra media. En la variante, reservar la solución para cuando el lector la pida o compruebe su trabajo. Mantener visibles las filas de partida, la pregunta y la evidencia necesaria para intentarlo. Los tiempos son orientativos. [Criterios de interacción y navegación](plan-aprendizaje-duckdb-ducklake.md#qué-dejar-a-la-vista)
 
+**Estado tras la fase 1.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Las 16 prácticas de este documento siguen siendo propuestas.
+
 ## Qué datos tiene delante el lector
 
 | Actividad | Texto junto al ejemplo | Enlace de continuidad |

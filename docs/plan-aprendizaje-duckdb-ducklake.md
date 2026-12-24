@@ -6,6 +6,12 @@
 
 El [análisis de las ocho lecturas](analisis-fuentes-duckdb-ducklake.md) justifica las decisiones técnicas. Las [16 fichas de práctica](practicas-duckdb-ducklake.md) detallan muestras, respuestas y variantes. Este plan decide qué verá el lector, en qué orden y cómo comprobar que lo entiende.
 
+## Fase 1 implementada · Rastrear una cifra
+
+El diagnóstico y los bocetos siguientes describen la revisión inicial. En la primera entrega, [Inicio](../web/index.html#dos-vuelos) muestra la fuente y el cálculo al pie del reloj. [Horarios](../web/caso/index.html#horarios) presenta los dos extremos con fecha local y UTC, las duraciones sobre la misma escala y una tabla de los cuatro hitos. [Arquitectura](../web/arquitectura/index.html#mapa) sigue la selección hasta la entrega y el gráfico. El recorrido del comparador deja visibles el cálculo y los enlaces a SQL y al manifiesto.
+
+**Verificación técnica.** Se comprobó el recorrido en Edge con Playwright a 320, 390, 768, 1366 y 1920 px, con teclado, temas claro y oscuro y movimiento reducido. Se probaron el cambio de tramo, el retorno, la recuperación de un borrador, agosto sin archivo ADS-B y el rechazo de un Parquet alterado seguido de un reintento con el original. La prueba de paridad contrasta cada reloj con su campo y aeropuerto. Queda pendiente comprobar la comprensión con participantes.
+
 ## Por dónde empezaría
 
 **Empezaría por el minuto 80 del reloj de portada.** El 18 de septiembre el DL752 ya volaba. El 25 seguía en JFK. Antes de pedir SQL, la pantalla debe permitir responder «¿Cómo sabemos que tardó 105 minutos en despegar?» con dos horas y una fuente. Después el lector podrá investigar por qué una consulta perfectamente válida llega a sumar [472 minutos](practicas-duckdb-ducklake.md#3-uniones).
@@ -348,4 +354,4 @@ En cada entrega, revisar la entrada por menú y por enlace directo en escritorio
 
 **Comprobaciones del rediseño sobre la web actual.** Se revisaron en el navegador la portada, la guía técnica, el caso, Arquitectura y el laboratorio. A 390 px se inspeccionaron Desde cero, SQL libre, el acceso directo a `#motor` y los horarios. La prueba `npm --prefix web run check:data` confirmó la paridad del SQL existente y de los cinco Parquet de agosto y septiembre con DuckDB v2.0.1 y DuckDB-Wasm 1.32.0 (motor v1.4.3). Una consulta nativa adicional reprodujo las sumas de 472 y 118 min, los METAR de despegue y las seis sumas de subfases.
 
-**Pendiente de implementación.** Los bocetos y las fases describen el trabajo futuro. Quedan por validar los nuevos recorridos con usuarios y teclado, la paridad de las consultas nuevas, las capturas nativas adicionales y los ensayos de mantenimiento.
+**Pendiente de implementación.** Las fases 2 a 7 y las 16 prácticas siguen pendientes. Quedan por validar los nuevos recorridos con usuarios y teclado, la paridad de las consultas nuevas, las capturas nativas adicionales y los ensayos de mantenimiento.

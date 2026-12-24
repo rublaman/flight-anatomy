@@ -45,8 +45,8 @@
         <section id="mapa" aria-labelledby="mapa-titulo" tabindex="-1">
           <div class="arquitectura-seccion-titulo">
             <div>
-              <h2 id="mapa-titulo">De los registros al comparador</h2>
-              <p>Selecciona una etapa para explorar los datos del mes. <span id="resumen-mes"></span></p>
+              <h2 id="mapa-titulo">De los relojes de BTS al gráfico</h2>
+              <p>JFK → LAX <span id="resumen-mes"></span></p>
             </div>
             <div id="entrega-controles" hidden>
               <label for="entrega-mes">Mes de BTS</label>
@@ -58,11 +58,17 @@
             </button>
           </div>
           <div class="arquitectura-tablero">
+            <div class="mapa-tramo" id="mapa-tramo" hidden>
+              <label for="tramo-dl752">Seguir el DL752 del 25 sep.</label>
+              <select id="tramo-dl752" aria-controls="arquitectura-mapa guia-resultado"></select>
+              <span>Ejemplo calculado con el extracto real <code>dl752.csv</code></span>
+              <a id="mapa-horarios" href="%BASE_URL%caso/#horarios">Ver los dos vuelos</a>
+            </div>
             <nav id="arquitectura-mapa" class="arquitectura-mapa" aria-label="Etapas de la arquitectura">
               <ol class="arquitectura-nodos">
-              <li><a href="#fuentes" data-transferencia="Cada original se archiva por su huella SHA-256 y se vincula al lote.">
+              <li><a href="#fuentes" data-transferencia="Python archiva el ZIP mensual de BTS y registra su huella SHA-256 en el inventario del lote.">
                 <span class="nodo-signo" aria-hidden="true"><svg class="icono"><use href="#diagrama-fuentes"/></svg></span>
-                <span class="nodo-nombre"><strong>Fuentes</strong><small id="mapa-fuentes">BTS, IEM y ADS-B</small></span>
+                <span class="nodo-nombre"><strong>BTS · hora local</strong><small id="mapa-fuentes">BTS, IEM y ADS-B</small></span>
               </a></li>
               <li><a href="#calculo" data-transferencia="DuckDB convierte los relojes a UTC y entrega tablas con vuelos, hitos y duraciones.">
                 <span class="nodo-signo" aria-hidden="true"><span class="marca-motor marca-duckdb"></span></span>
@@ -84,13 +90,18 @@
                 <span class="nodo-signo" aria-hidden="true"><svg class="icono"><use href="#diagrama-consultas"/></svg></span>
                 <span class="nodo-nombre"><strong>DuckDB-Wasm</strong><small id="mapa-consultas">Worker del navegador</small></span>
               </a></li>
-              <li><a href="#interfaz" data-transferencia="TypeScript calcula la diferencia y Plotly la dibuja junto a los tiempos de cada vuelo.">
+              <li><a href="#interfaz" data-transferencia="TypeScript resta los minutos del vuelo A a los del B. Plotly dibuja una barra por vuelo y fase.">
                 <span class="nodo-signo" aria-hidden="true"><svg class="icono"><use href="#diagrama-interfaz"/></svg></span>
-                <span class="nodo-nombre"><strong>Comparador</strong><small id="mapa-interfaz">Tres fases de vuelo</small></span>
+                <span class="nodo-nombre"><strong>Comparador</strong><small id="mapa-interfaz" role="status">Tres fases de vuelo</small></span>
               </a></li>
               </ol>
-              <a class="mapa-destino" href="%BASE_URL%caso/#comparar" data-comparador>Comparar este mes</a>
+              <a class="mapa-destino" href="%BASE_URL%caso/#comparar" data-comparador>Ir al gráfico</a>
             </nav>
+            <div class="mapa-ramas">
+              <p><strong>Contexto de cada hito</strong> IEM aporta el parte METAR por estación y hora.</p>
+              <p id="mapa-estimaciones"><strong>Estimaciones por fase</strong> Las trazas ADS-B de adsb.lol permiten estimar subfases.</p>
+              <p><strong>Si falla la validación</strong> El rollback deshace la carga. Sigue vigente la versión anterior.</p>
+            </div>
             <div id="arquitectura-lectura" class="arquitectura-lectura" hidden>
               <p class="arquitectura-transferencia" role="status">
                 <strong id="arquitectura-progreso"></strong>
@@ -111,16 +122,16 @@
                 <h2 id="fuentes-titulo">Archivar las fuentes</h2>
                 <p>El origen de cada cifra y observación queda ligado a los bytes que se usaron en la carga.</p>
               </header>
-              <p class="etapa-enlaces"><a href="#datos-del-vuelo">Ver cómo conseguimos los datos de septiembre</a></p>
+              <p class="etapa-enlaces"><a href="#datos-del-vuelo">Consultar las fuentes de septiembre</a><a href="#del-dato-al-grafico">Comprobar los cuatro relojes</a></p>
               <dl class="etapa-io">
                 <div><dt>Entrada</dt><dd>ZIP mensuales de BTS, CSV de METAR de IEM y trazas JSON de adsb.lol.</dd></div>
                 <div><dt>Salida</dt><dd>Originales archivados por SHA-256 e inventario de archivos para un lote.</dd></div>
               </dl>
               <h3>Qué aporta cada fuente</h3>
               <dl class="etapa-fuentes">
-                <div><dt>BTS TranStats</dt><dd>Una operación por registro, con la fecha local, origen y destino, los cuatro relojes operativos de precisión de un minuto, tiempos declarados, cancelaciones, desvíos y retrasos. Aporta los extremos de las fases principales.</dd></div>
-                <div><dt>Iowa Environmental Mesonet</dt><dd>Informes METAR de superficie en cada aeropuerto. Permiten asociar viento, visibilidad, techo o fenómenos a los hitos que tienen un instante UTC.</dd></div>
-                <div><dt>adsb.lol</dt><dd>Trayectorias históricas por aeronave y día UTC con posición, altitud y velocidad. El piloto importa las dos trazas del DL752 para estimar subfases. Sus derivados se atribuyen bajo ODbL 1.0.</dd></div>
+                <div><dt>Bureau of Transportation Statistics (BTS)</dt><dd>Una operación por fila del CSV. La fecha local, la ruta, la aerolínea, el número de vuelo y la hora prevista identifican el viaje. Los cuatro relojes operativos tienen precisión de un minuto.</dd><dd id="fuente-bts"></dd></div>
+                <div><dt>Iowa Environmental Mesonet (IEM)</dt><dd>Informes METAR de superficie. Cada registro describe el tiempo en una estación a una hora UTC.</dd><dd id="fuente-metar"></dd></div>
+                <div><dt>adsb.lol</dt><dd>Posición, altitud y velocidad por aeronave y día UTC. Las trazas y sus derivados se distribuyen bajo <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</dd><dd id="fuente-adsb"></dd></div>
               </dl>
               <details class="etapa-detalle">
                 <summary>Cómo se puede repetir una adquisición</summary>
@@ -158,7 +169,7 @@
               <ol class="etapa-lista">
                 <li><strong>Seleccionar la ventana.</strong> El mes empieza en el primer día inclusive y termina en el primer día del mes siguiente exclusivo. El orden origen → destino forma parte del filtro. Las copias idénticas se colapsan y una clave con valores contradictorios aborta la preparación.</li>
                 <li><strong>Reconstruir los instantes.</strong> <code>DepTime</code> y <code>WheelsOff</code> usan la zona IANA del origen. <code>WheelsOn</code> y <code>ArrTime</code> usan la del destino. El horario programado y los retrasos ayudan a ubicar los hitos en el día correcto. <code>2400</code> representa medianoche.</li>
-                <li><strong>Restar los extremos en UTC.</strong> Salida de puerta → despegue, despegue → aterrizaje y aterrizaje → llegada a puerta. Se contrasta cada intervalo con el valor BTS disponible y la suma con <code>ActualElapsedTime</code>.</li>
+                <li><strong>Restar los extremos en UTC.</strong> Comprobamos la salida en tierra con <code>TaxiOut</code>, el vuelo con <code>AirTime</code>, la llegada en tierra con <code>TaxiIn</code> y la suma con <code>ActualElapsedTime</code>, siempre que BTS informe esos minutos.</li>
               </ol>
               <section class="prueba-tecnica" aria-labelledby="dl752-sql-titulo">
                 <h3 id="dl752-sql-titulo">Comprobar el DL752 en el snapshot 7</h3>
@@ -367,7 +378,7 @@ ORDER BY v.dof;</code></pre>
                 <div><dt>Salida</dt><dd>Tabla, gráfico Plotly, diferencia B − A y fichas con los hitos de cada fase.</dd></div>
               </dl>
               <h3>Cómo se arma la comparación</h3>
-              <p>El SQL entrega los microsegundos como texto decimal. TypeScript usa <code>BigInt</code> para sumar los tres intervalos y calcular B − A, y convierte a minutos al mostrar el resultado. La fase que más aporta a la diferencia total abre sus dos hitos. En empates o comparaciones incompletas la interfaz muestra los tiempos disponibles.</p>
+              <p>El SQL entrega los microsegundos como texto decimal. TypeScript usa <code>BigInt</code> para sumar los tres intervalos y calcular B − A, y convierte a minutos al mostrar el resultado. El comparador abre los hitos del tramo elegido en el mapa o, por defecto, los de la fase con mayor diferencia absoluta. En empates o comparaciones incompletas la interfaz muestra los tiempos disponibles.</p>
               <p>El gráfico dibuja los mismos valores de la tabla. El detalle conserva los relojes locales, los instantes UTC y el rastro hasta la observación original. Las respuestas viejas se descartan cuando cambia el par.</p>
               <details class="etapa-detalle">
                 <summary>Qué ve la persona si falla un recurso</summary>
@@ -422,21 +433,21 @@ ORDER BY v.dof;</code></pre>
         <section id="datos-del-vuelo" class="guia-arquitectura" aria-labelledby="datos-del-vuelo-titulo" tabindex="-1">
           <header>
             <h2 id="datos-del-vuelo-titulo">De dónde salen los datos</h2>
-            <p>Seguimos un vuelo real de Delta entre Nueva York y Los Ángeles. Sus horas operativas, el tiempo en el aeropuerto y la trayectoria vienen de registros distintos.</p>
+            <p>DL752 de Delta, 18 y 25 de septiembre de 2026. Solo BTS fija los extremos de cada fase. <a id="guia-mapa" href="%BASE_URL%arquitectura/?mes=2026-09#mapa">Seguir la cifra en el mapa</a></p>
           </header>
           <div class="guia-cuerpo">
             <dl class="guia-fuentes">
               <div>
-                <dt>Horas del vuelo <span>BTS TranStats</span></dt>
-                <dd>Descargamos el ZIP mensual de puntualidad de vuelos de EE. UU. y extraemos su tabla CSV. Elegimos los vuelos de JFK a LAX con fecha local de vuelo en septiembre de 2026. La entrega conserva <strong>874 operaciones</strong>, incluidas las canceladas y desviadas. De cada vuelo que completó la ruta tomamos las horas de puerta y pista disponibles. <a href="https://transtats.bts.gov/PREZIP/">Archivo de BTS</a></dd>
+                <dt>Horas del vuelo <span>Bureau of Transportation Statistics (BTS)</span></dt>
+                <dd>El ZIP mensual de puntualidad de EE. UU. contiene un CSV con una operación por fila. Filtramos JFK → LAX por <code>FlightDate</code>, desde el 1 de septiembre hasta antes del 1 de octubre, en fecha local de salida. De <strong>874 operaciones</strong>, cuatro se cancelaron y una se desvió de su destino. Conservamos esas filas y comparamos las 869 con las tres fases válidas. <a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">Campos de BTS</a></dd>
               </div>
               <div>
                 <dt>Tiempo en el aeropuerto <span>Iowa Environmental Mesonet</span></dt>
-                <dd>Pedimos un CSV de informes de superficie (METAR) para las estaciones de JFK y LAX en UTC, con margen alrededor del mes. Para cada evento buscamos el último informe de su aeropuerto dentro de la hora anterior, incluida la hora del evento. <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Archivo de IEM</a></dd>
+                <dd>Del CSV de informes de superficie (METAR) elegimos el último parte del aeropuerto entre 60 minutos antes y el instante del hito, incluidos ambos extremos. Si faltan partes, queda sin datos. Si el último tiene versiones incompatibles, queda ambiguo. El viento en nudos aporta contexto y por sí solo no explica la espera. <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Archivo de IEM</a></dd>
               </div>
               <div>
                 <dt>Trayectoria del avión <span>adsb.lol</span></dt>
-                <dd>Importamos los archivos de posición, altitud y velocidad de la aeronave <strong>N833MH</strong> para los días UTC 19 y 26 de septiembre. Cubren los dos DL752 del ejemplo. Las muestras disponibles permiten estimar cuándo el avión se movía en tierra o estaba en crucero. <a href="https://www.adsb.lol/docs/open-data/historical">Archivo de adsb.lol</a></dd>
+                <dd>ADS-B transmite la posición del avión. De las publicaciones de los días 19 y 26 UTC importamos las trazas JSON de la matrícula <strong>N833MH</strong>, identificador <code>ab649a</code>. Recortamos las muestras entre hitos de BTS y usamos sus velocidades y altitudes para estimar subfases. Los intervalos sin evidencia suficiente quedan sin clasificar. <a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></dd>
               </div>
             </dl>
             <p>Guardamos cada archivo original y calculamos su huella SHA‑256 para poder identificar la copia exacta que usamos. La lista de archivos, sus fechas y enlaces queda en el <a href="%BASE_URL%datos/manifest.json">manifiesto de septiembre</a>.</p>
@@ -471,20 +482,16 @@ ORDER BY v.dof;</code></pre>
             <table class="guia-relojes">
               <caption>DL752 con fecha local de vuelo 25 de septiembre de 2026</caption>
               <thead><tr><th scope="col">Evento</th><th scope="col">Hora local</th><th scope="col">Hora UTC del 26 sep.</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Salida de puerta</th><td>20:33 JFK <small>25 sep.</small></td><td>00:33</td></tr>
-                <tr><th scope="row">Despegue</th><td>22:18 JFK <small>25 sep.</small></td><td>02:18</td></tr>
-                <tr><th scope="row">Aterrizaje</th><td>00:24 LAX <small>26 sep.</small></td><td>07:24</td></tr>
-                <tr><th scope="row">Llegada a puerta</th><td>00:32 LAX <small>26 sep.</small></td><td>07:32</td></tr>
-              </tbody>
+              <tbody id="guia-hitos"></tbody>
             </table>
-            <p class="guia-resultado"><strong>De 00:33 a 02:18 hay 105 minutos.</strong> El DL752 del 18 de septiembre tardó 13 minutos en esa fase. De ahí salen los <strong>92 minutos de diferencia antes de despegar</strong> que muestra el comparador.</p>
+            <p class="guia-resultado" id="guia-resultado"></p>
+            <p>En la consulta de comprobación, <code>(f.instante_utc_us - i.instante_utc_us) // 60000000</code> convierte la diferencia de microsegundos en minutos enteros. <a href="#calculo">Ver el ejemplo de salida en DuckDB</a>.</p>
             <ol class="guia-proceso">
               <li><strong>Preparar y comprobar.</strong> DuckDB calcula los intervalos entre eventos consecutivos y contrasta las duraciones con los valores que informa BTS cuando están disponibles.</li>
               <li><strong>Guardar una versión.</strong> DuckLake confirma el lote en una versión del catálogo, llamada <em>snapshot</em>. Septiembre se exportó desde el snapshot 7, de modo que podemos volver a leer las filas que se usaron.</li>
               <li><strong>Llevar la comparación al navegador.</strong> Exportamos la ruta y el mes a archivos Parquet, que contienen las tablas en formato comprimido. Cuando eliges dos vuelos, DuckDB-Wasm consulta esos archivos en el navegador y la web dibuja las tres fases con sus eventos de origen.</li>
             </ol>
-            <p>Ahora puedes <a href="%BASE_URL%caso/?mes=2026-09#recorrido">ver los dos DL752 en el comparador</a> o <a href="%BASE_URL%laboratorio/#practicar-cargas">probar qué ocurre si una carga incluye dos veces el mismo vuelo</a>.</p>
+            <p>Ahora puedes <a id="guia-comparar" href="%BASE_URL%caso/?mes=2026-09#recorrido">ver los dos DL752 en el comparador</a> o <a href="%BASE_URL%laboratorio/#practicar-cargas">probar qué ocurre si una carga incluye dos veces el mismo vuelo</a>.</p>
           </div>
         </section>
         <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>

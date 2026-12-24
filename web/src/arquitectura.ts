@@ -8,6 +8,8 @@ import sqlHitos from "./sql/hitos.sql?raw";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { resaltarSql } from "./resaltado-sql";
+import { vuelos } from "./dl752";
+import { campos, minutos, reloj, tramoInicial, tramos } from "./rastro";
 
 type Manifiesto = {
   version: number;
@@ -18,6 +20,7 @@ type Manifiesto = {
   ventana: { inicio_inclusivo: string; fin_exclusivo: string };
   recuentos: { vuelos: number; vuelos_comparables: number; cancelados: number; desviados: number };
   archivos: Record<string, { filas: number }>;
+  fuentes: { tipo: string; nombre: string; url: string; inicio_inclusivo: string; fin_exclusivo: string }[];
 };
 
 montarGuia();
@@ -161,7 +164,8 @@ elemento("arquitectura-lectura").hidden = false;
 elemento("arquitectura-pasos").hidden = false;
 
 const meses = elemento<HTMLSelectElement>("entrega-mes");
-const mesSolicitado = new URLSearchParams(location.search).get("mes");
+const origen = new URLSearchParams(location.search);
+const mesSolicitado = origen.get("mes");
 const mesInicial = periodos.entregas.some(({ mes }) => mes === mesSolicitado) ? mesSolicitado : periodos.predeterminado;
 const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
 const numero = new Intl.NumberFormat("es-ES");
@@ -271,6 +275,87 @@ const datos = elemento("entrega-datos");
 const enlaceManifiesto = elemento<HTMLAnchorElement>("entrega-manifiesto");
 let lectura: AbortController | undefined;
 
+const selectorTramo = elemento<HTMLSelectElement>("tramo-dl752");
+const tiempos = vuelos[1].tiempos;
+const locales = tiempos.map((t, i) => reloj(t, i, false));
+const utc = tiempos.map((t, i) => reloj(t, i, true));
+const aeropuertos = ["JFK", "JFK", "LAX", "LAX"];
+const eventos = ["Salida de puerta", "Despegue", "Aterrizaje", "Llegada a puerta"];
+for (const [i, nombre] of tramos.entries()) {
+  selectorTramo.add(new Option(nombre + " · " + minutos(tiempos, i) + " min", String(i)));
+}
+selectorTramo.selectedIndex = tramoInicial();
+
+function mostrarTramo() {
+  const i = selectorTramo.selectedIndex;
+  const a = minutos(vuelos[0].tiempos, i);
+  const b = minutos(tiempos, i);
+  const diferencia = b < a ? "−" + (a - b) : String(b - a);
+  const intervalo = utc[i].hora + "–" + utc[i + 1].hora;
+  const horario = new URL(import.meta.env.BASE_URL + "caso/", location.href);
+  horario.searchParams.set("tramo", String(i));
+  if (origen.get("utc") === "1") horario.searchParams.set("utc", "1");
+  horario.hash = "horarios";
+  elemento<HTMLAnchorElement>("mapa-horarios").href = horario.href;
+  elemento<HTMLAnchorElement>("guia-mapa").href = meses.value === "2026-09"
+    ? "#mapa" : import.meta.env.BASE_URL + "arquitectura/?mes=2026-09&tramo=" + i + "#mapa";
+  elemento<HTMLAnchorElement>("guia-comparar").href =
+    import.meta.env.BASE_URL + "caso/?mes=2026-09&tramo=" + i + "#recorrido";
+  elemento("guia-hitos").replaceChildren(...eventos.map((nombre, j) => {
+    const fila = nodo("tr");
+    const titulo = nodo("th", nombre);
+    titulo.scope = "row";
+    titulo.append(nodo("code", campos[j]));
+    const local = nodo("td", locales[j].hora + " " + aeropuertos[j]);
+    local.append(nodo("small", locales[j].dia + " sep."));
+    fila.append(titulo, local, nodo("td", utc[j].hora));
+    fila.toggleAttribute("data-extremo", j === i || j === i + 1);
+    return fila;
+  }));
+  elemento("guia-resultado").replaceChildren(nodo("strong", tramos[i] + " · " + intervalo + " UTC. "),
+    "El 25 fueron " + b + " min y el 18, " + a + " min. ",
+    nodo("strong", b + " − " + a + " = " + diferencia + " min."));
+
+  const grafico = mapa.querySelector<HTMLAnchorElement>(".mapa-destino")!;
+  const destino = new URL(grafico.href);
+  if (meses.value === "2026-09") destino.searchParams.set("tramo", String(i));
+  else destino.searchParams.delete("tramo");
+  grafico.href = destino.href;
+  if (meses.value !== "2026-09") return;
+  const celda = (j: number) => campos[j] + " " + locales[j].hora + " " + aeropuertos[j];
+  elemento("mapa-fuentes").textContent = celda(i) + "\n" + celda(i + 1);
+  elemento("mapa-calculo").textContent = "26 sep. · " + b + " min\n" + intervalo + " UTC";
+  elemento("mapa-exportacion").textContent = "vuelos.parquet\n" + numero.format(b * 60_000_000) + " µs";
+  elemento("mapa-publicacion").textContent = "Copia estática\nParquet y manifiesto";
+  elemento("mapa-consultas").textContent = "A · 18 sep. · " + a + " min\nB · 25 sep. · " + b + " min";
+  elemento("mapa-interfaz").textContent = "Diferencia B − A\n" + b + " − " + a + " = " + diferencia + " min";
+}
+
+selectorTramo.addEventListener("change", () => {
+  cambiarReproduccion("inicio");
+  mostrarEtapa(0);
+  const url = new URL(location.href);
+  url.searchParams.set("tramo", selectorTramo.value);
+  url.hash = "mapa";
+  history.replaceState(history.state, "", url);
+  mostrarTramo();
+});
+
+function mostrarOriginales(fuentes: Manifiesto["fuentes"]) {
+  for (const { tipo, nombre, url, inicio_inclusivo, fin_exclusivo } of fuentes) {
+    if (!["bts", "metar", "adsb"].includes(tipo) || !url.startsWith("https://")) continue;
+    const enlace = nodo("a", tipo === "adsb" ? "Publicación del " + inicio_inclusivo.slice(0, 10) + " UTC" :
+      tipo === "bts" ? "Descargar ZIP de BTS" : "Consultar CSV de IEM");
+    enlace.href = url;
+    const linea = nodo("p");
+    linea.append(enlace, " · ", nodo("code", nombre));
+    if (tipo !== "adsb") linea.append(" · Desde el " + inicio_inclusivo.slice(0, 10)
+      + " hasta antes del " + fin_exclusivo.slice(0, 10) + (tipo === "bts" ? " en fecha local." : " UTC."));
+    elemento("fuente-" + tipo).append(linea);
+  }
+  if (!elemento("fuente-adsb").childElementCount) elemento("fuente-adsb").textContent = "Sin trazas este mes.";
+}
+
 async function mostrarEntrega() {
   const periodo = periodos.entregas.find(({ mes }) => mes === meses.value);
   if (!periodo) return;
@@ -283,12 +368,26 @@ async function mostrarEntrega() {
   for (const enlace of document.querySelectorAll<HTMLAnchorElement>("[data-comparador], [data-arquitectura], [data-playground]")) {
     const destino = new URL(enlace.href);
     destino.searchParams.set("mes", periodo.mes);
+    if (enlace.matches("#entrega [data-comparador]")) {
+      const regresar = periodo.mes === mesInicial && origen.has("a") && origen.has("b");
+      for (const clave of ["a", "b", "tramo"]) {
+        const valor = origen.get(clave);
+        if (regresar && valor) destino.searchParams.set(clave, valor);
+        else destino.searchParams.delete(clave);
+      }
+      enlace.textContent = regresar ? "Volver al par seleccionado" : "Comparar este mes";
+    }
     enlace.href = destino.href;
   }
   elemento("entrega-periodo").textContent = "JFK → LAX · " + meses.selectedOptions[0].textContent;
-  for (const id of ["fuentes", "calculo", "catalogo", "exportacion", "interfaz"]) {
+  elemento("resumen-mes").textContent = "Leyendo el manifiesto…";
+  elemento("mapa-tramo").hidden = periodo.mes !== "2026-09";
+  elemento("mapa-estimaciones").hidden = true;
+  for (const tipo of ["bts", "metar", "adsb"]) elemento("fuente-" + tipo).replaceChildren();
+  for (const id of ["fuentes", "calculo", "catalogo", "exportacion", "publicacion", "consultas", "interfaz"]) {
     elemento("mapa-" + id).textContent = "Sin datos";
   }
+  mostrarTramo();
   datos.hidden = true;
   estado.hidden = false;
   estado.classList.remove("sr-only");
@@ -299,14 +398,20 @@ async function mostrarEntrega() {
     const manifiesto = await respuesta.json() as Manifiesto;
     if (signal.aborted) return;
     const { recuentos, ventana } = manifiesto;
-    elemento("mapa-fuentes").textContent = manifiesto.archivos["adsb.parquet"] ? "BTS, IEM y ADS-B" : "BTS e IEM";
+    mostrarOriginales(manifiesto.fuentes);
+    elemento("mapa-estimaciones").hidden = !manifiesto.archivos["adsb.parquet"];
     elemento("resumen-mes").textContent = recuentos.vuelos + " operaciones = " + recuentos.vuelos_comparables
       + " comparables + " + recuentos.cancelados + (recuentos.cancelados === 1 ? " cancelada + " : " canceladas + ")
       + recuentos.desviados + (recuentos.desviados === 1 ? " desviada." : " desviadas.");
-    elemento("mapa-calculo").textContent = numero.format(recuentos.vuelos) + " operaciones";
-    elemento("mapa-catalogo").textContent = "Snapshot " + manifiesto.snapshots.id;
-    elemento("mapa-exportacion").textContent = Object.keys(manifiesto.archivos).length + " Parquet y manifiesto";
-    elemento("mapa-interfaz").textContent = numero.format(recuentos.vuelos_comparables) + " comparables";
+    elemento("mapa-catalogo").textContent = "Catálogo local\nSnapshot " + manifiesto.snapshots.id;
+    if (periodo.mes !== "2026-09") {
+      elemento("mapa-fuentes").textContent = "ZIP mensual";
+      elemento("mapa-calculo").textContent = numero.format(recuentos.vuelos) + " operaciones";
+      elemento("mapa-exportacion").textContent = Object.keys(manifiesto.archivos).length + " Parquet y manifiesto";
+      elemento("mapa-publicacion").textContent = "Publicación estática";
+      elemento("mapa-consultas").textContent = "Worker del navegador";
+      elemento("mapa-interfaz").textContent = numero.format(recuentos.vuelos_comparables) + " comparables";
+    }
     elemento("entrega-snapshot").textContent = numero.format(manifiesto.snapshots.id);
     elemento("entrega-cobertura").textContent = numero.format(recuentos.vuelos_comparables) + " / " + numero.format(recuentos.vuelos);
     elemento("entrega-operacion").textContent = [
@@ -335,14 +440,34 @@ async function mostrarEntrega() {
     estado.classList.add("sr-only");
   } catch {
     if (signal.aborted) return;
+    elemento("resumen-mes").textContent = "Manifiesto no disponible. Prueba otro mes o recarga la página.";
     estado.textContent = "No se pudo abrir esta entrega. Prueba otro mes o vuelve a cargar la página.";
   }
 }
 
 meses.addEventListener("change", () => {
+  cambiarReproduccion("inicio");
+  mostrarEtapa(0);
   const url = new URL(location.href);
   url.searchParams.set("mes", meses.value);
+  for (const clave of ["a", "b"]) {
+    const valor = origen.get(clave);
+    if (meses.value === mesInicial && valor) url.searchParams.set(clave, valor);
+    else url.searchParams.delete(clave);
+  }
+  url.hash = "mapa";
   history.replaceState(null, "", url);
   void mostrarEntrega();
+});
+window.addEventListener("popstate", () => {
+  const mes = new URLSearchParams(location.search).get("mes") ?? periodos.predeterminado;
+  const tramo = tramoInicial();
+  if (mes === meses.value && tramo === selectorTramo.selectedIndex) return;
+  selectorTramo.selectedIndex = tramo;
+  if (mes === meses.value) mostrarTramo();
+  else {
+    meses.value = periodos.entregas.some(entrega => entrega.mes === mes) ? mes : periodos.predeterminado;
+    void mostrarEntrega();
+  }
 });
 void mostrarEntrega();

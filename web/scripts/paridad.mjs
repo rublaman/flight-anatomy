@@ -187,8 +187,23 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
         && ["2026-09-04", "2026-09-11"].includes(v.dof)).sort((a, b) => a.dof.localeCompare(b.dof));
     assert.deepEqual(prueba.map((v) => [v.tierra_salida_us, v.aire_us, v.tierra_llegada_us]
         .map((us) => Number(us) / 60_000_000)), [[38, 317, 7], [31, 313, 10]]);
-    assert.deepEqual(relojes, reales.map((v) => [v.dof, ...porArchivo["hitos.parquet"]
-        .filter((h) => h.id_vuelo === v.id_vuelo).map((h) => Number(h.instante_utc_us)).sort((a, b) => a - b)]));
+    // Vincular cada columna del extracto al campo BTS correspondiente, incluso al cambiar de día.
+    const campos = ["DepTime", "WheelsOff", "WheelsOn", "ArrTime"];
+    const locales = [["2116", "2129", "2328", "2338"], ["2033", "2218", "0024", "0032"]];
+    const diasUtc = ["2026-09-19", "2026-09-26"];
+    const salidas = reales.map((v, i) => {
+        const hitos = porArchivo["hitos.parquet"].filter((h) => h.id_vuelo === v.id_vuelo)
+            .sort((a, b) => Number(a.instante_utc_us) - Number(b.instante_utc_us));
+        assert.deepEqual(hitos.map(h => h.campo_bts), campos);
+        assert.deepEqual(hitos.map(h => h.aeropuerto), ["JFK", "JFK", "LAX", "LAX"]);
+        assert.deepEqual(hitos.map(h => h.reloj_local), locales[i]);
+        const instantes = hitos.map(h => Number(h.instante_utc_us));
+        assert.deepEqual(relojes[i], [v.dof, ...instantes]);
+        assert(instantes.every(us => new Date(us / 1000).toISOString().startsWith(diasUtc[i])), v.id_vuelo);
+        return instantes[1] - instantes[0];
+    });
+    assert.equal(relojes.length, reales.length);
+    assert.equal(salidas[1] - salidas[0], 92 * 60_000_000);
     assert.deepEqual(comparar(validar), [[true]]);
     const inicial = comparar(fases);
     assert.deepEqual(inicial, [["2026-09-18", "01:29", 13, 299, 10], ["2026-09-25", "02:18", 105, 306, 8]]);

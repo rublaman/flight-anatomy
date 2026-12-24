@@ -6,6 +6,7 @@ import "./laboratorio.css";
 import "./laboratorio-vuelo.css";
 import { abrirMotor, montarConsola } from "./laboratorio-duckdb";
 import { montarVuelo } from "./laboratorio-vuelo";
+import { tramoInicial } from "./rastro";
 import { montarHorarios } from "./horarios";
 import { abrirDatos, fases, nombresHitos, type Detalle, type Fase, type Vuelo } from "./datos";
 import { ficha } from "./evidencia";
@@ -294,7 +295,7 @@ function iniciar(datos: Datos) {
 
   let revisionGrafico = 0;
   let faseActiva: Fase;
-  let seleccion: { a: Vuelo; b: Vuelo; mediciones: Medicion[]; recorrido: Medicion; detalle: Promise<Detalle> };
+  let seleccion: { a: Vuelo; b: Vuelo; mediciones: Medicion[]; detalle: Promise<Detalle> };
 
   function actualizarGrafico() {
     const actual = ++revisionGrafico;
@@ -308,6 +309,11 @@ function iniciar(datos: Datos) {
     });
   }
 
+  function esParDl752({ a, b }: typeof seleccion) {
+    return periodo?.mes === "2026-09" && a.id_vuelo === datos.manifiesto.par_inicial[0]
+      && b.id_vuelo === datos.manifiesto.par_inicial[1];
+  }
+
   async function verDetalle(fase: Fase, enfocar = false) {
     faseActiva = fase;
     const actual = seleccion;
@@ -316,6 +322,25 @@ function iniciar(datos: Datos) {
     for (const boton of tabla.querySelectorAll<HTMLButtonElement>("button[data-fase]")) {
       boton.setAttribute("aria-pressed", String(boton.dataset.fase === fase));
     }
+    const mapa = elemento<HTMLAnchorElement>("recorrido-mapa");
+    const destino = new URL(mapa.href);
+    const ejemplo = esParDl752(actual);
+    destino.searchParams.set("tramo", String(actual.mediciones.indexOf(medicion)));
+    destino.searchParams.set("a", actual.a.id_vuelo);
+    destino.searchParams.set("b", actual.b.id_vuelo);
+    destino.hash = ejemplo ? "mapa" : "entrega";
+    mapa.href = destino.href;
+    mapa.textContent = ejemplo ? "Rastrear el tramo en Arquitectura" : "Ver la entrega del mes en Arquitectura";
+    elemento("seguir-dato").textContent = medicion.delta === null ? "" : "Cómo salen los " + duracion(medicion.delta < 0n ? -medicion.delta : medicion.delta);
+    elemento("seguir-dato").hidden = medicion.delta === null;
+    elemento("recorrido-fase").textContent = medicion.etiqueta + (medicion.delta === null
+      ? " · Comparación incompleta" : " · " + minutos(medicion.b!) + " − " + minutos(medicion.a!) + " = " + diferencia(medicion.delta) + " (B − A)");
+    elemento("recorrido-inicio").textContent = nombresHitos[medicion.inicio];
+    elemento("recorrido-fin").textContent = nombresHitos[medicion.fin];
+    dibujarRelojes(actual.a, actual.b, medicion);
+    estadoRecorrido.textContent = "Abriendo los relojes BTS…";
+    estadoRecorrido.hidden = false;
+    elemento("recorrido-ejemplo").hidden = false;
     const titulo = elemento("detalle-titulo");
     titulo.replaceChildren(icono(iconosFase[fase]), "Hitos · " + medicion.etiqueta);
     elemento("detalle-intervalo").textContent = nombresHitos[medicion.inicio] + " → " + nombresHitos[medicion.fin];
@@ -326,7 +351,7 @@ function iniciar(datos: Datos) {
     try {
       const detalle = await actual.detalle;
       if (seleccion !== actual || faseActiva !== fase) return;
-      dibujarRelojes(actual.a, actual.b, actual.recorrido, detalle.hitos);
+      dibujarRelojes(actual.a, actual.b, medicion, detalle.hitos);
       estadoRecorrido.hidden = true;
       detalleVuelos.replaceChildren(
         ficha(actual.a, "A", medicion, medicion.a, detalle),
@@ -356,6 +381,7 @@ function iniciar(datos: Datos) {
       const tiempoB = microsegundos(b, fase.fase);
       return { ...fase, a: tiempoA, b: tiempoB, delta: tiempoA === null || tiempoB === null ? null : tiempoB - tiempoA };
     });
+    const primeraSeleccion = !seleccion;
     const mismoPar = seleccion && ((seleccion.a === a && seleccion.b === b) || (seleccion.a === b && seleccion.b === a));
     const recorrido = resumen(mediciones);
     if (desdeReto) {
@@ -372,24 +398,16 @@ function iniciar(datos: Datos) {
         ? "Comprueba los dos relojes del tramo destacado y fíjate en qué observaciones hay para explicar la diferencia."
         : "Has cambiado la selección del gráfico. Tu investigación conserva la pareja original.";
     }
-    seleccion = { a, b, mediciones, recorrido, detalle: mismoPar ? seleccion.detalle : datos.detalle(a.id_vuelo, b.id_vuelo) };
-    elemento("seguir-dato").textContent = recorrido.delta === null ? "" : "Cómo salen los " + duracion(recorrido.delta < 0n ? -recorrido.delta : recorrido.delta);
-    elemento("seguir-dato").hidden = recorrido.delta === null;
-    elemento("recorrido-fase").textContent = recorrido.etiqueta + (recorrido.delta === null
-      ? " · Comparación incompleta" : " · " + minutos(recorrido.b!) + " − " + minutos(recorrido.a!) + " = " + diferencia(recorrido.delta) + " (B − A)");
-    elemento("recorrido-inicio").textContent = nombresHitos[recorrido.inicio];
-    elemento("recorrido-fin").textContent = nombresHitos[recorrido.fin];
-    dibujarRelojes(a, b, recorrido);
-    estadoRecorrido.textContent = "Abriendo los relojes BTS…";
-    estadoRecorrido.hidden = false;
-    elemento("recorrido-ejemplo").hidden = false;
+    seleccion = { a, b, mediciones, detalle: mismoPar ? seleccion.detalle : datos.detalle(a.id_vuelo, b.id_vuelo) };
     dibujarTabla(mediciones, a, b);
     elemento("leyenda").replaceChildren(
       nodo("span", "A · " + nombreVuelo(a), "marca-a"),
       nodo("span", "B · " + nombreVuelo(b), "marca-b"),
     );
     actualizarGrafico();
-    void verDetalle(recorrido.fase);
+    const tramo = primeraSeleccion && new URLSearchParams(location.search).has("tramo") && !desdeReto
+      ? mediciones[tramoInicial()] : recorrido;
+    void verDetalle(tramo.fase);
   }
 
   selectorA.addEventListener("change", comparar);
@@ -401,6 +419,11 @@ function iniciar(datos: Datos) {
   tabla.addEventListener("click", (evento) => {
     const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-fase]");
     if (boton) void verDetalle(boton.dataset.fase as Fase, true);
+  });
+  document.querySelectorAll(".tramos button").forEach((boton, i) => {
+    boton.addEventListener("click", () => {
+      if (esParDl752(seleccion)) void verDetalle(fases[i].fase);
+    });
   });
   reintentarDetalle.addEventListener("click", () => {
     seleccion.detalle = datos.detalle(seleccion.a.id_vuelo, seleccion.b.id_vuelo);

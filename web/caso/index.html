@@ -45,33 +45,42 @@
         <section id="horarios" data-capitulo="Horarios" data-solo-caso tabindex="-1" aria-labelledby="horarios-titulo">
           <div class="guia-intro">
             <h1 id="horarios-titulo">Dos viernes a bordo del DL752</h1>
-            <p>El 18 y el 25 de septiembre, el mismo avión, el N833MH, tenía prevista la salida de Nueva York a las 20:35. El viaje a Los Ángeles duró <strong>322 minutos el primer viernes y 419 el segundo</strong>. Elige un tramo para ver qué dos relojes lo delimitan.</p>
+            <p>JFK → LAX · Septiembre de 2026. ¿Dónde se acumularon los 97 minutos de diferencia?</p>
           </div>
           <div class="horarios-panel">
-            <div class="horarios-barra">
-              <h2>Cuatro hitos, tres tramos</h2>
-              <label><input id="hora-utc" type="checkbox"> Ver en UTC</label>
-            </div>
+            <p class="fuente-horarios"><a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> · Extracto real en <code>dl752.csv</code>, una fila por vuelo.</p>
             <div class="tramos" role="group" aria-label="Elige un tramo para ver la resta">
               <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-despegue"/></svg>Antes de despegar</button>
               <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-avion"/></svg>En el aire</button>
               <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-aterrizaje"/></svg>Tras aterrizar</button>
             </div>
-            <table class="horarios-tabla" aria-describedby="horarios-nota">
-              <caption class="sr-only">Horas reales de los dos vuelos según BTS</caption>
-              <thead><tr><th scope="col">Sept. 2026</th>
-                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-puerta"/></svg>Salida de puerta<code>DepTime</code></th>
-                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-despegue"/></svg>Despegue<code>WheelsOff</code></th>
-                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-aterrizaje"/></svg>Aterrizaje<code>WheelsOn</code></th>
-                <th scope="col"><svg class="icono" aria-hidden="true"><use href="#icono-puerta"/></svg>Llegada a puerta<code>ArrTime</code></th>
-              </tr></thead>
+            <div class="horarios-barra">
+              <h2 id="titulo-tramo"></h2>
+              <label><input id="hora-utc" type="checkbox"> Ver en UTC</label>
+            </div>
+            <figure aria-labelledby="titulo-tramo">
+              <div id="trayectos"></div>
+              <figcaption id="cuenta" role="status"></figcaption>
+            </figure>
+            <div class="rastro-enlaces">
+              <a id="rastrear" href="%BASE_URL%arquitectura/?mes=2026-09&amp;tramo=0#mapa">Rastrear los 105 min</a>
+              <a href="#duckdb">Calcular con SQL</a>
+              <a href="%BASE_URL%datos/manifest.json">Manifiesto de septiembre · snapshot 7</a>
+            </div>
+          </div>
+          <div class="horarios-origen">
+            <div>
+              <h2>Los cuatro relojes de BTS</h2>
+              <p>El Bureau of Transportation Statistics (BTS) publica las horas locales. En ambos viajes, el avión N833MH salió de Nueva York (JFK) y llegó a Los Ángeles (LAX). La fecha del vuelo (<code>FlightDate</code>) es la de salida en JFK, aunque en UTC ya sea sábado.</p>
+              <p>En septiembre, suma 4 horas en JFK y 7 en LAX para pasar a UTC, el reloj común. DuckDB resta esos instantes y comprueba la duración con el campo <code id="control-bts"></code> de BTS.</p>
+              <p id="lectura-tramo"></p>
+            </div>
+            <table class="horarios-tabla">
+              <caption id="horarios-nota"></caption>
+              <thead><tr><th scope="col">Hito y campo</th><th scope="col" class="marca-a">A · 18 sep</th><th scope="col" class="marca-b">B · 25 sep</th></tr></thead>
               <tbody id="horarios-filas"></tbody>
             </table>
-            <p id="horarios-nota" class="nota" role="status"></p>
-            <div id="cuenta" role="status"></div>
-            <p id="lectura-tramo"></p>
           </div>
-          <p class="nota">BTS, la oficina estadounidense de estadísticas de transporte, registra estos cuatro momentos. Bajo cada uno figura el nombre de la columna del archivo original.</p>
           <div class="siguiente">
             <div><h3>¿Repetirías estas restas para 869 vuelos?</h3>
             <p>En septiembre hay 869 viajes comparables. Con <strong>SQL</strong> escribes una pregunta una vez. <strong>DuckDB</strong> es el programa que lee los datos, hace el cálculo para cada fila y devuelve una tabla. En el taller practicarás con los dos DL752. Si prefieres ver primero cómo funciona un filtro, <a href="%BASE_URL%aprende/#ejemplo">prueba con tres salidas ficticias</a>.</p></div>
@@ -81,7 +90,7 @@
         <section id="duckdb" data-capitulo="Taller SQL" class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1" data-solo-caso>
           <header class="lab-intro">
             <h2 id="duckdb-titulo">2. Calcula la diferencia con SQL</h2>
-            <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee los horarios del DL752 de un archivo CSV y crea la tabla <code>vuelos</code>. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
+            <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee una copia temporal de <code>dl752.csv</code> con los dos vuelos reales y crea la tabla <code>vuelos</code>. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
             <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias.
               <button id="lab-modo-retos" class="lab-enlace-control" type="button">Volver a los ejercicios del DL752</button>
             </p>
@@ -177,25 +186,8 @@
             <button id="reintentar-detalle" class="secondary" type="button" hidden>Reintentar detalle</button>
             <div id="detalle-vuelos" class="detalle-vuelos"></div>
           </section>
-          <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="#experimento">Continuar a la simulación →</a></div>
-        </div>
-
-        <details id="ampliacion">
-          <summary>Para profundizar · Cálculos, archivos y consola SQL del comparador</summary>
-          <nav class="comparador-indice" aria-label="Detalles técnicos">
-            <a href="#recorrido">Ver la resta</a>
-            <a href="#flujo-ducklake">Origen de los datos</a>
-            <a href="#lago">Explorar DuckLake</a>
-            <a href="#mesa">Consola SQL</a>
-          </nav>
-        <section id="tecnica" class="tecnica" aria-labelledby="tecnica-titulo">
-          <div class="tecnica-cabecera">
-            <h2 id="tecnica-titulo">Cómo llegan los datos al comparador</h2>
-            <p>Del <a href="%BASE_URL%arquitectura/#datos-del-vuelo" data-arquitectura>archivo original</a> a la consulta SQL en tu navegador.</p>
-            <a class="flujo-link" href="%BASE_URL%arquitectura/#catalogo" data-arquitectura>Consultar los snapshots de DuckLake</a>
-          </div>
           <section id="recorrido" class="recorrido" aria-labelledby="recorrido-titulo" tabindex="-1">
-            <h3 id="recorrido-titulo">Cómo se calcula la diferencia del tramo destacado</h3>
+            <h3 id="recorrido-titulo">Cómo se calcula la diferencia del tramo seleccionado</h3>
             <div id="recorrido-ejemplo" class="recorrido-ejemplo" hidden>
               <p id="recorrido-fase" class="recorrido-fase"></p>
               <p class="nota">Cada hito muestra el reloj local de BTS y su conversión a UTC. La duración es la diferencia entre ambos hitos en UTC.</p>
@@ -211,12 +203,32 @@
               </table>
               <p id="recorrido-estado" class="nota" hidden></p>
             </div>
+            <p>DuckDB calcula cada duración en microsegundos. Para leerla en minutos dividimos el resultado entre 60 000 000.</p>
+            <pre class="bloque-sql"><code data-sql>fin.instante_utc_us - inicio.instante_utc_us AS calculada_us</code></pre>
+            <p class="nota">BTS → DuckDB local → versión de DuckLake → archivos Parquet del mes → consulta en el navegador con DuckDB-Wasm.</p>
             <div class="recorrido-acciones">
+              <a id="recorrido-mapa" class="flujo-link" href="%BASE_URL%arquitectura/#mapa" data-arquitectura>Seguir la entrega en Arquitectura</a>
               <a id="recorrido-sql" class="flujo-link" href="#mesa" hidden>Consultar los ocho hitos en SQL</a>
               <a id="recorrido-manifiesto" class="flujo-link" hidden>Ver el manifiesto</a>
               <a class="flujo-link" href="#experimento" data-paso-caso>Probar una corrección del DL752</a>
             </div>
           </section>
+          <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="#experimento">Continuar a la simulación →</a></div>
+        </div>
+
+        <details id="ampliacion">
+          <summary>Para profundizar · Cálculos, archivos y consola SQL del comparador</summary>
+          <nav class="comparador-indice" aria-label="Detalles técnicos">
+            <a href="#flujo-ducklake">Origen de los datos</a>
+            <a href="#lago">Explorar DuckLake</a>
+            <a href="#mesa">Consola SQL</a>
+          </nav>
+        <section id="tecnica" class="tecnica" aria-labelledby="tecnica-titulo">
+          <div class="tecnica-cabecera">
+            <h2 id="tecnica-titulo">Cómo llegan los datos al comparador</h2>
+            <p>Del <a href="%BASE_URL%arquitectura/#datos-del-vuelo" data-arquitectura>archivo original</a> a la consulta SQL en tu navegador.</p>
+            <a class="flujo-link" href="%BASE_URL%arquitectura/#catalogo" data-arquitectura>Consultar los snapshots de DuckLake</a>
+          </div>
           <section id="flujo-ducklake" class="flujo-ducklake" aria-labelledby="flujo-titulo">
             <h3 id="flujo-titulo" class="sr-only">Recorrido de los datos</h3>
             <div class="flujo-datos" role="tablist" aria-label="Etapas del recorrido">
@@ -263,11 +275,6 @@
                 <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>Subfases estimadas</strong><span>Estima paradas, movimiento, ascenso, crucero y descenso si hay traza suficiente.</span></li>
               </ul>
               <p class="flujo-codigo">En <code>flight_anatomy/sql/</code>, <code>bts_relojes.sql</code> normaliza los relojes y <code>bts_modelo.sql</code> calcula las fases.</p>
-              <details class="flujo-detalle">
-                <summary>Ver la expresión SQL de la duración</summary>
-                <pre class="bloque-sql" tabindex="0"><code data-sql>fin.instante_utc_us - inicio.instante_utc_us AS calculada_us</code></pre>
-                <p class="nota">Los extremos vienen de <code>piloto_hitos</code>. Las fases válidas se guardan en microsegundos y se muestran en minutos. Para vuelos cancelados o desviados las fases figuran como no aplicables. El estado del METAR indica si falta el informe o si hay varios para la misma hora.</p>
-              </details>
             </div>
 
             <div id="flujo-modelo" class="flujo-panel" role="tabpanel" aria-labelledby="paso-modelo" tabindex="0" hidden>

@@ -4,6 +4,8 @@ Aprende DuckDB y DuckLake investigando en qué tramos el vuelo DL752 de Nueva Yo
 
 En la [portada](http://localhost:5173/flight-anatomy/) puedes sincronizar las dos salidas y mover el reloj. En el minuto 80, el avión del primer viernes lleva más de una hora en el aire y el del segundo sigue en JFK.
 
+Desde [el minuto 80](http://localhost:5173/flight-anatomy/#dos-vuelos), elige **Ver los cuatro horarios**. En el vuelo del 25, la puerta y el despegue marcan 20:33 y 22:18 en JFK. Activa **Ver en UTC** para comprobar que ya es día 26 y que siguen siendo 105 minutos. El viernes anterior fueron 13. El enlace [Rastrear los 105 min en Arquitectura](http://localhost:5173/flight-anatomy/arquitectura/?mes=2026-09&tramo=0#mapa) sigue la cifra hasta el gráfico. Puedes cambiar de tramo y volver al caso con **Ver los dos vuelos**.
+
 ## Entender el motor y el catálogo
 
 En [Desde cero](http://localhost:5173/flight-anatomy/aprende/) puedes filtrar tres viajes ficticios, comparar la suma con la media y recuperar el total anterior a una corrección.

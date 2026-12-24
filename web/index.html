@@ -35,10 +35,10 @@
       <div class="frame portada-texto">
         <h1 id="titular">¿Dónde se fueron<br> 97 minutos?</h1>
         <p class="ruta-portada"><strong>DL752</strong> JFK <span aria-hidden="true">→</span> LAX</p>
-        <p class="entradilla">Aprende a consultar datos con <strong>DuckDB</strong> y a conservar sus versiones con <strong>DuckLake</strong>. Con ejemplos y ejercicios de SQL descubrirás dónde se acumularon los 97 minutos de diferencia entre dos vuelos reales.</p>
+        <p class="entradilla">El mismo avión hizo el mismo viaje dos viernes seguidos. El segundo tardó 97 minutos más. Sigue el reloj y comprueba la diferencia con SQL, <strong>DuckDB</strong> y <strong>DuckLake</strong>.</p>
         <div class="portada-acciones">
-          <a class="hero-accion" href="%BASE_URL%aprende/">Empezar desde cero</a>
-          <a href="%BASE_URL%caso/">Ir al caso DL752</a>
+          <a class="hero-accion" id="ir-reloj" href="#dos-vuelos">Ver el minuto 80</a>
+          <a href="%BASE_URL%aprende/">Practicar con datos ficticios</a>
         </div>
       </div>
     </section>
@@ -46,27 +46,39 @@
     <section class="frame cronica" id="dos-vuelos" aria-labelledby="cronica-titulo">
       <div>
         <h2 id="cronica-titulo">Dos viernes, un mismo reloj</h2>
-        <p>El DL752 voló de Nueva York a Los Ángeles el 18 y el 25 de septiembre. Mueve el reloj desde la salida de puerta en JFK y compara dónde estaba el avión en cada viaje.</p>
+        <p id="lectura" role="status"></p>
         <div class="control-reloj">
           <button type="button" class="secondary" id="reproducir" aria-controls="minutero barras lectura">Reproducir</button>
           <output for="minutero" id="minuto" aria-live="off"></output>
         </div>
       </div>
       <figure class="cronologia">
-        <figcaption>Septiembre de 2026 <span>Duración de puerta a puerta</span></figcaption>
+        <figcaption>DL752 · Septiembre de 2026 <span>Puerta a puerta</span></figcaption>
         <div id="barras"></div>
         <div class="escala">
-          <label for="minutero" class="sr-only">Minutos desde la salida de puerta</label>
           <input type="range" id="minutero" min="0" max="419" value="80">
         </div>
-        <div class="clave-tramos">
-          <span>Antes del despegue</span><span>En el aire</span><span>Tras aterrizar</span>
-        </div>
+        <label for="minutero">Minutos desde la salida de puerta en JFK</label>
       </figure>
-      <div class="lectura-vuelo">
-        <p id="lectura" role="status"></p>
-        <a href="%BASE_URL%caso/#horarios">Ver los cuatro horarios</a>
-      </div>
+      <section class="prueba-salida" aria-labelledby="prueba-titulo">
+        <div>
+          <h3 id="prueba-titulo">¿Cuánto tardó en despegar?</h3>
+          <p>El Bureau of Transportation Statistics (BTS) publica ambos horarios. Su diferencia mide el tiempo en tierra en Nueva York.</p>
+        </div>
+        <table>
+          <caption>Hora local de JFK · Extracto real de BTS en <code>dl752.csv</code></caption>
+          <thead><tr><th scope="col">Vuelo</th><th scope="col">Puerta</th><th scope="col">Despegue</th><th scope="col">Duración</th></tr></thead>
+          <tbody id="salidas"></tbody>
+        </table>
+        <div class="diferencia-salida">
+          <strong id="resta-salida"></strong>
+          <span>más en JFK el día 25</span>
+        </div>
+        <div class="acciones-salida">
+          <a class="hero-accion" href="%BASE_URL%caso/#horarios">Ver los cuatro horarios</a>
+          <a href="%BASE_URL%arquitectura/?mes=2026-09&amp;tramo=0#mapa">Rastrear los 105 minutos</a>
+        </div>
+      </section>
     </section>
 
     <section class="ingenieria" id="stack" aria-labelledby="stack-titulo">
@@ -81,21 +93,21 @@
     </section>
     <section class="frame autor" aria-labelledby="decisiones-portada">
       <h2 id="decisiones-portada">Tres decisiones detrás del gráfico</h2>
-      <details>
-        <summary>¿Por qué uso la fecha local para elegir el vuelo y UTC para medirlo?</summary>
-        <p>El DL752 del viernes 25 salió a las 20:33 en Nueva York. En UTC ya era sábado 26. Conservo el viernes para buscarlo en el mes de BTS y convierto los cuatro relojes a UTC para restarlos. Así, al cruzar el país, el cambio de huso no recorta tres horas de vuelo.</p>
+      <article>
+        <h3>¿Por qué usamos la hora local y UTC?</h3>
+        <p>Buscamos el vuelo por el día de salida en Nueva York y medimos los intervalos en UTC, una referencia común para los dos aeropuertos.</p>
         <a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/sql/bts_relojes.sql">Leer el SQL de los relojes</a>
-      </details>
-      <details>
-        <summary>¿Cómo corrijo septiembre sin duplicar vuelos ni tocar agosto?</summary>
-        <p>Reemplazo solo la ruta y el mes afectados dentro de una transacción. Antes de confirmarla, compruebo identificadores, referencias y recuentos. Si falla una comprobación, descarto la carga. Para repetir el informe original, consulto la versión de DuckLake que utilicé al publicarlo.</p>
+      </article>
+      <article>
+        <h3>¿Cómo se corrige solo septiembre?</h3>
+        <p>Una transacción sustituye los vuelos de esa ruta y ese mes solo si pasan los controles de identificadores, referencias y recuentos.</p>
         <a href="%BASE_URL%laboratorio/#practicar-cargas">Provocar un duplicado en el laboratorio</a>
-      </details>
-      <details>
-        <summary>¿Cómo se ejecuta SQL en una web estática?</summary>
-        <p>Exporto una versión concreta del lago a Parquet. GitHub Pages sirve esos archivos y el navegador verifica su huella SHA-256. DuckDB-Wasm trabaja en un hilo separado para que puedas seguir usando la página. A cambio, el equipo del visitante descarga el motor y aporta la memoria para consultar los datos.</p>
+      </article>
+      <article>
+        <h3>¿Dónde se ejecuta el SQL?</h3>
+        <p>Tu navegador descarga DuckDB-Wasm y los archivos Parquet de una versión concreta, comprueba los datos y ejecuta la consulta en tu equipo.</p>
         <a href="%BASE_URL%tecnologia/#parquet">Medir las columnas que necesita una consulta</a>
-      </details>
+      </article>
       <div><a href="%BASE_URL%caso/#mesa">Ver el SQL del comparador</a><a href="%BASE_URL%tecnologia/#catalogos">Montar un lago local</a><a href="https://github.com/rublaman/flight-anatomy">Código en GitHub</a></div>
     </section>
   </main>

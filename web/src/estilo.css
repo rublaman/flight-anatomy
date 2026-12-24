@@ -327,6 +327,10 @@ td.falta { white-space: normal; }
 .recorrido-relojes :is(th, td):first-child { padding-left: 0; }
 .recorrido-relojes td span { display: block; }
 .recorrido-duracion { font-weight: 740; }
+#recorrido .bloque-sql { white-space: pre-wrap; }
+#recorrido .flujo-link { min-height: 44px; }
+:is(#horarios,#recorrido,#mapa):focus-visible { outline: none; }
+:is(#horarios,#recorrido,#mapa):focus-visible :is(#horarios-titulo,#recorrido-titulo,#mapa-titulo) { outline: 2px solid var(--focus); outline-offset: 3px; }
 .recorrido-acciones { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .flujo-ducklake { margin-top: 18px; }
 .flujo-datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-block: 12px; }
@@ -556,24 +560,69 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 .guia-intro p { font-size: var(--texto-intro); }
 .guia-intro strong { color: var(--ink); }
 .horarios-panel, #historia-dl752 { margin-top: var(--grupo); padding-top: var(--grupo); }
-.horarios-panel + .nota { margin-top: 12px; }
+.horarios-panel { padding-top: 16px; }
 .continuar-caso:has(a:not([hidden])) { margin-block: 28px; text-align: right; }
 .horarios-barra { margin-bottom: 12px; gap: 4px 12px; }
 .horarios-barra label { display: flex; align-items: center; min-height: 44px; gap: 6px; cursor: pointer; }
 .horarios-barra input { width: 18px; height: 18px; }
-.horarios-tabla { table-layout: fixed; }
-.horarios-tabla :is(th,td) { text-align: center; padding: 12px 3px; }
-.horarios-tabla thead th { font-size: .94rem; vertical-align: top; }
-.horarios-tabla th:first-child { text-align: left; width: 14%; }
-.horarios-tabla tbody th { color: var(--serie); font-size: 1.05rem; }
-.horarios-tabla td { font-size: clamp(1rem, 2vw, 1.45rem); font-weight: 600; }
-.horarios-tabla sup { font-size: .62em; }
-.reloj-activo { background: var(--serie-ligera); color: var(--serie); }
-#horarios-nota, #hora-programada { margin-block: 10px 16px; }
-.horarios-barra h2 { font-size: clamp(1.25rem, 2.3vw, 1.65rem); }
-.horarios-tabla thead .icono { display: block; font-size: 1.38rem; margin: 0 auto 6px; color: var(--a); }
-.horarios-tabla thead code { display: block; color: var(--muted); font: 400 .86em/1.5 var(--mono); }
-#lectura-tramo { margin-top: var(--grupo); max-width: var(--lectura); }
+#hora-programada { margin-block: 10px 16px; }
+.horarios-barra h2, .horarios-origen h2 { font-size: clamp(1.25rem, 2.3vw, 1.65rem); }
+.horarios-panel figure { margin: 0; font-variant-numeric: tabular-nums; }
+.fuente-horarios { margin-bottom: 16px; color: var(--muted); }
+.fuente-horarios a, .rastro-enlaces a { font-weight: 680; }
+.trayecto {
+  display: grid;
+  grid-template-columns: 6rem 9rem 9rem 1fr 7rem;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.trayecto > b, .trayecto > strong { color: var(--serie); }
+.trayecto > strong { text-align: right; font-size: 1.55rem; }
+.extremo { display: grid; font-size: .94rem; font-weight: 670; }
+.hora-principal { display: grid; }
+.extremo strong { font-size: 1.8rem; letter-spacing: -.025em; line-height: 1.25; }
+.extremo code, .extremo small { font-size: .84rem; color: var(--muted); font-weight: 480; }
+.extremo code { font-family: var(--mono); margin-bottom: 4px; }
+.pista-tiempo { position: relative; }
+.pista-tiempo > div:first-child { background: var(--inset); border-radius: 3px; }
+.pista-tiempo i { display: block; height: 24px; background: var(--serie-grafico); border-radius: 3px; }
+.eje-tiempo { position: absolute; width: 100%; margin-top: 4px; display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); }
+.eje-tiempo span:nth-child(2) { position: absolute; left: 50%; transform: translateX(-50%); }
+#cuenta { background: var(--marino); color: #fff; padding: 18px 22px; gap: 8px 32px; border-radius: 8px; }
+#cuenta strong { color: var(--accent); font-size: clamp(1.35rem, 2.45vw, 2rem); letter-spacing: -.025em; }
+#cuenta span { flex: 1 1 300px; }
+.rastro-enlaces { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
+.rastro-enlaces a { display: inline-flex; align-items: center; min-height: 44px; }
+.horarios-origen { display: grid; grid-template-columns: 1fr 1fr; gap: var(--columnas); align-items: start; margin-top: var(--grupo); }
+.horarios-origen p { margin-top: 12px; color: var(--muted); max-width: var(--lectura); }
+.horarios-tabla caption { text-align: left; font-weight: 680; font-size: 1.05rem; margin-bottom: 8px; }
+.horarios-tabla :is(th,td) { text-align: center; padding: 7px 3px; }
+.horarios-tabla th:first-child { text-align: left; width: 40%; }
+.horarios-tabla thead th { color: var(--serie, var(--muted)); font-size: .92rem; }
+.horarios-tabla td { font-size: 1.14rem; font-weight: 650; }
+.horarios-tabla code, .horarios-tabla small { display: block; font-size: .81rem; font-weight: 480; }
+.horarios-tabla code { color: var(--muted); font-family: var(--mono); }
+.reloj-activo td { background: var(--serie-ligera); color: var(--serie); border-bottom: 2px solid currentColor; }
+@media (max-width: 1030px) {
+  .horarios-origen { grid-template-columns: 1fr; gap: 24px; }
+  .trayecto { grid-template-columns: 5.5rem 8rem 8rem 1fr 6rem; }
+}
+@media (max-width: 740px) {
+  .trayecto { grid-template-columns: 1fr 1fr; gap: 4px 8px; padding: 8px 0; }
+  .hora-principal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+  .hora-principal small { font-size: .78rem; }
+  .extremo code { margin-bottom: 0; }
+  .trayecto:first-child .eje-tiempo { display: none; }
+  .trayecto:first-child .pista-tiempo { margin-bottom: 4px; }
+  .trayecto > strong { grid-area: 1 / 2; font-size: 1.25rem; }
+  .pista-tiempo { grid-column: 1 / -1; margin: 4px 0 22px; }
+  .pista-tiempo i { height: 14px; }
+  .extremo strong { font-size: 1.5rem; }
+  .horarios-barra label { font-size: .9rem; }
+  #cuenta { padding: 12px 16px; }
+}
 .conclusion-caso { margin-block: 14px 28px; }
 .proporcion-subfases { margin: 12px 0; display: flex; height: 14px; border-radius: 2px; overflow: hidden; }
 .tono-0 { --relleno: var(--a-bar); }
@@ -583,16 +632,13 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 .proporcion-subfases i, .leyenda-subfases dt::before { background: var(--relleno); }
 .leyenda-subfases dt::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; }
 .leyenda-subfases + p { margin-top: 8px; }
-.tramos { display: flex; gap: 8px; margin-bottom: var(--grupo); }
+.tramos { display: flex; gap: 8px; margin-bottom: 12px; }
 .tramos button { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-weight: 680; min-height: 46px; padding: 8px; }
 .tramos button:hover { border-color: var(--a); }
 .tramos .icono { vertical-align: middle; margin-right: 10px; }
 .tramos button:nth-child(2) .icono { transform: rotate(90deg); }
 .tramos button[aria-pressed=true] { color: var(--sobre-seleccion); background: var(--seleccion); }
 .tramos button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
-#cuenta { margin-top: var(--grupo); font-variant-numeric: tabular-nums; justify-content: start; gap: 12px var(--columnas); }
-#cuenta p strong { margin-right: var(--campo); }
-#cuenta > strong { color: var(--accent-ink); background: var(--accent-subtle); padding: 6px 12px; border-radius: 5px; }
 .siguiente { margin-block: var(--apertura) var(--capitulo); padding-block: var(--grupo); border-block: 1px solid var(--line); gap: 16px var(--columnas); }
 .siguiente div { flex: 1 1 360px; }
 .siguiente h3 { font-size: clamp(1.17rem, 2vw, 1.42rem); }
@@ -604,24 +650,20 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 #ampliacion .tecnica { padding-top: 0; border-top: 0; margin-top: 12px; }
 @media (max-width: 800px) {
   .guia-resumen { grid-template-columns: minmax(0,1fr); }
-  #cuenta { display: grid; justify-items: start; gap: var(--campo); }
-  #cuenta > strong { margin-top: 4px; }
 }
 @media (max-width: 580px) {
-  .tramos .icono { display: block; margin: 4px auto 8px; font-size: 1.1rem; }
-  .tramos button { display: grid; grid-template-rows: auto 1fr; align-items: center; }
-  .horarios-tabla :is(th,td) { padding: 10px 1px; }
-  .horarios-tabla th:first-child { width: 16%; }
-  .horarios-tabla thead th { font-size: clamp(.64rem, 2.85vw, .81rem); overflow-wrap: anywhere; }
-  .horarios-tabla tbody th, .tramos button { font-size: .84rem; }
-  .horarios-tabla td { font-size: clamp(.77rem, 3.6vw, 1rem); }
-  .tramos button { padding: 6px 3px; }
+  #horarios .guia-intro p { margin-top: 6px; line-height: 1.4; }
+  .horarios-panel { margin-top: 14px; padding-top: 12px; }
+  .fuente-horarios { font-size: .92rem; margin-bottom: 12px; }
+  .horarios-barra { flex-wrap: nowrap; margin-bottom: 6px; }
+  .horarios-barra label { flex-shrink: 0; }
+  .horarios-barra h2 { font-size: 1.12rem; }
+  .tramos .icono { display: none; }
+  .tramos button { padding: 6px 3px; font-size: .9rem; line-height: 1.2; }
   #cuenta { font-size: clamp(.85rem, 4.2vw, 1rem); }
   .siguiente .hero-accion { width: 100%; }
 }
 
-.reloj-activo small { display: block; font-size: .73rem; }
-.reloj-activo span { display: block; border-top: 1px solid var(--line); margin-top: 5px; padding-top: 5px; }
 .buscador-vuelo { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-bottom:16px; }
 .buscador-vuelo label { font-weight:650; }
 .buscador-vuelo input, #prueba input[type=search] { font:inherit; border:1px solid var(--control); background:var(--surface); color:var(--ink); padding:9px 12px; min-height:44px; border-radius:6px; width:min(100%, 16rem); }
