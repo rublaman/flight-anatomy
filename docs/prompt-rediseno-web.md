@@ -2,7 +2,7 @@
 
 ## Cómo aplicarlo por fases
 
-Abre una sesión en la raíz del repositorio con esta versión del documento y los cambios de las fases anteriores disponibles. La rama de partida es `codex/rediseno-recorrido-duckdb-ducklake`. Para continuar el mismo rediseño, utiliza la rama que contenga la última fase validada.
+Abre cada sesión en la raíz del repositorio, en la rama `codex/plan-aprendizaje-duckdb-ducklake`. Continúa las siete fases en esa misma rama.
 
 ### Una fase por sesión
 
@@ -75,17 +75,9 @@ Web publicada:
 
 https://rublaman.github.io/flight-anatomy/
 
-Rama que contiene el plan de aprendizaje original:
+Rama de trabajo para todo el rediseño:
 
 codex/plan-aprendizaje-duckdb-ducklake
-
-Rama en la que se ha preparado el análisis y rediseño:
-
-codex/rediseno-recorrido-duckdb-ducklake
-
-IMPORTANTE:
-
-La rama de rediseño puede contener modificaciones locales pendientes de commit en los tres documentos de trabajo.
 
 Antes de realizar cualquier modificación:
 
@@ -95,7 +87,7 @@ Antes de realizar cualquier modificación:
 4. Inspecciona git diff y el historial reciente.
 5. Comprueba que dispones de la versión más reciente de los tres documentos de rediseño.
 6. Conserva todos los cambios locales existentes.
-7. Continúa desde la rama de rediseño si corresponde a esta misma tarea. Si resulta necesario crear una rama de implementación, hazlo a partir de ella y conserva las modificaciones pendientes.
+7. Continúa en codex/plan-aprendizaje-duckdb-ducklake durante todas las fases de esta misma tarea.
 8. Evita trabajar directamente en main.
 9. No publiques, fusiones ni hagas push sin autorización expresa.
 
