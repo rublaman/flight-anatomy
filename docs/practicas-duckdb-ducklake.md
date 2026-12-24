@@ -2,7 +2,18 @@
 
 [Plan y prioridades](plan-aprendizaje-duckdb-ducklake.md) · [Análisis de fuentes](analisis-fuentes-duckdb-ducklake.md)
 
-Son fichas de diseño para una futura implementación. La columna de respuesta es para quien prepara la actividad. En la web, ocultarla hasta que el lector pida una pista o compruebe su trabajo. Cada pareja permite empezar con una decisión visual y seguir con una investigación de nivel medio. Las estimaciones de tiempo son orientativas.
+Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante fácil y otra media. En la variante, reservar la solución para cuando el lector la pida o compruebe su trabajo. Mantener visibles las filas de partida, la pregunta y la evidencia necesaria para intentarlo. Los tiempos son orientativos. [Criterios de interacción y navegación](plan-aprendizaje-duckdb-ducklake.md#qué-dejar-a-la-vista)
+
+## Qué datos tiene delante el lector
+
+| Actividad | Texto junto al ejemplo | Enlace de continuidad |
+| --- | --- | --- |
+| F1, M1, M2, F4 y M4 | «Salidas ficticias. Usamos números de vuelo conocidos para practicar. Cada id representa una salida inventada». En el historial, indicar además la versión de la grabación. | [Volver a las tres filas](#1-sesión) |
+| F2, F5 y M5 | «Muestra sintética». Identificar equipajes, ventas o días simulados y la unidad de cada fila. Rotular por separado el perfil real del lago de M5. | [Qué se midió en cada capa](plan-aprendizaje-duckdb-ducklake.md#qué-trabajo-se-ahorra-al-leer) |
+| F3, M3, F8 y M8 | «Datos publicados de JFK → LAX». Mostrar mes, snapshot y archivo consultado. El taller previo usa [dos filas extraídas](../web/src/dl752.csv). Al pasar al comparador se consulta la entrega mensual. Marcar las variantes sintéticas al cambiar de muestra. | [Seguir el dato desde BTS](plan-aprendizaje-duckdb-ducklake.md#seguir-los-105-minutos) |
+| F6, M6, F7 y M7 | «Entorno de ensayo» en la captura de F6. «Simulación» para la retención y las puertas ficticias. Identificar qué pasaría con el informe guardado. | [Corrección y publicación](plan-aprendizaje-duckdb-ducklake.md#qué-cambia-al-corregir-compactar-y-retirar) |
+
+## Prácticas por nivel
 
 | Tema | Nivel fácil | Nivel medio |
 | --- | --- | --- |
@@ -37,7 +48,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 | Mostrar una fila en pantalla | 3 | 3 | 1 |
 | Pedir una fila al motor | 3 | 1 | 1 |
 
-**Diseño.** Tres columnas con las celdas que siguen el mismo identificador desde el origen hasta la pantalla. El texto «Ves 1 de 3» cambia a «Ves 1 de 1». Debajo, abrir la ficha de `.maxrows` y `LIMIT`. El selector de la pantalla imita la intención de presentación, sin emular la terminal.
+**Diseño.** Tres columnas con las celdas que siguen el mismo identificador desde el origen hasta la pantalla. El texto «Ves 1 de 3» cambia a «Ves 1 de 1». Junto al recuento, explicar qué limita la pantalla y qué limita `LIMIT`. Dejar `.maxrows` para la referencia de la CLI. El selector de la pantalla imita la intención de presentación, sin emular la terminal.
 
 **Pista y control.** Contar el resultado interior. Limitar la salida de una agregación que ya devuelve una sola fila dejaría el valor en 3. Invertir el orden por identificador y comprobar que la fila pedida pasa de 1 a 3. Si alguien intenta ejecutar `.tables`, identificar la CLI y sugerir `SHOW TABLES` para consultar las tablas registradas.
 
@@ -51,7 +62,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 | Corrección en el origen | 20 | 20 | 16 |
 | Regeneración de la copia | 20 | 20 | 20 |
 
-**Diseño.** Dos barras horizontales con el mismo eje en minutos. Pulsar sobre una abre las filas que la forman. El diagrama se ilumina desde el origen hasta la vista al releerla. Para la copia se muestra el momento en que se materializó.
+**Diseño.** Dos barras horizontales con el mismo eje en minutos. Mostrar las filas bajo las barras. Seleccionar una barra resalta sus sumandos. El diagrama se ilumina desde el origen hasta la vista al releerla. Para la copia se muestra el momento en que se materializó.
 
 **Pista y control.** Una vista vuelve a ejecutar su consulta. Cambiar solo el id 2 deja las tres cifras del DL752 iguales. Reiniciar la sesión del ejercicio debe eliminar sus objetos temporales y conservar los borradores. En la variante local, explicar qué sobrevive al reabrir una base en disco con una tabla ordinaria. Un borrador guardado en el navegador tampoco equivale a conservar la sesión SQL.
 
@@ -81,7 +92,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 | Validar antes de confirmar | Una clave en conflicto. La tabla activa sigue teniendo 3 filas y suma 20 min. El borrador queda rechazado. |
 | Recibir una revisión completa y autorizada con valores 14, 4 y 6 | Sustituir solo septiembre. 3 filas y 24 min. Repetir el mismo lote conserva la cifra y la versión simulada. |
 
-**Diseño.** Una tabla agrupada por clave permite desplegar los dos orígenes, con marcas «idéntico» y «contradictorio». Un gráfico de flujo separa duplicados exactos y claves en conflicto, con unidades explícitas. Paneles «Candidato» y «Confirmado» para que un error no deje visible una cifra provisional como definitiva.
+**Diseño.** Una tabla agrupada por clave muestra ambos orígenes en paralelo, con marcas «idéntico» y «contradictorio». Un gráfico de flujo separa duplicados exactos y claves en conflicto, con unidades explícitas. Paneles «Candidato» y «Confirmado» para que un error no deje visible una cifra provisional como definitiva.
 
 **Pista y control.** Una ventana con `row_number` y `QUALIFY` puede escoger entre reintentos equivalentes si se define un criterio. Elegir el último archivo por nombre no resuelve una contradicción. Cambiar el orden de entrada debe conservar la decisión. Añadir agosto con los ids 4 y 5 y comprobar que sus 20 min siguen intactos. Enlazar la validación y el rollback del simulador existente.
 
@@ -89,7 +100,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 
 ### F3 · Dos vuelos y ocho hitos
 
-**Fácil · 4 min · En vivo · Septiembre real, snapshot 7 del piloto.** Ampliar las consultas de [fases](../web/src/sql/guia-fases.sql) y [meteorología](../web/src/sql/guia-metar.sql). Seleccionar los DL752 del 18 y del 25 de septiembre por fecha local BTS. Predecir el número de filas antes y después de abrir los cuatro hitos por vuelo.
+**Fácil · 4 min · En vivo · Septiembre real, snapshot 7 del piloto.** Ampliar las consultas de [fases](../web/src/sql/guia-fases.sql) y [meteorología](../web/src/sql/guia-metar.sql). Seleccionar los DL752 del 18 y del 25 de septiembre por fecha local BTS. Predecir el número de filas antes y después de unir los vuelos con sus hitos.
 
 | Entidad que describe cada fila | Filas | Operaciones distintas |
 | --- | ---: | ---: |
@@ -97,7 +108,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 | Hito de una operación | 8 | 2 |
 | Solo despegue | 2 | 2 |
 
-**Diseño.** Dos filas desplegables. Cada una abre cuatro marcas ordenadas por evento con sus horas y el estado de la evidencia. Seleccionar «Despegue» actualiza tabla, marcas y recuentos. Señalar la diferencia entre limitar la pantalla a dos filas y elegir precisamente los dos despegues.
+**Diseño.** Dos líneas de tiempo visibles desde el inicio, una por operación. Rotular puerta, despegue, aterrizaje y llegada con hora y estado. Encima, mostrar «Dos vuelos de BTS, cuatro hitos por vuelo». Al elegir «Despegue», destacar una marca por día y actualizar consulta, tabla y recuentos. Mantener visibles las demás marcas como contexto. Explicar por qué limitar la pantalla a dos filas puede dejar fuera uno de los vuelos.
 
 **Pista y control.** Preguntar qué combinación identifica un hito. Es `id_vuelo` más `tipo_hito`. El número comercial se repite en ambos días. Si falta una hora, el contrato conserva la fila del hito y su estado. No contar esa fila como una hora observada.
 
@@ -179,7 +190,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 
 **Respuesta.** En A y B sobreviven dos archivos al primer filtro. En C y D sobrevive uno. En ambos escenarios queda un único grupo candidato tras consultar sus límites y hay una coincidencia. Cambiar al día 20 deja dos grupos candidatos en el primer escenario y ninguno en el segundo, con cero coincidencias en ambos. Si falta un límite necesario, conservar el candidato y explicarlo.
 
-**Diseño.** Un selector de día con botones y entrada numérica mueve la misma línea sobre las dos disposiciones. Al elegir un archivo, abrir sus grupos y las filas que pasan el filtro. Contadores separados para archivos candidatos, grupos candidatos y coincidencias. En móvil apilar las dos disposiciones manteniendo los mismos límites de eje.
+**Diseño.** Un selector de día con botones y entrada numérica mueve la misma línea sobre las dos disposiciones. Mostrar los grupos y resaltar los del archivo seleccionado junto a las filas que pasan el filtro. Contadores separados para archivos candidatos, grupos candidatos y coincidencias. En móvil apilar las dos disposiciones manteniendo los mismos límites de eje.
 
 **Prueba nativa por preparar.** Escribir en un catálogo de ensayo dos lotes repetibles, de tamaño suficiente para varios grupos, con la misma distribución lógica y el mismo volumen. Comparar sin orden declarado, orden por fecha desde el inicio y orden declarado tras el primer lote. Mantener fijos particiones, límite de inlining, hilos y tamaño objetivo. Registrar la opción de orden al insertar, el inventario antes y después de compactar, los límites físicos reales, el plan para fecha y para otra clave y la igualdad de filas. Si no se forman grupos comparables, mostrar el resultado observado y revisar la muestra. No prometer que el motor producirá A, B, C o D exactamente.
 
@@ -233,7 +244,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 | Borrador | 2 | 0 | A12 y B04 |
 | Informe ya exportado | 0 | 2 | Sigue usando la base |
 
-**Diseño.** Tres barras de dos unidades con etiquetas y una tabla debajo. Elegir «Sin puerta» revela los ids pendientes. Un pie indica el origen de cada barra. Mostrar que el informe anterior permanece fijo aunque la previsualización cambie.
+**Diseño.** Tres barras de dos unidades con etiquetas y una tabla debajo. Elegir «Sin puerta» resalta los ids pendientes. Un pie indica el origen de cada barra. Mostrar que el informe anterior permanece fijo aunque la previsualización cambie.
 
 **Pista y control.** Preguntar si completar dos celdas demuestra que ambas puertas son correctas. El gráfico prueba cobertura. Hace falta contrastar los valores. Al descartar la propuesta, la base y el informe conservan los dos pendientes.
 
@@ -279,7 +290,7 @@ Son fichas de diseño para una futura implementación. La columna de respuesta e
 | Puerta a puerta | 322 min | 419 min | +97 min |
 | Retraso de llegada respecto al horario de cada día | −5 min | +49 min | +54 min |
 
-**Interacción.** Seleccionar una contribución en la tabla o el gráfico existente abre los dos extremos por vuelo. Para la salida, mostrar las horas UTC 01:16–01:29 del 19 y 00:33–02:18 del 26. Añadir a la comparación la hora del informe meteorológico y las subfases disponibles. La línea temporal de observaciones y la barra de duraciones deben distinguir instantes de cantidades acumuladas. No inventar el orden de los tramos ADS-B cuando el agregado carece de límites únicos.
+**Interacción.** Presentar la salida ya seleccionada con sus dos extremos por vuelo y el METAR de JFK sobre la misma escala UTC. El 19, mostrar 00:51 para el parte y 01:16–01:29 para la fase. El 26, mostrar 01:51 para el parte y 00:33–02:18 para la fase. Señalar la distancia entre observación y despegue, 38 y 27 min respectivamente. Cambiar de fase actualiza la evidencia. Dibujar las cantidades acumuladas de ADS-B en barras independientes para conservar la distinción entre instante y duración. [Bocetos de escritorio y móvil](plan-aprendizaje-duckdb-ducklake.md#diseño-de-las-prácticas-dinámicas)
 
 **Respuesta razonada.** El viaje del día 25 duró 97 min más y 92 min de esa diferencia se produjeron entre la salida de puerta y el despegue. El METAR cercano al despegue registró 26 kt con rachas de 38 kt frente a 7 kt el día 18, pero estos datos por sí solos no determinan la causa.
 

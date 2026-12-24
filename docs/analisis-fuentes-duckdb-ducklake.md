@@ -1,6 +1,20 @@
 # Qué aprovechar de las ocho fuentes sobre DuckDB y DuckLake
 
-[Plan de incorporación](plan-aprendizaje-duckdb-ducklake.md) · [Prácticas y respuestas](practicas-duckdb-ducklake.md)
+[Fases del rediseño](plan-aprendizaje-duckdb-ducklake.md#secuencia-de-trabajo-y-aceptación) · [Prácticas y respuestas](practicas-duckdb-ducklake.md)
+
+## Qué fuente citar junto a cada ejemplo
+
+Las ocho lecturas de esta revisión inspiran las explicaciones de ingeniería. Para justificar los tiempos de un avión, el lector necesita llegar desde la cifra a las observaciones que se usaron. En la web, situar cada referencia donde permite comprobar una afirmación.
+
+| Afirmación en pantalla | Referencia que la justifica | Qué enseñar primero |
+| --- | --- | --- |
+| «El DL752 del 25 tardó 105 min en despegar» | [Campos y reglas BTS](architecture.md#bts-y-husos-horarios) y [entrega de septiembre](../web/public/datos/manifest.json) | Las dos horas de JFK y su resta. Desde el taller, identificar [el extracto UTC](../web/src/dl752.csv) y enlazar con los hitos mensuales. |
+| «Había rachas de 38 kt» | [Observación de IEM y criterio de asociación](architecture.md#metar) | Estación, hora del informe, hora del despegue y tiempo entre ambos. |
+| «Unos 55 min quedaron sin clasificar» | [Trazas de adsb.lol y reglas de estimación](architecture.md#detalle-ads-b) | Reparto de los 105 min, límites de la cobertura y atribución ODbL 1.0. |
+| «La suma cambió de 16 a 20» | [Muestra ficticia y corrección](practicas-duckdb-ducklake.md#1-sesión) | Las dos filas de DL752 y la celda modificada. |
+| «Una versión anterior sigue mostrando 10» | [Captura del laboratorio](../web/src/laboratorio-ducklake.json) y [mecanismo del catálogo](#4-metadatos) | Id de la fila, versión, archivo y marca de borrado. Distinguir la observación de la regla del formato. |
+
+## Ocho lecturas para diseñar las prácticas
 
 Revisión del 19 de diciembre de 2026 sobre la web en `e507faa`. Los seis artículos de Hoyt Emerson se leen aquí en orden de aprendizaje. El artículo de Starlake y el repositorio cubren un mismo caso desde dos perspectivas. Se enlazan los originales para profundizar. Los escenarios, cifras de ejercicios y diseños propuestos se construyen con el proyecto o con muestras nuevas.
 

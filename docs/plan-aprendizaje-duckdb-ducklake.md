@@ -1,25 +1,75 @@
 # Plan para aprender DuckDB y DuckLake en Anatomía de un vuelo
 
-**Propuesta para revisión · 19 de diciembre de 2026 · Solo documentación**
+**Propuesta de rediseño web** · Revisión de la web de `e507faa` y de las prácticas de `e490392`.
 
-[Recomendación](#por-dónde-empezaría) · [Mapa de la web](#qué-conservar-y-dónde-ampliar) · [Teoría y diagramas](#teoría-y-diagramas-que-conviene-añadir) · [Diseño](#diseño-de-las-prácticas-dinámicas) · [Ejemplos de código previstos](#qué-ejemplos-de-código-preparar-después) · [Entregas y pruebas](#secuencia-de-trabajo-y-aceptación) · [Evidencia](#evidencia-de-esta-revisión)
+[Fases y aceptación](#secuencia-de-trabajo-y-aceptación) · [Origen de los datos](#seguir-los-105-minutos) · [Navegación](#qué-dejar-a-la-vista) · [Mapa de la web](#qué-conservar-y-dónde-ampliar) · [Diagramas](#teoría-y-diagramas-que-conviene-añadir) · [Bocetos](#diseño-de-las-prácticas-dinámicas) · [Verificación](#evidencia-de-esta-revisión)
 
-[Análisis crítico de las ocho fuentes](analisis-fuentes-duckdb-ducklake.md) · [Ocho prácticas fáciles y ocho de nivel medio con respuestas](practicas-duckdb-ducklake.md)
+El [análisis de las ocho lecturas](analisis-fuentes-duckdb-ducklake.md) justifica las decisiones técnicas. Las [16 fichas de práctica](practicas-duckdb-ducklake.md) detallan muestras, respuestas y variantes. Este plan decide qué verá el lector, en qué orden y cómo comprobar que lo entiende.
 
 ## Por dónde empezaría
 
-**Abriría la primera ampliación con una suma que da [472 minutos cuando debería dar 118](practicas-duckdb-ducklake.md#3-uniones).** Los dos DL752 de septiembre tardaron 13 y 105 minutos en despegar. Si se añade el detalle de los cuatro hitos de cada operación y se vuelve a sumar la duración del vuelo, cada valor aparece cuatro veces. El SQL es válido. Para descubrir el error hay que saber qué representa cada fila. Esa pregunta conecta la iniciación a SQL con el trabajo de revisar un informe real.
+**Empezaría por el minuto 80 del reloj de portada.** El 18 de septiembre el DL752 ya volaba. El 25 seguía en JFK. Antes de pedir SQL, la pantalla debe permitir responder «¿Cómo sabemos que tardó 105 minutos en despegar?» con dos horas y una fuente. Después el lector podrá investigar por qué una consulta perfectamente válida llega a sumar [472 minutos](practicas-duckdb-ducklake.md#3-uniones).
 
-La segunda ampliación partiría de otra sorpresa. En el laboratorio ficticio, [los snapshots 2 y 4](practicas-duckdb-ducklake.md#4-catálogo) suman 40 minutos cada uno. Uno contiene cinco salidas y el otro cuatro. El lector que acaba de aprender a comprobar el número de filas ya tiene un motivo para abrir el catálogo y averiguar qué cambió.
+### Qué dificulta la lectura actual
 
-| Prioridad | Decisión propuesta | Evidencia de aprendizaje |
+| Recorrido observado | Dónde se pierde el hilo | Decisión de diseño |
 | --- | --- | --- |
-| **Primera entrega** | Explicar sesión, archivo, tipos y unidad de cada fila. Ampliar el laboratorio y la consulta de hitos con los datos que ya están en la web. | El lector distingue una vista de una copia y corrige el total de 472 a 118 sin perder el contexto meteorológico. |
-| **Segunda entrega** | Hacer que el historial permita investigar una corrección, una sustitución y una compactación. Conectar archivos del lago con grupos de Parquet. | El lector explica los dos totales de 40 y por qué descartar grupos puede conservar el resultado. |
-| **Tercera entrega** | Enseñar a decidir qué mantenimiento tiene sentido y qué evidencia necesita una entrega. | El lector detecta una política que impediría regenerar un informe y comprueba la cobertura y la procedencia de las cifras reales. |
-| **Opcional** | Simular la revisión de una propuesta concurrente con puertas ficticias. | El lector detecta una celda errónea aun cuando la cobertura del gráfico alcanza el 100 %. |
+| [Inicio](../web/index.html) → [Desde cero](../web/aprende/index.html) | El reloj compara viajes reales. La siguiente página avisa de que las filas son ficticias, pero vuelve a usar DL752. Los 16 minutos pueden parecer parte de los 97. | Anticipar el cambio junto al enlace y repetir la procedencia junto al resultado. Al volver al caso, recuperar los dos días y sus cuatro relojes. |
+| [DuckDB y DuckLake](../web/tecnologia/index.html) | En escritorio, al entrar por la página principal de la guía técnica aparecen 13 controles de contenido cerrados. Los tres ejercicios de vuelos solo enseñan los títulos. Entrar por `#motor` ya abre el primero. | Cada ejercicio enseña una pregunta, la entrada y un resultado explicado desde cualquier acceso. El ancla sitúa el foco en el mismo ejemplo. |
+| [Caso DL752](../web/caso/index.html) | La tabla muestra los campos BTS. La explicación de la fuente viene después. En el comparador, «Para profundizar» contiene el recorrido de datos y otros desplegables. | Llevar la atribución sobre los relojes y la resta bajo la fase elegida. Conectar esa cifra directamente con la consulta y el manifiesto. |
+| [Arquitectura](../web/arquitectura/index.html) y [Laboratorio](../web/laboratorio/index.html) | «De dónde salen los datos» ya explica las tres fuentes en Arquitectura. En el laboratorio hay que abrir «Ver CSV de entrada» en la grabación y «Comparar versiones» en el simulador de cargas. | Enlazar con `arquitectura/#datos-del-vuelo` para el par de septiembre y con la entrega del mes seleccionado para otras parejas. En el laboratorio, mostrar el registro y sus dos estados juntos. |
 
-Se mantienen el [recorrido actual](../PRODUCT.md), la [arquitectura](architecture.md) y el [modelo del lago](datalake.md). Los ocho pares de actividades son unidades de contenido que caben dentro de las páginas actuales. Varios se resuelven ampliando una práctica que ya existe. No se propone añadir dieciséis entradas al menú.
+### Seguir los 105 minutos
+
+La primera vista del caso compara los vuelos del **18 y el 25 de septiembre de 2026, Nueva York JFK → Los Ángeles LAX**. DL752 identifica el servicio, N833MH el avión y `id_vuelo` la operación concreta. El selector usa la fecha local de salida de BTS. Esta es la explicación visible junto al gráfico.
+
+> El 25 de septiembre, el avión salió de la puerta de JFK a las 20:33 y despegó a las 22:18. Pasaron 105 minutos. El viernes anterior tardó 13. Aquí se acumularon 92 de los 97 minutos adicionales del viaje.
+
+| Qué pregunta responde | Qué contiene el original | Qué pasa con el dato | Qué se ve en la web |
+| --- | --- | --- | --- |
+| ¿Cuánto duró cada fase? | El Bureau of Transportation Statistics de EE. UU. (BTS) distribuye un ZIP mensual. Una fila del CSV describe una operación. | `FlightDate` fija el día. `DepTime` y `WheelsOff` usan la zona de JFK. `WheelsOn` y `ArrTime` usan la de LAX. Se reconstruyen fechas y se restan instantes UTC. | Cuatro hitos y tres duraciones. El 25, los relojes de JFK `2033` y `2218` corresponden a 00:33 y 02:18 UTC del 26. |
+| ¿Qué tiempo hacía en JFK? | Iowa Environmental Mesonet (IEM) proporciona un CSV de informes de superficie METAR por estación y hora. | Se busca el último informe de la estación en los 60 minutos anteriores al hito, incluidos ambos extremos. Variantes incompatibles a la misma hora quedan marcadas como ambiguas. | El 26 a las 01:51 UTC, 27 min antes del despegue, se observaron 26 kt con rachas de 38. El día del otro despegue se observaron 7 kt. El viento aporta contexto. La causa de la espera queda abierta. |
+| ¿Cómo se repartieron los 105 minutos? | Las trazas JSON de adsb.lol contienen posiciones y velocidades de la aeronave por día UTC. Se importaron las del 19 y 26 para esta pareja. | Se recorta cada traza entre hitos BTS y se clasifican intervalos con evidencia suficiente. Identificar las estimaciones y atribuir los derivados a adsb.lol bajo ODbL 1.0. | Unos 40 min detenido o muy lento, 10 en movimiento y 55 sin clasificar. Dibujar cantidades por categoría. El agregado carece del orden exacto de las paradas. |
+
+Junto a cada fuente, ofrecer «Consultar la fuente» con la URL registrada, cobertura, formato y nombre del archivo. Para las trazas, identificar la publicación diaria y el archivo importado. Mostrar las dos celdas que intervienen en el cálculo a partir de los hitos verificados y rotularlas como selección de campos. Evitar descargar el ZIP al cargar la página. El inventario y las huellas proceden del [manifiesto de septiembre](../web/public/datos/manifest.json). [Reglas de preparación y atribuciones](architecture.md#3-reglas-operativas-y-de-enriquecimiento)
+
+**Recorrido de una cifra.** En Arquitectura, mantener visible el diagrama completo. Al elegir «105 min», iluminar el camino del tiempo de salida y escribir el valor después de cada transformación. METAR y ADS-B entran por ramales propios. La misma lectura debe funcionar en vertical.
+
+~~~mermaid
+flowchart TD
+    B["BTS · ZIP de operaciones"] --> P["Python archiva originales y registra el lote"]
+    I["IEM · CSV de informes METAR"] --> P
+    A["adsb.lol · trazas JSON"] --> P
+    P -->|Relojes BTS| D["DuckDB nativo · SQL normaliza los relojes y calcula fases"]
+    D --> H["Hitos con contexto meteorológico"]
+    D --> S["Subfases estimadas entre hitos"]
+    P -->|Informes IEM| H
+    P -->|Posiciones ADS-B| S
+    D --> V{"¿Pasaron los controles del lote?"}
+    H --> V
+    S --> V
+    V -->|Sí| L["DuckLake · versión confirmada en catálogo DuckDB local y datos en Parquet"]
+    V -->|No| R["Rollback · sigue disponible la versión anterior"]
+    L --> E["Exportación fija · septiembre, snapshot 7"]
+    E --> G["Pages · manifiesto y Parquet del mes"]
+    G --> W["Navegador · verifica archivos y ejecuta SQL con DuckDB-Wasm"]
+    W --> T["TypeScript compara 105 y 13 · Plotly dibuja la diferencia de 92 min"]
+~~~
+
+En el gráfico, distinguir la **escritura local** hasta el snapshot, la **publicación** de una copia y la **lectura web**. El manifiesto identifica catálogo, versión, lote y archivos. `vuelos.parquet` contiene una operación por fila y sus duraciones, `hitos.parquet` un evento con su contexto meteorológico y `adsb.parquet` las subfases disponibles. Al volver desde el detalle, recuperar selección, mes y foco. [Inventario por versión de DuckLake](https://ducklake.select/docs/stable/duckdb/metadata/list_files) · [Lectura de archivos en DuckDB-Wasm](https://duckdb.org/docs/stable/clients/wasm/data_ingestion)
+
+### Qué dejar a la vista
+
+**Regla de lectura.** Una persona que solo se desplaza debe poder reconstruir cada ejemplo resuelto. Las acciones sirven para cambiar una pregunta, contrastar una predicción o investigar una excepción.
+
+| Siempre visible | Cambia con la selección | Puede quedar plegado |
+| --- | --- | --- |
+| Pregunta, procedencia, unidad de una fila, datos mínimos, operación clave, resultado explicado y límites de la evidencia | Fase, par de vuelos, local/UTC, tipo de hito, versión, mes o filtro. Actualizar juntos texto, gráfico y filas | Pista, solución de la variante, diagnóstico completo, JSON del plan, comandos de instalación, huellas largas y script reproducible |
+
+- En **Inicio**, convertir las tres preguntas del pie en respuestas de una frase con enlace a la demostración. En **Tecnología**, sustituir los bloques de ejercicios cerrados por ejemplos breves con un editor compartido bajo demanda. Mantener el índice de capítulos y las anclas existentes.
+- En **Caso**, sacar del bloque `#ampliacion` la ruta de lectura, la expresión del cálculo y los enlaces a `#mesa` y Arquitectura. En **Laboratorio**, dejar a la vista el CSV mínimo, la transformación y el resultado actual. Reservar «Editar CSV» para cambiarlo.
+- Diferenciar dos dimensiones en cada resultado. **Origen** indica dato publicado, extracto del par real o muestra ficticia. **Ejecución** indica consulta en el navegador, captura nativa o simulación. El taller puede indicar «Dos vuelos reales de BTS, copiados a dl752.csv. Tu consulta trabaja sobre esta copia temporal».
+- En la simulación del caso identificar el adelanto propuesto de 15 min y el valor que elija el lector. La grabación independiente adelanta 20 min. En salidas ficticias, identificar los 10 y 6 min del ejercicio y su corrección a 14 y 6. Mostrar el nombre del catálogo junto al número de versión para evitar confundir historias.
 
 ## Qué conservar y dónde ampliar
 
@@ -40,8 +90,8 @@ Rutas relativas a `/flight-anatomy/`. Los enlaces de esta tabla identifican secc
 
 ### Dos recorridos sin separar a los lectores
 
-- **Quien empieza con SQL** sigue las tres salidas, identifica una fila, prueba los tipos, despliega los ocho hitos y abre el par real. Puede resolver solo los ejercicios fáciles y consultar el resto después.
-- **Quien revisa la ingeniería** empieza por el manifiesto, reconstruye una cifra y examina la versión, el inventario, las exclusiones y la lectura física. Termina decidiendo qué conservar. Puede ir directamente a las prácticas medias con los datos iniciales cargados.
+- **Quien empieza con SQL** entra por el reloj, aprende con tres salidas ficticias y vuelve al par real. Sigue los ocho hitos, calcula las fases y justifica una conclusión. Al terminar cada práctica fácil puede continuar con el caso o probar la variante media.
+- **Quien revisa la ingeniería** entra desde «Rastrear los 105 minutos» al manifiesto de septiembre. Sigue la clave desde el Parquet hasta el snapshot, comprueba la unión y revisa cómo se preservaría la versión. Accede al nivel medio con los datos preparados y vuelve a la cifra inicial.
 
 En ambos recorridos, abrir con una pregunta y una predicción. Explicar el mecanismo antes de pedir SQL. Ofrecer un ejemplo resuelto, una modificación pequeña y una segunda muestra en la que falle una respuesta memorizada. Cada práctica termina con una frase que el lector pueda justificar mediante dos celdas, un intervalo o un resultado.
 
@@ -148,9 +198,51 @@ Conservar aparte la elección de motor. DuckDB ejecuta SQL, DuckDB-Wasm permite 
 
 ## Diseño de las prácticas dinámicas
 
+### Boceto del caso en escritorio
+
+~~~text
+¿Cuánto tardó en despegar el DL752?                 [Hora local] [UTC]
+JFK → LAX · septiembre 2026 · Extracto de BTS · dl752.csv
+
+                 Puerta JFK    Despegue JFK       Minutos desde la puerta
+                  DepTime       WheelsOff         0          60        120
+A · 18 sep         21:16         21:29            ━━━ 13
+B · 25 sep         20:33         22:18            ━━━━━━━━━━━━━━━━━━━━━ 105
+
+El día 25 tardó 92 min más en despegar.           105 − 13 = +92 min
+[Antes de despegar]  [En el aire]  [Tras aterrizar]
+
+Comprobar el cálculo en los Parquet de septiembre    Rastrear los datos en BTS
+~~~
+
+El boceto detalla la fase elegida. Conservar los cuatro relojes de la tabla actual como referencia, con los dos extremos activos subrayados. Al cambiar de fase, desplazar el subrayado, volver a calcular el eje común y actualizar la resta. Al elegir UTC, cambiar días y horas a la vez. La duración permanece estable. Indicar la zona de cada reloj local, sobre todo al cruzar el país.
+
+### Boceto del caso en móvil
+
+~~~text
+Antes de despegar          [Local] [UTC]
+DL752 · JFK → LAX · BTS
+Dos vuelos reales · dl752.csv
+
+A · 18 sep · JFK
+Puerta 21:16 → Despegue 21:29      13 min
+━━━
+B · 25 sep · JFK
+Puerta 20:33 → Despegue 22:18     105 min
+━━━━━━━━━━━━━━━━━━━━━
+0                60                 120 min
+
+105 − 13 = 92 min más en JFK
+[Comprobar con SQL]
+~~~
+
+En 390 px, priorizar las dos parejas de horas en la fase seleccionada. A continuación, presentar los cuatro eventos de cada día en orden de lectura, con el aeropuerto y el cambio de fecha escritos. Una única tabla accesible puede cambiar de disposición. Evitar exigir un desplazamiento horizontal para leer la resta.
+
+**Sistema visual.** Reutilizar [los estilos actuales](../web/src/estilo.css). En el tema claro, fondo `#f7f9fb`, tinta `#17283e`, barras A `#2867c7`, B `#c45231` y acción principal `#ffbf69`. Aplicar las variables equivalentes del tema oscuro. Mantener Instrument Sans con cifras tabulares y Cascadia Mono para SQL y campos. Alinear etiquetas a la izquierda y magnitudes a la derecha. Reservar A y B para fechas. Diferenciar estimaciones con trazos y el tiempo sin clasificar con trama y texto.
+
 ### Pantalla de referencia
 
-Propuesta para [M3](practicas-duckdb-ducklake.md#3-uniones). El lector entra desde la consulta del viento. La primera pantalla muestra la pregunta y las dos operaciones. El detalle se abre al elegir «Añadir los hitos». El boceto corresponde al momento en que aparece el error.
+Propuesta para [M3](practicas-duckdb-ducklake.md#3-uniones). El lector entra desde la consulta del viento. La primera pantalla muestra dos operaciones, cuatro marcas por día y la suma base de 118 min. Al elegir «Todos los hitos» se repite visualmente cada valor una vez por evento. El boceto muestra el momento en que aparece el error.
 
 ~~~text
 Septiembre de 2026  ·  Datos BTS  ·  SQL en vivo  ·  Snapshot 7
@@ -162,8 +254,8 @@ Septiembre de 2026  ·  Datos BTS  ·  SQL en vivo  ·  Snapshot 7
 2 operaciones distintas       8 filas devueltas       472 min al sumar
 
 Día   Minutos por vuelo   Repeticiones   Aportación
-18            13                4             52 min   [Ver las 4 filas]
-25           105                4            420 min   [Ver las 4 filas]
+18            13                4             52 min   13 + 13 + 13 + 13
+25           105                4            420 min   105 + 105 + 105 + 105
 
 Aportación al total en minutos                   0         210       420
 18   Original      13                            ▏
@@ -171,7 +263,8 @@ Aportación al total en minutos                   0         210       420
 25   Original     105                            █████
      Tras unir    420                            ████████████████████
 
-[Ver SQL]   [Abrir el plan]   [Pedir una pista]   [Restablecer]
+La unión repite la duración de cada vuelo una vez por hito.
+[Editar SQL]   [Abrir el plan]   [Pedir una pista]   [Restablecer]
 ~~~
 
 En la web, dibujar las barras con el valor exacto sobre una escala común. El boceto ilustra la composición. Tras resolverlo, la pregunta pasa a «¿Cómo conservarías una operación sin parte meteorológico?» y se ofrece la muestra con ausencias. El botón de volver recupera la consulta inicial.
@@ -179,7 +272,7 @@ En la web, dibujar las barras con el valor exacto sobre una escala común. El bo
 | Vista propuesta | Control que la modifica | Tabla y gráfico vinculados | Qué tiene que explicar la respuesta |
 | --- | --- | --- | --- |
 | Sesión y tipos | Corregir el origen, releer o regenerar | Filas originales y valores inferidos, barras de vista y copia | Qué se calculó de nuevo y cuándo se guardó una copia. |
-| Uniones | Cambiar el tipo de hito y desplegar una operación | Filas por clave y barras segmentadas de minutos | Por qué cambió el número de filas y qué cifra se repitió. |
+| Uniones | Cambiar el tipo de hito y resaltar una operación | Filas por clave y barras segmentadas de minutos | Por qué cambió el número de filas y qué cifra se repitió. |
 | Historial | Elegir dos snapshots y una fila | Diferencias por id, matriz de tipos y bandas de vigencia | Qué cambió en las filas, qué cambió en el esquema y qué cambió físicamente. |
 | Orden | Mover el filtro o cambiar la clave de escritura | Tabla de límites y franjas anidadas de archivo y grupo | Qué se puede excluir y qué queda por comprobar. |
 | Mantenimiento | Mover el corte de retención y seleccionar un objeto | Matriz de referencias y tamaños por estado | Qué informe queda en riesgo y cuánto espacio sigue ocupado. |
@@ -215,17 +308,26 @@ Esta lista define el contenido y la prueba de cada ejemplo. Las sentencias y los
 
 ## Secuencia de trabajo y aceptación
 
-| Orden | Alcance propuesto | Dependencia y coste relativo | Condición para darlo por bueno |
-| --- | --- | --- | --- |
-| 1A | Sesión, ficha CLI, tipos y copias. [F1, M1](practicas-duckdb-ducklake.md#1-sesión), [F2](practicas-duckdb-ducklake.md#2-entrada). | Bajo a medio. Reutiliza el CSV y el editor. Requiere validar tipos y restauración. | Con una fila visible, distinguir 3 resultados de 1. Justificar 16 frente a 20 y conservar tres códigos distintos. |
-| 1B | Carga y uniones. [M2](practicas-duckdb-ducklake.md#2-entrada), [F3, M3](practicas-duckdb-ducklake.md#3-uniones). | Medio. Separar las muestras de práctica del lector de septiembre. | Detectar una copia y una contradicción. Pasar de 8 filas a 2 y de 472 a 118 min. Mantener el vuelo sin METAR. |
-| 2A | Historia por clave y esquema. [F4, M4](practicas-duckdb-ducklake.md#4-catálogo). | Medio. Se puede empezar con el JSON actual. El registro de cambios y los identificadores internos requieren una captura ampliada. | Explicar 40 min con cinco o cuatro filas, la columna nula y el paso de dos archivos a uno sin alterar los 37 min. |
-| 2B | Orden físico y lectura por niveles. [F5, M5](practicas-duckdb-ducklake.md#5-lectura). | Medio para el modelo, mayor para el experimento nativo controlado. | Predecir correctamente los grupos candidatos, obtener 40.960 € en ambos órdenes y distinguir el perfil de seis archivos de la descarga web. |
-| 3A | Inlining y retención. [F6, M6](practicas-duckdb-ducklake.md#6-mantenimiento). | Medio. Necesita un catálogo de ensayo independiente. | Verificar el límite inclusivo, preservar las lecturas lógicas y detectar el informe en riesgo sin tocar el lago real. |
-| 3B | Evidencia y cobertura. [F8, M8](practicas-duckdb-ducklake.md#8-evidencia). | Medio. Requiere distinguir meses, tipos de evidencia y conjuntos verificados. | Comprobar denominadores, explicar +97 frente a +49 y mantener las estimaciones sin atribuir causas. |
-| 4 | Revisión de una propuesta. [F7, M7](practicas-duckdb-ducklake.md#7-revisión). | Opcional. Usa el concepto de versión de 2A y la distinción entre consulta y copia de 1A. | Rechazar una revisión obsoleta, localizar una discrepancia con cobertura completa y mantener el informe anterior hasta la nueva exportación simulada. |
+**Primera entrega recomendada · fases 1 y 2.** Conectar el reloj de portada, el origen de los datos y la explicación de los 97 minutos. Las fases siguientes amplían la capacidad de consultar, reproducir y revisar ese resultado. El orden de construcción permite mantener el [menú actual](../PRODUCT.md) y sus siete páginas.
 
-**Primera entrega propuesta.** 1A y 1B permiten completar el recorrido desde una consulta de tres filas hasta una unión verificable con vuelos reales. Si hay que reducir el alcance, conservar F3 y M3 y el tratamiento de tipos de F2. Aplazar primero el simulador de ramas y las mediciones de rendimiento más costosas.
+| Fase y lugar | Qué se diseña y qué hace el lector | Dependencia y criterio de salida |
+| --- | --- | --- |
+| **1. Rastrear una cifra** · Inicio, Caso, Arquitectura | Tras el minuto 80, mostrar los dos despegues, la fuente y el paso de 20:33–22:18 a 105 min. Sincronizar la selección de fase con el diagrama de procedencia. | Reutilizar el CSV, los hitos y el manifiesto. Desde Inicio y desde un enlace directo se identifican BTS, el día local y los dos relojes sin abrir ningún bloque. |
+| **2. Explicar la diferencia** · Caso, Arquitectura, Reto final · [F8 y M8](practicas-duckdb-ducklake.md#8-evidencia) | Mostrar +92, +7 y −2 con barras a ambos lados de cero. Distinguir duración y retraso. Añadir el METAR y las estimaciones a la fase elegida. Alternar cobertura por operación o por hito. | Requiere la procedencia de la fase 1. El lector justifica +97 frente a +49, identifica los 55 min sin clasificar y distingue 869/874 operaciones de 3.474/3.496 hitos con METAR. En agosto puede consultar BTS sin trazas. |
+| **3. Aprender a consultar** · Desde cero, Laboratorio · [F1 y M1](practicas-duckdb-ducklake.md#1-sesión), [F2 y M2](practicas-duckdb-ducklake.md#2-entrada) | Seguir tres filas desde CSV hasta pantalla. Cambiar una celda, comparar vista y copia, preservar los ceros iniciales y revisar un lote repetido. Situar CLI y PowerShell junto al ejemplo local. | Requiere recuperar borradores y aislar muestras. El lector diferencia «1 de 3» de «1 de 1», explica 16 frente a 20, conserva tres etiquetas y separa una copia exacta de un conflicto. |
+| **4. Comprobar la unión** · Tecnología y taller del Caso · [F3 y M3](practicas-duckdb-ducklake.md#3-uniones) | Relacionar las dos operaciones con ocho hitos. Alternar vuelos, todos los hitos y solo despegues. Mostrar la clave y la cláusula que cambia junto a las barras. | Requiere el lector verificado de septiembre y el editor. El lector corrige 472 a 118 min, distingue la diferencia de 92 y conserva las dos filas del contraste de 26 min con un informe ausente. |
+| **5. Reconstruir una versión** · Tecnología e Historial · [F4 y M4](practicas-duckdb-ducklake.md#4-catálogo), [F5 y M5](practicas-duckdb-ducklake.md#5-lectura) | Seguir un id entre dos snapshots. Comparar filas, esquema y archivos. Después desplazar un filtro sobre grupos de Parquet. Usar ventas para mostrar varios grupos y volver al perfil del lago. | Empezar con las grabaciones actuales. El lector explica dos totales de 40 con cinco y cuatro filas, la compactación que conserva 37 y los 40.960 € en ambos órdenes. Para metadatos internos y mediciones de orden hacen falta capturas nuevas. |
+| **6. Mantener el historial** · Tecnología y Arquitectura · [F6 y M6](practicas-duckdb-ducklake.md#6-mantenimiento) | Mostrar filas en catálogo y Parquet antes y después del volcado. Mover el corte de retención sobre versiones y archivos compartidos. Comparar qué conserva cada formato de tabla. | Requiere la fase 5 y un catálogo desechable para F6. El lector comprueba los recuentos, identifica el informe que necesita S2 y distingue expiración de limpieza física. M6 es una simulación. |
+| **7. Revisar una corrección** · Laboratorio opcional · [F7 y M7](practicas-duckdb-ducklake.md#7-revisión) | Contrastar propuesta, base y estado vigente de dos puertas ficticias. Mantener a la vista la celda conflictiva y la fecha de la exportación anterior. | Depende de vista y copia y de versiones. El lector localiza B04 frente a C09 aunque ambas alternativas cubran 2/2. Un cambio posterior exige revisar de nuevo. Implementar como modelo aislado inspirado en QoD. |
+
+### Cómo validar el recorrido
+
+En cada entrega, revisar la entrada por menú y por enlace directo en escritorio y a 390 px. Realizar estas tareas sin pistas verbales y registrar dónde el participante pierde la fuente, cambia de unidad o necesita abrir un bloque.
+
+- **Primera visita.** Pedir que localice los dos relojes que justifican 105 min y que explique qué se sabe de los 55 min restantes sin clasificar. Éxito si distingue tiempo BTS, contexto meteorológico y estimación ADS-B sin desplegar información esencial.
+- **Aprendizaje de SQL.** Pedir que pase de las tres salidas ficticias al par real, explique qué representa una fila y corrija la unión en otra muestra. Éxito si conserva el vuelo sin METAR y justifica la suma con sus filas.
+- **Revisión técnica.** Partir del informe, recuperar mes, catálogo, snapshot, archivos y consulta. Cambiar de versión en el laboratorio y regresar al informe. Éxito si distingue el historial ficticio de la exportación real y puede explicar qué necesita para reproducirla.
+- **Accesibilidad.** Completar el recorrido con teclado, comprobar el retorno al elemento de origen y contrastar el resultado con la tabla sin usar el color. Registrar aparte las acciones para experimentar y las necesarias para leer. Cada ejemplo resuelto debe poder leerse con cero aperturas de paneles.
 
 ### Pruebas que acompañarían a la implementación
 
@@ -237,11 +339,13 @@ Esta lista define el contenido y la prueba de cada ejemplo. Las sentencias y los
 
 ## Evidencia de esta revisión
 
-| Comprobado al preparar el plan | Alcance |
+| Comprobado en la revisión original del 19 de diciembre | Alcance |
 | --- | --- |
 | Lectura de las ocho fuentes y contraste con documentación primaria | El [análisis](analisis-fuentes-duckdb-ducklake.md) enlaza las referencias junto a cada decisión. La revisión de la demo externa fue de código y documentación. |
 | Grabación de salidas, datos de ventas y perfil del lago | Recuentos y sumas de los siete estados de salidas con datos, límites de la tienda y recuentos de los perfiles existentes. No se regeneraron las capturas. |
 | Parquet incluidos en la web | Se contrastaron las cinco huellas SHA-256 con los manifiestos. DuckDB nativo 2.0.1 confirmó 916 y 874 operaciones, 3.664 y 3.496 hitos y 3.496 y 3.474 asociaciones meteorológicas en agosto y septiembre respectivamente. |
 | DL752 en septiembre | Se consultaron los ocho hitos, las fases, los METAR y las 18 filas ADS-B. La suma de las subfases coincide en microsegundos con cada una de las seis duraciones principales. La unión con todos los hitos devolvió 8 filas y 472 min. Al elegir despegue devolvió 2 filas y 118 min. El reparto de los 97 min fue +92, +7 y −2. |
 
-**Pendiente de una futura implementación.** Los diseños, simulaciones, nuevas capturas y verificaciones web descritos aquí todavía no existen. Esta propuesta no cambia la aplicación, la política de retención, las reglas de vuelo ni la publicación. Las comprobaciones con navegador, la paridad de las consultas nuevas y los ensayos de mantenimiento pertenecen a esas entregas.
+**Comprobaciones del rediseño sobre la web actual.** Se revisaron en el navegador la portada, la guía técnica, el caso, Arquitectura y el laboratorio. A 390 px se inspeccionaron Desde cero, SQL libre, el acceso directo a `#motor` y los horarios. La prueba `npm --prefix web run check:data` confirmó la paridad del SQL existente y de los cinco Parquet de agosto y septiembre con DuckDB v2.0.1 y DuckDB-Wasm 1.32.0 (motor v1.4.3). Una consulta nativa adicional reprodujo las sumas de 472 y 118 min, los METAR de despegue y las seis sumas de subfases.
+
+**Pendiente de implementación.** Los bocetos y las fases describen el trabajo futuro. Quedan por validar los nuevos recorridos con usuarios y teclado, la paridad de las consultas nuevas, las capturas nativas adicionales y los ensayos de mantenimiento.
