@@ -228,6 +228,7 @@
           <p>El aislamiento por snapshot mantiene una vista coherente de los datos y del esquema. Si otra transacción confirma cambios después de que empieces a leer, puedes seguir viendo el estado anterior hasta terminar. Una lectura por sí sola no crea una versión.</p>
           <p>El control de concurrencia es optimista. Dos escritores pueden intentar reservar el mismo <code>snapshot_id</code>. La clave primaria impide confirmarlo dos veces. La extensión revisa <code>ducklake_snapshot_changes</code> para saber qué cambió mientras tanto.</p>
           <p>Dos inserciones compatibles permiten reintentar la confirmación de los metadatos reutilizando los archivos. Si ambas operaciones borran filas del mismo archivo, hay un conflicto y se aborta una transacción. Antes de repetirla conviene revisar el nuevo estado.</p>
+          <p>Practica la revisión humana en <a href="%BASE_URL%laboratorio/#m7">M7 · Dos puertas en conflicto</a>, una simulación independiente inspirada en QoD.</p>
           <p><a href="https://ducklake.select/docs/stable/duckdb/advanced_features/transactions">Aislamiento y transacciones</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/conflict_resolution">Resolución de conflictos</a></p>
         </details>
         <p>Explora el <a href="#mantenimiento">mantenimiento de DuckLake</a> o <a href="#m6">comprueba qué informe depende de una versión antigua</a>.</p>
@@ -455,6 +456,7 @@
         <p>M6 · Media · 10 min · Simulación</p>
         <h2 id="titulo-m6">¿Qué historia podemos perder?</h2>
         <div id="simulador-m6"></div>
+        <p>Continúa en el Laboratorio con <a href="%BASE_URL%laboratorio/#f7">F7 · Revisar una propuesta de puertas</a>.</p>
       </section>
 
       <section id="practicas">

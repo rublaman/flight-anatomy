@@ -1,6 +1,7 @@
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./laboratorio.css";
+import { montarPuertas } from "./puertas";
 import { montarHistorial } from "./historial";
 import { abrirPractica } from "./primeros";
 import "./laboratorio-vuelo.css";
@@ -279,6 +280,7 @@ montarHistorial();
 montarGuia();
 montarTema();
 montarMotor();
+montarPuertas(datos.versiones[6].tabla.filas);
 const cambiarModoSql = montarConsola("libre");
 montarPracticaCargas(datos.versiones[2].tabla.filas);
 elegirOperacion(0);

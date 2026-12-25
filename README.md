@@ -39,6 +39,10 @@ uv run --locked --no-python-downloads python web/scripts/capturar-mantenimiento.
 npm --prefix web run check:data
 ```
 
+En [F7](http://localhost:5173/flight-anatomy/laboratorio/#f7), predice el contenido del informe y completa el borrador. En [M7](http://localhost:5173/flight-anatomy/laboratorio/#m7), acepta A12 y conserva C09, justifica la decisión y pulsa «Revisar decisiones». Simula la publicación y compara la consulta con el informe anterior. El navegador guarda el borrador localmente si puede. La práctica usa datos ficticios y no escribe en DuckLake.
+
+Con Vite en localhost:5173, Edge y Playwright disponible para Node, ejecuta `node web/scripts/revisar-puertas.cjs` desde la raíz para comprobar las dos prácticas.
+
 ## Investigar el DL752
 
 Los seis pasos se leen en una misma página. El índice sigue el desplazamiento y permite volver a cualquier paso sin perder los resultados.

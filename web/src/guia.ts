@@ -14,6 +14,7 @@ const secciones: Record<string, Capitulo[]> = {
   "laboratorio/": [
     ["sql-libre", "SQL libre"], ["primeros", "Filas y archivos"], ["practicar-sql", "Ejercicios de SQL"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
     ["practicar-cargas", "Cargar un lote"], ["historial-practicas", "F4 y M4 · Versiones"], ["ducklake-nativo", "Historial de archivos"],
+    ["f7", "F7 · Vista previa"], ["m7", "M7 · Revisar puertas"],
   ],
   "arquitectura/": [
     ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["cobertura", "F8 · Cobertura"], ["datos-del-vuelo", "Fuentes"],

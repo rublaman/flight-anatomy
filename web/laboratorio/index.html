@@ -139,7 +139,7 @@ WHERE id = 1;</code></pre>
 
       <section id="practicar-cargas" hidden class="lab-seccion" aria-labelledby="practica-titulo" tabindex="-1">
         <header class="lab-intro">
-          <h2 id="practica-titulo">Simulador de cargas por lotes</h2><p><a href="#m2">M2 · Distinguir repeticiones y conflictos antes de cargar</a></p>
+          <h2 id="practica-titulo">Simulador de cargas por lotes</h2><p><a href="#m2">M2 · Distinguir repeticiones y conflictos antes de cargar</a> · <a href="#f7">Revisar una propuesta de puertas (opcional)</a></p>
           <p>Un lote es un grupo de filas que cargamos juntas. Corrige las salidas de septiembre y comprueba que las de agosto siguen igual. Puedes cambiar los datos y la estrategia durante la práctica.</p>
           <p class="nota">Usamos minutos ficticios antes de despegar para DL752 y DL810. Este simulador guarda sus versiones solo en tu navegador. Después puedes inspeccionar los <a href="#ducklake-nativo">archivos de una ejecución real de DuckLake</a>.</p>
         </header>
@@ -243,6 +243,75 @@ WHERE id = 1;</code></pre>
             </details>
           </section>
         </div>
+      </section>
+
+      <section id="f7" hidden class="lab-seccion puertas" aria-labelledby="titulo-f7">
+        <div class="lab-intro">
+          <p>F7 · Fácil · 4 min · Simulación con puertas ficticias</p>
+          <h2 id="titulo-f7">¿Qué cambia al completar el borrador?</h2>
+          <p>Copiamos septiembre de <a href="#ducklake-nativo">salidas, versión 6</a>. La referencia de planificación sugiere A12 para el id 1 y B04 para el 6. El informe salió antes de recibir esas sugerencias.</p>
+        </div>
+        <div class="lab-acciones">
+          <label>¿Cuántas puertas mostrará el informe?
+            <select id="prever-f7"><option value="">Elige una cifra</option><option>0</option><option>1</option><option>2</option></select>
+          </label>
+          <button class="primary" id="aplicar-f7">Completar borrador</button>
+          <button class="secondary" id="descartar-f7">Descartar propuesta</button>
+        </div>
+        <div id="barras-f7"></div>
+        <p class="nota">Cada tramo representa una salida. La base viene del snapshot 6, el borrador usa una copia editable y el informe conserva la exportación inicial.</p>
+        <label><input id="pendientes-f7" type="checkbox"> Resaltar «Sin puerta»</label>
+        <div id="tabla-f7"></div>
+        <p role="status" id="respuesta-f7"></p>
+        <details><summary>Pista y solución · ¿Basta con cubrir el 100 %?</summary>
+          <p>El id 1 pasa de vacío a A12 solo en la copia. Con B04 se completan 2 de 2, pero el informe conserva 0 de 2. Para saber si B04 es correcta, comprueba el aviso de Operaciones en M7.</p>
+        </details>
+        <a href="#m7">M7 · Revisar el borrador completo frente a Operaciones</a>
+      </section>
+
+      <section id="m7" hidden class="lab-seccion puertas" aria-labelledby="titulo-m7">
+        <div class="lab-intro">
+          <p>M7 · Media · 9 min · Simulación conceptual inspirada en <a href="https://docs.starlake.ai/qod/operating/branching">QoD</a></p>
+          <h2 id="titulo-m7">¿Qué puerta debe ver el equipo?</h2>
+          <p>Partimos del <a href="#f7">borrador completo de F7</a> en una copia independiente. Las dos salidas son ficticias. Planificación usa una referencia antigua y Operaciones recibe un aviso verificado mientras se prepara la propuesta. Si ambas fuentes cambian la misma puerta y discrepan, aplica la política elegida.</p>
+        </div>
+        <div id="lineas-m7"></div>
+        <div class="lab-acciones">
+          <label>Escenario
+            <select id="caso-m7"><option value="conflicto">Priorizar Operaciones</option><option value="igual">Ambos proponen C09</option><option value="libre">Sin política de resolución</option></select>
+          </label>
+          <button class="secondary" id="orden-m7">Invertir filas</button>
+          <button class="secondary" id="aviso-m7">Simular otro aviso</button>
+        </div>
+        <div id="tabla-m7"></div>
+        <p id="detalle-m7" role="status"></p>
+        <form id="revision-m7">
+          <label>¿Por qué eliges esas puertas?
+            <textarea required maxlength="300" id="motivo-m7" rows="2" placeholder="Indica qué fuente respalda cada decisión"></textarea>
+          </label>
+          <div class="lab-acciones">
+            <button class="primary" id="revisar-m7">Revisar decisiones</button>
+            <button class="secondary" type="button" id="publicar-m7" disabled>Simular aprobación y publicación</button>
+            <button class="secondary" type="button" id="reiniciar-m7">Restaurar M7</button>
+          </div>
+        </form>
+        <p role="status" id="respuesta-m7"></p>
+        <h3>¿Qué ve quien abre el informe?</h3>
+        <div class="lab-acciones">
+          <label>Lectura
+            <select id="lectura-m7"><option>Consulta actual</option><option>Informe anterior</option><option hidden>Exportación nueva</option></select>
+          </label>
+          <button class="secondary" id="exportar-m7" disabled>Simular nueva exportación</button>
+        </div>
+        <div id="salida-m7" aria-live="polite"></div>
+        <details><summary>Pista y solución · Cómo decidir por celda</summary>
+          <p>Si solo cambia una parte, conserva su cambio. Si ambas eligen lo mismo, coinciden. En el caso inicial acepta A12 y conserva C09 por el aviso verificado. B04 también completa la fila, pero contradice el aviso. Prueba otro aviso después de revisar y antes de publicar.</p>
+        </details>
+        <h3>De la copia al informe</h3>
+        <p>El <strong>snapshot</strong> fija una versión de lectura. Una <strong>rama de datos</strong> permite escribir por separado a partir de esa base. La <strong>propuesta</strong> reúne los cambios. La <strong>revisión</strong> compara cada celda con la base y el estado vigente.</p>
+        <p>Una <strong>transacción</strong> confirma todos los cambios juntos o los deshace. Aquí simulamos la <strong>publicación</strong> al hacer visible el resultado aprobado en la consulta. La <strong>exportación</strong> crea una copia fija. En el piloto se confirma una ventana local y se publica la entrega web por separado.</p>
+        <p>El navegador guarda el borrador y el motivo localmente si puede. Al recargar debes revisar otra vez. La aprobación y las exportaciones simuladas se pierden. En la demo de QoD el servidor controla permisos, ramas y aprobaciones. Estas funciones quedan fuera de DuckDB-Wasm y de la <a href="%BASE_URL%tecnologia/#concurrencia">resolución de conflictos de DuckLake</a>.</p>
+        <a href="%BASE_URL%arquitectura/#cobertura">F8 · Comprobar la cobertura con vuelos reales</a>
       </section>
 
       <section id="historial-practicas" hidden class="lab-seccion" aria-label="Comparar versiones de salidas ficticias"></section>

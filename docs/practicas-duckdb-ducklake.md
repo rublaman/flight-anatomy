@@ -4,7 +4,7 @@
 
 Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante fácil y otra media. En la variante, reservar la solución para cuando el lector la pida o compruebe su trabajo. Mantener visibles las filas de partida, la pregunta y la evidencia necesaria para intentarlo. Los tiempos son orientativos. [Criterios de interacción y navegación](plan-aprendizaje-duckdb-ducklake.md#qué-dejar-a-la-vista)
 
-**Estado tras la fase 6.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). [F3](../web/tecnologia/index.html#f3) y [M3](../web/tecnologia/index.html#m3) están disponibles en la guía técnica. [F4 y M4](../web/laboratorio/index.html#f4) permiten investigar versiones. [F5](../web/tecnologia/index.html#f5) y [M5](../web/tecnologia/index.html#m5) comparan los límites de los grupos de Parquet. [F6](../web/tecnologia/index.html#f6) y [M6](../web/tecnologia/index.html#m6) permiten comprobar un volcado y prever una política de retención. Quedan F7 y M7.
+**Estado tras la fase 7.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). [F3](../web/tecnologia/index.html#f3) y [M3](../web/tecnologia/index.html#m3) están disponibles en la guía técnica. [F4 y M4](../web/laboratorio/index.html#f4) permiten investigar versiones. [F5](../web/tecnologia/index.html#f5) y [M5](../web/tecnologia/index.html#m5) comparan los límites de los grupos de Parquet. [F6](../web/tecnologia/index.html#f6) y [M6](../web/tecnologia/index.html#m6) permiten comprobar un volcado y prever una política de retención. Con [F7](../web/laboratorio/index.html#f7) y [M7](../web/laboratorio/index.html#m7) están disponibles las 16 prácticas.
 
 ## Qué datos tiene delante el lector
 
@@ -242,6 +242,8 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 
 ### F7 · Una vista previa completa
 
+**Implementada en el [Laboratorio](../web/laboratorio/index.html#f7).** Predice cuántas asignaciones conservará el informe. Completa, resalta los huecos y descarta el borrador. M7 arranca con su propia copia completa.
+
 **Fácil · 4 min · Modelo ficticio.** Tomar una copia independiente de los dos registros de septiembre (ids 1 y 6) que tienen la columna `puerta` en la versión 6 de salidas. Las asignaciones siguientes son inventadas. La tabla de referencia sugiere A12 para el id 1 y B04 para el id 6. Prever las asignaciones sin cambiar el informe guardado.
 
 | Vista | Asignadas | Sin puerta | Detalle |
@@ -255,6 +257,8 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 **Pista y control.** Preguntar si completar dos celdas demuestra que ambas puertas son correctas. El gráfico prueba cobertura. Hace falta contrastar los valores. Al descartar la propuesta, la base y el informe conservan los dos pendientes.
 
 ### M7 · Resolver una edición concurrente
+
+**Implementada en el [Laboratorio](../web/laboratorio/index.html#m7).** Elige la propuesta del id 1 y el aviso del 6. Justifica y revisa. Antes de publicar, simula otro aviso (D02) y comprueba que debes decidir de nuevo. Tras publicar, alterna la consulta y el informe. Generar otra exportación conserva también la anterior. Al recargar se recuperan las elecciones y el motivo si hay almacenamiento local. La aprobación y las exportaciones se simulan en memoria.
 
 **Medio · 9 min · Simulación conceptual inspirada en QoD.** Mientras se preparaba el borrador, operaciones recibió un aviso verificado y cambió la segunda puerta a C09. Pedir una decisión por celda, mostrar su procedencia y exigir una justificación antes de simular la revisión. Para este escenario se ha acordado conservar la información de operaciones cuando haya conflicto.
 
