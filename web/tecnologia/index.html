@@ -356,7 +356,7 @@
 
       <section id="practicas">
         <h2>Ejercicios con los vuelos de septiembre</h2>
-        <p class="tec-lead">Elige una práctica o <a href="%BASE_URL%caso/">pasa al caso guiado del DL752</a>. Las dos primeras usan DuckDB-Wasm en tu navegador. La tercera reproduce una corrección grabada en un catálogo de prueba.</p>
+        <p class="tec-lead">Elige una práctica o <a href="%BASE_URL%caso/">pasa al caso guiado del DL752</a>. Practica <a href="#f3">uniones SQL</a> o <a href="#m3">corrige una suma</a> en DuckDB-Wasm. El ejemplo de corrección en DuckLake usa una grabación.</p>
         <details class="practica" id="motor">
           <summary>Ejecutar SQL y medir el plan de una consulta</summary>
           <p>Busca dos vuelos entre las 874 operaciones de septiembre. Ejecuta la consulta y pulsa «Medir el plan» para ver qué operadores han hecho el trabajo. Si nunca has escrito SQL, puedes <a href="%BASE_URL%aprende/">empezar con tres filas</a>.</p>
@@ -372,6 +372,7 @@
                 <button type="button" aria-pressed="false" data-consulta="vector">¿Cómo se filtra un vector?</button>
               </div>
               <p id="guia-pista"></p>
+              <a href="#f3">Del viento a la unión de vuelos e hitos</a>
             </div>
             <div class="consulta-viva">
               <pre tabindex="0" aria-label="Consulta SQL"><code id="guia-sql"></code></pre>
@@ -408,6 +409,66 @@
             <li><h4>Ejecutar por bloques</h4><p>El motor organiza las columnas en vectores. Puede filtrar posiciones y dividir tiempos por bloques. En <a href="#guia-sql" id="ejemplo-vector">el ejemplo de los cuatro viernes</a> puedes seguir un valor desde su posición en el bloque hasta los minutos que ves. <code>ORDER_BY</code> necesita conocer el conjunto que debe ordenar antes de entregar el resultado final. Con dos fechas es barato. Prueba a buscar qué filas le llegan.</p></li>
           </ol>
         </details>
+        <article class="uniones" id="f3" tabindex="-1" aria-labelledby="titulo-f3">
+          <p>F3 · Fácil · 4 min · <a href="#m3">Ir al reto de SQL</a></p>
+          <h3 id="titulo-f3">Dos vuelos de BTS, cuatro hitos por vuelo</h3>
+          <p>¿Cuántas filas tendrás al juntar las tablas? El número DL752 se repite. La clave <code>id_vuelo</code> identifica una operación y conecta su fila de <strong>vuelos</strong> con cuatro filas de <strong>hitos</strong>. A esta relación de uno a muchos la llamamos <strong>cardinalidad</strong>.</p>
+          <p class="nota">JFK → LAX · Septiembre de 2026 · BTS e IEM · DuckDB-Wasm en vivo<br>
+            <a href="%BASE_URL%datos/manifest.json">Snapshot 7</a> · vuelos.parquet e hitos.parquet · Horas locales de JFK y LAX</p>
+          <div id="lineas-f3"></div>
+          <p>Vuelos → <code>id_vuelo</code> → Hitos<br><code id="clave-f3"></code></p>
+          <p>Elige una fecha para seguir su clave en la tabla. Los puntos indican el orden de los hitos. El vuelo del 25 aterriza el 26 en LAX. «ok» indica que el reloj es válido.</p>
+          <label for="prevision-f3">Predice las filas de vuelos → todos los hitos → despegues</label>
+          <select id="prevision-f3"><option value="">Elige tres recuentos</option><option>2 → 2 → 2</option><option>2 → 8 → 2</option><option>2 → 8 → 8</option></select>
+          <p id="respuesta-f3" role="status"></p>
+          <div class="tec-opciones" role="group" aria-label="Filas que devuelve la consulta">
+            <button class="secondary" data-union="vuelos">Solo vuelos</button>
+            <button class="secondary" data-union="todos">Todos los hitos</button>
+            <button class="secondary" data-union="despegue">Solo despegue</button>
+            <button class="secondary" id="reiniciar-f3">Restablecer F3</button>
+          </div>
+          <p id="estado-f3" role="status"></p>
+          <div class="par-union">
+            <div><pre class="bloque-sql"><code id="sql-f3"></code></pre>
+              <details><summary>Cómo se leen los Parquet</summary><pre class="bloque-sql"><code id="origen-f3"></code></pre></details>
+            </div>
+            <div id="tabla-f3"></div>
+          </div>
+          <p><code>JOIN</code> devuelve una fila por pareja que cumple <code>ON</code>. Con los cuatro hitos obtenemos ocho filas. <code>COUNT(DISTINCT id_vuelo)</code> sigue contando dos operaciones. Con <code>LIMIT 2</code> podrías quedarte con dos hitos del mismo día.</p>
+          <details><summary>Pista · ¿Qué identifica un hito?</summary><p>Combina <code>id_vuelo</code> y <code>tipo_hito</code>. Al pedir solo el despegue queda una fila por vuelo. Incluso si falta la hora, el contrato conserva la fila y su estado. Cuenta los relojes conocidos con <code>COUNT(reloj_local)</code>.</p></details>
+          <p><a href="#m3">Comprueba qué le ocurre a la suma ↓</a></p>
+        </article>
+        <article class="uniones" id="m3" tabindex="-1" aria-labelledby="titulo-m3">
+          <p>M3 · Dificultad media · 8 min · <a href="#f3">Revisar las dos tablas</a></p>
+          <h3 id="titulo-m3">¿Por qué ahora suman 472 minutos?</h3>
+          <p>Queremos añadir el viento de despegue a los tiempos de salida. Cada coincidencia copia los minutos del vuelo. ¿Cuánto sumarán si elegimos un solo hito por operación?</p>
+          <p class="nota">DL752 · JFK → LAX · Septiembre de 2026 · BTS e IEM · Snapshot 7<br>vuelos.parquet e hitos.parquet · SQL en vivo con DuckDB-Wasm</p>
+          <div class="tec-opciones" role="group" aria-label="Comparar aportaciones">
+            <button class="secondary" data-suma="todos">Todos los hitos</button>
+            <button class="secondary" data-suma="despegue">Solo despegue</button>
+          </div>
+          <pre class="bloque-sql"><code id="clausula-m3"></code></pre>
+          <figure><figcaption id="suma-m3" role="status"></figcaption><div id="barras-m3"></div></figure>
+          <p>La <strong>suma</strong> de 13 + 105 = 118 min comprueba que contamos cada viaje una vez. El comparador mide la <strong>diferencia B − A</strong> de 105 − 13 = 92 min. El viento aporta contexto, pero no demuestra la causa.</p>
+          <h4>Corrige la unión y conserva el viento</h4>
+          <p>Usa <code>vuelos</code> e <code>hitos</code> del DL752. Devuelve las cuatro columnas del editor en el mismo orden, una fila por operación. En septiembre los despegues tienen vientos de 7 y 26 nudos. El borrador se guarda en esta pestaña.</p>
+          <p><strong>Datos ficticios.</strong> X e Y tardan 13 min cada uno. La tabla derecha solo contiene el METAR de despegue de X (9 nudos) y uno de aterrizaje de Y (6 nudos). ¿Cómo conservarías Y sin atribuirle ese viento?</p>
+          <p>Con <code>LEFT JOIN</code> cada vuelo sin pareja conserva su fila con <code>NULL</code> a la derecha. Si después filtras por tipo en <code>WHERE</code>, perderás esa fila.</p>
+          <div class="par-union">
+            <div>
+              <label for="editor-m3">Tu consulta sobre vuelos e hitos</label>
+              <textarea id="editor-m3" spellcheck="false" rows="6"></textarea>
+              <div class="tec-opciones"><button id="ejecutar-m3" class="ejecutar-sql">Probar ambas muestras</button><button id="reiniciar-m3" class="secondary">Restablecer M3</button></div>
+              <details><summary>Ver las entradas SQL de la variante</summary><pre class="bloque-sql"><code id="variante-m3"></code></pre></details>
+            </div>
+            <div><p id="estado-m3" role="status"></p><div id="tabla-m3"></div></div>
+          </div>
+          <details><summary>Pista · ¿Dónde se repiten los minutos?</summary><p>Busca cuántas filas devuelve cada clave. El lado derecho debe tener como máximo un despegue por operación. Prueba a añadir la condición de tipo a <code>ON</code>.</p></details>
+          <details><summary>Solución razonada y contraste</summary><pre class="bloque-sql"><code id="solucion-m3"></code></pre>
+            <p>La condición en <code>ON</code> elige el despegue antes de conservar los vuelos sin pareja. X e Y suman 26 min y el viento de Y queda desconocido. <code>SUM(DISTINCT minutos)</code> elimina valores iguales y daría 13 aunque sean dos vuelos distintos.</p></details>
+          <p>¿Necesitas los cuatro hitos? Resúmelos primero con <code>GROUP BY id_vuelo</code>, por ejemplo para contar sus relojes. Si quieres cada fila de detalle, calcula la suma de vuelos por separado.</p>
+          <p><a href="https://duckdb.org/docs/lts/sql/query_syntax/from#joins">Uniones en DuckDB</a> · <a href="https://duckdb.org/docs/lts/sql/functions/aggregates#distinct-clause-in-aggregate-functions">Agregados</a> · <a id="plan-m3" href="#motor">Inspeccionar el plan del viento</a> · <a href="%BASE_URL%caso/#duckdb">Volver al taller del caso</a></p>
+        </article>
         <details class="practica" id="parquet">
           <summary>Medir las columnas de un archivo Parquet</summary>
           <p>Compara las columnas necesarias para buscar dos despegues con las que pide <code>SELECT *</code>. Consulta los tamaños para ver cuánto ocupa cada selección dentro del archivo.</p>

@@ -26,6 +26,14 @@ En [el comparador](../web/caso/index.html#comparar), la tabla y las barras con o
 
 **Verificación técnica.** Se probaron las cuatro prácticas en Edge con Playwright a 390, 768, 1366 y 1920 px, con temas claro y oscuro, movimiento reducido, activación con teclado y recuperación tras recargar. La paridad de DuckDB 2.0.1 y DuckDB-Wasm 1.32.0 (motor 1.4.3) comprueba los resultados, incluida la reejecución del lote con agosto intacto. M2 simula la publicación. Quedan pendientes las pruebas de comprensión con participantes y las diez prácticas de las fases 4 a 7.
 
+## Fase 4 implementada · Comprender las uniones SQL
+
+Desde el [taller del caso](../web/caso/index.html#duckdb) se llega a [F3](../web/tecnologia/index.html#f3) sin añadir un paso obligatorio. El lector compara dos operaciones, ocho hitos y dos despegues. La guía carga los Parquet verificados de septiembre al acercarse a las prácticas y comparte el motor con las consultas de la misma página. Cambiar de vista reutiliza las filas consultadas en memoria.
+
+En [M3](../web/tecnologia/index.html#m3) las barras comparten una escala de 0 a 420 min. El editor ejecuta la misma consulta sobre dos entradas y comprueba claves, minutos, tipo de hito y viento. Solo el texto del borrador persiste en la pestaña. Las sumas de 118 y 26 min sirven de control. La diferencia de 92 min se calcula entre vuelos.
+
+**Verificación técnica.** Paridad en DuckDB 2.0.1 y DuckDB-Wasm 1.32.0 (motor 1.4.3). En Edge con Playwright se probaron 390, 768, 1366 y 1920 px, ambos temas, movimiento reducido, teclado, acceso directo, restauración, recarga, cambio de mes en el caso y reintento tras una huella incorrecta. Quedan las pruebas de comprensión con participantes y las ocho prácticas de las fases 5 a 7.
+
 ## Por dónde empezaría
 
 **Empezaría por el minuto 80 del reloj de portada.** El 18 de septiembre el DL752 ya volaba. El 25 seguía en JFK. Antes de pedir SQL, la pantalla debe permitir responder «¿Cómo sabemos que tardó 105 minutos en despegar?» con dos horas y una fuente. Después el lector podrá investigar por qué una consulta perfectamente válida llega a sumar [472 minutos](practicas-duckdb-ducklake.md#3-uniones).

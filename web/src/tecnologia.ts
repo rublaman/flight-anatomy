@@ -12,6 +12,7 @@ import escritura from "./sql/catalogo-practica.sql?raw";
 import historia from "./sql/catalogo-historia.sql?raw";
 
 import "./plan.css";
+import { montarUniones } from "./uniones";
 import { montarConsultas, montarProyeccion } from "./consultas-guia";
 import { salida25, minutosHastaDespegue } from "./dl752";
 import capturas from "./dl752-ducklake.json";
@@ -23,6 +24,7 @@ montarTema();
 montarVentas();
 montarCatalogo();
 montarConsultas();
+montarUniones();
 montarProyeccion();
 
 document.querySelectorAll<HTMLElement>(".esquema").forEach(montarEsquema);

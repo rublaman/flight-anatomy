@@ -4,7 +4,7 @@
 
 Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante fácil y otra media. En la variante, reservar la solución para cuando el lector la pida o compruebe su trabajo. Mantener visibles las filas de partida, la pregunta y la evidencia necesaria para intentarlo. Los tiempos son orientativos. [Criterios de interacción y navegación](plan-aprendizaje-duckdb-ducklake.md#qué-dejar-a-la-vista)
 
-**Estado tras la fase 3.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). Las otras diez prácticas siguen siendo propuestas.
+**Estado tras la fase 4.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). [F3](../web/tecnologia/index.html#f3) y [M3](../web/tecnologia/index.html#m3) están disponibles en la guía técnica. Las otras ocho prácticas siguen siendo propuestas.
 
 ## Qué datos tiene delante el lector
 
@@ -127,6 +127,8 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 **Interacción.** Dos barras por fecha con eje común desde cero y unidad en minutos. La barra errónea tiene cuatro segmentos rotulados por hito. Al elegir un único despegue por operación, el resultado vuelve a 118. Mostrar aparte la **diferencia B − A de 92 min**. La suma sirve para comprobar la consulta. La diferencia es la medida que interesa en el comparador.
 
 **Pista y control.** Comprobar la unicidad del lado de hitos tras elegir el tipo. Para conservar vuelos sin coincidencia, aplicar la selección de hito al lado derecho antes de una unión izquierda. Comprobar en una variante sintética dos vuelos de 13 min cada uno y un informe ausente. El total debe ser 26, con un valor meteorológico desconocido. `SUM(DISTINCT minutos)` devolvería 13 y ocultaría el error. Si se necesitan los cuatro hitos, resumir primero a una fila por operación o separar los agregados del detalle.
+
+**Comprobación implementada.** El [editor de M3](../web/tecnologia/index.html#editor-m3) admite otra redacción y otro orden de filas. Mantén las cuatro columnas en el orden del ejemplo. La [variante ficticia](../web/src/sql/guia-contraste.sql) contiene únicamente dos partes con viento. X tiene 9 kt al despegar. Y solo tiene 6 kt al aterrizar. La [solución](../web/src/sql/guia-despegues.sql) devuelve para Y los 13 minutos y dos valores `NULL`. Usar el viento de aterrizaje también produciría 26 min, pero fallaría la comprobación.
 
 ## 4. Catálogo
 

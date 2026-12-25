@@ -50,7 +50,7 @@ async function conectar() {
   return abrirDatos({ mes: "2026-09", carpeta: "" });
 }
 let sesion: ReturnType<typeof conectar> | undefined;
-function datos() {
+export function datos() {
   return sesion ??= conectar().catch(error => {
     sesion = undefined;
     throw error;
@@ -177,6 +177,13 @@ export function montarConsultas() {
     elegir("vector");
     ejecutar.focus({ preventScroll: true });
     elemento("guia-sql").scrollIntoView({ block: "center" });
+  });
+  elemento("plan-m3").addEventListener("click", () => {
+    if (medir.disabled) return;
+    elemento<HTMLDetailsElement>("motor").open = true;
+    elegir("metar");
+    medir.focus({ preventScroll: true });
+    void consultar(true);
   });
   elegir("par");
 }

@@ -95,6 +95,25 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     assert.deepEqual(comparar(await guia("cobertura")),
         [["cancelado", 4, 0], ["completado", 869, 869], ["desviado", 1, 0]]);
     assert.deepEqual(comparar(await guia("metar")), [[18, "2129", 7, null], [25, "2218", 26, 38]]);
+    const origen = await guia("uniones");
+    const contraste = await guia("contraste");
+    const todos = await guia("hitos");
+    const solucion = await guia("despegues");
+    const repeticiones = await guia("repeticiones");
+    const base = comparar(origen + "SELECT id_vuelo, dia, minutos FROM vuelos ORDER BY dia");
+    const hitos = comparar(origen + todos);
+    const despegues = comparar(origen + todos.replace("ORDER BY", "AND h.tipo_hito = 'despegue' ORDER BY"));
+    const resumen = filas => [filas.length, new Set(filas.map(f => f[0])).size, filas.reduce((s, f) => s + f[2], 0)];
+    assert.deepEqual([base, hitos, despegues].map(resumen), [[2, 2, 118], [8, 2, 472], [2, 2, 118]]);
+    assert.equal(base[1][2] - base[0][2], 92);
+    assert.deepEqual(hitos.map(f => [f[4], f[5]]),
+        ["2116", "2129", "2328", "2338", "2033", "2218", "0024", "0032"].map(h => [h, "ok"]));
+    assert.deepEqual(comparar(origen + solucion),
+        [[base[0][0], 13, "despegue", 7], [base[1][0], 105, "despegue", 26]]);
+    assert.equal(comparar(origen + repeticiones).length, 8);
+    assert.deepEqual(comparar(contraste + repeticiones), [["X", 13, "despegue", 9], ["Y", 13, "aterrizaje", 6]]);
+    assert.deepEqual(comparar(contraste + solucion), [["X", 13, "despegue", 9], ["Y", 13, null, null]]);
+    assert.deepEqual(comparar(contraste + "SELECT sum(minutos)::INTEGER, sum(DISTINCT minutos)::INTEGER FROM vuelos"), [[26, 13]]);
     assert.deepEqual(comparar(await guia("vector")),
         [[4, 38], [11, 31], [18, 13], [25, 105]].map(([dia, min]) => [dia, min * 60_000_000]));
     const columnas = comparar(await guia("columnas"));

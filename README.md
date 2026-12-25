@@ -12,6 +12,8 @@ En [Desde cero](http://localhost:5173/flight-anatomy/aprende/) puedes filtrar tr
 
 La guía técnica explica cómo [DuckDB](http://localhost:5173/flight-anatomy/tecnologia/#duckdb) planifica una consulta, procesa vectores y reparte el trabajo. En [DuckLake](http://localhost:5173/flight-anatomy/tecnologia/#ducklake) puedes seguir una lectura o una escritura desde el catálogo SQL hasta los archivos. La [comparativa](http://localhost:5173/flight-anatomy/tecnologia/#decisiones) contrasta DuckLake con Apache Iceberg, Delta Lake y Apache Hudi. Después distingue los casos de uso de DuckDB, Polars, SQLite y ClickHouse.
 
+En [F3](http://localhost:5173/flight-anatomy/tecnologia/#f3) alterna «Solo vuelos», «Todos los hitos» y «Solo despegue». En [M3](http://localhost:5173/flight-anatomy/tecnologia/#m3) corrige la unión y pulsa «Probar ambas muestras». Comprueba que septiembre suma 118 min y que los dos vuelos ficticios suman 26 min con viento desconocido para Y.
+
 ## Comprobarlo con ejemplos
 
 En la [práctica con ventas](http://localhost:5173/flight-anatomy/tecnologia/#tienda) cambia el orden de las filas, observa qué grupos de Parquet puede descartar DuckDB y comprueba la suma en el navegador. Después recorre tres snapshots de DuckLake. Corregir un pedido cambia el cierre de febrero de 40.960 a 40.965 €. Añadir una columna conserva el total y los archivos. Con la extensión DuckLake instalada puedes regenerar la captura desde la raíz con `uv run --locked --no-python-downloads python web/scripts/capturar-ventas.py`.
