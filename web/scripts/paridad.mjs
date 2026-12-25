@@ -75,7 +75,7 @@ function comprobarLote(manifiesto, vuelos, hitos) {
     }
 }
 
-async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, temporal) {
+async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, temporal, parInicial) {
     const fuente = new URL("../src/dl752.csv", import.meta.url);
     db.registerFileText("dl752.csv", await readFile(fuente, "utf8"));
     const sql = (nombre) => readFile(new URL(`../src/sql/lab-${nombre}.sql`, import.meta.url), "utf8");
@@ -258,6 +258,7 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     const reales = porArchivo["vuelos.parquet"].filter((v) => v.aerolinea === "DL" && v.numero === "752"
         && ["2026-09-18", "2026-09-25"].includes(v.dof)).sort((a, b) => a.dof.localeCompare(b.dof));
     assert.equal(reales.length, 2);
+    assert.deepEqual(parInicial, reales.map(v => v.id_vuelo), "Orden inicial del DL752");
     assert.deepEqual(reales.map(v => v.matricula), ["N833MH", "N833MH"]);
     // La guía muestra la evidencia del día 25 redondeada al minuto.
     const salida25 = porArchivo["adsb.parquet"]?.filter(r =>
@@ -310,6 +311,10 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
 async function comprobar(ruta, mes) {
     const manifiesto = JSON.parse(await readFile(join(ruta, "manifest.json"), "utf8"));
     assert.equal(manifiesto.version, 3);
+    assert.equal(manifiesto.unidad_temporal, "microsegundos UTC");
+    assert.match(manifiesto.id_catalogo, /\S/);
+    const snapshot = manifiesto.snapshots?.id;
+    assert(Number.isSafeInteger(snapshot) && snapshot > 0, "Snapshot inválido");
     if (mes) {
         const inicio = mes + "-01";
         const fin = new Date(inicio + "T00:00:00Z");
@@ -392,7 +397,9 @@ async function comprobar(ruta, mes) {
                 consulta.close();
             }
         }
-        if (mes === "2026-09") await comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, temporal);
+        if (mes === "2026-09") {
+            await comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, temporal, manifiesto.par_inicial);
+        }
         const nativo = leerNativo(ruta, consultas);
         assert.equal(wasm.length, nativo.resultados.length);
         wasm.forEach((filas, i) => assert.deepEqual(filas, nativo.resultados[i], consultas[i][0]));
@@ -438,6 +445,8 @@ if (ruta) {
 } else {
     const { predeterminado, entregas } = JSON.parse(await readFile(new URL("../src/periodos.json", import.meta.url), "utf8"));
     const meses = new Set(entregas.map(({ mes }) => mes));
+    assert.equal(predeterminado, "2026-09");
+    assert(meses.has("2026-08"), "Falta la entrega de agosto");
     assert(meses.has(predeterminado) && meses.size === entregas.length, "Periodo por defecto ausente o meses duplicados");
     const base = fileURLToPath(new URL("../public/datos/", import.meta.url));
     for (const { mes, carpeta } of entregas) {
