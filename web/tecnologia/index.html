@@ -224,11 +224,42 @@
         </dl>
         <p class="fuentes"><a href="https://ducklake.select/docs/stable/specification/introduction">Especificación 1.1</a> · <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_snapshot">Snapshots</a> · <a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/schema_evolution">Evolución del esquema</a></p>
 
-        <article class="lectura-tecnica" id="concurrencia">
-          <h3>Aislamiento, confirmación y conflictos entre escritores</h3>
-          <p>El aislamiento por snapshot mantiene una vista coherente de los datos y del esquema. Si otra transacción confirma cambios después de que empieces a leer, puedes seguir viendo el estado anterior hasta terminar. Una lectura por sí sola no crea una versión.</p>
-          <p>El control de concurrencia es optimista. Dos escritores pueden intentar reservar el mismo <code>snapshot_id</code>. La clave primaria impide confirmarlo dos veces. La extensión revisa <code>ducklake_snapshot_changes</code> para saber qué cambió mientras tanto.</p>
-          <p>Dos inserciones compatibles permiten reintentar la confirmación de los metadatos reutilizando los archivos. Si ambas operaciones borran filas del mismo archivo, hay un conflicto y se aborta una transacción. Antes de repetirla conviene revisar el nuevo estado.</p>
+        <article id="concurrencia">
+          <h3>¿Qué pasa cuando dos personas escriben a la vez?</h3>
+          <p>En la versión 8 hay cuatro salidas repartidas entre dos archivos, norte.parquet y sur.parquet. Ana y Bruno abren transacciones desde esa misma versión. Una tercera persona mantiene abierta la lectura de su informe.</p>
+          <figure class="infografia historia-tec carrera">
+            <figcaption>Dos escrituras, un catálogo</figcaption>
+            <p>Modelo conceptual · Elige qué intentan hacer y recorre la confirmación.</p>
+            <div class="carrera-casos" role="group" aria-label="Operaciones simultáneas">
+              <button type="button" aria-pressed="true">Dos inserciones</button>
+              <button type="button" aria-pressed="false">Borrar en el mismo archivo</button>
+              <button type="button" aria-pressed="false">Borrar en archivos distintos</button>
+            </div>
+            <div class="carrera-grafico" aria-hidden="true">
+              <svg viewBox="0 0 1000 220" preserveAspectRatio="none">
+                <path class="via" d="M100 36H900"/>
+                <path class="via-ana" d="M100 36C100 120 155 116 220 116H384C466 116 500 98 500 36"/>
+                <path class="via-bruno" d="M100 36C100 188 164 188 238 188H770C860 188 900 166 900 36"/>
+                <path class="via-confirmada" d="M100 36H500"/>
+                <path class="via-final" d="M500 36H900"/>
+              </svg>
+              <b class="inicio-carrera">V8</b><b id="version-ana"></b><b id="version-bruno"></b>
+              <span class="trabajo-ana" id="accion-ana"></span>
+              <span class="trabajo-bruno" id="accion-bruno"></span>
+            </div>
+            <div class="carrera-pasos" role="group" aria-label="Momento de la escritura">
+              <button type="button">1. Inicio</button>
+              <button type="button">2. Confirma Ana</button>
+              <button type="button">3. Intenta Bruno</button>
+            </div>
+            <div class="carrera-lecturas">
+              <div>Informe abierto al inicio<strong>V8 · 4 filas</strong></div>
+              <div>Nueva lectura<strong id="lectura-nueva"></strong></div>
+            </div>
+            <p id="carrera-resultado" role="status"></p>
+          </figure>
+          <p><strong>Aislamiento por snapshot.</strong> La lectura abierta conserva sus datos y su esquema hasta que termine la transacción. Una consulta de solo lectura no crea una versión.</p>
+          <p><strong>Control optimista.</strong> Ambos escritores intentan reservar el mismo <code>snapshot_id</code>. La clave primaria impide confirmarlo dos veces. La extensión consulta <code>ducklake_snapshot_changes</code> y comprueba la compatibilidad antes de reintentar la confirmación de los metadatos.</p>
           <p>Practica la revisión humana en <a href="%BASE_URL%laboratorio/#m7">Dos puertas en conflicto</a>, una simulación independiente inspirada en QoD.</p>
           <p><a href="https://ducklake.select/docs/stable/duckdb/advanced_features/transactions">Aislamiento y transacciones</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/conflict_resolution">Resolución de conflictos</a></p>
         </article>

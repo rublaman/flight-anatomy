@@ -8,7 +8,8 @@ const secciones: Record<string, Capitulo[]> = {
   ],
   "tecnologia/": [
     ["duckdb", "Motor de consultas", "DuckDB"], ["indices", "Índices y archivos"],
-    ["ducklake", "Tablas y versiones", "DuckLake"], ["decisiones", "Comparar formatos"],
+    ["ducklake", "Tablas y versiones", "DuckLake"], ["concurrencia", "Escrituras simultáneas"],
+    ["decisiones", "Comparar formatos"],
     ["tienda", "Filtrar ventas", "Prácticas con ventas"], ["m5", "Ordenar archivos"],
     ["mantenimiento", "Volcar filas"], ["m6", "Simular la retención"],
     ["practicas", "Medir una consulta", "Prácticas con vuelos"], ["f3", "Unir vuelos e hitos"],
@@ -19,7 +20,8 @@ const secciones: Record<string, Capitulo[]> = {
     ["sql-libre", "Escribir SQL", "Consultas"], ["primeros", "Filas y tipos"],
     ["practicar-sql", "SQL guiado"], ["conceptos", "Leer el plan"],
     ["conexion", "Conectar el catálogo", "DuckLake"], ["practicar-cargas", "Validar un lote"],
-    ["historial-practicas", "Comparar versiones"], ["ducklake-nativo", "Rastrear archivos"],
+    ["historial-practicas", "Seguir una corrección"], ["m4", "Comparar versiones"],
+    ["ducklake-nativo", "Rastrear archivos"],
     ["f7", "Asignar puertas", "Revisión de datos"], ["m7", "Resolver conflictos"],
   ],
   "arquitectura/": [
@@ -194,11 +196,15 @@ function montarIndice(main: HTMLElement, items: Capitulo[], ruta: string) {
 
   if (laboratorio) {
     const ejercicios = elemento("practicar-sql");
+    const historial = elemento("historial-practicas");
+    const comparacion = elemento("m4");
     function actualizar() {
       const visible = main.querySelector(".lab-seccion:not([hidden])");
-      const id = visible?.id === "sql-libre" && !ejercicios.hidden ? ejercicios.id : visible?.id;
+      let id = visible?.id === "sql-libre" && !ejercicios.hidden ? ejercicios.id : visible?.id;
+      if (visible === historial && comparacion.getBoundingClientRect().top <= innerHeight / 3) id = comparacion.id;
       marcar(capitulos.find(({ destino }) => destino.id === id) ?? capitulos[0]);
     }
+    window.addEventListener("scroll", () => { if (!historial.hidden) actualizar(); }, { passive: true });
     const observador = new MutationObserver(actualizar);
     for (const { destino } of capitulos) {
       observador.observe(destino, { attributes: true, attributeFilter: ["hidden"] });

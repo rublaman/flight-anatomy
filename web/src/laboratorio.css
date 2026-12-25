@@ -189,7 +189,12 @@
 .lab-estado[data-estado="correcto"] { color: var(--exito); background: var(--exito-suave); }
 .lab-estado[data-estado="error"] { color: var(--error); background: var(--b-light); }
 .lab-estado.lab-estado-contextual { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: .91rem; }
-#lago-estado { background: var(--inset); border: 0; }
+#lago-estado:not(.aviso) { background: var(--inset); border: 0; }
+.lago-fichero { padding-block: 16px; border-top: 1px solid var(--line); }
+.lago-fichero h3 { font: 650 1rem var(--mono); overflow-wrap: anywhere; }
+.lago-fichero p { margin-block: 8px; }
+.lago-elegido { background: var(--a-light); }
+#lago-cambios .mapa-versiones { border: 0; padding: 0; }
 #lago-sql-detalle, #lago-csv-detalle { border: 0; margin: 0; }
 #lago-sql-detalle summary, #lago-csv-detalle summary { padding-inline: 0; }
 .lab-tiempo { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 13px; }

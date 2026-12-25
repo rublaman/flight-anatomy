@@ -1,4 +1,5 @@
 import "./historial.css";
+import { mapaVersiones } from "./mapa-versiones";
 import { elemento } from "./formato";
 import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
 import { bloqueSql } from "./resaltado-sql";
@@ -144,6 +145,7 @@ function comparar() {
     return { v, archivos, columnas, tablaId, filas: tabla!.filas };
   });
   const [antes, despues] = estados;
+  mapaVersiones(elemento("m4-mapa"), a, b);
   const ids = [...new Set(estados.flatMap(e => e.filas.map(f => Number(f[0]))))].sort();
   const filas = ids.map(id => {
     const [x, y] = estados.map(e => e.filas.find(f => f[0] === id)?.[3]);
@@ -181,7 +183,8 @@ function montarComparacion() {
         <label>Comparar con <select id="m4-par">${opciones(comparaciones.map(p => `V${p.a} → V${p.b}`))}</select></label>
         ${pregunta("m4-clase", "¿Qué cambio explica estas pistas?", comparaciones.map(p => p.clase).sort())}
       </div>
-      <div class="hist-par" aria-live="polite"><div id="m4-filas"></div><div id="m4-catalogo"></div></div>
+      <div id="m4-mapa"></div>
+      <div class="hist-par"><div id="m4-filas"></div><div id="m4-catalogo"></div></div>
       <h3>Contraste · de V4 a V5</h3>
       <p>Al sustituir septiembre, el id 1 mantiene sus 14 min. ¿Qué otras claves cambiaron?</p>
       <div class="hist-linea">${[4, 5].map(v => `<span><strong>V${v} · ids</strong> ${versiones[v].tabla!.filas.map(f => f[0]).join(", ")}</span>`).join("")}</div>
