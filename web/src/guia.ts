@@ -25,7 +25,8 @@ const secciones: Record<string, Capitulo[]> = {
     ["f7", "Asignar puertas", "Revisión de datos"], ["m7", "Resolver conflictos"],
   ],
   "arquitectura/": [
-    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["cobertura", "Medir la cobertura"], ["datos-del-vuelo", "Origen de los datos"],
+    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["raw", "De raw a DuckDB"],
+    ["cobertura", "Medir la cobertura"], ["datos-del-vuelo", "Origen de los datos"],
     ["modelo-del-vuelo", "Tablas y relaciones"], ["del-dato-al-grafico", "Cálculo y web"],
   ],
   "otro-vuelo/": [

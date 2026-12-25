@@ -1,0 +1,342 @@
+[
+  {
+    "mes": "2026-09",
+    "lote": "a90bccd6933d5de64691546b0d0a5e919d0c1c63e07fee57a50bb1cba3a10aa6",
+    "motor": "2.0.1",
+    "huellas": [
+      "30d42e4c716fba5735be691cb3d46daba3691b7c365363a982ab0dfda7f2c5ce",
+      "4ec363e2bf35d52a21126708243279cd1194c02bde382a237bc9d5e16ce22874",
+      "cc2c181ce906d995fcc97c65e4cd62e98ea758269f580492cde4502a64131fa6",
+      "df860a15cf6fa004db86f9449bd17650492b10f0e3854a55acfcb517186f87b0"
+    ],
+    "miembro": "On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_9.csv",
+    "total": 570266,
+    "operaciones": 874,
+    "camposBts": 109,
+    "camposMetar": 30,
+    "ejemplos": [
+      {
+        "vuelo": "bts/2026-09-18/19790/752/JFK/LAX/2035",
+        "bts": {
+          "FlightDate": "2026-09-18",
+          "Reporting_Airline": "DL",
+          "DOT_ID_Reporting_Airline": "19790",
+          "Flight_Number_Reporting_Airline": "752",
+          "Tail_Number": "N833MH",
+          "Origin": "JFK",
+          "Dest": "LAX",
+          "CRSDepTime": "2035",
+          "DepTime": "2116",
+          "WheelsOff": "2129",
+          "WheelsOn": "2328",
+          "ArrTime": "2338",
+          "TaxiOut": "13.00",
+          "AirTime": "299.00",
+          "TaxiIn": "10.00"
+        },
+        "columnas": {
+          "dof": [
+            "DATE",
+            "2026-09-18"
+          ],
+          "salida_local": [
+            "VARCHAR",
+            "2116"
+          ],
+          "despegue_local": [
+            "VARCHAR",
+            "2129"
+          ],
+          "aterrizaje_local": [
+            "VARCHAR",
+            "2328"
+          ],
+          "llegada_local": [
+            "VARCHAR",
+            "2338"
+          ]
+        },
+        "hitos": {
+          "DepTime": 1789780560000000,
+          "WheelsOff": 1789781340000000,
+          "WheelsOn": 1789799280000000,
+          "ArrTime": 1789799880000000
+        },
+        "fases": {
+          "aire": 17940000000,
+          "tierra_llegada": 600000000,
+          "tierra_salida": 780000000
+        },
+        "metar": {
+          "station": "JFK",
+          "valid": "2026-09-19 00:51",
+          "drct": "50.00",
+          "sknt": "7.00",
+          "vsby": "10.00",
+          "gust": "",
+          "metar": "KJFK 190051Z 05007KT 10SM SCT065 SCT250 23/15 A3008 RMK AO2 SLP187 T02330150 $"
+        },
+        "observacion": {
+          "instante": 1789779060000000,
+          "viento": 7.0,
+          "racha": null
+        },
+        "adsb": {
+          "sha256": "4ec363e2bf35d52a21126708243279cd1194c02bde382a237bc9d5e16ce22874",
+          "icao": "ab649a",
+          "timestamp": 1789776000.0,
+          "cantidad": 3699,
+          "indice": 4,
+          "segundos": 4560.71,
+          "altitud": "ground",
+          "velocidad": 0.0,
+          "flags": 0,
+          "flight": "DAL752  ",
+          "instante": 1789780560710000,
+          "subfases": {
+            "detenido_o_muy_lento": 21470000,
+            "en_movimiento": 195300000,
+            "sin_clasificar": 563230000
+          }
+        }
+      },
+      {
+        "vuelo": "bts/2026-09-25/19790/752/JFK/LAX/2035",
+        "bts": {
+          "FlightDate": "2026-09-25",
+          "Reporting_Airline": "DL",
+          "DOT_ID_Reporting_Airline": "19790",
+          "Flight_Number_Reporting_Airline": "752",
+          "Tail_Number": "N833MH",
+          "Origin": "JFK",
+          "Dest": "LAX",
+          "CRSDepTime": "2035",
+          "DepTime": "2033",
+          "WheelsOff": "2218",
+          "WheelsOn": "0024",
+          "ArrTime": "0032",
+          "TaxiOut": "105.00",
+          "AirTime": "306.00",
+          "TaxiIn": "8.00"
+        },
+        "columnas": {
+          "dof": [
+            "DATE",
+            "2026-09-25"
+          ],
+          "salida_local": [
+            "VARCHAR",
+            "2033"
+          ],
+          "despegue_local": [
+            "VARCHAR",
+            "2218"
+          ],
+          "aterrizaje_local": [
+            "VARCHAR",
+            "0024"
+          ],
+          "llegada_local": [
+            "VARCHAR",
+            "0032"
+          ]
+        },
+        "hitos": {
+          "DepTime": 1790382780000000,
+          "WheelsOff": 1790389080000000,
+          "WheelsOn": 1790407440000000,
+          "ArrTime": 1790407920000000
+        },
+        "fases": {
+          "aire": 18360000000,
+          "tierra_llegada": 480000000,
+          "tierra_salida": 6300000000
+        },
+        "metar": {
+          "station": "JFK",
+          "valid": "2026-09-26 01:51",
+          "drct": "40.00",
+          "sknt": "26.00",
+          "vsby": "9.00",
+          "gust": "38.00",
+          "metar": "KJFK 260151Z 04026G38KT 9SM -RA SCT080 BKN110 OVC140 14/08 A2996 RMK AO2 PK WND 05049/0106 SLP146 P0000 T01440078 $"
+        },
+        "observacion": {
+          "instante": 1790387460000000,
+          "viento": 26.0,
+          "racha": 38.0
+        },
+        "adsb": {
+          "sha256": "cc2c181ce906d995fcc97c65e4cd62e98ea758269f580492cde4502a64131fa6",
+          "icao": "ab649a",
+          "timestamp": 1790380800.0,
+          "cantidad": 3856,
+          "indice": 3,
+          "segundos": 2266.6,
+          "altitud": "ground",
+          "velocidad": 1.9,
+          "flags": 0,
+          "flight": "DAL752  ",
+          "instante": 1790383066600000,
+          "subfases": {
+            "detenido_o_muy_lento": 2427740000,
+            "en_movimiento": 571610000,
+            "sin_clasificar": 3300650000
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mes": "2026-08",
+    "lote": "be60b63f4055716738bbb2909766f27ba9cbd4e94d00819c028587df79350dd1",
+    "motor": "2.0.1",
+    "huellas": [
+      "1689fa951942690b377c3ce99b94ac7d18cf6bf26a006c0a2718f9f7e82b1ec6",
+      "203509350f574f81728ca51175a17360d0413aa990512f8e0c8f1342f5baf23a"
+    ],
+    "miembro": "On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_8.csv",
+    "total": 608389,
+    "operaciones": 916,
+    "camposBts": 109,
+    "camposMetar": 30,
+    "ejemplos": [
+      {
+        "vuelo": "bts/2026-08-18/19790/752/JFK/LAX/2025",
+        "bts": {
+          "FlightDate": "2026-08-18",
+          "Reporting_Airline": "DL",
+          "DOT_ID_Reporting_Airline": "19790",
+          "Flight_Number_Reporting_Airline": "752",
+          "Tail_Number": "N836MH",
+          "Origin": "JFK",
+          "Dest": "LAX",
+          "CRSDepTime": "2025",
+          "DepTime": "2055",
+          "WheelsOff": "2112",
+          "WheelsOn": "2315",
+          "ArrTime": "2326",
+          "TaxiOut": "17.00",
+          "AirTime": "303.00",
+          "TaxiIn": "11.00"
+        },
+        "columnas": {
+          "dof": [
+            "DATE",
+            "2026-08-18"
+          ],
+          "salida_local": [
+            "VARCHAR",
+            "2055"
+          ],
+          "despegue_local": [
+            "VARCHAR",
+            "2112"
+          ],
+          "aterrizaje_local": [
+            "VARCHAR",
+            "2315"
+          ],
+          "llegada_local": [
+            "VARCHAR",
+            "2326"
+          ]
+        },
+        "hitos": {
+          "DepTime": 1787100900000000,
+          "WheelsOff": 1787101920000000,
+          "WheelsOn": 1787120100000000,
+          "ArrTime": 1787120760000000
+        },
+        "fases": {
+          "aire": 18180000000,
+          "tierra_llegada": 660000000,
+          "tierra_salida": 1020000000
+        },
+        "metar": {
+          "station": "JFK",
+          "valid": "2026-08-19 00:51",
+          "drct": "200.00",
+          "sknt": "8.00",
+          "vsby": "10.00",
+          "gust": "",
+          "metar": "KJFK 190051Z 20008KT 10SM SCT047 BKN060 BKN250 24/22 A2990 RMK AO2 SLP124 T02440222 $"
+        },
+        "observacion": {
+          "instante": 1787100660000000,
+          "viento": 8.0,
+          "racha": null
+        },
+        "adsb": null
+      },
+      {
+        "vuelo": "bts/2026-08-25/19790/752/JFK/LAX/2025",
+        "bts": {
+          "FlightDate": "2026-08-25",
+          "Reporting_Airline": "DL",
+          "DOT_ID_Reporting_Airline": "19790",
+          "Flight_Number_Reporting_Airline": "752",
+          "Tail_Number": "N844MH",
+          "Origin": "JFK",
+          "Dest": "LAX",
+          "CRSDepTime": "2025",
+          "DepTime": "2023",
+          "WheelsOff": "2047",
+          "WheelsOn": "2300",
+          "ArrTime": "2309",
+          "TaxiOut": "24.00",
+          "AirTime": "313.00",
+          "TaxiIn": "9.00"
+        },
+        "columnas": {
+          "dof": [
+            "DATE",
+            "2026-08-25"
+          ],
+          "salida_local": [
+            "VARCHAR",
+            "2023"
+          ],
+          "despegue_local": [
+            "VARCHAR",
+            "2047"
+          ],
+          "aterrizaje_local": [
+            "VARCHAR",
+            "2300"
+          ],
+          "llegada_local": [
+            "VARCHAR",
+            "2309"
+          ]
+        },
+        "hitos": {
+          "DepTime": 1787703780000000,
+          "WheelsOff": 1787705220000000,
+          "WheelsOn": 1787724000000000,
+          "ArrTime": 1787724540000000
+        },
+        "fases": {
+          "aire": 18780000000,
+          "tierra_llegada": 540000000,
+          "tierra_salida": 1440000000
+        },
+        "metar": {
+          "station": "JFK",
+          "valid": "2026-08-25 23:51",
+          "drct": "280.00",
+          "sknt": "11.00",
+          "vsby": "10.00",
+          "gust": "",
+          "metar": "KJFK 252351Z 28011KT 10SM FEW055 SCT075 SCT250 24/14 A2999 RMK AO2 SLP155 T02440139 53006 $"
+        },
+        "observacion": {
+          "instante": 1787701860000000,
+          "viento": 11.0,
+          "racha": null
+        },
+        "adsb": null
+      }
+    ]
+  }
+]

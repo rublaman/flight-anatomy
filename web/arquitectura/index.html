@@ -108,6 +108,7 @@
                 <span id="arquitectura-transferencia"></span>
               </p>
               <div class="arquitectura-lectura-enlaces">
+                <a href="#raw">Explorar data/raw y la transformación SQL</a>
                 <a id="arquitectura-detalle-activo" href="#fuentes">Ver detalle</a>
                 <a href="#entrega">Inspeccionar la entrega</a>
               </div>
@@ -122,7 +123,7 @@
                 <h2 id="fuentes-titulo">Archivar las fuentes</h2>
                 <p>El origen de cada cifra y observación queda ligado a los bytes que se usaron en la carga.</p>
               </header>
-              <p class="etapa-enlaces"><a href="#datos-del-vuelo">Consultar las fuentes de septiembre</a><a href="#del-dato-al-grafico">Comprobar los cuatro relojes</a></p>
+              <p class="etapa-enlaces"><a href="#raw">Ver las carpetas y los archivos originales</a><a href="#datos-del-vuelo">Consultar las fuentes de septiembre</a><a href="#del-dato-al-grafico">Comprobar los cuatro relojes</a></p>
               <dl class="etapa-io">
                 <div><dt>Entrada</dt><dd>ZIP mensuales de BTS, CSV de METAR de IEM y trazas JSON de adsb.lol.</dd></div>
                 <div><dt>Salida</dt><dd>Originales archivados por SHA-256 e inventario de archivos para un lote.</dd></div>
@@ -146,7 +147,7 @@
                 <h2 id="calculo-titulo">Preparar un lote con DuckDB</h2>
                 <p>Python resuelve las entradas y pasa sus rutas, fechas y husos horarios a DuckDB. El SQL transforma la ventana de una ruta en tablas temporales y deja lista la evidencia para validar el lote.</p>
               </header>
-              <p class="etapa-enlaces"><a href="#del-dato-al-grafico">Ver el cálculo con las cuatro horas del DL752</a></p>
+              <p class="etapa-enlaces"><a href="#raw">Seguir una fila hasta DuckDB nativo</a><a href="#del-dato-al-grafico">Ver el cálculo con las cuatro horas del DL752</a></p>
               <dl class="etapa-io">
                 <div><dt>Entrada</dt><dd>Originales archivados, ruta dirigida y mes según la fecha local de BTS.</dd></div>
                 <div><dt>Salida</dt><dd>Tablas temporales con operaciones, hitos UTC, duraciones y evidencia asociada.</dd></div>
@@ -430,6 +431,48 @@ ORDER BY v.dof;</code></pre>
             <p class="etapa-enlaces"><a id="entrega-manifiesto" href="%BASE_URL%datos/manifest.json">Abrir el manifiesto</a><a href="#cobertura">Calcular la cobertura</a><a href="%BASE_URL%caso/#comparar" data-comparador>Comparar este mes</a></p>
           </aside>
         </div>
+
+        <section id="raw" aria-labelledby="raw-titulo" tabindex="-1">
+          <header class="raw-cabecera">
+            <div>
+              <h2 id="raw-titulo">De data/raw a DuckDB nativo</h2>
+              <p>Python archiva los originales por su huella SHA-256. Elige un archivo del lote para ver qué contiene, qué transforma el código y qué filas produce.</p>
+            </div>
+            <div id="raw-dias" role="group" aria-label="Fecha local del DL752"></div>
+          </header>
+          <p id="raw-estado" role="status">Comprobando el lote del mes…</p>
+          <div id="raw-panel" hidden>
+            <div class="raw-explorador">
+              <div>
+                <h3>1. Archivos del lote</h3>
+                <div id="raw-arbol" role="group" aria-label="Originales archivados en data/raw"></div>
+                <p class="nota">Cada nombre es una carpeta. Dentro, el archivo lleva su huella completa de 64 caracteres. Aquí se muestra abreviada.</p>
+              </div>
+              <div class="raw-ejemplo">
+                <h3 id="raw-nombre"></h3>
+                <p id="raw-formato"></p>
+                <pre tabindex="0" aria-label="Muestra de los campos de entrada"><code id="raw-muestra"></code></pre>
+                <p id="raw-origen" class="nota"></p>
+                <div id="raw-campos"></div>
+              </div>
+            </div>
+            <h3 id="raw-transformar"></h3>
+            <ol id="raw-flujo"></ol>
+            <div class="raw-transformacion">
+              <div>
+                <p id="raw-regla"></p>
+                <figure class="arquitectura-codigo">
+                  <figcaption id="raw-script"></figcaption>
+                  <pre class="bloque-sql" tabindex="0"><code id="raw-codigo"></code></pre>
+                </figure>
+              </div>
+              <div id="raw-salida"></div>
+            </div>
+            <p id="raw-aviso" class="aviso"></p>
+            <p class="raw-publicar"><strong>¿Qué queda guardado?</strong> Las tablas <code>piloto_*</code> son temporales. Tras validar el lote, <code>lago.py</code> asocia las filas a su <code>id_lote</code> y confirma la ventana en DuckLake. El navegador recibe una exportación Parquet del snapshot.</p>
+            <p class="etapa-enlaces"><a href="#calculo">Ver el SQL de preparación</a><a href="#catalogo">Seguir el lote hasta DuckLake</a><a href="#entrega">Ver la entrega del mes</a></p>
+          </div>
+        </section>
 
         <section id="cobertura" class="practica-ocho" tabindex="-1" aria-labelledby="f8-titulo">
           <p class="nota">Fácil · 5 min · JFK → LAX · Datos publicados de 2026</p>

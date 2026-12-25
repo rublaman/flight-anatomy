@@ -1,4 +1,5 @@
 import { montarCobertura } from "./cobertura";
+import { mostrarRaw, estadoRaw, type FuenteRaw } from "./raw";
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./arquitectura.css";
@@ -21,7 +22,7 @@ type Manifiesto = {
   ventana: { inicio_inclusivo: string; fin_exclusivo: string };
   recuentos: { vuelos: number; vuelos_comparables: number; cancelados: number; desviados: number };
   archivos: Record<string, { filas: number }>;
-  fuentes: { tipo: string; nombre: string; url: string; inicio_inclusivo: string; fin_exclusivo: string }[];
+  fuentes: FuenteRaw[];
 };
 
 montarGuia();
@@ -362,6 +363,7 @@ async function mostrarEntrega() {
   const periodo = periodos.entregas.find(({ mes }) => mes === meses.value);
   if (!periodo) return;
   elegirCobertura(periodo.mes);
+  estadoRaw("Comprobando el lote del mes…");
   lectura?.abort();
   lectura = new AbortController();
   const { signal } = lectura;
@@ -402,6 +404,7 @@ async function mostrarEntrega() {
     if (signal.aborted) return;
     const { recuentos, ventana } = manifiesto;
     mostrarOriginales(manifiesto.fuentes);
+    mostrarRaw(periodo.mes, manifiesto.lote.id, manifiesto.fuentes);
     elemento("mapa-estimaciones").hidden = !manifiesto.archivos["adsb.parquet"];
     elemento("resumen-mes").textContent = recuentos.vuelos + " operaciones = " + recuentos.vuelos_comparables
       + " comparables + " + recuentos.cancelados + (recuentos.cancelados === 1 ? " cancelada + " : " canceladas + ")
@@ -443,6 +446,7 @@ async function mostrarEntrega() {
     estado.classList.add("sr-only");
   } catch {
     if (signal.aborted) return;
+    estadoRaw("No se pudo verificar el lote. Recarga la página para ver sus originales.");
     elemento("resumen-mes").textContent = "Manifiesto no disponible. Prueba otro mes o recarga la página.";
     estado.textContent = "No se pudo abrir esta entrega. Prueba otro mes o vuelve a cargar la página.";
   }
