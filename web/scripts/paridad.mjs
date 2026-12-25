@@ -90,6 +90,9 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
         return filas;
     }
     const guia = (nombre) => readFile(new URL(`../src/sql/guia-${nombre}.sql`, import.meta.url), "utf8");
+    const inicio = (nombre) => readFile(new URL(`../src/sql/inicio-${nombre}.sql`, import.meta.url), "utf8");
+    assert.deepEqual(comparar(await inicio("contar")), [[874]]);
+    assert.equal(comparar(await inicio("muestra")).length, 5);
     assert.deepEqual(comparar(await guia("par")), [["2026-09-18", 13], ["2026-09-25", 105]]);
     assert.deepEqual(comparar(await guia("fases")), [[18, 13, 299, 10, 322, -5], [25, 105, 306, 8, 419, 49]]);
     assert.deepEqual(comparar(await guia("cobertura")),

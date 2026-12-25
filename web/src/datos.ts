@@ -230,7 +230,12 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
       };
     }
 
-    return { cerrar: () => db.terminate(), manifiesto, vuelos, detalle, trazas, baseDatos, ejecutarConsulta, inicioWorkerMs, ejemplo, prepararInvestigacion };
+    function lectura(sql: string) {
+      // Una fila adicional permite avisar de que la vista previa se ha recortado.
+      return conexion.query("SELECT * FROM (\n" + sql + "\n) AS resultado LIMIT 11");
+    }
+
+    return { cerrar: () => db.terminate(), manifiesto, vuelos, detalle, trazas, baseDatos, ejecutarConsulta, inicioWorkerMs, ejemplo, prepararInvestigacion, lectura };
   } catch (error) {
     await db.terminate();
     throw error;

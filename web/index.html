@@ -35,10 +35,10 @@
       <div class="frame portada-texto">
         <h1 id="titular">¿Dónde se fueron<br> 97 minutos?</h1>
         <p class="ruta-portada"><strong>DL752</strong> Nueva York (JFK) <span aria-hidden="true">→</span> Los Ángeles (LAX)</p>
-        <p class="entradilla">El 25 de septiembre de 2026, el vuelo DL752 de Delta tardó 97 minutos más que el día 18. ¿Pasó ese tiempo en tierra o en el aire? Descúbrelo con los horarios reales. Aprenderás a escribir preguntas en <strong>SQL</strong>, a calcular las respuestas con <strong>DuckDB</strong> y a recuperar versiones anteriores con <strong>DuckLake</strong>.</p>
+        <p class="entradilla">El 25 de septiembre de 2026, el vuelo DL752 de Delta tardó 97 minutos más que el día 18. ¿Pasó ese tiempo en tierra o en el aire? Sigue las pistas en los archivos originales y haz tu primera consulta con datos reales. Puedes empezar sin saber SQL.</p>
         <div class="portada-acciones">
           <a class="hero-accion" id="ir-reloj" href="#dos-vuelos">Ver el minuto 80</a>
-          <a href="#datos">Datos y fuentes</a>
+          <a href="#originales">Explorar los archivos originales</a>
         </div>
       </div>
     </section>
@@ -87,7 +87,7 @@
     <section class="frame datos-portada" id="datos" aria-labelledby="datos-titulo">
       <div>
         <h2 id="datos-titulo">¿De dónde salen los 97 minutos?</h2>
-        <p><strong>BTS</strong> publica cuatro horas por viaje. El avión sale de la puerta, despega, aterriza y llega a la puerta de destino. Las reunimos en <code>dl752.csv</code>, un archivo de texto con una fila por viaje y una columna por dato. Las comas separan los valores. En el archivo, las horas están en UTC, una referencia común para Nueva York y Los Ángeles. La columna <code>dia</code> conserva la fecha de salida en Nueva York. Por eso el vuelo del 25 tiene horas del 26 en UTC.</p>
+        <p><strong>BTS</strong> publica cuatro horas por viaje. El avión sale de la puerta, despega, aterriza y llega a la puerta de destino. Para el reloj hemos preparado un extracto con esos dos viajes en <code>dl752.csv</code>, un archivo de texto con una fila por viaje y una columna por dato. Las comas separan los valores. En el archivo, las horas están en UTC, una referencia común para Nueva York y Los Ángeles. La columna <code>dia</code> conserva la fecha de salida en Nueva York. Por eso el vuelo del 25 tiene horas del 26 en UTC.</p>
         <table>
           <caption>Duración en minutos · DL752 · Septiembre de 2026</caption>
           <thead><tr><th scope="col">Tramo y campos del CSV</th><th scope="col" class="marca-a">A · 18</th><th scope="col" class="marca-b">B · 25</th><th scope="col">B − A</th></tr></thead>
@@ -96,7 +96,7 @@
         </table>
         <p class="lectura-ejemplo">Suma la última columna, 92 + 7 − 2 = 97 minutos más de viaje. B tardó más en JFK y en el aire, pero recuperó dos minutos en LAX. El retraso de B fue de 49 minutos respecto a su hora prevista de llegada.</p>
         <div class="acciones-datos">
-          <a class="hero-accion" href="%BASE_URL%aprende/">Empezar desde cero</a>
+          <a class="hero-accion" href="#originales">Explorar las fuentes</a>
           <a href="%BASE_URL%caso/#duckdb">Ya conozco SQL · Ir al taller del DL752</a>
         </div>
       </div>
@@ -113,11 +113,98 @@
       </div>
     </section>
 
+    <section class="frame descubrimiento" id="originales" aria-labelledby="titulo-originales">
+      <h2 id="titulo-originales">¿Cómo llegan los datos del vuelo?</h2>
+      <p>Los datos en bruto (<i lang="en">raw</i>) son los archivos tal como los recibimos. Elige una fuente para ver una pequeña selección de sus valores originales y aprender a leerlos.</p>
+      <div class="opciones-inicio" id="fuentes-raw" role="group" aria-label="Fuente de datos">
+        <button aria-pressed="true">Horarios BTS</button>
+        <button aria-pressed="false">Tiempo IEM</button>
+        <button aria-pressed="false">Posiciones ADS-B</button>
+      </div>
+      <div class="muestra-inicio">
+        <div>
+          <h3 id="archivo-raw"></h3>
+          <p id="pregunta-raw"></p>
+          <div id="reto-raw">
+            <div class="opciones-inicio" id="respuestas-raw" role="group" aria-label="¿Qué hora indica DepTime el día 25?">
+              <button aria-pressed="false">20:20</button>
+              <button aria-pressed="false">20:33</button>
+              <button aria-pressed="false">22:18</button>
+            </div>
+            <p id="respuesta-raw" role="status"></p>
+          </div>
+          <a id="origen-raw"></a>
+          <p id="licencia-raw" hidden>Extracto de adsb.lol bajo <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
+        </div>
+        <div>
+          <div class="opciones-inicio" id="vistas-raw" role="group" aria-label="Ver muestra como">
+            <button aria-pressed="true">Archivo</button>
+            <button aria-pressed="false">Tabla</button>
+            <button aria-pressed="false">Campos</button>
+          </div>
+          <div id="contenido-raw" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="acciones-datos">
+        <a href="#recorrido">Seguir la hora de salida hasta el gráfico</a>
+        <a href="%BASE_URL%datos/manifest.json">Ver las fuentes de septiembre en JSON</a>
+      </div>
+    </section>
+
+    <section class="frame descubrimiento" id="recorrido" aria-labelledby="titulo-recorrido">
+      <h2 id="titulo-recorrido">Del archivo a la barra del gráfico</h2>
+      <p>Elige una salida del DL752. Sigue la hora de la puerta hasta descubrir cuánto mide el primer tramo del viaje.</p>
+      <div class="opciones-inicio" id="dias-raw" role="group" aria-label="Salida de JFK en septiembre">
+        <button aria-pressed="false">A · 18 de septiembre</button>
+        <button aria-pressed="true">B · 25 de septiembre</button>
+      </div>
+      <ol id="ruta-dato" aria-live="polite"></ol>
+      <div class="grafico-jfk" id="grafico-jfk"></div>
+      <p id="conclusion-jfk"></p>
+      <div class="acciones-datos">
+        <a href="#dos-vuelos" id="volver-reloj">Ver el despegue en el reloj</a>
+        <a href="#primera-consulta">Hacer mi primera consulta SQL</a>
+      </div>
+    </section>
+
+    <section class="frame descubrimiento" id="primera-consulta" aria-labelledby="titulo-consulta">
+      <div class="leccion-sql">
+        <div>
+          <h2 id="titulo-consulta">De dos vuelos a todo septiembre</h2>
+          <p>¿Cuántas salidas de JFK a LAX estaban previstas en septiembre de 2026? Contarlas a mano llevaría tiempo. Con <strong>SQL</strong> puedes escribir la pregunta y <strong>DuckDB</strong> se encarga de calcular la respuesta en tu navegador.</p>
+          <p>Cada fila del archivo <code>vuelos.parquet</code> representa una operación, incluso si se canceló. Parquet organiza los datos por columnas.</p>
+          <p id="ayuda-inicio"></p>
+        </div>
+        <div>
+          <label for="ejemplo-inicio">Elige una pregunta</label>
+          <select id="ejemplo-inicio">
+            <option>¿Cuántas operaciones hubo?</option>
+            <option>¿Cómo veo cinco vuelos?</option>
+            <option>¿Cuántas tienen duración medida?</option>
+            <option>¿Cuánto tardó cada DL752?</option>
+          </select>
+          <label for="sql-inicio">Consulta SQL editable</label>
+          <textarea id="sql-inicio" spellcheck="false" rows="4" aria-describedby="ayuda-inicio"></textarea>
+          <div class="acciones-inicio">
+            <button class="ejecutar-sql" id="ejecutar-inicio">Ejecutar SQL</button>
+            <button class="secondary" id="restaurar-inicio">Restaurar consulta</button>
+          </div>
+          <p role="status" id="estado-inicio"></p>
+          <div id="resultado-inicio"></div>
+        </div>
+      </div>
+      <details>
+        <summary>¿Cómo se preparó el archivo y para qué sirve DuckLake?</summary>
+        <p>En local, Python y DuckDB leen los originales, convierten los horarios y relacionan cada vuelo con sus observaciones. El catálogo de DuckLake registra qué archivos pertenecen a cada versión de las tablas. Así podemos recuperar la versión usada en un informe aunque después se corrija un vuelo.</p>
+        <p>Para septiembre exportamos la versión 7 a archivos Parquet. Aquí DuckDB-Wasm consulta esa publicación en tu navegador. El catálogo se queda en el equipo que preparó los datos.</p>
+        <a href="%BASE_URL%tecnologia/#ducklake">Explorar las versiones en la guía</a>
+      </details>
+    </section>
     <section class="ingenieria" id="stack" aria-labelledby="stack-titulo">
       <div class="frame">
         <div>
           <h2 id="stack-titulo">De tu primera consulta a tu propio informe</h2>
-          <p>Si empiezas con SQL, practica primero con tres salidas ficticias. La columna <code>minutos</code> ya contiene el tiempo en tierra en JFK. En el caso real lo calcularás tú con <code>despegue − salida</code>.</p>
+          <p>En <a href="%BASE_URL%aprende/">Desde cero</a> practicarás con tres salidas ficticias para poder comprobar cada resultado a mano. La columna <code>minutos</code> ya contiene el tiempo en tierra en JFK. En el caso real lo calcularás tú con <code>despegue − salida</code>.</p>
           <p>En septiembre hubo 874 operaciones en esta ruta. Cuatro se cancelaron y una se desvió. Para el reto final podrás elegir entre los <a href="%BASE_URL%arquitectura/#cobertura">869 viajes comparables</a>. El comparador también incluye agosto de 2026.</p>
           <p>Si ya conoces SQL, explora <a href="%BASE_URL%tecnologia/#duckdb">el motor de DuckDB</a> y <a href="%BASE_URL%tecnologia/#ducklake">el catálogo de DuckLake</a> o <a href="%BASE_URL%tecnologia/#decisiones">compara los formatos de tabla</a>.</p>
         </div>

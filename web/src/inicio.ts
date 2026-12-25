@@ -1,6 +1,7 @@
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./inicio.css";
+import "./inicio-datos";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { elemento, nodo } from "./formato";
