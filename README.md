@@ -6,6 +6,45 @@ En la [portada](http://localhost:5173/flight-anatomy/) puedes sincronizar las do
 
 Desde [el minuto 80](http://localhost:5173/flight-anatomy/#dos-vuelos), elige **Ver los cuatro horarios**. En el vuelo del 25, la puerta y el despegue marcan 20:33 y 22:18 en JFK. Activa **Ver en UTC** para comprobar que ya es día 26 y que siguen siendo 105 minutos. El viernes anterior fueron 13. El enlace [Rastrear los 105 min en Arquitectura](http://localhost:5173/flight-anatomy/arquitectura/?mes=2026-09&tramo=0#mapa) sigue la cifra hasta el gráfico. Puedes cambiar de tramo y volver al caso con **Ver los dos vuelos**.
 
+## Abrir el comparador en local
+
+Abre PowerShell en la raíz del repositorio (la carpeta que contiene `web`). Comprueba que tienes Node.js y npm con `node --version` y `npm.cmd --version`. El proyecto recomienda Node.js 24 LTS. El rango admitido está en [web/package.json](web/package.json).
+
+La web trae los datos Parquet del piloto. Para abrirla basta con Node.js y npm. Puedes seguir estos pasos sin activar `.venv`, configurar credenciales ni arrancar un servidor de datos.
+
+1. Instala las dependencias la primera vez y cuando cambie `web/package-lock.json`. Espera a que termine el comando.
+
+   ~~~powershell
+   npm.cmd --prefix web ci
+   ~~~
+
+2. Arranca Vite. Deja abierta esta terminal mientras uses la web. Para parar el servidor, pulsa `Ctrl+C`.
+
+   ~~~powershell
+   npm.cmd --prefix web run dev
+   ~~~
+
+3. Abre la dirección que aparece junto a `Local:` en la terminal. Normalmente es [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Si Vite elige otro puerto, usa ese puerto también en los enlaces de este README.
+
+En Windows, `npm.cmd` ejecuta npm desde PowerShell sin depender de la política de ejecución de `npm.ps1`.
+
+### Si aparece `EPERM: operation not permitted, unlink`
+
+Si la ruta del error termina en `rolldown-binding.win32-x64-msvc.node`, comprueba si quedó abierto Vite en otra terminal de este repositorio. Windows puede bloquear ese archivo mientras Vite lo tiene cargado, y `npm ci` necesita reemplazar las dependencias de `web/node_modules`. [Documentación de npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/)
+
+- Si [el comparador local](http://localhost:5173/flight-anatomy/) ya abre, puedes usar el servidor que está en marcha.
+- Si necesitas reinstalar, pulsa `Ctrl+C` en la terminal que ejecuta Vite. Repite el paso 1 y, cuando termine correctamente, vuelve a arrancar el servidor con el paso 2.
+- Si no encuentras esa terminal, puedes localizar el proceso de este repositorio desde su raíz. En la salida aparecerán el PID y el comando de cada proceso de Vite que coincida.
+
+  ~~~powershell
+  $viteLocal = Join-Path (Get-Location).Path 'web\node_modules\'
+  Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" |
+      Where-Object { $_.CommandLine -like "*$viteLocal*vite.js*" } |
+      Select-Object ProcessId, CommandLine
+  ~~~
+
+  Si confirmas que es el Vite que quieres cerrar, ejecuta `Stop-Process -Id <PID>` sustituyendo `<PID>` por el número mostrado y vuelve al paso 1.
+
 ## Entender el motor y el catálogo
 
 En [Desde cero](http://localhost:5173/flight-anatomy/aprende/) puedes filtrar tres viajes ficticios, comparar la suma con la media y recuperar el total anterior a una corrección.
@@ -86,18 +125,11 @@ La web incluye JFK → LAX de agosto y septiembre de 2026. Abre en septiembre co
 
 En [F8 · Dos denominadores](http://localhost:5173/flight-anatomy/arquitectura/#cobertura), compara meses y cambia de operaciones a hitos. En [M8 · Defender un informe](http://localhost:5173/flight-anatomy/caso/#informe-m8), comprueba el viaje y el tramo con mayor cambio absoluto. Intercambia A y B para repetirlo con los signos invertidos. El texto se guarda en la pestaña.
 
-## Abrir el comparador
-
-Usa Node.js 24 o posterior y ejecuta estos comandos desde la raíz.
-
-~~~powershell
-npm --prefix web ci
-npm --prefix web run dev
-~~~
-
-Abre [el comparador local](http://localhost:5173/flight-anatomy/). La web incluye los Parquet del piloto y funciona sin credenciales ni un servidor de datos.
+## Ejecutar las comprobaciones del proyecto
 
 Abre el [recorrido del par inicial](http://localhost:5173/flight-anatomy/caso/?mes=2026-09#recorrido) y pulsa **«Ver el SQL de estos vuelos»**. En la consola puedes consultar las filas que devuelve DuckDB-Wasm o abrir su plan de ejecución. El [chequeo de paridad](web/scripts/paridad.mjs) compara las mismas consultas y Parquet en DuckDB nativo y DuckDB-Wasm.
+
+Para ejecutar las pruebas de Python, comprobar la paridad y compilar la web, ejecuta estos comandos desde la raíz tras instalar las dependencias web. La paridad también necesita el entorno de Python 3.13 que prepara `uv`.
 
 ~~~powershell
 uv sync --locked --no-python-downloads
