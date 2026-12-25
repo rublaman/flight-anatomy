@@ -142,7 +142,10 @@ export function montarPuertas(filas: (string | number | null)[][]) {
     seleccionado = id;
     const origen = propuesta[id] === "C09" ? "referencia actualizada" : "referencia inicial";
     const vigente = actual[id] ? actual[id] + " por aviso verificado" : "sin cambio desde la base";
-    elemento("detalle-m7").textContent = "Id " + id + " · Planificación propone " + propuesta[id] +
+    const detalle = elemento("detalle-m7");
+    detalle.classList.toggle("aviso", conflicto(id));
+    detalle.classList.toggle("aviso-riesgo", conflicto(id));
+    detalle.textContent = (conflicto(id) ? "Conflicto de puertas · " : "") + "ID " + id + " · Planificación propone " + propuesta[id] +
       " (" + origen + "). Operaciones · " + vigente + ". " +
       (conflicto(id) ? "Las puertas difieren aunque ambas cuentan como asignadas." :
         actual[id] === propuesta[id] ? "Ambas fuentes coinciden." : "Solo cambió la propuesta.");

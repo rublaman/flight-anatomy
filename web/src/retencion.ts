@@ -127,10 +127,11 @@ export function iniciarRetencion() {
     versiones.forEach((v, i) => eje.children[i].classList.toggle("fuera", fuera.includes(v.id)));
     elemento("m6-corte").textContent = `Desde el ${corte} de diciembre a las 12:00 UTC. Quedaría${bloqueo ? "n" : ""} fuera ${fuera.join(" y ")}.`;
     resultado.replaceChildren();
+    resultado.classList.toggle("aviso", mostrar && bloqueo);
+    resultado.classList.toggle("aviso-riesgo", mostrar && bloqueo);
     if (mostrar) {
       const acierto = respuesta.value === (bloqueo ? "no" : "si");
       const comentario = !respuesta.value ? "" : acierto ? "Acertaste. " : "Revisa tu predicción. ";
-      resultado.classList.toggle("bloqueo", bloqueo);
       resultado.innerHTML = `
         <strong>${comentario}${bloqueo ? "Plan bloqueado" : "El informe se podría regenerar"} · ${dias.value} días</strong>
         <p>${bloqueo

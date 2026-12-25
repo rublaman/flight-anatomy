@@ -32,8 +32,8 @@ function mostrarCaptura(panel: HTMLElement) {
   const texto = nodo("p");
   const codigo = nodo("pre", undefined, "lab-codigo");
   codigo.tabIndex = 0;
-  const archivos = nodo("details");
-  archivos.append(nodo("summary", "Cómo se guardan las filas y los borrados en Parquet"), texto, tabla);
+  const archivos = nodo("div");
+  archivos.append(nodo("h4", "Cómo se guardan las filas y los borrados en Parquet"), texto, tabla);
   const ayuda = nodo("details");
   ayuda.append(nodo("summary", "Ver SQL nativo y lectura histórica"), codigo);
   const actualizar = () => {

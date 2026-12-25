@@ -56,14 +56,6 @@ if (desdeReto) {
   montarVuelo();
 }
 
-function marcarSeccion() {
-  const destino = document.getElementById(location.hash.slice(1));
-  if (destino?.closest("#ampliacion")) elemento<HTMLDetailsElement>("ampliacion").open = true;
-}
-
-marcarSeccion();
-window.addEventListener("hashchange", marcarSeccion);
-
 const mesSolicitado = parametros.get("mes");
 const periodo = periodos.entregas.find(({ mes }) => mes === mesSolicitado)
   ?? periodos.entregas.find(({ mes }) => mes === periodos.predeterminado);

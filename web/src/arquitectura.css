@@ -252,7 +252,9 @@
 .etapa-fuentes > div:last-child { border-bottom: 0; }
 .etapa-lista { display: grid; gap: 7px; padding-left: 1.2rem; }
 
-.etapa-detalle {
+article.etapa-detalle { border-top: 1px solid var(--line); padding-block-start: 14px; }
+article.etapa-detalle h3 { margin: 0 0 8px; font-size: 1.05rem; }
+details.etapa-detalle {
   padding: 0 11px;
   border: 1px solid var(--line);
   border-radius: 5px;

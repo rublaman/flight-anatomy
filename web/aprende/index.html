@@ -128,17 +128,24 @@
 
 {"id":1,"mes":"2026-09",
  "vuelo":"DL752","minutos":10}</pre>
-            <p>DuckDB examina una muestra del CSV para proponer tipos. Esta <strong>inferencia</strong> permite sumar minutos, pero un código como 003 podría perder ceros al tratarlo como número. Parquet guarda los tipos y organiza los datos por columnas. Una exportación conserva las filas de ese momento.</p>
-            <a href="%BASE_URL%laboratorio/#f2">F2 · Proteger los códigos</a> · <a href="%BASE_URL%laboratorio/#m2">M2 · Revisar dos envíos</a>
+            <p>DuckDB examina una muestra del CSV para proponer tipos. Esta <strong>inferencia</strong> permite sumar minutos. Parquet guarda los tipos y organiza los datos por columnas. Una exportación conserva las filas de ese momento.</p>
+            <p class="aviso"><strong>Un identificador puede parecer un número.</strong>Si conviertes 003 y 03 a entero, ambos pasan a ser 3. Lee los códigos como texto para distinguir los lotes.</p>
+            <a href="%BASE_URL%laboratorio/#f2">Proteger los códigos</a> · <a href="%BASE_URL%laboratorio/#m2">Revisar dos envíos</a>
           </div>
           <div><h3>De la consulta a la copia</h3>
             <p>Si el ID 1 cambia de 10 a 14 minutos, ¿qué muestra el informe del DL752?</p>
-            <dl class="lectura-sql">
-              <div><dt>Origen → vista → 20 min</dt><dd>Una vista guarda la consulta. Al leerla vuelve al origen y suma 14 + 6. Si desaparece la fuente, la lectura puede fallar.</dd></div>
-              <div><dt>Origen → copia → 16 min</dt><dd>Materializar guarda las filas. Evita repetir el cálculo, ocupa espacio y conserva 10 + 6 hasta actualizar la copia.</dd></div>
-            </dl>
+            <figure class="modelo" id="modelo-copia">
+              <figcaption>Modelo del DL752 · Salidas ficticias</figcaption>
+              <div class="pasos-copia" role="group" aria-label="Momento de la lectura">
+                <button>Inicio</button><button>Corregir origen</button><button>Actualizar copia</button>
+              </div>
+              <div class="suma-modelo"><strong>Vista</strong><span><i></i><i></i></span><b></b></div>
+              <div class="suma-modelo"><strong>Copia</strong><span><i></i><i></i></span><b></b></div>
+              <p role="status" id="estado-copia"></p>
+            </figure>
+            <p>La <strong>vista</strong> guarda la consulta y vuelve a leer el origen. Si la fuente desaparece, la lectura puede fallar. <strong>Materializar</strong> guarda las filas calculadas. Ahorra repetir el cálculo, ocupa espacio y exige actualizar la copia.</p>
             <p>Aquí la base vive en memoria. Al cerrar la conexión se pierden sus objetos temporales. El navegador puede recuperar el texto del borrador por separado. En una base local en disco, las tablas ordinarias confirmadas permanecen al reabrir el mismo archivo.</p>
-            <a href="%BASE_URL%laboratorio/#f1">F1 · Contar lo que ves</a> · <a href="%BASE_URL%laboratorio/#m1">M1 · Corregir el origen</a>
+            <a href="%BASE_URL%laboratorio/#f1">Contar lo que ves</a> · <a href="%BASE_URL%laboratorio/#m1">Corregir el origen</a>
           </div>
         </div>
       </section>

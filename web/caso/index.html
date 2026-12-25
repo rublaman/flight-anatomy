@@ -190,8 +190,9 @@
               <p id="detalle-intervalo" class="nota"></p>
             </div>
             <div id="cronologia"></div>
-            <p class="nota"><a href="https://mesonet.agron.iastate.edu/request/download.phtml">IEM</a> proporciona los informes meteorológicos METAR. El rombo marca la observación y la barra une los dos hitos en la misma escala UTC. El viento se mide en nudos (kt). Usamos el último de la estación en los 60 minutos anteriores al hito, incluidos ambos extremos. El viento aporta contexto y no demuestra la causa de una espera.</p>
+            <p class="nota"><a href="https://mesonet.agron.iastate.edu/request/download.phtml">IEM</a> proporciona los informes meteorológicos METAR. El rombo marca la observación y la barra une los dos hitos en la misma escala UTC. El viento se mide en nudos (kt). Usamos el último de la estación en los 60 minutos anteriores al hito, incluidos ambos extremos.</p>
             <p class="nota">Las trazas <a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>) permiten estimar cantidades acumuladas. Cada barra mide una parte de la duración BTS. Se desconoce el orden de los intervalos sin clasificar.</p>
+            <p class="aviso"><strong>Qué puedes concluir con estos datos</strong>Los relojes BTS permiten medir la espera. El viento aporta contexto, pero no demuestra su causa. Un intervalo sin clasificar en ADS-B tampoco demuestra que el avión estuviera detenido.</p>
             <p id="estado-detalle" class="nota" role="status"></p>
             <button id="reintentar-detalle" class="secondary" type="button" hidden>Reintentar detalle</button>
             <div id="detalle-vuelos" class="detalle-vuelos"></div>
@@ -224,9 +225,10 @@
             </div>
           </section>
           <section id="informe-m8" class="practica-ocho" tabindex="-1" aria-labelledby="m8-titulo">
-            <p class="nota">M8 · Media · 12 min · Revisión opcional</p>
+            <p class="nota">Nivel medio · 12 min · Revisión opcional</p>
             <h2 id="m8-titulo">Defiende tu informe con dos filas</h2>
             <p id="m8-contexto"></p>
+            <p class="aviso"><strong>El signo depende del orden de los vuelos.</strong>Calcula B menos A en cada fase. Conserva los signos al sumar y usa el valor absoluto solo para comparar la magnitud de los cambios.</p>
             <p>¿Qué fase cambia más en valor absoluto? <a href="#aportes">Elige el tramo en las barras</a> y usa las dos filas de <a href="#recorrido">relojes BTS</a> como evidencia. Si inviertes A y B, ¿qué signos cambiarán?</p>
             <p id="m8-evidencia"></p>
             <form id="m8-form">
@@ -238,7 +240,7 @@
               <label>Conclusión en dos frases<textarea id="m8-texto" rows="3" required placeholder="Compara los viajes y el tramo. Indica qué queda sin explicar."></textarea></label>
               <div class="controles-ocho">
                 <button class="hero-accion" type="submit" id="m8-comprobar">Comprobar cifras y evidencia</button>
-                <button class="secondary" type="reset">Restaurar M8</button>
+                <button class="secondary" type="reset">Reiniciar informe</button>
               </div>
               <p role="status" id="m8-estado"></p>
               <pre id="m8-informe" hidden></pre>
@@ -250,274 +252,11 @@
           <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="#experimento">Continuar a la simulación →</a></div>
         </div>
 
-        <details id="ampliacion">
-          <summary>Para profundizar · Cálculos, archivos y consola SQL del comparador</summary>
           <nav class="comparador-indice" aria-label="Detalles técnicos">
             <a href="#flujo-ducklake">Origen de los datos</a>
             <a href="#lago">Explorar DuckLake</a>
             <a href="#mesa">Consola SQL</a>
           </nav>
-        <section id="tecnica" class="tecnica" aria-labelledby="tecnica-titulo">
-          <div class="tecnica-cabecera">
-            <h2 id="tecnica-titulo">Cómo llegan los datos al comparador</h2>
-            <p>Del <a href="%BASE_URL%arquitectura/#datos-del-vuelo" data-arquitectura>archivo original</a> a la consulta SQL en tu navegador.</p>
-            <a class="flujo-link" href="%BASE_URL%arquitectura/#catalogo" data-arquitectura>Consultar los snapshots de DuckLake</a>
-          </div>
-          <section id="flujo-ducklake" class="flujo-ducklake" aria-labelledby="flujo-titulo">
-            <h3 id="flujo-titulo" class="sr-only">Recorrido de los datos</h3>
-            <div class="flujo-datos" role="tablist" aria-label="Etapas del recorrido">
-              <button id="paso-ingesta" type="button" role="tab" aria-selected="true" aria-controls="flujo-ingesta">
-                <svg class="icono" aria-hidden="true"><use href="#icono-descarga"/></svg>
-                <span><strong>Fuentes</strong><small>Archivos originales</small></span>
-              </button>
-              <button id="paso-transformacion" type="button" role="tab" aria-selected="false" aria-controls="flujo-transformacion" tabindex="-1">
-                <svg class="icono" aria-hidden="true"><use href="#icono-sql"/></svg>
-                <span><strong>Cálculo</strong><small>DuckDB nativo</small></span>
-              </button>
-              <button id="paso-modelo" type="button" role="tab" aria-selected="false" aria-controls="flujo-modelo" tabindex="-1">
-                <svg class="icono" aria-hidden="true"><use href="#icono-capas"/></svg>
-                <span><strong>Versionado</strong><small>Catálogo DuckLake</small></span>
-              </button>
-              <button id="paso-entrega" type="button" role="tab" aria-selected="false" aria-controls="flujo-entrega" tabindex="-1">
-                <svg class="icono" aria-hidden="true"><use href="#icono-navegador"/></svg>
-                <span><strong>Consulta web</strong><small>DuckDB-Wasm</small></span>
-              </button>
-            </div>
-
-            <div id="flujo-ingesta" class="flujo-panel" role="tabpanel" aria-labelledby="paso-ingesta" tabindex="0">
-              <h4>Archivar los datos de una ruta y un mes</h4>
-              <p>Python archiva los originales y los vincula a una versión del cálculo por ruta y mes.</p>
-              <ul class="flujo-entradas">
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>Horarios BTS</strong><span>Cuatro hitos por vuelo para medir las fases.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>Observaciones METAR</strong><span>Tiempo observado en cada aeropuerto, vía Iowa Environmental Mesonet.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>Trazas ADS‑B</strong><span>Posiciones del par DL752, vía adsb.lol, para estimar subfases.</span></li>
-              </ul>
-              <p class="flujo-codigo">En el repositorio, <code>flight_anatomy/pilot.py</code> coordina la carga y <code>flight_anatomy/fuentes.py</code> archiva los originales.</p>
-              <details class="flujo-detalle">
-                <summary>Cómo se identifica el lote y cómo cargarlo</summary>
-                <p class="nota">Cada original conserva su huella SHA‑256, fuente y cobertura. La ruta dirigida, el mes según la fecha local de BTS, los originales y la revisión de las reglas determinan el <code>id_lote</code>. Si las entradas coinciden, se reutiliza el lote.</p>
-                <pre class="bloque-sql" tabindex="0"><code>uv run --locked python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09</code></pre>
-              </details>
-            </div>
-
-            <div id="flujo-transformacion" class="flujo-panel" role="tabpanel" aria-labelledby="paso-transformacion" tabindex="0" hidden>
-              <h4>Medir las fases con DuckDB nativo</h4>
-              <p>DuckDB convierte a UTC los cuatro relojes de BTS antes de restarlos. Así puede comparar horas de Nueva York y Los Ángeles.</p>
-              <ul class="flujo-entradas">
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>Duración de cada fase</strong><span>Calcula fin menos inicio y contrasta el resultado con BTS.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>Tiempo observado</strong><span>Asocia el METAR más reciente del aeropuerto en la hora anterior al hito.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>Subfases estimadas</strong><span>Estima paradas, movimiento, ascenso, crucero y descenso si hay traza suficiente.</span></li>
-              </ul>
-              <p class="flujo-codigo">En <code>flight_anatomy/sql/</code>, <code>bts_relojes.sql</code> normaliza los relojes y <code>bts_modelo.sql</code> calcula las fases.</p>
-            </div>
-
-            <div id="flujo-modelo" class="flujo-panel" role="tabpanel" aria-labelledby="paso-modelo" tabindex="0" hidden>
-              <div class="section-title">
-                <h4>Guardar y versionar las tablas con DuckLake</h4>
-                <div class="campo-tecnico">
-                  <label for="modelo-snapshot">Snapshot del catálogo local</label>
-                  <select id="modelo-snapshot"></select>
-                </div>
-              </div>
-              <p>Elige una versión y selecciona una tabla del diagrama para ver sus filas, su clave y sus Parquet visibles.</p>
-              <p id="modelo-cobertura" class="nota"></p>
-              <div class="modelo-grid">
-                <div class="modelo-diagrama" role="group" aria-label="Relaciones lógicas del modelo">
-                  <div class="modelo-catalogo">
-                    <div><strong>catalog.duckdb</strong><span>Metadatos y snapshots</span></div>
-                    <button class="modelo-nodo" data-tabla="identidad" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>identidad</code><span></span></button>
-                  </div>
-                  <div class="modelo-eje">
-                    <button class="modelo-nodo" data-tabla="lotes" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>lotes</code><span></span></button>
-                    <span class="modelo-enlace"><span>id_lote</span></span>
-                    <button class="modelo-nodo" data-tabla="vuelos" type="button" aria-pressed="true" aria-controls="modelo-ficha"><code>vuelos</code><span></span></button>
-                  </div>
-                  <span class="modelo-enlace"><span>id_lote + id_vuelo</span></span>
-                  <div class="modelo-ramas">
-                    <button class="modelo-nodo" data-tabla="hitos" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>hitos</code><span></span></button>
-                    <button class="modelo-nodo" data-tabla="duraciones" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>duraciones</code><span></span></button>
-                    <button class="modelo-nodo" data-tabla="detalle_adsb" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>detalle_adsb</code><span></span></button>
-                  </div>
-                </div>
-                <section id="modelo-ficha" class="modelo-ficha" aria-labelledby="modelo-tabla-titulo">
-                  <h5 id="modelo-tabla-titulo"></h5>
-                  <p id="modelo-recuento" class="modelo-recuento" role="status"></p>
-                  <p id="modelo-descripcion" class="nota"></p>
-                  <p id="modelo-clave" class="modelo-clave"></p>
-                  <details id="modelo-columnas">
-                    <summary id="modelo-columnas-resumen">Ver columnas</summary>
-                    <div class="modelo-listado" tabindex="0" role="region" aria-label="Columnas de la tabla seleccionada">
-                      <table>
-                        <thead><tr><th scope="col">Columna</th><th scope="col">Tipo DuckDB</th></tr></thead>
-                        <tbody id="modelo-campos"></tbody>
-                      </table>
-                    </div>
-                  </details>
-                </section>
-              </div>
-              <p class="flujo-codigo"><code>flight_anatomy/lago.py</code> abre el catálogo local que contiene estas versiones.</p>
-              <details class="flujo-detalle">
-                <summary>Cómo se guarda y consulta cada versión</summary>
-                <p class="nota">DuckDB valida claves, referencias y recuentos en una transacción. DuckLake confirma un nuevo snapshot al cambiar los datos de una ruta y mes.</p>
-                <p class="nota"><code>catalog.duckdb</code> guarda el esquema y las referencias. Las filas residen bajo <code>parquet/main/</code>. Al consultar el alias <code>lago</code>, DuckLake resuelve qué archivos corresponden a la versión elegida.</p>
-              </details>
-              <details class="flujo-detalle">
-                <summary>Ver SQL del snapshot y la tabla seleccionados</summary>
-                <p class="nota">Ejecuta este SQL en DuckDB desde la raíz del proyecto con la extensión DuckLake instalada.</p>
-                <pre class="bloque-sql" tabindex="0" aria-label="SQL local para leer el snapshot"><code id="modelo-sql"></code></pre>
-              </details>
-              <a class="flujo-link" href="#lago">Ver qué Parquet lee DuckLake</a>
-            </div>
-
-            <div id="flujo-entrega" class="flujo-panel" role="tabpanel" aria-labelledby="paso-entrega" tabindex="0" hidden>
-              <h4>Consultar Parquet sin servidor de datos</h4>
-              <div class="flujo-pasos">
-                <div><strong>Exportación desde un snapshot</strong><p><code>flight_anatomy/exportar.py</code> selecciona una ruta y un mes. Publica vuelos y duraciones en <code>vuelos.parquet</code>, eventos en <code>hitos.parquet</code> y, si hay subfases, <code>adsb.parquet</code>.</p></div>
-                <div><strong>SQL en el navegador</strong><p><code>web/src/datos.ts</code> comprueba la huella SHA‑256 de cada archivo con <code>manifest.json</code> y lo registra en DuckDB-Wasm. El motor ejecuta las consultas de <code>web/src/sql/</code> en un worker en segundo plano.</p></div>
-              </div>
-              <p>GitHub Pages sirve los archivos estáticos. Vite compila la interfaz TypeScript y Plotly dibuja las duraciones que devuelve DuckDB-Wasm.</p>
-              <a class="flujo-link" href="#mesa">Probar el SQL en DuckDB-Wasm</a>
-            </div>
-          </section>
-
-          <section id="lago" class="lectura-lago" aria-labelledby="lago-lectura-titulo">
-            <div class="laboratorio-cabecera section-title">
-              <div>
-                <h3 id="lago-lectura-titulo">Explorador de DuckLake</h3>
-                <p id="lago-medicion" class="nota"></p>
-              </div>
-              <div class="campo-tecnico">
-                <label for="lago-filtro">Fecha local BTS</label>
-                <select id="lago-filtro">
-                  <option value="todo">Todos los meses</option>
-                </select>
-              </div>
-            </div>
-            <div class="lago-ejemplo">
-              <p id="lago-ejemplo" class="lago-intro">Selecciona un mes para ver qué Parquet leyó DuckDB y cuáles pudo omitir.</p>
-              <button id="lago-agosto" class="secondary" type="button" hidden>Probar el filtro de agosto</button>
-            </div>
-            <div class="lago-grid">
-              <div class="lago-inventario">
-                <div class="section-title">
-                  <h4>Parquet internos de <code>lago.vuelos</code></h4>
-                  <ul class="lago-leyenda" aria-label="Estado de los archivos">
-                    <li><span class="archivo-leido"></span>Leído</li>
-                    <li><span class="archivo-omitido"></span>Omitido</li>
-                  </ul>
-                </div>
-                <div id="lago-mapa" class="lago-mapa"></div>
-                <p id="lago-archivo" class="lago-archivo" aria-live="polite"></p>
-              </div>
-              <div class="lago-metricas">
-                <p id="lago-archivos" class="lago-archivos" role="status"></p>
-                <p id="lago-filas" class="nota"></p>
-                <p class="nota">DuckLake usa los rangos de fecha del catálogo para omitir archivos que quedan fuera del filtro.</p>
-              </div>
-            </div>
-            <details class="lago-plan plan-marco">
-              <summary>
-                <span class="lago-plan-icono" id="lago-plan-icono" aria-hidden="true"></span>
-                <span class="lago-plan-nombre"><strong>Lectura del lago</strong><code id="lago-operador"></code></span>
-                <span class="lago-plan-alcance" id="lago-plan-alcance"></span>
-                <span class="plan-flecha" aria-hidden="true"></span>
-              </summary>
-              <div class="lago-plan-grid">
-                <div>
-                  <h4>Filtro del operador</h4>
-                  <p id="lago-plan-filtro"></p>
-                </div>
-                <div>
-                  <h4>SQL de la medición local</h4>
-                  <pre class="bloque-sql" tabindex="0" aria-label="SQL local"><code id="lago-sql"></code></pre>
-                </div>
-              </div>
-            </details>
-          </section>
-
-          <section id="mesa" class="mesa-sql" aria-labelledby="mesa-titulo" tabindex="-1">
-            <div class="laboratorio-cabecera">
-              <h3 id="mesa-titulo">Consola DuckDB-Wasm</h3>
-              <p>Ejecuta las consultas del comparador y abre el plan para ver cómo DuckDB obtiene las filas.</p>
-              <p><a href="#duckdb" data-paso-caso>Practicar SQL con el DL752</a></p>
-              <p id="sql-entrega" class="nota">La consola se activa al abrir la entrega Parquet.</p>
-            </div>
-            <div id="sql-controles" class="mesa-grid" hidden>
-              <div class="mesa-editor">
-                <div class="campo-tecnico">
-                  <label for="sql-consulta">Consulta</label>
-                  <select id="sql-consulta" aria-describedby="sql-explicacion">
-                    <option value="hitos">Hitos de los vuelos A y B</option>
-                    <option value="vuelos">Vuelos del mes</option>
-                    <option value="adsb">Subfases ADS‑B de A y B</option>
-                  </select>
-                </div>
-                <p id="sql-explicacion" class="nota sql-explicacion"></p>
-                <div class="sql-editor">
-                  <div class="sql-editor-cabecera">
-                    <span>Sentencia SQL</span>
-                    <button class="sql-copiar" id="sql-copiar" type="button">Copiar SQL</button>
-                  </div>
-                  <pre class="bloque-sql" tabindex="0" aria-label="Sentencia SQL"><code id="sql-texto"></code></pre>
-                </div>
-                <span id="sql-copia-estado" class="sr-only" role="status"></span>
-                <div id="sql-parametros" class="sql-parametros" hidden>
-                  <p class="nota">Al ejecutar <code>WHERE id_vuelo IN (?, ?)</code>, DuckDB-Wasm enlaza estos IDs en orden, de izquierda a derecha.</p>
-                  <dl>
-                    <div><dt>Primer <code>?</code> · ID del vuelo A</dt><dd id="sql-vuelo-a"></dd></div>
-                    <div><dt>Segundo <code>?</code> · ID del vuelo B</dt><dd id="sql-vuelo-b"></dd></div>
-                  </dl>
-                </div>
-                <div class="acciones-sql">
-                  <button id="sql-ejecutar" class="ejecutar-sql" type="button">Ejecutar SQL</button>
-                  <button id="sql-ver-plan" class="secondary" type="button" aria-controls="sql-plan">Medir el plan</button>
-                </div>
-              </div>
-              <section id="sql-salida" class="mesa-salida" aria-labelledby="sql-salida-titulo">
-                <div class="sql-salida-cabecera">
-                  <h4 id="sql-salida-titulo">Resultado de DuckDB-Wasm</h4>
-                  <p id="sql-estado" class="sql-estado" role="status"></p>
-                </div>
-                <dl class="sql-metricas">
-                  <div>
-                    <dt>Parquet</dt>
-                    <dd id="sql-archivo"></dd>
-                    <dd id="sql-lectura" class="nota"></dd>
-                  </div>
-                  <div>
-                    <dt>SQL en el worker</dt>
-                    <dd id="sql-duracion">—</dd>
-                    <dd class="nota">Preparación y respuesta</dd>
-                  </div>
-                  <div>
-                    <dt>Resultado</dt>
-                    <dd id="sql-total">—</dd>
-                    <dd id="sql-resumen" class="nota"></dd>
-                  </div>
-                </dl>
-                <div id="sql-resultado" class="sql-resultado">
-                  <div class="sql-resultado-cabecera">
-                    <h5 id="sql-vista-titulo">Resultado de la consulta</h5>
-                    <div id="sql-vistas" class="sql-vistas" role="group" aria-label="Formato del resultado" hidden>
-                      <button id="sql-vista-tabla" type="button" aria-pressed="true" aria-controls="sql-muestra">Tabla</button>
-                      <button id="sql-vista-json" type="button" aria-pressed="false" aria-controls="sql-json">JSON</button>
-                    </div>
-                  </div>
-                  <p id="sql-mensaje" class="sql-mensaje nota"></p>
-                  <div id="sql-muestra" class="sql-muestra" tabindex="0" role="region" aria-label="Muestra del resultado SQL" hidden></div>
-                  <pre id="sql-json" class="bloque-sql" tabindex="0" aria-label="Muestra JSON del resultado SQL" hidden><code id="sql-json-texto"></code></pre>
-                </div>
-              </section>
-              <section id="sql-plan" class="plan-marco plan-sql" aria-labelledby="plan-titulo" hidden>
-              </section>
-            </div>
-            <div id="entrega" class="entrega">
-              <h4>Archivos de la entrega</h4>
-              <ul id="archivos" aria-label="Descargas del mes"></ul>
-            </div>
-          </section>
-        </section>
-        </details>
         <section id="experimento" data-capitulo="Simulación" class="lab-seccion" aria-labelledby="experimento-titulo" tabindex="-1" data-solo-caso>
           <header class="lab-intro">
             <h2 id="experimento-titulo">4. Simula otro despegue del DL752</h2>
@@ -710,7 +449,7 @@
             <p>De los 105 minutos en JFK, la traza ADS-B permite estimar unos 40 detenido o muy lento y 10 en movimiento. El resto queda sin clasificar. El parte del despegue registra lluvia ligera y rachas de 38 nudos. Con estos datos no podemos atribuir la espera al mal tiempo.</p>
           </div>
         </div>
-        <p><a href="#informe-m8">M8 · Defender la pareja seleccionada</a> o <a href="%BASE_URL%arquitectura/#cobertura" data-arquitectura>F8 · Comprobar la cobertura del mes</a></p>
+        <p><a href="#informe-m8">Defender la pareja seleccionada</a> o <a href="%BASE_URL%arquitectura/#cobertura" data-arquitectura>Comprobar la cobertura del mes</a></p>
         <ol class="cadena-datos" aria-label="Recorrido de los datos del DL752">
           <li><strong>Python</strong>Descarga las horas</li>
           <li><strong>DuckDB</strong>Calcula los tramos</li>
@@ -738,6 +477,268 @@
         </section>
         <p>Ya puedes justificar los 97 minutos. Sigue el recorrido de los datos hasta el comparador o <a href="%BASE_URL%otro-vuelo/">pasa directamente al reto final</a>.</p>
         <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
+        </div>
+        <div id="ampliacion">
+        <section id="tecnica" class="tecnica" aria-labelledby="tecnica-titulo">
+          <div class="tecnica-cabecera">
+            <h2 id="tecnica-titulo">Cómo llegan los datos al comparador</h2>
+            <p>Del <a href="%BASE_URL%arquitectura/#datos-del-vuelo" data-arquitectura>archivo original</a> a la consulta SQL en tu navegador.</p>
+            <a class="flujo-link" href="%BASE_URL%arquitectura/#catalogo" data-arquitectura>Consultar los snapshots de DuckLake</a>
+          </div>
+          <section id="flujo-ducklake" class="flujo-ducklake" aria-labelledby="flujo-titulo">
+            <h3 id="flujo-titulo" class="sr-only">Recorrido de los datos</h3>
+            <div class="flujo-datos" role="tablist" aria-label="Etapas del recorrido">
+              <button id="paso-ingesta" type="button" role="tab" aria-selected="true" aria-controls="flujo-ingesta">
+                <svg class="icono" aria-hidden="true"><use href="#icono-descarga"/></svg>
+                <span><strong>Fuentes</strong><small>Archivos originales</small></span>
+              </button>
+              <button id="paso-transformacion" type="button" role="tab" aria-selected="false" aria-controls="flujo-transformacion" tabindex="-1">
+                <svg class="icono" aria-hidden="true"><use href="#icono-sql"/></svg>
+                <span><strong>Cálculo</strong><small>DuckDB nativo</small></span>
+              </button>
+              <button id="paso-modelo" type="button" role="tab" aria-selected="false" aria-controls="flujo-modelo" tabindex="-1">
+                <svg class="icono" aria-hidden="true"><use href="#icono-capas"/></svg>
+                <span><strong>Versionado</strong><small>Catálogo DuckLake</small></span>
+              </button>
+              <button id="paso-entrega" type="button" role="tab" aria-selected="false" aria-controls="flujo-entrega" tabindex="-1">
+                <svg class="icono" aria-hidden="true"><use href="#icono-navegador"/></svg>
+                <span><strong>Consulta web</strong><small>DuckDB-Wasm</small></span>
+              </button>
+            </div>
+
+            <div id="flujo-ingesta" class="flujo-panel" role="tabpanel" aria-labelledby="paso-ingesta" tabindex="0">
+              <h4>Archivar los datos de una ruta y un mes</h4>
+              <p>Python archiva los originales y los vincula a una versión del cálculo por ruta y mes.</p>
+              <ul class="flujo-entradas">
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>Horarios BTS</strong><span>Cuatro hitos por vuelo para medir las fases.</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>Observaciones METAR</strong><span>Tiempo observado en cada aeropuerto, vía Iowa Environmental Mesonet.</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>Trazas ADS‑B</strong><span>Posiciones del par DL752, vía adsb.lol, para estimar subfases.</span></li>
+              </ul>
+              <p class="flujo-codigo">En el repositorio, <code>flight_anatomy/pilot.py</code> coordina la carga y <code>flight_anatomy/fuentes.py</code> archiva los originales.</p>
+              <article class="flujo-detalle">
+                <h4>Cómo se identifica el lote y cómo cargarlo</h4>
+                <p class="nota">Cada original conserva su huella SHA‑256, fuente y cobertura. La ruta dirigida, el mes según la fecha local de BTS, los originales y la revisión de las reglas determinan el <code>id_lote</code>. Si las entradas coinciden, se reutiliza el lote.</p>
+                <pre class="bloque-sql" tabindex="0"><code>uv run --locked python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09</code></pre>
+              </article>
+            </div>
+
+            <div id="flujo-transformacion" class="flujo-panel" role="tabpanel" aria-labelledby="paso-transformacion" tabindex="0" hidden>
+              <h4>Medir las fases con DuckDB nativo</h4>
+              <p>DuckDB convierte a UTC los cuatro relojes de BTS antes de restarlos. Así puede comparar horas de Nueva York y Los Ángeles.</p>
+              <ul class="flujo-entradas">
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>Duración de cada fase</strong><span>Calcula fin menos inicio y contrasta el resultado con BTS.</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>Tiempo observado</strong><span>Asocia el METAR más reciente del aeropuerto en la hora anterior al hito.</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>Subfases estimadas</strong><span>Estima paradas, movimiento, ascenso, crucero y descenso si hay traza suficiente.</span></li>
+              </ul>
+              <p class="flujo-codigo">En <code>flight_anatomy/sql/</code>, <code>bts_relojes.sql</code> normaliza los relojes y <code>bts_modelo.sql</code> calcula las fases.</p>
+            </div>
+
+            <div id="flujo-modelo" class="flujo-panel" role="tabpanel" aria-labelledby="paso-modelo" tabindex="0" hidden>
+              <div class="section-title">
+                <h4>Guardar y versionar las tablas con DuckLake</h4>
+                <div class="campo-tecnico">
+                  <label for="modelo-snapshot">Snapshot del catálogo local</label>
+                  <select id="modelo-snapshot"></select>
+                </div>
+              </div>
+              <p>Elige una versión y selecciona una tabla del diagrama para ver sus filas, su clave y sus Parquet visibles.</p>
+              <p id="modelo-cobertura" class="nota"></p>
+              <div class="modelo-grid">
+                <div class="modelo-diagrama" role="group" aria-label="Relaciones lógicas del modelo">
+                  <div class="modelo-catalogo">
+                    <div><strong>catalog.duckdb</strong><span>Metadatos y snapshots</span></div>
+                    <button class="modelo-nodo" data-tabla="identidad" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>identidad</code><span></span></button>
+                  </div>
+                  <div class="modelo-eje">
+                    <button class="modelo-nodo" data-tabla="lotes" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>lotes</code><span></span></button>
+                    <span class="modelo-enlace"><span>id_lote</span></span>
+                    <button class="modelo-nodo" data-tabla="vuelos" type="button" aria-pressed="true" aria-controls="modelo-ficha"><code>vuelos</code><span></span></button>
+                  </div>
+                  <span class="modelo-enlace"><span>id_lote + id_vuelo</span></span>
+                  <div class="modelo-ramas">
+                    <button class="modelo-nodo" data-tabla="hitos" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>hitos</code><span></span></button>
+                    <button class="modelo-nodo" data-tabla="duraciones" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>duraciones</code><span></span></button>
+                    <button class="modelo-nodo" data-tabla="detalle_adsb" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>detalle_adsb</code><span></span></button>
+                  </div>
+                </div>
+                <section id="modelo-ficha" class="modelo-ficha" aria-labelledby="modelo-tabla-titulo">
+                  <h5 id="modelo-tabla-titulo"></h5>
+                  <p id="modelo-recuento" class="modelo-recuento" role="status"></p>
+                  <p id="modelo-descripcion" class="nota"></p>
+                  <p id="modelo-clave" class="modelo-clave"></p>
+                  <details id="modelo-columnas">
+                    <summary id="modelo-columnas-resumen">Ver columnas</summary>
+                    <div class="modelo-listado" tabindex="0" role="region" aria-label="Columnas de la tabla seleccionada">
+                      <table>
+                        <thead><tr><th scope="col">Columna</th><th scope="col">Tipo DuckDB</th></tr></thead>
+                        <tbody id="modelo-campos"></tbody>
+                      </table>
+                    </div>
+                  </details>
+                </section>
+              </div>
+              <p class="flujo-codigo"><code>flight_anatomy/lago.py</code> abre el catálogo local que contiene estas versiones.</p>
+              <article class="flujo-detalle">
+                <h4>Cómo se guarda y consulta cada versión</h4>
+                <p class="nota">DuckDB valida claves, referencias y recuentos en una transacción. DuckLake confirma un nuevo snapshot al cambiar los datos de una ruta y mes.</p>
+                <p class="nota"><code>catalog.duckdb</code> guarda el esquema y las referencias. Las filas residen bajo <code>parquet/main/</code>. Al consultar el alias <code>lago</code>, DuckLake resuelve qué archivos corresponden a la versión elegida.</p>
+              </article>
+              <details class="flujo-detalle">
+                <summary>Ver SQL del snapshot y la tabla seleccionados</summary>
+                <p class="nota">Ejecuta este SQL en DuckDB desde la raíz del proyecto con la extensión DuckLake instalada.</p>
+                <pre class="bloque-sql" tabindex="0" aria-label="SQL local para leer el snapshot"><code id="modelo-sql"></code></pre>
+              </details>
+              <a class="flujo-link" href="#lago">Ver qué Parquet lee DuckLake</a>
+            </div>
+
+            <div id="flujo-entrega" class="flujo-panel" role="tabpanel" aria-labelledby="paso-entrega" tabindex="0" hidden>
+              <h4>Consultar Parquet sin servidor de datos</h4>
+              <div class="flujo-pasos">
+                <div><strong>Exportación desde un snapshot</strong><p><code>flight_anatomy/exportar.py</code> selecciona una ruta y un mes. Publica vuelos y duraciones en <code>vuelos.parquet</code>, eventos en <code>hitos.parquet</code> y, si hay subfases, <code>adsb.parquet</code>.</p></div>
+                <div><strong>SQL en el navegador</strong><p><code>web/src/datos.ts</code> comprueba la huella SHA‑256 de cada archivo con <code>manifest.json</code> y lo registra en DuckDB-Wasm. El motor ejecuta las consultas de <code>web/src/sql/</code> en un worker en segundo plano.</p></div>
+              </div>
+              <p>GitHub Pages sirve los archivos estáticos. Vite compila la interfaz TypeScript y Plotly dibuja las duraciones que devuelve DuckDB-Wasm.</p>
+              <a class="flujo-link" href="#mesa">Probar el SQL en DuckDB-Wasm</a>
+            </div>
+          </section>
+
+          <section id="lago" class="lectura-lago" aria-labelledby="lago-lectura-titulo">
+            <div class="laboratorio-cabecera section-title">
+              <div>
+                <h3 id="lago-lectura-titulo">Explorador de DuckLake</h3>
+                <p id="lago-medicion" class="nota"></p>
+              </div>
+              <div class="campo-tecnico">
+                <label for="lago-filtro">Fecha local BTS</label>
+                <select id="lago-filtro">
+                  <option value="todo">Todos los meses</option>
+                </select>
+              </div>
+            </div>
+            <div class="lago-ejemplo">
+              <p id="lago-ejemplo" class="lago-intro">Selecciona un mes para ver qué Parquet leyó DuckDB y cuáles pudo omitir.</p>
+              <button id="lago-agosto" class="secondary" type="button" hidden>Probar el filtro de agosto</button>
+            </div>
+            <div class="lago-grid">
+              <div class="lago-inventario">
+                <div class="section-title">
+                  <h4>Parquet internos de <code>lago.vuelos</code></h4>
+                  <ul class="lago-leyenda" aria-label="Estado de los archivos">
+                    <li><span class="archivo-leido"></span>Leído</li>
+                    <li><span class="archivo-omitido"></span>Omitido</li>
+                  </ul>
+                </div>
+                <div id="lago-mapa" class="lago-mapa"></div>
+                <p id="lago-archivo" class="lago-archivo" aria-live="polite"></p>
+              </div>
+              <div class="lago-metricas">
+                <p id="lago-archivos" class="lago-archivos" role="status"></p>
+                <p id="lago-filas" class="nota"></p>
+                <p class="nota">DuckLake usa los rangos de fecha del catálogo para omitir archivos que quedan fuera del filtro.</p>
+              </div>
+            </div>
+            <details class="lago-plan plan-marco">
+              <summary>
+                <span class="lago-plan-icono" id="lago-plan-icono" aria-hidden="true"></span>
+                <span class="lago-plan-nombre"><strong>Lectura del lago</strong><code id="lago-operador"></code></span>
+                <span class="lago-plan-alcance" id="lago-plan-alcance"></span>
+                <span class="plan-flecha" aria-hidden="true"></span>
+              </summary>
+              <div class="lago-plan-grid">
+                <div>
+                  <h4>Filtro del operador</h4>
+                  <p id="lago-plan-filtro"></p>
+                </div>
+                <div>
+                  <h4>SQL de la medición local</h4>
+                  <pre class="bloque-sql" tabindex="0" aria-label="SQL local"><code id="lago-sql"></code></pre>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section id="mesa" class="mesa-sql" aria-labelledby="mesa-titulo" tabindex="-1">
+            <div class="laboratorio-cabecera">
+              <h3 id="mesa-titulo">Consola DuckDB-Wasm</h3>
+              <p>Ejecuta las consultas del comparador y abre el plan para ver cómo DuckDB obtiene las filas.</p>
+              <p><a href="#duckdb" data-paso-caso>Practicar SQL con el DL752</a></p>
+              <p id="sql-entrega" class="nota">La consola se activa al abrir la entrega Parquet.</p>
+            </div>
+            <div id="sql-controles" class="mesa-grid" hidden>
+              <div class="mesa-editor">
+                <div class="campo-tecnico">
+                  <label for="sql-consulta">Consulta</label>
+                  <select id="sql-consulta" aria-describedby="sql-explicacion">
+                    <option value="hitos">Hitos de los vuelos A y B</option>
+                    <option value="vuelos">Vuelos del mes</option>
+                    <option value="adsb">Subfases ADS‑B de A y B</option>
+                  </select>
+                </div>
+                <p id="sql-explicacion" class="nota sql-explicacion"></p>
+                <div class="sql-editor">
+                  <div class="sql-editor-cabecera">
+                    <span>Sentencia SQL</span>
+                    <button class="sql-copiar" id="sql-copiar" type="button">Copiar SQL</button>
+                  </div>
+                  <pre class="bloque-sql" tabindex="0" aria-label="Sentencia SQL"><code id="sql-texto"></code></pre>
+                </div>
+                <span id="sql-copia-estado" class="sr-only" role="status"></span>
+                <div id="sql-parametros" class="sql-parametros" hidden>
+                  <p class="nota">Al ejecutar <code>WHERE id_vuelo IN (?, ?)</code>, DuckDB-Wasm enlaza estos IDs en orden, de izquierda a derecha.</p>
+                  <dl>
+                    <div><dt>Primer <code>?</code> · ID del vuelo A</dt><dd id="sql-vuelo-a"></dd></div>
+                    <div><dt>Segundo <code>?</code> · ID del vuelo B</dt><dd id="sql-vuelo-b"></dd></div>
+                  </dl>
+                </div>
+                <div class="acciones-sql">
+                  <button id="sql-ejecutar" class="ejecutar-sql" type="button">Ejecutar SQL</button>
+                  <button id="sql-ver-plan" class="secondary" type="button" aria-controls="sql-plan">Medir el plan</button>
+                </div>
+              </div>
+              <section id="sql-salida" class="mesa-salida" aria-labelledby="sql-salida-titulo">
+                <div class="sql-salida-cabecera">
+                  <h4 id="sql-salida-titulo">Resultado de DuckDB-Wasm</h4>
+                  <p id="sql-estado" class="sql-estado" role="status"></p>
+                </div>
+                <dl class="sql-metricas">
+                  <div>
+                    <dt>Parquet</dt>
+                    <dd id="sql-archivo"></dd>
+                    <dd id="sql-lectura" class="nota"></dd>
+                  </div>
+                  <div>
+                    <dt>SQL en el worker</dt>
+                    <dd id="sql-duracion">—</dd>
+                    <dd class="nota">Preparación y respuesta</dd>
+                  </div>
+                  <div>
+                    <dt>Resultado</dt>
+                    <dd id="sql-total">—</dd>
+                    <dd id="sql-resumen" class="nota"></dd>
+                  </div>
+                </dl>
+                <div id="sql-resultado" class="sql-resultado">
+                  <div class="sql-resultado-cabecera">
+                    <h5 id="sql-vista-titulo">Resultado de la consulta</h5>
+                    <div id="sql-vistas" class="sql-vistas" role="group" aria-label="Formato del resultado" hidden>
+                      <button id="sql-vista-tabla" type="button" aria-pressed="true" aria-controls="sql-muestra">Tabla</button>
+                      <button id="sql-vista-json" type="button" aria-pressed="false" aria-controls="sql-json">JSON</button>
+                    </div>
+                  </div>
+                  <p id="sql-mensaje" class="sql-mensaje nota"></p>
+                  <div id="sql-muestra" class="sql-muestra" tabindex="0" role="region" aria-label="Muestra del resultado SQL" hidden></div>
+                  <pre id="sql-json" class="bloque-sql" tabindex="0" aria-label="Muestra JSON del resultado SQL" hidden><code id="sql-json-texto"></code></pre>
+                </div>
+              </section>
+              <section id="sql-plan" class="plan-marco plan-sql" aria-labelledby="plan-titulo" hidden>
+              </section>
+            </div>
+            <div id="entrega" class="entrega">
+              <h4>Archivos de la entrega</h4>
+              <ul id="archivos" aria-label="Descargas del mes"></ul>
+            </div>
+          </section>
+        </section>
         </div>
       </div>
     </main>

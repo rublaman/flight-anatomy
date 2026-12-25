@@ -92,7 +92,7 @@ function mostrarSalida() {
 
 function montarCorreccion() {
   elemento("f4").innerHTML = `
-    <header class="lab-intro"><strong>F4 · Fácil · 5 min</strong><h2 id="f4-titulo">Seguir una corrección</h2>
+    <header class="lab-intro"><strong>Fácil · 5 min</strong><h2 id="f4-titulo">Seguir una corrección</h2>
       <p>En la versión 2, el DL752 de septiembre suma 10 + 6 = 16 min. Corregimos el id 1 de 10 a 14. ¿Qué leerá DuckDB en la versión 3 si el 10 sigue en disco?</p>
       <p class="nota">${origen}</p></header>
     <form id="f4-form">
@@ -102,7 +102,7 @@ function montarCorreccion() {
         <span>Cambia de versión (snapshot) para seguir el mismo id.</span>
       </div>
       <div class="hist-par" aria-live="polite"><div id="f4-tabla"></div><div id="f4-rastro"></div></div>
-      <details><summary>SQL de lectura para el id elegido</summary><div id="f4-sql"></div></details>
+      <h3>SQL de lectura para el ID elegido</h3><div id="f4-sql"></div>
       <h3>Predice el resultado de la versión 3</h3>
       <div class="hist-linea">
         ${pregunta("f4-datos", "Filas físicas", [4, 5, 6])}
@@ -114,7 +114,7 @@ function montarCorreccion() {
       ${pregunta("f4-baja", "¿Qué id desaparece de la tabla?", [1, 2, 3])}
       ${acciones("Suma solo los archivos de datos. Descuenta cada posición marcada en su archivo correspondiente.")}
     </form>
-    <a href="#m4">M4 · Reconstruir qué cambió →</a>`;
+    <a href="#m4">Reconstruir qué cambió →</a>`;
   practica("f4", mostrarSalida, () => {
     const correcto = ["datos", "visibles", "vuelo", "total", "baja"].every((campo, i) =>
       Number(control("f4-" + campo).value) === [6, 5, 20, 44, 2][i]);
@@ -173,7 +173,7 @@ function comparar() {
 function montarComparacion() {
   const seis = meta.versiones.find(m => m.version === 6)!;
   elemento("m4").innerHTML = `
-    <header class="lab-intro"><strong>M4 · Media · 10 min</strong><h2 id="m4-titulo">Reconstruir qué cambió</h2>
+    <header class="lab-intro"><strong>Nivel medio · 10 min</strong><h2 id="m4-titulo">Reconstruir qué cambió</h2>
       <p>Dos versiones suman 40 min. ¿Devuelven las mismas salidas? Compara primero los ids y sus minutos. Después busca cambios de columnas y archivos.</p>
       <p class="nota">${origen}</p></header>
     <form id="m4-form">
@@ -203,7 +203,7 @@ function montarComparacion() {
       <div id="m4-sql"></div>
     </details>
     <div class="hist-linea"><a href="#ducklake-nativo">Reproducir las nueve operaciones</a>
-      <a href="${import.meta.env.BASE_URL}tecnologia/#f5">F5 · Adivinar qué grupos se abren →</a></div>`;
+      <a href="${import.meta.env.BASE_URL}tecnologia/#f5">Adivinar qué grupos se abren →</a></div>`;
   control("m4-par").onchange = () => { control("m4-clase").value = ""; };
   practica("m4", comparar, () => {
     const { clase, razon } = parActual();

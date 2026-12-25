@@ -194,7 +194,6 @@ export function montarPracticaCargas(filasIniciales: readonly (readonly unknown[
   const formulario = elemento<HTMLFormElement>("carga-form");
   const radios = [...formulario.querySelectorAll<HTMLInputElement>("[name=carga-modo]")];
   const configuracion = elemento<HTMLFieldSetElement>("carga-config");
-  const ajustes = elemento<HTMLDetailsElement>("carga-ajustes");
   const selectorCaso = elemento<HTMLSelectElement>("carga-caso");
   const selectorMes = elemento<HTMLSelectElement>("carga-mes");
   const selectorLote = elemento<HTMLSelectElement>("carga-lote");
@@ -207,13 +206,11 @@ export function montarPracticaCargas(filasIniciales: readonly (readonly unknown[
   const selectorVersion = elemento<HTMLSelectElement>("carga-version");
   const estado = elemento("carga-estado");
   const conclusion = elemento("carga-conclusion");
-  const diferencias = elemento<HTMLDetailsElement>("carga-diferencias");
+  const diferencias = elemento("carga-diferencias");
   const comprobaciones = elemento("carga-comprobaciones");
   const sqlDetalle = elemento<HTMLDetailsElement>("carga-sql-detalle");
   const sql = elemento("carga-sql");
-  const vistaEstrecha = matchMedia("(max-width: 760px)");
   selectorCaso.replaceChildren(...casos.map(({ titulo }, indice) => new Option(titulo, String(indice))));
-  ajustes.open = !vistaEstrecha.matches;
   let borrador: Borrador | undefined;
 
   function actual() {
@@ -449,7 +446,6 @@ WHERE mes IS DISTINCT FROM '${borrador.mes}';`;
     comprobaciones.hidden = true;
     sqlDetalle.hidden = true;
     sqlDetalle.open = false;
-    diferencias.open = false;
     mostrarPaso(caso.cierre ? "cerrar" : "abrir");
     mostrarConclusion(caso.cierre?.conclusion);
     mostrarEstado(caso.cierre?.mensaje ?? "Prepara la carga para ver el borrador junto a la última versión confirmada.",
@@ -475,7 +471,6 @@ WHERE mes IS DISTINCT FROM '${borrador.mes}';`;
     leerVersion();
     guardar();
   });
-  formulario.addEventListener("invalid", () => { ajustes.open = true; }, true);
   formulario.addEventListener("submit", (evento) => {
     evento.preventDefault();
     if (borrador || !minutos.validity.valid) return;

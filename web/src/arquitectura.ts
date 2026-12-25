@@ -473,4 +473,12 @@ window.addEventListener("popstate", () => {
     void mostrarEntrega();
   }
 });
-void mostrarEntrega();
+// Al llegar con un enlace directo, el manifiesto añade la tabla por encima del destino.
+const anclaInicial = location.hash;
+void mostrarEntrega().then(() => {
+  if (!anclaInicial || location.hash !== anclaInicial) return;
+  const destino = document.getElementById(anclaInicial.slice(1));
+  if (destino && elemento("entrega").compareDocumentPosition(destino) & Node.DOCUMENT_POSITION_FOLLOWING) {
+    destino.scrollIntoView({ block: "start" });
+  }
+});

@@ -56,7 +56,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   const ejemploM8 = enlaceM8.href;
   function restablecerRevision() {
     enlaceM8.href = ejemploM8;
-    enlaceM8.textContent = "M8 · Ensayar el informe con el DL752";
+    enlaceM8.textContent = "Ensayar el informe con el DL752";
   }
   const ejercicio = elemento("ejercicio-par");
   const elegir = elemento("elegir-par");
@@ -165,7 +165,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       elemento("solucion-tramo").textContent = "Mayor cambio en valor absoluto · " + tramosMayores.join(" y ") + ".";
       ver.href = import.meta.env.BASE_URL + "caso/?" + new URLSearchParams({ mes: periodo.mes, a, b, reto: "1" }) + "#comparar";
       enlaceM8.href = ver.href.replace("#comparar", "#informe-m8");
-      enlaceM8.textContent = "M8 · Defender esta pareja con dos filas";
+      enlaceM8.textContent = "Defender esta pareja con dos filas";
       const evidencias = new URL(ver.href);
       evidencias.searchParams.set("reto", "interpretar");
       elemento<HTMLAnchorElement>("consultar-evidencias").href = evidencias.href;

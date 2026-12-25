@@ -133,11 +133,11 @@
                 <div><dt>Iowa Environmental Mesonet (IEM)</dt><dd>Informes METAR de superficie. Cada registro describe el tiempo en una estación a una hora UTC.</dd><dd id="fuente-metar"></dd></div>
                 <div><dt>adsb.lol</dt><dd>Posición, altitud y velocidad por aeronave y día UTC. Las trazas y sus derivados se distribuyen bajo <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</dd><dd id="fuente-adsb"></dd></div>
               </dl>
-              <details class="etapa-detalle">
-                <summary>Cómo se puede repetir una adquisición</summary>
+              <article class="etapa-detalle">
+                <h3>Cómo se puede repetir una adquisición</h3>
                 <p><code>fuentes.py</code> calcula la huella, archiva el original bajo <code>data/raw/</code> y registra URL, cobertura y tamaño. El ZIP se conserva intacto y su CSV se extrae de forma temporal para preparar el lote. Se validan las cabeceras requeridas antes de procesarlo.</p>
                 <p>Se puede descargar BTS e IEM si falta el original local o indicar archivos ya descargados mediante el CLI. Si hay varias revisiones para un mismo nombre, se elige explícitamente la que entra en el lote. Si falla una entrada, los originales ya archivados siguen disponibles para reintentar.</p>
-              </details>
+              </article>
               <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/fuentes.py">Código de adquisición</a><a href="https://transtats.bts.gov/PREZIP/">BTS</a><a href="https://mesonet.agron.iastate.edu/request/download.phtml">IEM</a><a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a></p>
             </section>
 
@@ -210,12 +210,12 @@ ORDER BY v.dof;</code></pre>
                   </figure>
                 </details>
               </section>
-              <details class="etapa-detalle">
-                <summary>Estados, METAR y estimaciones ADS-B</summary>
+              <article class="etapa-detalle">
+                <h3>Estados, METAR y estimaciones ADS-B</h3>
                 <p>Un reloj UTC ambiguo, ausente o incompatible conserva su estado. Las fases en conflicto quedan con duración nula y los vuelos cancelados o desviados permanecen como operaciones con fases no aplicables. Un intervalo válido de cero minutos se conserva como cero.</p>
                 <p>METAR toma el último informe de la estación del aeropuerto en la hora anterior al hito, incluida la hora del hito. Variantes distintas en el mismo instante se marcan como ambiguas.</p>
                 <p>ADS-B recorta las trazas a los límites BTS y estima movimiento, paradas, ascenso, crucero y descenso según las muestras disponibles. Las partes con evidencia insuficiente quedan sin clasificar. Las subfases conservan el tiempo total de su fase.</p>
-              </details>
+              </article>
               <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/sql/bts_preparar.sql">SQL de preparación</a><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/sql/bts_relojes.sql">SQL de los relojes</a><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/sql/bts_modelo.sql">SQL de las fases</a><a href="%BASE_URL%caso/?mes=2026-09#recorrido">Seguir los +92 min</a><a href="%BASE_URL%caso/#experimento">Simular el despegue del DL752</a><a href="%BASE_URL%laboratorio/#conceptos" data-playground>Cómo ejecuta SQL DuckDB</a></p>
             </section>
 
@@ -273,16 +273,16 @@ ORDER BY v.dof;</code></pre>
                 <div><dt><code>vuelos</code> e <code>hitos</code></dt><dd>Una operación y cuatro hitos por vuelo. Cada hito conserva su campo BTS, reloj, UTC, estado y METAR disponible.</dd></div>
                 <div><dt><code>duraciones</code> y <code>detalle_adsb</code></dt><dd>Tres duraciones por vuelo que referencian sus dos hitos. Las estimaciones opcionales referencian el vuelo, la fase y su subfase.</dd></div>
               </dl>
-              <details class="etapa-detalle">
-                <summary>Qué ocurre al repetir, sustituir o rechazar un lote</summary>
+              <article class="etapa-detalle">
+                <h3>Qué ocurre al repetir, sustituir o rechazar un lote</h3>
                 <p>Si coincide la identidad del lote activo se valida y se reutiliza el snapshot vigente. Una revisión nueva sustituye solo las filas de esa ruta y ventana dentro de una transacción. Antes del commit se validan unicidad, referencias y recuentos. Un fallo provoca rollback y mantiene la versión anterior.</p>
                 <p>Las escrituras del lote usan una única transacción. Los archivos que deja de ver el snapshot nuevo pueden seguir visibles desde uno anterior mientras se conserve su historial. <code>ducklake_list_files</code> muestra el inventario de la versión elegida.</p>
-              </details>
-              <details class="etapa-detalle">
-                <summary>Cómo se enlazan las tablas</summary>
+              </article>
+              <article class="etapa-detalle">
+                <h3>Cómo se enlazan las tablas</h3>
                 <p>El identificador de un vuelo BTS combina fecha local, aerolínea DOT, número, origen, destino y hora programada. Los hitos y las fases usan <code>id_lote</code> e <code>id_vuelo</code> para apuntar a la operación de ese lote. Cada duración referencia los tipos de hito que delimitan su intervalo.</p>
                 <p>Si una corrección cambia la hora programada, puede cambiar también el identificador de la operación. Sustituir la ventana completa elimina la fila de la revisión anterior y sus referencias.</p>
-              </details>
+              </article>
               <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/docs/datalake.md">Modelo y consultas del lago</a><a href="%BASE_URL%caso/#lago" data-comparador>Explorador de DuckLake</a><a href="%BASE_URL%laboratorio/#practicar-cargas" data-playground>Practicar el reprocesado de un lote</a><a href="%BASE_URL%laboratorio/#conexion" data-playground>Configurar un catálogo DuckLake</a></p>
             </section>
 
@@ -302,16 +302,16 @@ ORDER BY v.dof;</code></pre>
                 <div><dt><code>adsb.parquet</code></dt><dd>Subfases estimadas y sus estados. Se incluye cuando la entrega tiene observaciones procesadas.</dd></div>
                 <div><dt><code>manifest.json</code></dt><dd>Versión del contrato, catálogo y snapshot, lote, ventana, fuentes, cobertura, par inicial, huellas y recuentos.</dd></div>
               </dl>
-              <details class="etapa-detalle">
-                <summary>Cómo se reconstruye la entrega de septiembre</summary>
+              <article class="etapa-detalle">
+                <h3>Cómo se reconstruye la entrega de septiembre</h3>
                 <figure class="arquitectura-codigo">
                   <figcaption><span>PowerShell · raíz del repositorio</span><button type="button" class="arquitectura-copiar" data-copiar="exportar-comando" aria-label="Copiar comando de exportación" hidden>Copiar</button></figcaption>
                   <pre class="bloque-sql" tabindex="0"><code id="exportar-comando">uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar `
   --snapshot 7 --ruta JFK-LAX --mes 2026-09</code></pre>
                 </figure>
                 <p>El exportador escribe en un directorio temporal, contrasta recuentos y contenido con el snapshot y calcula las huellas SHA-256. Solo entonces pone la entrega terminada en su ruta definitiva. La revisión del 8 de diciembre de 2026 reprodujo los cuatro archivos de septiembre byte a byte a partir del snapshot 7.</p>
-              </details>
-              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/exportar.py">Código de exportación</a><a href="#entrega">Inspeccionar la entrega</a><a href="#cobertura">F8 · Medir la cobertura</a></p>
+              </article>
+              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/exportar.py">Código de exportación</a><a href="#entrega">Inspeccionar la entrega</a><a href="#cobertura">Medir la cobertura</a></p>
             </section>
 
             <section id="publicacion" class="arquitectura-etapa" aria-labelledby="publicacion-titulo" tabindex="-1">
@@ -329,11 +329,11 @@ ORDER BY v.dof;</code></pre>
                 <li><strong>Paridad y contrato.</strong> El script comprueba huellas, tipos, recuentos y nulos en los Parquet publicados, y compara el mismo SQL web en DuckDB nativo y DuckDB-Wasm.</li>
                 <li><strong>Compilación.</strong> TypeScript comprueba los tipos. Vite compila el comparador, la página de arquitectura, los estilos y los recursos que usa el navegador.</li>
               </ol>
-              <details class="etapa-detalle">
-                <summary>Qué se despliega y cuándo</summary>
+              <article class="etapa-detalle">
+                <h3>Qué se despliega y cuándo</h3>
                 <p>La entrega mensual se incorpora al repositorio después de exportarla en local. El flujo valida pushes y pull requests. El despliegue de <code>web/dist</code> se inicia manualmente desde la rama principal y depende de la validación.</p>
                 <p>Durante la visita, Pages sirve tanto las páginas como el worker y los archivos del mes. El coste objetivo de infraestructura es 0 €/mes, con el cálculo de las consultas en el dispositivo del visitante.</p>
-              </details>
+              </article>
               <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/.github/workflows/pages.yml">Workflow de Pages</a><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/scripts/paridad.mjs">Script de paridad</a></p>
             </section>
 
@@ -361,10 +361,10 @@ ORDER BY v.dof;</code></pre>
                 </figure>
                 <p class="etapa-enlaces"><a href="%BASE_URL%caso/#mesa" data-comparador>Ejecutar SQL y ver el plan en el comparador</a></p>
               </section>
-              <details class="etapa-detalle">
-                <summary>Qué mide la consola SQL</summary>
+              <article class="etapa-detalle">
+                <h3>Qué mide la consola SQL</h3>
                 <p>La consola separa la inicialización de Wasm, la descarga y verificación del Parquet, y el tiempo del SQL con el archivo registrado. <code>EXPLAIN (ANALYZE, FORMAT JSON)</code> ejecuta la consulta y devuelve el árbol medido de operadores.</p>
-              </details>
+              </article>
               <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/src/datos.ts">Cliente DuckDB-Wasm</a></p>
             </section>
 
@@ -380,15 +380,15 @@ ORDER BY v.dof;</code></pre>
               <h3>Cómo se arma la comparación</h3>
               <p>El SQL entrega los microsegundos como texto decimal. TypeScript usa <code>BigInt</code> para sumar los tres intervalos y calcular B − A, y convierte a minutos al mostrar el resultado. El comparador abre los hitos del tramo elegido en el mapa o, por defecto, los de la fase que más contribuye al sentido de la diferencia total. En empates o comparaciones incompletas la interfaz muestra los tiempos disponibles.</p>
               <p>El gráfico dibuja los mismos valores de la tabla. El detalle conserva los relojes locales, los instantes UTC y el rastro hasta la observación original. Las respuestas viejas se descartan cuando cambia el par.</p>
-              <details class="etapa-detalle">
-                <summary>Qué ve la persona si falla un recurso</summary>
+              <article class="etapa-detalle">
+                <h3>Qué ve la persona si falla un recurso</h3>
                 <ul class="etapa-lista">
                   <li>Si falla el manifiesto, Wasm o el Parquet de vuelos, puede volver a cargar la entrega.</li>
                   <li>Si fallan los hitos, se conservan las duraciones. Si falla ADS-B, se mantienen también los relojes y METAR. Puedes reintentar solo la lectura afectada.</li>
                   <li>Si la entrega carece de una traza o un METAR, el detalle indica el dato ausente y muestra la evidencia disponible.</li>
                   <li>Si falla Plotly, la tabla conserva los tiempos y el acceso por teclado a los hitos.</li>
                 </ul>
-              </details>
+              </article>
               <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/src/main.ts">Código del comparador</a><a href="%BASE_URL%caso/#comparar" data-comparador>Abrir el comparador</a></p>
             </section>
 
@@ -402,7 +402,7 @@ ORDER BY v.dof;</code></pre>
           <aside id="entrega" class="arquitectura-entrega" aria-labelledby="entrega-titulo" tabindex="-1">
             <h2 id="entrega-titulo">Entrega del piloto</h2>
             <p class="nota" id="entrega-periodo"></p>
-            <p class="nota">El manifiesto identifica la versión necesaria para regenerar la entrega. Conservarla depende de la política del catálogo. <a href="%BASE_URL%tecnologia/#m6">M6 · Simular el efecto de la retención</a>.</p>
+            <p class="nota">El manifiesto identifica la versión necesaria para regenerar la entrega. Conservarla depende de la política del catálogo. <a href="%BASE_URL%tecnologia/#m6">Simular el efecto de la retención</a>.</p>
             <p id="entrega-estado" class="nota" role="status" hidden></p>
             <div id="entrega-datos" hidden>
               <dl class="entrega-resumen">
@@ -427,14 +427,14 @@ ORDER BY v.dof;</code></pre>
                 </dl>
               </details>
             </div>
-            <p class="etapa-enlaces"><a id="entrega-manifiesto" href="%BASE_URL%datos/manifest.json">Abrir el manifiesto</a><a href="#cobertura">F8 · Dos denominadores</a><a href="%BASE_URL%caso/#comparar" data-comparador>Comparar este mes</a></p>
+            <p class="etapa-enlaces"><a id="entrega-manifiesto" href="%BASE_URL%datos/manifest.json">Abrir el manifiesto</a><a href="#cobertura">Calcular la cobertura</a><a href="%BASE_URL%caso/#comparar" data-comparador>Comparar este mes</a></p>
           </aside>
         </div>
 
         <section id="cobertura" class="practica-ocho" tabindex="-1" aria-labelledby="f8-titulo">
-          <p class="nota">F8 · Fácil · 5 min · JFK → LAX · Datos publicados de 2026</p>
+          <p class="nota">Fácil · 5 min · JFK → LAX · Datos publicados de 2026</p>
           <h2 id="f8-titulo">¿Qué cuenta este porcentaje?</h2>
-          <p>Una operación ocupa una fila en vuelos.parquet y cuatro en hitos.parquet, incluso si se cancela. El denominador cuenta todas las filas del archivo elegido.</p>
+          <p class="aviso"><strong>Vuelos e hitos usan denominadores distintos.</strong>Una operación ocupa una fila en vuelos.parquet y cuatro en hitos.parquet, incluso si se cancela. El denominador cuenta todas las filas del archivo elegido.</p>
           <div class="controles-ocho">
             <label>Mes local BTS<select id="f8-mes"></select></label>
             <label>¿Qué quieres contar?<select id="f8-unidad">
@@ -457,7 +457,7 @@ ORDER BY v.dof;</code></pre>
           <div class="controles-ocho">
             <label>Predicción<select id="f8-prediccion"><option value="">Elige una respuesta</option><option value="ambos">Bajan ambos recuentos</option><option value="uno">Solo bajan los comparables</option><option value="igual">Nada cambia</option></select></label>
             <button type="button" class="secondary" id="f8-probar">Quitar la hora</button>
-            <button type="button" class="secondary" id="f8-restaurar">Restaurar F8</button>
+            <button type="button" class="secondary" id="f8-restaurar">Restaurar cobertura</button>
           </div>
           <p id="f8-resultado" role="status"></p>
           <details><summary>Pista</summary>¿Se cancela un vuelo por perder una marca de tiempo?</details>

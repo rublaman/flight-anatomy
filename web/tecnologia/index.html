@@ -117,26 +117,27 @@
         </dl>
         <p class="fuentes"><a href="https://duckdb.org/docs/2.0/internals/overview">Planificación</a> · <a href="https://duckdb.org/docs/2.0/internals/vector">Vectores</a> · <a href="https://duckdb.org/2024/03/29/external-aggregation">Agregación por hash</a> · <a href="https://duckdb.org/docs/2.0/guides/performance/how_to_tune_workloads">Paralelismo y memoria</a></p>
 
-        <details class="lectura-tecnica" id="indices">
-          <summary>Almacenamiento nativo, índices y Parquet</summary>
+        <article class="lectura-tecnica" id="indices">
+          <h3>Almacenamiento nativo, índices y Parquet</h3>
           <p>Una tabla nativa de DuckDB se divide por defecto en grupos de 122.880 filas. Es una unidad de almacenamiento y reparto de la lectura. Los vectores de ejecución son bloques más pequeños. Un Parquet externo conserva los grupos que definió quien escribió el archivo.</p>
           <p>DuckDB guarda mínimos y máximos por columna en sus tablas, los llamados <em>zonemaps</em>. Ordenar por una columna que filtras a menudo suele acotar esos rangos. Que un valor caiga dentro del intervalo solo indica que vale la pena buscarlo.</p>
           <p>Un índice ART (<em>Adaptive Radix Tree</em>) puede localizar unas pocas filas por igualdad y ayuda a mantener restricciones de unicidad. Ocupa memoria y encarece las escrituras. Para sumar casi toda una columna suele convenir recorrerla directamente.</p>
           <p><a href="https://duckdb.org/docs/2.0/guides/performance/indexing">Índices nativos</a> · <a href="https://duckdb.org/docs/2.0/guides/performance/file_formats">Rendimiento por formato</a> · <a href="#tienda">Probar dos órdenes de escritura</a></p>
-        </details>
-        <details class="lectura-tecnica" id="persistencia">
-          <summary>Transacciones, concurrencia y recuperación en un archivo .duckdb</summary>
+        </article>
+        <article class="lectura-tecnica" id="persistencia">
+          <h3>Transacciones, concurrencia y recuperación en un archivo .duckdb</h3>
           <p>Al abrir una base nativa para escritura, un proceso puede usar varias conexiones. El control de concurrencia multiversión (MVCC) mantiene una vista coherente para los lectores mientras avanzan otras transacciones. Dos escrituras que modifican la misma fila a la vez pueden entrar en conflicto. Si falla una, hay que reintentar la transacción completa.</p>
           <p>El registro de escritura anticipada (<em>WAL</em>) permite recuperar cambios confirmados tras una interrupción. Un <code>CHECKPOINT</code> consolida el registro en la base. Para compartir el archivo directamente entre varios procesos, todos deben abrirlo en modo de solo lectura.</p>
           <p><a href="https://duckdb.org/docs/2.0/connect/concurrency">Concurrencia</a> · <a href="https://duckdb.org/docs/2.0/guides/troubleshooting/crashes#recovering-data">Recuperación</a> · <a href="https://duckdb.org/docs/2.0/sql/statements/checkpoint">CHECKPOINT</a></p>
-        </details>
-        <details class="lectura-tecnica" id="diagnostico">
-          <summary>Cómo detectar un cuello de botella con EXPLAIN ANALYZE</summary>
-          <p><code>EXPLAIN</code> muestra las estimaciones del plan. <code>EXPLAIN ANALYZE</code> ejecuta la consulta y mide filas y tiempos por operador. Si una unión produce muchas más filas de las previstas, comprueba si las claves se repiten en ambos lados. En paralelo, los tiempos de varios operadores pueden solaparse.</p>
+        </article>
+        <article class="lectura-tecnica" id="diagnostico">
+          <h3>Cómo detectar un cuello de botella con EXPLAIN ANALYZE</h3>
+          <div class="aviso"><strong>EXPLAIN ANALYZE ejecuta la consulta.</strong>Para ver solo las estimaciones, usa <code>EXPLAIN</code>. Añade <code>ANALYZE</code> cuando quieras medir las filas y los tiempos por operador.</div>
+          <p>Si una unión produce muchas más filas de las previstas, comprueba si las claves se repiten en ambos lados. En paralelo, los tiempos de varios operadores pueden solaparse.</p>
           <p>Una tabla hash con millones de claves o una ordenación pueden superar la memoria disponible. DuckDB nativo puede transferir parte del trabajo a archivos temporales. Eso añade lecturas y escrituras y algunas operaciones aún pueden agotar la memoria.</p>
           <p>En esta web DuckDB-Wasm trabaja en un <em>worker</em> del navegador, separado de la interfaz. La aplicación descarga y verifica el Parquet de vuelos completo antes de consultarlo. Descartar columnas durante la lectura ahorra decodificación, pero aquí la descarga ya se ha hecho.</p>
           <p><a href="https://duckdb.org/docs/2.0/sql/statements/profiling">Perfilado de consultas</a> · <a href="https://duckdb.org/docs/2.0/clients/wasm/overview">DuckDB-Wasm</a> · <a href="#motor">Inspeccionar un plan real</a></p>
-        </details>
+        </article>
       </section>
 
       <section id="ducklake">
@@ -214,7 +215,7 @@
         </div>
 
         <h3>Qué consulta el motor en el catálogo</h3>
-        <p>En el laboratorio, DuckDB ejecuta el SQL y su extensión DuckLake recorre una base de catálogo DuckDB. Sigue el camino desde la versión hasta la fila en <a href="%BASE_URL%laboratorio/#f4">F4 · Seguir una corrección</a> o investiga dos estados en <a href="%BASE_URL%laboratorio/#m4">M4 · Reconstruir qué cambió</a>.</p>
+        <p>En el laboratorio, DuckDB ejecuta el SQL y su extensión DuckLake recorre una base de catálogo DuckDB. Sigue el camino desde la versión hasta la fila en <a href="%BASE_URL%laboratorio/#f4">Seguir una corrección</a> o investiga dos estados en <a href="%BASE_URL%laboratorio/#m4">Reconstruir qué cambió</a>.</p>
         <dl class="tec-decision">
           <div><dt>Versión y esquema</dt><dd><code>ducklake_snapshot</code> distingue el identificador de la versión (<code>snapshot_id</code>) de la versión del esquema (<code>schema_version</code>). Una inserción puede cambiar el primero y conservar el segundo. El lector puede reutilizar la definición de las columnas.</dd></div>
           <div><dt>Identidad de las columnas</dt><dd>El <code>column_id</code> de <code>ducklake_column</code> se corresponde con el <code>field_id</code> del Parquet que escribe DuckLake. Así se puede renombrar una columna sin reescribir sus valores. Si se añade una columna, el lector usa su valor inicial por defecto en los archivos antiguos.</dd></div>
@@ -223,21 +224,21 @@
         </dl>
         <p class="fuentes"><a href="https://ducklake.select/docs/stable/specification/introduction">Especificación 1.1</a> · <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_snapshot">Snapshots</a> · <a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/schema_evolution">Evolución del esquema</a></p>
 
-        <details class="lectura-tecnica" id="concurrencia">
-          <summary>Aislamiento, confirmación y conflictos entre escritores</summary>
+        <article class="lectura-tecnica" id="concurrencia">
+          <h3>Aislamiento, confirmación y conflictos entre escritores</h3>
           <p>El aislamiento por snapshot mantiene una vista coherente de los datos y del esquema. Si otra transacción confirma cambios después de que empieces a leer, puedes seguir viendo el estado anterior hasta terminar. Una lectura por sí sola no crea una versión.</p>
           <p>El control de concurrencia es optimista. Dos escritores pueden intentar reservar el mismo <code>snapshot_id</code>. La clave primaria impide confirmarlo dos veces. La extensión revisa <code>ducklake_snapshot_changes</code> para saber qué cambió mientras tanto.</p>
           <p>Dos inserciones compatibles permiten reintentar la confirmación de los metadatos reutilizando los archivos. Si ambas operaciones borran filas del mismo archivo, hay un conflicto y se aborta una transacción. Antes de repetirla conviene revisar el nuevo estado.</p>
-          <p>Practica la revisión humana en <a href="%BASE_URL%laboratorio/#m7">M7 · Dos puertas en conflicto</a>, una simulación independiente inspirada en QoD.</p>
+          <p>Practica la revisión humana en <a href="%BASE_URL%laboratorio/#m7">Dos puertas en conflicto</a>, una simulación independiente inspirada en QoD.</p>
           <p><a href="https://ducklake.select/docs/stable/duckdb/advanced_features/transactions">Aislamiento y transacciones</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/conflict_resolution">Resolución de conflictos</a></p>
-        </details>
+        </article>
         <p>Explora el <a href="#mantenimiento">mantenimiento de DuckLake</a> o <a href="#m6">comprueba qué informe depende de una versión antigua</a>.</p>
-        <details class="lectura-tecnica" id="elegir-catalogo">
-          <summary>Qué base de datos elegir para el catálogo</summary>
+        <article class="lectura-tecnica" id="elegir-catalogo">
+          <h3>Qué base de datos elegir para el catálogo</h3>
           <p>Para un único proceso, el proyecto usa un catálogo DuckDB local. DuckLake recomienda SQLite si se conectan varios clientes locales y PostgreSQL si hay clientes remotos. Todos los lectores necesitan acceso al catálogo y a los archivos que este referencia.</p>
           <p>El catálogo forma parte de cada consulta. Su latencia y su disponibilidad importan. Para restaurar el lago hay que conservar una copia coherente del catálogo y los archivos de las versiones retenidas.</p>
           <p><a href="https://ducklake.select/docs/stable/duckdb/usage/choosing_a_catalog_database">Elección del catálogo</a> · <a href="#catalogos">Probar una conexión local</a></p>
-        </details>
+        </article>
       </section>
 
       <section id="decisiones">
@@ -275,7 +276,7 @@
           </tbody>
         </table>
         <h3 id="retencion">Qué conservar para repetir el informe</h3>
-        <p>Guarda la consulta y el identificador de versión. Conserva sus metadatos, el esquema y los datos que permiten reconstruirla. En <a href="#m6">M6</a>, el archivo compartido B sigue disponible en S3. Si pierdes S2 y su archivo C, B por sí solo no basta para repetir el informe.</p>
+        <p>Guarda la consulta y el identificador de versión. Conserva sus metadatos, el esquema y los datos que permiten reconstruirla. En <a href="#m6">el simulador de retención</a>, el archivo compartido B sigue disponible en S3. Si pierdes S2 y su archivo C, B por sí solo no basta para repetir el informe.</p>
         <p>Antes de elegir, prueba la corrección y la lectura histórica con las versiones de los clientes que usarás. Comprueba que interpretan los borrados y los cambios de esquema del formato. Evalúa por separado el <a href="#motores">motor de consulta</a> y la <a href="#elegir-catalogo">base del catálogo de DuckLake</a>.</p>
         <h3 id="motores">Cuándo elegir DuckDB y cuándo usar otro motor</h3>
         <p>DuckDB por sí solo sirve para explorar archivos o mantener tablas analíticas locales. Aquí usamos DuckLake para confirmar juntos los vuelos, los hitos y las duraciones de cada lote y poder exportarlos desde el mismo snapshot. En el navegador basta con DuckDB-Wasm y los Parquet publicados.</p>
@@ -290,7 +291,7 @@
         <h2>Dos pruebas con las mismas ventas</h2>
         <p class="tec-lead">Una tienda ficticia registra 12.288 pedidos en tres meses. Primero cambia el orden en que se guardan las filas. Después corrige un importe y observa qué ocurre con el cierre anterior.</p>
         <div id="f5">
-          <h3>F5 · Adivinar qué grupos se abren</h3>
+          <h3>Adivinar qué grupos se abren</h3>
           <p>Fácil · 4 min · Muestra sintética · <a href="#m5">Ir a la práctica media</a></p>
           <p>¿Qué grupos puedes excluir al sumar febrero? Cada fila representa un pedido de 10 €. DuckDB solo necesita <code>mes</code> para filtrar e <code>importe</code> para sumar. Si el máximo de un grupo es enero, puedes saltarte el grupo entero.</p>
           <div class="f5-muestra">
@@ -341,7 +342,7 @@
               <pre class="tec-filtro"><code id="ventas-repetir"></code></pre>
               <p><a href="https://duckdb.org/docs/2.0/data/parquet/metadata">Metadatos de Parquet</a> · <a href="https://duckdb.org/docs/2.0/guides/performance/file_formats">Rendimiento por formato</a></p>
             </details>
-          <p><a href="#m5">M5 · Comparar dos formas de escribir</a> o sigue aquí para ver cómo cambia el cierre.</p>
+          <p><a href="#m5">Comparar dos formas de escribir</a> o sigue aquí para ver cómo cambia el cierre.</p>
         </div>
         <div class="pruebas-ventas">
           <div>
@@ -375,7 +376,7 @@
       </section>
 
       <section id="m5" aria-labelledby="titulo-m5">
-        <p>M5 · Dificultad media · 10 min · <a href="#f5">Repasar los grupos de Parquet</a></p>
+        <p>Nivel medio · 10 min · <a href="#f5">Repasar los grupos de Parquet</a></p>
         <h2 id="titulo-m5">Comparar dos formas de escribir</h2>
         <p class="tec-lead">¿Cuántos archivos puedes descartar si buscas un solo día? Cada punto es una venta ficticia. Los ocho días del mes son los mismos en ambos dibujos.</p>
         <p>El catálogo permite descartar archivos por sus límites. Dentro de cada Parquet puedes repetir la prueba por grupo de filas. Por ejemplo, si buscas el día 8, un grupo del 1 al 5 queda fuera. Si el día cae dentro del intervalo, falta comprobar los valores.</p>
@@ -407,7 +408,7 @@
       </section>
 
       <section id="mantenimiento" aria-labelledby="titulo-f6">
-        <p id="f6">F6 · Fácil · 5 min · Entorno de ensayo · <a href="#m6">Ir a retención</a></p>
+        <p id="f6">Fácil · 5 min · Entorno de ensayo · <a href="#m6">Ir a retención</a></p>
         <h2 id="titulo-f6">¿Dónde se guardaron las filas?</h2>
         <p>Abrir un archivo por cada venta cuesta tiempo. Con <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining">inlining</a>, DuckLake puede guardar una inserción pequeña en tablas internas del catálogo. Al volcar esas filas las escribe en Parquet. Una consulta reúne los datos de ambos lugares.</p>
         <p>Partimos de una tabla vacía de identificadores enteros. Con límite 0, hasta una sola fila va a Parquet, como en el piloto. ¿Qué pasa justo en el límite de 10?</p>
@@ -445,7 +446,7 @@
         <p>Compara una inserción de 11 con dos de 5 y 6. Después prueba 11 y 3 para ver una lectura mixta. Si sigues volcando lotes pequeños, cada archivo añade otra apertura a la lectura.</p>
         <dl class="f6-tareas">
           <dt><a href="https://ducklake.select/docs/stable/duckdb/maintenance/merge_adjacent_files">Compactar</a></dt>
-          <dd>Varios archivos pequeños compatibles → menos archivos que abrir. DuckLake omite los que tienen borrados pendientes de aplicar. <a href="#orden-medida">Ver el ensayo de M5</a>.</dd>
+          <dd>Varios archivos pequeños compatibles → menos archivos que abrir. DuckLake omite los que tienen borrados pendientes de aplicar. <a href="#orden-medida">Ver el ensayo de orden físico</a>.</dd>
           <dt><a href="https://ducklake.select/docs/stable/duckdb/maintenance/rewrite_data_files">Aplicar borrados</a></dt>
           <dd>Archivo con muchas filas excluidas → nuevo archivo con las filas vigentes. Las consultas futuras tienen menos exclusiones que comprobar.</dd>
         </dl>
@@ -453,22 +454,21 @@
       </section>
 
       <section id="m6" aria-labelledby="titulo-m6">
-        <p>M6 · Media · 10 min · Simulación</p>
+        <p>Nivel medio · 10 min · Simulación</p>
         <h2 id="titulo-m6">¿Qué historia podemos perder?</h2>
         <div id="simulador-m6"></div>
-        <p>Continúa en el Laboratorio con <a href="%BASE_URL%laboratorio/#f7">F7 · Revisar una propuesta de puertas</a>.</p>
+        <p>Continúa en el Laboratorio con <a href="%BASE_URL%laboratorio/#f7">Revisar una propuesta de puertas</a>.</p>
       </section>
 
       <section id="practicas">
         <h2>Ejercicios con los vuelos de septiembre</h2>
         <p class="tec-lead">Elige una práctica o <a href="%BASE_URL%caso/">pasa al caso guiado del DL752</a>. Practica <a href="#f3">uniones SQL</a> o <a href="#m3">corrige una suma</a> en DuckDB-Wasm. El ejemplo de corrección en DuckLake usa una grabación.</p>
-        <details class="practica" id="motor">
-          <summary>Ejecutar SQL y medir el plan de una consulta</summary>
+        <article class="practica" id="motor">
+          <h3>Ejecutar SQL y medir el plan de una consulta</h3>
           <p>Busca dos vuelos entre las 874 operaciones de septiembre. Ejecuta la consulta y pulsa «Medir el plan» para ver qué operadores han hecho el trabajo. Si nunca has escrito SQL, puedes <a href="%BASE_URL%aprende/">empezar con tres filas</a>.</p>
           <div class="cuaderno">
             <div class="preguntas">
               <h3>Elige una pregunta</h3>
-              <button type="button" id="guia-pregunta" aria-expanded="false" aria-controls="guia-preguntas"></button>
               <div id="guia-preguntas" role="group" aria-label="Consultas de septiembre">
                 <button type="button" aria-pressed="true" data-consulta="par">¿Cuánto tardaron en despegar?</button>
                 <button type="button" aria-pressed="false" data-consulta="fases">¿Son 97 minutos de retraso?</button>
@@ -513,9 +513,9 @@
             <li><h4>Elegir operadores</h4><p>El plan físico concreta cómo ejecutar esas operaciones. En el ejemplo del viento, busca las dos lecturas y el cruce por <code>id_vuelo</code>. Si ves <code>HASH_JOIN</code>, el motor indexa en memoria las claves de un lado y busca las coincidencias del otro.</p></li>
             <li><h4>Ejecutar por bloques</h4><p>El motor organiza las columnas en vectores. Puede filtrar posiciones y dividir tiempos por bloques. En <a href="#guia-sql" id="ejemplo-vector">el ejemplo de los cuatro viernes</a> puedes seguir un valor desde su posición en el bloque hasta los minutos que ves. <code>ORDER_BY</code> necesita conocer el conjunto que debe ordenar antes de entregar el resultado final. Con dos fechas es barato. Prueba a buscar qué filas le llegan.</p></li>
           </ol>
-        </details>
+        </article>
         <article class="uniones" id="f3" tabindex="-1" aria-labelledby="titulo-f3">
-          <p>F3 · Fácil · 4 min · <a href="#m3">Ir al reto de SQL</a></p>
+          <p>Fácil · 4 min · <a href="#m3">Ir al reto de SQL</a></p>
           <h3 id="titulo-f3">Dos vuelos de BTS, cuatro hitos por vuelo</h3>
           <p>¿Cuántas filas tendrás al juntar las tablas? El número DL752 se repite. La clave <code>id_vuelo</code> identifica una operación y conecta su fila de <strong>vuelos</strong> con cuatro filas de <strong>hitos</strong>. A esta relación de uno a muchos la llamamos <strong>cardinalidad</strong>.</p>
           <p class="nota">JFK → LAX · Septiembre de 2026 · BTS e IEM · DuckDB-Wasm en vivo<br>
@@ -530,7 +530,7 @@
             <button class="secondary" data-union="vuelos">Solo vuelos</button>
             <button class="secondary" data-union="todos">Todos los hitos</button>
             <button class="secondary" data-union="despegue">Solo despegue</button>
-            <button class="secondary" id="reiniciar-f3">Restablecer F3</button>
+            <button class="secondary" id="reiniciar-f3">Reiniciar la unión</button>
           </div>
           <p id="estado-f3" role="status"></p>
           <div class="par-union">
@@ -544,9 +544,10 @@
           <p><a href="#m3">Comprueba qué le ocurre a la suma ↓</a></p>
         </article>
         <article class="uniones" id="m3" tabindex="-1" aria-labelledby="titulo-m3">
-          <p>M3 · Dificultad media · 8 min · <a href="#f3">Revisar las dos tablas</a></p>
+          <p>Nivel medio · 8 min · <a href="#f3">Revisar las dos tablas</a></p>
           <h3 id="titulo-m3">¿Por qué ahora suman 472 minutos?</h3>
-          <p>Queremos añadir el viento de despegue a los tiempos de salida. Cada coincidencia copia los minutos del vuelo. ¿Cuánto sumarán si elegimos un solo hito por operación?</p>
+          <p>Queremos añadir el viento de despegue a los tiempos de salida. ¿Cuánto sumarán si elegimos un solo hito por operación?</p>
+          <p class="aviso"><strong>Comprueba la clave antes de sumar.</strong>Cada coincidencia vuelve a aportar los minutos del vuelo. Busca cuántas filas hay por operación en cada lado de la unión.</p>
           <p class="nota">DL752 · JFK → LAX · Septiembre de 2026 · BTS e IEM · Snapshot 7<br>vuelos.parquet e hitos.parquet · SQL en vivo con DuckDB-Wasm</p>
           <div class="tec-opciones" role="group" aria-label="Comparar aportaciones">
             <button class="secondary" data-suma="todos">Todos los hitos</button>
@@ -563,7 +564,7 @@
             <div>
               <label for="editor-m3">Tu consulta sobre vuelos e hitos</label>
               <textarea id="editor-m3" spellcheck="false" rows="6"></textarea>
-              <div class="tec-opciones"><button id="ejecutar-m3" class="ejecutar-sql">Probar ambas muestras</button><button id="reiniciar-m3" class="secondary">Restablecer M3</button></div>
+              <div class="tec-opciones"><button id="ejecutar-m3" class="ejecutar-sql">Probar ambas muestras</button><button id="reiniciar-m3" class="secondary">Restaurar consulta</button></div>
               <details><summary>Ver las entradas SQL de la variante</summary><pre class="bloque-sql"><code id="variante-m3"></code></pre></details>
             </div>
             <div><p id="estado-m3" role="status"></p><div id="tabla-m3"></div></div>
@@ -574,8 +575,8 @@
           <p>¿Necesitas los cuatro hitos? Resúmelos primero con <code>GROUP BY id_vuelo</code>, por ejemplo para contar sus relojes. Si quieres cada fila de detalle, calcula la suma de vuelos por separado.</p>
           <p><a href="https://duckdb.org/docs/lts/sql/query_syntax/from#joins">Uniones en DuckDB</a> · <a href="https://duckdb.org/docs/lts/sql/functions/aggregates#distinct-clause-in-aggregate-functions">Agregados</a> · <a id="plan-m3" href="#motor">Inspeccionar el plan del viento</a> · <a href="%BASE_URL%caso/#duckdb">Volver al taller del caso</a> · <a href="%BASE_URL%laboratorio/#f4">Seguir una corrección en DuckLake</a></p>
         </article>
-        <details class="practica" id="parquet">
-          <summary>Medir las columnas de un archivo Parquet</summary>
+        <article class="practica" id="parquet">
+          <h3>Medir las columnas de un archivo Parquet</h3>
           <p>Compara las columnas necesarias para buscar dos despegues con las que pide <code>SELECT *</code>. Consulta los tamaños para ver cuánto ocupa cada selección dentro del archivo.</p>
           <figure class="lector">
             <figcaption>Las 25 columnas de vuelos.parquet</figcaption>
@@ -607,9 +608,9 @@
             </div>
           </div>
           <p><a href="https://duckdb.org/docs/2.0/data/parquet/overview#partial-reading">Lectura parcial de Parquet</a> · <a href="https://duckdb.org/docs/2.0/clients/wasm/overview">DuckDB-Wasm</a></p>
-        </details>
-        <details class="practica" id="almacenamiento">
-          <summary>Reconstruir el despegue original con DuckLake</summary>
+        </article>
+        <article class="practica" id="almacenamiento">
+          <h3>Reconstruir el despegue original con DuckLake</h3>
           <p>El 25 de septiembre, el DL752 tardó 105 minutos en despegar desde que salió de la puerta. Compara los archivos y el tiempo que devuelve la consulta tras adelantar el despegue en una copia.</p>
           <figure class="lector versiones-lago">
             <figcaption>La misma operación antes y después de un UPDATE</figcaption>
@@ -631,26 +632,33 @@
               <p>En esta tabla de prueba los instantes están en microsegundos UTC. La salida de puerta sigue a las 00:33. Al adelantar solo el despegue, la fase en tierra pierde 20 minutos y la fase en el aire gana 20. El total sigue siendo 419.</p>
             </details>
           </figure>
-          <h3>Por qué un comodín puede duplicar un vuelo</h3>
-          <p>Al leer todos los archivos de datos con <code>*.parquet</code>, encontrarías dos despegues del 25 en la segunda versión de este ejemplo. Al leer la tabla por su nombre, DuckLake aplica las exclusiones de la versión elegida. El día 18 reutiliza la misma fila en ambos informes.</p>
-          <details class="lectura-tecnica">
-            <summary>Cómo decide el catálogo si un archivo es visible</summary>
+          <p class="aviso aviso-riesgo"><strong>Riesgo de contar el mismo despegue dos veces</strong>Al leer todos los archivos de datos con <code>*.parquet</code>, encontrarías dos despegues del 25 en la segunda versión de este ejemplo. Al leer la tabla por su nombre, DuckLake aplica las exclusiones de la versión elegida. El día 18 reutiliza la misma fila en ambos informes.</p>
+          <article class="lectura-tecnica">
+            <h4>Cómo decide el catálogo si un archivo es visible</h4>
             <p><code>ducklake_snapshot</code> identifica los cambios confirmados. <code>ducklake_table</code> y <code>ducklake_column</code> describen el esquema. <code>ducklake_data_file</code> y <code>ducklake_delete_file</code> permiten relacionar los datos con sus borrados.</p>
-            <p>Si un archivo empieza en la versión 2 y termina en la 5, sirve para 2, 3 y 4. El límite superior es exclusivo. Si no tiene versión final, sigue activo. Hay que aplicar también los borrados que correspondan a cada lectura.</p>
+            <figure class="modelo" id="vida-archivos">
+              <figcaption>Modelo de catálogo · Elige una versión para ver qué archivos se leen</figcaption>
+              <div class="vigencia" role="group" aria-label="Versión del catálogo">
+                <strong>Versión</strong>
+                <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button>
+              </div>
+              <p role="status" id="archivos-activos"></p>
+            </figure>
+            <p>El inicio se incluye y el final se excluye. Sin versión final, el archivo sigue activo. Después de seleccionar los archivos hay que aplicar los borrados de esa versión.</p>
             <p><a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas del catálogo</a></p>
             <p><a href="https://ducklake.select/docs/stable/duckdb/usage/snapshots">Historial de snapshots</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/time_travel">Consultas históricas</a></p>
-          </details>
+          </article>
           <h3>Cómo se confirma un mes completo</h3>
           <p>En el proyecto, una carga abarca una ruta y un mes de fechas locales. Septiembre incluye el día 1 y termina justo antes del 1 de octubre. Si el mismo lote sigue activo se valida y se reutiliza. Una revisión distinta reemplaza esa ventana completa.</p>
           <p>En una transacción retiramos la ventana anterior e insertamos el nuevo lote. Comprobamos claves, referencias y recuentos en lotes, vuelos, hitos y duraciones. Si todo concuerda, <code>COMMIT</code> confirma el conjunto. Si algo falla, <code>ROLLBACK</code> conserva la versión anterior.</p>
           <p>Prueba a introducir un duplicado en el <a href="%BASE_URL%laboratorio/#practicar-cargas">simulador de lotes</a> o revisa <a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/flight_anatomy/lago.py">la transacción del proyecto en Python</a>.</p>
-        </details>
+        </article>
       </section>
       <section id="local">
         <h2>Tu primer lago en local</h2>
         <p>Esta práctica es opcional. Si quieres crear versiones en tu equipo, elige el script de Python o sigue la receta en una consola de DuckDB. Ambos usan las tres salidas ficticias de «Desde cero».</p>
-        <details class="practica" id="catalogos">
-          <summary>Crear un catálogo y consultar dos versiones con Python o SQL</summary>
+        <article class="practica" id="catalogos">
+          <h3>Crear un catálogo y consultar dos versiones con Python o SQL</h3>
           <div class="receta">
             <h3>Con Python, paso a paso</h3>
             <p>Necesitas <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, Python 3.13 y conexión a internet la primera vez. Descarga <a id="descargar-guion" download="primer_lago.py">primer_lago.py</a>. Abre la terminal en la carpeta donde lo guardaste y ejecuta el comando.</p>
@@ -699,7 +707,7 @@ CREATE TABLE lago.main.importadas AS
 SELECT id, vuelo, minutos FROM origen.main.salidas;</code></pre>
           <p>Es una copia puntual. Para actualizarla, define qué lote reemplazar, valida las filas y confirma los cambios juntos. Si al volver a conectar faltan tablas, revisa el catálogo y su esquema. Si se encuentra la tabla pero falla la lectura, comprueba la ruta de datos y los permisos del cliente sobre los archivos.</p>
           <a href="https://ducklake.select/docs/stable/duckdb/usage/connecting">Opciones de conexión de DuckLake</a>
-        </details>
+        </article>
       </section>
       <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
     </div>

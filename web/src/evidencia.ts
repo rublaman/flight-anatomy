@@ -38,11 +38,6 @@ function meteorologia(hito: Hito): HTMLElement {
   if (hito.fenomenos) datos.push(hito.fenomenos.split(/\s+/).map((codigo) => fenomenos[codigo] ?? codigo).join(", "));
   bloque.append(nodo("p", fechaUtc(hito.metar_utc_us) + edad, "nota"));
   if (datos.length) bloque.append(nodo("p", datos.join(" · "), "metar-datos"));
-  if (hito.metar) {
-    const crudo = nodo("details", undefined, "metar-original");
-    crudo.append(nodo("summary", "Ver METAR original"), nodo("code", hito.metar));
-    bloque.append(crudo);
-  }
   return bloque;
 }
 
@@ -61,9 +56,7 @@ function evento(tipo: TipoHito, hito?: Hito): HTMLElement {
   const tiempos = nodo("p", undefined, "evento-tiempo");
   tiempos.append(nodo("strong", reloj(hito.reloj_local) + " local"), nodo("span", fechaUtc(hito.instante_utc_us)));
   item.append(tiempos);
-  const procedencia = nodo("details", undefined, "evento-fuente");
-  procedencia.append(nodo("summary", "Registro BTS · " + hito.campo_bts), nodo("code", hito.id_evento ?? hito.campo_bts));
-  item.append(procedencia, meteorologia(hito));
+  item.append(nodo("p", "Campo BTS · " + hito.campo_bts, "evento-fuente"), meteorologia(hito));
   return item;
 }
 
@@ -98,15 +91,22 @@ export function estimaciones(registros: Subfase[], tiempo: bigint | null, mensaj
   }
   lista.className = "leyenda-subfases";
   bloque.append(lista);
-  if (registros.some(r => r.subfase === "sin_clasificar" && BigInt(r.duracion_us) > 0n)) {
-    bloque.append(nodo("p", "El tiempo sin clasificar no demuestra que el avión estuviera detenido.", "nota"));
-  }
   return bloque;
 }
 
-function operacion(vuelo: Vuelo): HTMLElement {
+function operacion(vuelo: Vuelo, hitos: Hito[]): HTMLElement {
   const bloque = nodo("details", undefined, "operacion");
-  bloque.append(nodo("summary", "Datos de la operación BTS"));
+  bloque.append(nodo("summary", "Registros BTS y METAR originales · " + nombreVuelo(vuelo)));
+  for (const hito of hitos) {
+    bloque.append(nodo("h4", nombresHitos[hito.tipo_hito] + " · " + hito.campo_bts));
+    if (hito.id_evento) bloque.append(nodo("code", hito.id_evento));
+    if (hito.estado_meteo === "ok" && hito.metar_utc_us !== null && hito.metar) {
+      bloque.append(nodo("code", hito.metar));
+    } else {
+      bloque.append(nodo("p", "Sin parte METAR válido para este hito.", "nota"));
+    }
+  }
+  bloque.append(nodo("h4", "Datos de la operación BTS"));
   const lista = nodo("dl");
   const datos: Array<[string, string | number | null]> = [
     ["Salida programada en " + vuelo.origen, reloj(vuelo.programada) + " local"],
@@ -151,9 +151,12 @@ export function ficha(
   cabecera.append(marca, identidad, nodo("strong", valor === null ? "—" : duracion(valor), "ficha-duracion"));
   const hitos = detalle.hitos.filter((hito) => hito.id_vuelo === vuelo.id_vuelo);
   const eventos = nodo("ol", undefined, "eventos");
+  const seleccion: Hito[] = [];
   for (const tipo of [fase.inicio, fase.fin]) {
-    eventos.append(evento(tipo, hitos.find((hito) => hito.tipo_hito === tipo)));
+    const hito = hitos.find(h => h.tipo_hito === tipo);
+    if (hito) seleccion.push(hito);
+    eventos.append(evento(tipo, hito));
   }
-  tarjeta.append(cabecera, eventos, estimaciones([], valor, "Consultando trazas…"), operacion(vuelo));
+  tarjeta.append(cabecera, eventos, estimaciones([], valor, "Consultando trazas…"), operacion(vuelo, seleccion));
   return tarjeta;
 }

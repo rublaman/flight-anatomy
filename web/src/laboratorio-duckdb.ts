@@ -114,6 +114,7 @@ export function montarConsola(modoInicial: ModoSql) {
   const clave = enLaboratorio ? claveSql + "-laboratorio" : claveSql;
   let modo = modoInicial;
   elemento("consola-sql").innerHTML = consola;
+  if (enLaboratorio) elemento<HTMLAnchorElement>("lab-comparar").href = import.meta.env.BASE_URL + "caso/#comparar";
   const csvBase = salidas.trimEnd();
   const csv = elemento<HTMLTextAreaElement>("lab-csv");
   const sql = elemento<HTMLTextAreaElement>("lab-sql");
@@ -135,7 +136,7 @@ export function montarConsola(modoInicial: ModoSql) {
   const retoSiguiente = elemento<HTMLButtonElement>("lab-reto-siguiente");
   const retoEstado = elemento("lab-reto-estado");
   const panelRetos = elemento("lab-opciones-reto");
-  const panelLibre = elemento<HTMLDetailsElement>("lab-opciones-libre");
+  const panelLibre = elemento("lab-opciones-libre");
 
   const defectoLibre = { sql: ejemplos[0].sql, csv: csvBase };
   const defectosRetos = retos.map((reto) => ({ sql: reto.inicio, csv: reto.csv ?? csvBase }));
@@ -185,30 +186,15 @@ export function montarConsola(modoInicial: ModoSql) {
     guardar();
   }
 
-  const accesos = retos.map((_, indice) => {
-    const numero = indice < guia.length ? indice + 1 : indice + 1 - guia.length;
-    const boton = nodo("button", String(numero));
-    boton.type = "button";
-    boton.addEventListener("click", () => {
-      if (indice !== retoActivo) abrirReto(indice, false);
-    });
-    return boton;
-  });
-  elemento("lab-reto-marcas").append(...accesos);
-
   function actualizarProgreso() {
     const inicio = retoActivo < guia.length ? 0 : guia.length;
     const grupo = inicio === 0 ? guia : adicionales;
     const comprobados = grupo.map((_, i) => retosVerificados.has(inicio + i));
     elemento("lab-reto-cuenta").textContent = comprobados.filter(Boolean).length + " de " + grupo.length + " comprobados";
-    accesos.forEach((boton, indice) => {
-      boton.hidden = indice < inicio || indice >= inicio + grupo.length;
-      const hecho = retosVerificados.has(indice);
-      boton.classList.toggle("comprobado", hecho);
-      boton.title = opcionesRetos[indice].text + (hecho ? ", comprobado" : "");
-      boton.setAttribute("aria-label", boton.title);
-      boton.ariaCurrent = indice === retoActivo ? "step" : null;
+    opcionesRetos.forEach(({ opcion, titulo }, indice) => {
+      opcion.text = titulo + (retosVerificados.has(indice) ? " · Comprobado" : "");
     });
+    elemento("lab-titulo-reto").textContent = retoSelector.selectedOptions[0].text;
   }
 
   elemento("lab-ver-tabla").addEventListener("click", () => {
@@ -298,8 +284,10 @@ export function montarConsola(modoInicial: ModoSql) {
   function rellenarReto() {
     const reto = retos[retoActivo];
     retoSelector.value = String(retoActivo);
-    elemento("lab-titulo-reto").textContent = retoSelector.selectedOptions[0].text;
     actualizarProgreso();
+    const aviso = adicionales[retoActivo - guia.length]?.aviso;
+    elemento("lab-precaucion").hidden = !aviso;
+    elemento("lab-precaucion").textContent = aviso ?? "";
     for (const id of ["lab-reto-pista", "lab-reto-esperado", "lab-reto-solucion"]) {
       elemento<HTMLDetailsElement>(id).open = false;
     }
@@ -351,7 +339,7 @@ export function montarConsola(modoInicial: ModoSql) {
 
   function bloquearEdicion(bloqueado: boolean) {
     ejecutar.setAttribute("aria-busy", String(bloqueado));
-    for (const control of [ejecutar, deshacer, reiniciar, restablecer, selector, cargarEjemplo, retoSelector, retoSolucion, retoSiguiente, ...accesos]) {
+    for (const control of [ejecutar, deshacer, reiniciar, restablecer, selector, cargarEjemplo, retoSelector, retoSolucion, retoSiguiente]) {
       control.disabled = bloqueado;
     }
     sql.readOnly = csv.readOnly = bloqueado;
@@ -366,7 +354,6 @@ export function montarConsola(modoInicial: ModoSql) {
   mostrarEjemplo();
   selector.addEventListener("change", mostrarEjemplo);
   cargarEjemplo.addEventListener("click", () => {
-    panelLibre.open = false;
     sustituirBorrador(
       { sql: ejemplos[Number(selector.value)].sql, csv: csv.value },
       "Ejemplo listo. Puedes deshacer el cambio para recuperar tu consulta.",
@@ -381,7 +368,7 @@ export function montarConsola(modoInicial: ModoSql) {
     const prefijo = principal ? (i + 1) + ". " : (enLaboratorio ? "" : "Extra ") + (i + 1 - guia.length) + ". ";
     const opcion = new Option(prefijo + titulo, String(i));
     (principal ? grupo : extras).append(opcion);
-    return opcion;
+    return { opcion, titulo: opcion.text };
   });
   retoSelector.replaceChildren(...(enLaboratorio ? [extras] : [grupo, extras]));
   if (!enLaboratorio) elemento("lab-modo-retos").addEventListener("click", () => abrirReto(0));

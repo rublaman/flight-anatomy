@@ -140,12 +140,38 @@ void agrupar();
 
 // Este selector reproduce la captura del catálogo ficticio, independiente del DL752 real.
 const opciones = document.querySelectorAll<HTMLButtonElement>("[data-informe]");
-function consultarInforme(version: 2 | 3) {
+function minutosDL752(version: 2 | 3) {
   const filas = sencillo.versiones[version].tabla.filas;
-  const tiempos = filas.filter(f => f[1] === "2026-09" && f[2] === "DL752").map(f => Number(f[3]));
+  return filas.filter(f => f[1] === "2026-09" && f[2] === "DL752").map(f => Number(f[3]));
+}
+
+function consultarInforme(version: 2 | 3) {
+  const tiempos = minutosDL752(version);
   opciones.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.informe) === version)));
   elemento("suma-informe").textContent = tiempos.join(" + ") + " = " + tiempos.reduce((a,b) => a+b, 0) + " min";
   resaltarSql(elemento("sql-informe"), "SELECT sum(minutos) AS total\nFROM lago.salidas AT (VERSION => " + version + ")\nWHERE mes = '2026-09' AND vuelo = 'DL752';");
 }
 opciones.forEach(b => b.addEventListener("click", () => consultarInforme(b.dataset.informe === "2" ? 2 : 3)));
 consultarInforme(2);
+
+const momentos = document.querySelectorAll<HTMLButtonElement>(".pasos-copia button");
+function mostrarCopia(paso: number) {
+  momentos.forEach((boton, i) => boton.setAttribute("aria-pressed", String(i === paso)));
+  const series = [minutosDL752(paso ? 3 : 2), minutosDL752(paso === 2 ? 3 : 2)];
+  const escala = minutosDL752(3).reduce((a, b) => a + b, 0);
+  document.querySelectorAll(".suma-modelo").forEach((fila, i) => {
+    const tiempos = series[i];
+    fila.querySelectorAll("i").forEach((barra, j) => {
+      barra.style.width = (100 * tiempos[j] / escala) + "%";
+      barra.textContent = String(tiempos[j]);
+    });
+    fila.querySelector("b")!.textContent = tiempos.reduce((a, b) => a + b, 0) + " min";
+  });
+  elemento("estado-copia").textContent = [
+    "Ambas lecturas suman los mismos dos viajes. Prueba a corregir el primero.",
+    "El primer viaje pasa de 10 a 14 min. La vista suma 20 min y la copia todavía muestra 16.",
+    "Se vuelve a calcular la copia con el origen corregido. Ambas lecturas suman 20 min.",
+  ][paso];
+}
+momentos.forEach((boton, i) => boton.addEventListener("click", () => mostrarCopia(i)));
+mostrarCopia(1);

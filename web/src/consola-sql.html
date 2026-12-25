@@ -7,18 +7,18 @@
         <span id="lab-titulo-reto" aria-hidden="true"></span>
       </div>
       <span id="lab-reto-cuenta" class="nota"></span>
-      <div id="lab-reto-marcas" role="group" aria-label="Ir a un ejercicio"></div>
     </div>
     <p id="lab-sql-objetivo" aria-live="polite"></p>
+    <p id="lab-precaucion" class="aviso" hidden></p>
   </div>
-  <details id="lab-opciones-libre" class="lab-sql-barra" hidden>
-    <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 9l3 3-3 3m6 0h4"/></svg>Ejemplos de SQL</summary>
+  <div id="lab-opciones-libre" class="lab-sql-barra" hidden>
+    <label for="lab-ejemplo">Ejemplo de partida</label>
     <div class="lab-reto-selector">
       <select id="lab-ejemplo" aria-label="Ejemplo SQL" aria-describedby="lab-ejemplo-ayuda"></select>
       <button id="lab-cargar-ejemplo" class="secondary" type="button">Usar ejemplo</button>
     </div>
     <p id="lab-ejemplo-ayuda" class="nota"></p>
-  </details>
+  </div>
   <div class="lab-editor">
     <div class="lab-editor-titulo">
       <label for="lab-sql">SQL editable</label>
@@ -71,18 +71,17 @@
         <button id="lab-usar-solucion" class="secondary" type="button">Usar solución en el editor</button>
       </details>
     </div>
-    <details id="lab-vista"><summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 4.7 16 4.7 16 0v-13M4 12c0 4.7 16 4.7 16 0"/></svg>Cómo se crea la tabla vuelos</summary>
+    <div id="lab-vista"><h3>Cómo se crea la tabla vuelos</h3>
       <p>Antes de cada ejercicio, DuckDB lee el CSV, añade el número de vuelo y extrae el día de la fecha. La tabla temporal se crea de nuevo en cada ejecución.</p>
       <pre class="lab-codigo" tabindex="0"><code id="lab-vista-sql"></code></pre>
-    </details>
+    </div>
     <button id="lab-volver-sql" type="button" class="lab-enlace-control">Volver al editor</button>
   </div>
-  <details id="lab-sesion">
-    <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Borrador y motor SQL</summary>
+  <div id="lab-sesion"><h3>Borrador y motor SQL</h3>
     <p class="nota">Las tablas temporales y los Parquet del motor se recrean al ejecutar los comandos que los generan.</p>
     <div class="lab-acciones">
       <button id="lab-restablecer" class="secondary" type="button">Restablecer este borrador</button>
       <button id="lab-reiniciar" class="secondary" type="button">Reiniciar motor SQL</button>
     </div>
-  </details>
+  </div>
 </div>

@@ -20,16 +20,16 @@ const fichas = {
     variante: "Invertir el orden (DESC)", prevision: "Filas que contará el motor", respuestas: ["1", "3"],
     pista: "Cuenta la consulta interior. LIMIT después de count(*) solo limita la fila que contiene el total.",
     solucion: "La pantalla puede ocultar dos filas sin cambiar el resultado. LIMIT 1 dentro de la consulta sí reduce el conjunto. En orden descendente el primer ID pasa de 1 a 3.",
-    siguiente: "#m1", paso: "M1 · Corregir una salida", fuente: "sql/query_syntax/limit",
+    siguiente: "#m1", paso: "Corregir una salida", fuente: "sql/query_syntax/limit",
   },
   m1: {
-    titulo: "¿Vista o copia?", nivel: "Medio · 7 min",
+    titulo: "¿Vista o copia?", nivel: "Nivel medio · 7 min",
     ejemplo: "El DL752 suma 10 + 6 = 16 min. La vista guarda la consulta y la copia guarda esas dos filas. Si corriges el ID 1 de 10 a 14 en el origen, ¿qué total leerás en cada una?",
     opciones: ["Corregir el origen", "Regenerar tras corregir", "Estado inicial"],
     variante: "Cambiar solo el ID 2 de 4 a 14", prevision: "Vista y copia, en minutos", respuestas: ["16 y 16", "20 y 16", "20 y 20"],
     pista: "Localiza el ID modificado. ¿Pasa el filtro del DL752? ¿Cuándo se escribió la copia?",
     solucion: "La vista relee 14 + 6. La copia sigue en 10 + 6 hasta regenerarla. El ID 2 pertenece al DL810 y queda fuera de ambas sumas.",
-    siguiente: "#f2", paso: "F2 · Proteger los códigos", fuente: "sql/statements/create_view",
+    siguiente: "#f2", paso: "Proteger los códigos", fuente: "sql/statements/create_view",
   },
   f2: {
     titulo: "Un código con ceros", nivel: "Fácil · 5 min",
@@ -38,10 +38,10 @@ const fichas = {
     variante: "Añadir el lote A03", prevision: "Valores distintos sin contar NULL", respuestas: ["1", "3", "4"],
     pista: "Compara los caracteres originales con el número. ¿Podrías reconstruir los ceros sin el CSV?",
     solucion: "Los tres códigos numéricos producen el mismo 3. A03 hace fallar CAST a entero. TRY_CAST devuelve NULL en esa fila. Una celda vacía puede indicar ausencia, A03 contiene texto no convertible y 0 sí es un número.",
-    siguiente: "#m2", paso: "M2 · Revisar dos envíos", fuente: "data/csv/overview",
+    siguiente: "#m2", paso: "Revisar dos envíos", fuente: "data/csv/overview",
   },
   m2: {
-    titulo: "¿Repetición o contradicción?", nivel: "Medio · 8 min",
+    titulo: "¿Repetición o contradicción?", nivel: "Nivel medio · 8 min",
     ejemplo: "Septiembre tiene 3 salidas y 20 min confirmados. Si dos archivos repiten el ID 3 con DL752 y 6 min, representan la misma salida. ¿Puedes aceptar el envío completo sin inventar una prioridad?",
     opciones: ["Validar A y B", "Aplicar revisión autorizada", "Repetir la revisión"],
     variante: "Leer B antes que A", prevision: "Minutos confirmados en septiembre", respuestas: ["20", "24", "40"],
@@ -76,6 +76,43 @@ function entrada(id: Id, variante: boolean, modo: number, conAgosto: boolean) {
   }
   return tabla(["ID", "Vuelo", "Minutos"], salidas.map(([clave,,vuelo,min]) =>
     [clave, vuelo, id === "m1" && modo !== 2 && clave === (variante ? 2 : 1) ? `<strong>${min} → 14</strong>` : min]));
+}
+
+// Este esquema representa la operación elegida. El resultado solo llega del motor.
+const trazos = {
+  origen: "M3 4h18v16H3zM3 9h18M3 14h18M10 4v16",
+  filtro: "M2 4h20l-8 9v6l-4 2v-8z",
+  ramas: "M4 12h4q4 0 4-4t4-4h5M8 12q4 0 4 4t4 4h5M18 1l3 3-3 3M18 17l3 3-3 3",
+  final: "M3 3h18v14H3zM8 21h8M12 17v4M7 12l3-3 3 2 4-5",
+};
+
+function recorrido(id: Id, modo: number, variante: boolean, incluir: boolean) {
+  const pasos: Record<Id, string[][]> = {
+    f1: [
+      ["Orden de los ID", variante ? "3 → 2 → 1" : "1 → 2 → 3"],
+      ["Consulta", modo === 1 ? "LIMIT 1" : "Sin límite"],
+      ["Pantalla", modo === 0 ? "Solo la primera fila" : "Todo el resultado"],
+    ],
+    m1: [
+      ["Origen", modo === 2 ? "Sin cambios" : variante ? "DL810 · 4 → 14 min" : "DL752 · 10 → 14 min"],
+      ["Filtro", "Solo DL752"],
+      ["Vista y copia", modo === 1 ? "Regenerar copia" : "Usar copia inicial"],
+    ],
+    f2: [
+      ["Códigos del CSV", (variante ? extra : base).trim().split(/\s+/).slice(1).join(" · ")],
+      ["Conversión", modo ? "Texto" : "Entero"],
+      ["Recuento", "Distintos sin NULL"],
+    ],
+    m2: [
+      ["Entradas", modo ? "Revisión autorizada" : variante ? "Archivo B + A" : "Archivo A + B"],
+      ["Acción", ["Comparar por ID", "Sustituir el mes", "Repetir la carga"][modo]],
+      ["Ventana", incluir ? "Agosto intacto · septiembre" : "Septiembre"],
+    ],
+  };
+  const iconos = [trazos.origen, id === "m1" ? trazos.ramas : trazos.filtro, trazos.final];
+  return pasos[id].map(([titulo, dato], i) => `<li>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${iconos[i]}"/></svg>
+    <span>${titulo}<strong>${dato}</strong></span></li>`).join("");
 }
 
 let archivos: Promise<void> | undefined;
@@ -133,7 +170,7 @@ async function calcular(id: Id, modo: number, sql: string, incluir: boolean) {
         valor: String(distintos),
         html: `<p>DESCRIBE → <strong>${tipo}</strong> inferido. ${sql.includes("equipajes-extra") ? "Sin A03 se infería " + tipoBase + "." : ""} Con all_varchar se lee texto. Cada coincidencia cuenta un lote con el mismo entero.</p>`
           + tabla(["Texto", "Entero", "Coinciden"], filas.map(f => [f.lote, f.numero ?? "NULL", Number(f.coincidencias)]))
-          + `<p>${modo ? "Texto recuperable" : "Se pierde la grafía original"} · ${distintos} valores distintos. ${filas.some(f => f.numero == null) ? "A03 no se convierte en entero." : ""}</p>`,
+          + `<p class="${modo ? "" : "aviso aviso-riesgo"}"><strong>${modo ? "Texto recuperable" : "Pérdida de los ceros iniciales"}</strong> ${distintos} ${distintos === 1 ? "valor distinto" : "valores distintos"}. ${filas.some(f => f.numero == null) ? "A03 no se convierte en entero." : ""}</p>`,
       };
     }
     const filas = (await conexion.query(sql)).toArray();
@@ -171,9 +208,8 @@ async function calcular(id: Id, modo: number, sql: string, incluir: boolean) {
     const conflictos = filas.filter(f => Number(f.variantes) > 1).length;
     return {
       valor: String(salidas.reduce((n,f) => n + Number(f[3]),0)),
-      html: `<h3>Candidato · ${conflictos ? "rechazado" : "sin conflictos"}</h3>
-        <ol class="flujo-lotes"><li>${cantidad} filas</li><li>${diferentes} distintas</li><li>${filas.length} IDs</li></ol>
-        <p>${cantidad-diferentes} repetición exacta · ${conflictos} clave en conflicto</p>`
+      html: `<ol class="flujo-lotes"><li>${cantidad} filas</li><li>${diferentes} distintas</li><li>${filas.length} IDs</li></ol>
+        <p class="${conflictos ? "aviso aviso-riesgo" : ""}"><strong>${conflictos ? "Envío rechazado" : "Sin conflictos"}</strong> ${cantidad-diferentes} repetición exacta · ${conflictos} clave en conflicto. Comprueba las duraciones de A y B antes de sustituir el mes.</p>`
         + tabla(["ID", "A", "B", "Contenido"], filas.map(f => [Number(f.id), Number(f.a), f.b ?? "—",
           Number(f.variantes) > 1 ? "<strong>Contradictorio</strong>" : Number(f.filas) > 1 ? "Idéntico" : "Único"]))
         + "<h3>Confirmado · versión simulada 1</h3><p>Septiembre · 3 filas · 20 min. El borrador se descarta.</p>"
@@ -201,6 +237,7 @@ export function abrirPractica(destino: string, reiniciar = false) {
       <h2 id="pregunta">${ficha.titulo}</h2><p>${ficha.ejemplo}</p>
     </header>
     <form>
+      <ol class="ruta-filas" aria-label="Esquema de la operación seleccionada" id="ruta-filas"></ol>
       <div class="ensayo">
         <div>
           <label>Operación<select id="modo-filas">${ficha.opciones.map(o => `<option>${o}</option>`).join("")}</select></label>
@@ -246,6 +283,7 @@ export function abrirPractica(destino: string, reiniciar = false) {
     revision++;
     const conAgosto = !!incluir?.checked;
     const indice = modo.selectedIndex;
+    elemento("ruta-filas").innerHTML = recorrido(id, indice, variante.checked, conAgosto);
     elemento("entrada-filas").innerHTML = entrada(id, variante.checked, indice, conAgosto);
     sentencia = consulta(id, indice, variante.checked, conAgosto);
     resaltarSql(elemento("consulta-filas"), sentencia);
@@ -254,8 +292,14 @@ export function abrirPractica(destino: string, reiniciar = false) {
   }
   preparar();
   form.addEventListener("change", e => {
-    if (e.target !== respuesta) respuesta.value = "";
-    preparar();
+    if (e.target === respuesta) {
+      salida.textContent = "";
+      revision++;
+      guardarEstadoLocal(clave, [modo.selectedIndex, variante.checked, !!incluir?.checked, respuesta.value]);
+    } else {
+      respuesta.value = "";
+      preparar();
+    }
   });
   elemento("restaurar-filas").onclick = () => {
     abrirPractica(id, true);

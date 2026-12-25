@@ -1,24 +1,30 @@
 import { elemento, nodo } from "./formato";
 import "./guia.css";
 
-type Capitulo = [id: string, titulo: string];
+type Capitulo = [id: string, titulo: string, grupo?: string];
 const secciones: Record<string, Capitulo[]> = {
   "aprende/": [
     ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["sesion", "Archivos y sesión"], ["historia", "Corregir un dato"],
   ],
   "tecnologia/": [
-    ["duckdb", "DuckDB"], ["ducklake", "DuckLake"], ["decisiones", "Comparativa"],
-    ["tienda", "F5 · Ventas"], ["m5", "M5 · Orden físico"], ["mantenimiento", "F6 · Volcado"],
-    ["m6", "M6 · Retención"], ["practicas", "Ejercicios con vuelos"], ["local", "Práctica local"],
+    ["duckdb", "Motor de consultas", "DuckDB"], ["indices", "Índices y archivos"],
+    ["ducklake", "Tablas y versiones", "DuckLake"], ["decisiones", "Comparar formatos"],
+    ["tienda", "Filtrar ventas", "Prácticas con ventas"], ["m5", "Ordenar archivos"],
+    ["mantenimiento", "Volcar filas"], ["m6", "Simular la retención"],
+    ["practicas", "Medir una consulta", "Prácticas con vuelos"], ["f3", "Unir vuelos e hitos"],
+    ["m3", "Evitar duplicados"], ["parquet", "Medir columnas"], ["almacenamiento", "Recuperar un despegue"],
+    ["local", "Crear un catálogo local"],
   ],
   "laboratorio/": [
-    ["sql-libre", "SQL libre"], ["primeros", "Filas y archivos"], ["practicar-sql", "Ejercicios de SQL"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
-    ["practicar-cargas", "Cargar un lote"], ["historial-practicas", "F4 y M4 · Versiones"], ["ducklake-nativo", "Historial de archivos"],
-    ["f7", "F7 · Vista previa"], ["m7", "M7 · Revisar puertas"],
+    ["sql-libre", "Escribir SQL", "Consultas"], ["primeros", "Filas y tipos"],
+    ["practicar-sql", "SQL guiado"], ["conceptos", "Leer el plan"],
+    ["conexion", "Conectar el catálogo", "DuckLake"], ["practicar-cargas", "Validar un lote"],
+    ["historial-practicas", "Comparar versiones"], ["ducklake-nativo", "Rastrear archivos"],
+    ["f7", "Asignar puertas", "Revisión de datos"], ["m7", "Resolver conflictos"],
   ],
   "arquitectura/": [
-    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["cobertura", "F8 · Cobertura"], ["datos-del-vuelo", "Fuentes"],
-    ["modelo-del-vuelo", "Modelo"], ["del-dato-al-grafico", "Cálculo y web"],
+    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["cobertura", "Medir la cobertura"], ["datos-del-vuelo", "Origen de los datos"],
+    ["modelo-del-vuelo", "Tablas y relaciones"], ["del-dato-al-grafico", "Cálculo y web"],
   ],
   "otro-vuelo/": [
     ["prueba-sql", "1. Filtrar con SQL"], ["practica-reloj", "Practicar con horarios"], ["prueba-vuelos", "2. Investigar vuelos"],
@@ -136,12 +142,14 @@ export function montarGuia() {
     ? Array.from(main.querySelectorAll<HTMLElement>("[data-capitulo]"),
         (paso, i) => [paso.id, `${i + 1}. ${paso.dataset.capitulo}`])
     : secciones[ruta] ?? [];
-  if (items.length) montarIndice(main, items, ruta === "laboratorio/");
+  if (ruta === "caso/") items.push(["ampliacion", "Datos y consola SQL"]);
+  if (items.length) montarIndice(main, items, ruta);
 }
 
-function montarIndice(main: HTMLElement, items: Capitulo[], laboratorio: boolean) {
-  const etiqueta = laboratorio ? "Actividades" : "En esta página";
-  const nombreIndice = laboratorio ? "Actividades del laboratorio" : etiqueta;
+function montarIndice(main: HTMLElement, items: Capitulo[], ruta: string) {
+  const laboratorio = ruta === "laboratorio/";
+  const etiqueta = laboratorio ? "Ejercicios" : "Índice";
+  const nombreIndice = paginas.find(p => p.ruta === ruta)!.nombre;
   const indice = nodo("nav", undefined, "capitulos");
   indice.setAttribute("aria-label", nombreIndice);
   indice.append(nodo("p", nombreIndice, "capitulos-titulo"));
@@ -155,12 +163,13 @@ function montarIndice(main: HTMLElement, items: Capitulo[], laboratorio: boolean
   desplegar.append(nodo("span", etiqueta), actual);
   plegable(indice, desplegar, lista);
 
-  const marco = nodo("div", undefined, laboratorio ? undefined : "marco-lectura");
+  const marco = nodo("div", undefined, "marco-lectura");
   main.before(marco);
   marco.append(indice, main);
   const raiz = document.documentElement;
   raiz.classList.add(laboratorio ? "con-actividades" : "con-capitulos");
-  const capitulos = items.map(([id, nombre]) => {
+  const capitulos = items.map(([id, nombre, grupo]) => {
+    if (grupo) lista.append(nodo("span", grupo, "capitulos-grupo"));
     const destino = elemento(id);
     const enlace = nodo("a", nombre);
     enlace.href = "#" + id;
@@ -175,6 +184,12 @@ function montarIndice(main: HTMLElement, items: Capitulo[], laboratorio: boolean
     capitulo.enlace.setAttribute("aria-current", "location");
     anterior = capitulo;
     actual.textContent = capitulo.nombre;
+    if (desplegar.offsetWidth === 0) {
+      const enlace = capitulo.enlace.getBoundingClientRect();
+      const panel = lista.getBoundingClientRect();
+      if (enlace.bottom > panel.bottom) lista.scrollTop += enlace.bottom - panel.bottom;
+      if (enlace.top < panel.top) lista.scrollTop -= panel.top - enlace.top;
+    }
   }
 
   if (laboratorio) {

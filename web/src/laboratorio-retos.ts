@@ -9,6 +9,7 @@ type Reto = {
   titulo: string;
   objetivo: string;
   pista: string;
+  aviso?: string;
   inicio: string;
   solucion: string;
   columnas: string[];
@@ -58,6 +59,7 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Detectar una duración inválida",
+    aviso: "Conserva el texto de entrada. Si solo guardas el resultado de la conversión, un valor inválido puede parecer un dato ausente.",
     objetivo: "El CSV trae «sin dato» donde debería haber un número. Devuelve el `id` y el texto original de cada salida cuya cantidad no se pueda convertir.",
     pista: "`TRY_CAST` devuelve `NULL` cuando falla la conversión. Añade `WHERE cantidad IS NULL` a la última consulta.",
     inicio: revisarCantidades + ";",
@@ -80,6 +82,7 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Cruzar salidas y costes",
+    aviso: "Comprueba que cada vuelo tenga una sola tarifa. Dos tarifas para la misma clave duplicarían el coste de sus salidas.",
     objetivo: "El CSV contiene minutos y los costes ficticios por minuto están en otra tabla. Cruza las dos tablas para calcular el coste total de cada vuelo.",
     pista: "`JOIN` ya asocia el coste por minuto a cada salida. Suma `minutos * coste` y agrupa por `salidas.vuelo`.",
     inicio: `WITH costes(vuelo, coste) AS (\n  VALUES ('DL752', 2), ('DL810', 5)\n)\nSELECT salidas.vuelo, minutos * coste AS importe\nFROM ${leerCsv} AS salidas\nJOIN costes ON salidas.vuelo = costes.vuelo;`,
@@ -110,6 +113,7 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Distinguir un cero de un dato ausente",
+    aviso: "Cero es una medición válida. Sustituir un dato ausente por cero cambia la media de los tiempos.",
     objetivo: "El CSV tiene una duración de cero y otra vacía. Devuelve cuántas `filas` hay y cuántas duraciones `medidas` contienen.",
     pista: "`COUNT(*)` cuenta todas las filas. Usa `COUNT(minutos)` para contar las que tienen una duración, incluido el cero.",
     inicio: `SELECT count(*) AS filas\nFROM ${leerCsv};`,
@@ -121,6 +125,7 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Encontrar identificadores repetidos",
+    aviso: "No descartes una fila solo porque su ID se repite. Compara los minutos de ambas salidas antes de elegir una versión.",
     objetivo: "Antes de cargar el lote, devuelve solo los `id` repetidos y cuántas `filas` tienen, en ese orden.",
     pista: "Usa `HAVING count(*) > 1` después de `GROUP BY id` para filtrar los grupos con más de una fila.",
     inicio: recuentoPorId + ";",

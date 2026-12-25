@@ -123,9 +123,7 @@ WHERE dia = 18;</code></pre>
                   <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="SELECT … FROM viajes WHERE …"></textarea>
                   <div class="acciones-sql"><button type="button" class="ejecutar-sql" id="consultar-fechas">Buscar fechas con SQL</button></div>
                   <p id="resultado-fechas" role="status"></p>
-                  <details><summary>Pista 1 · Filtrar texto</summary><p>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</p></details>
-                  <details>
-                    <summary>Pista 2 · Adaptar un ejemplo</summary>
+                  <details><summary>Cómo filtrar por código de vuelo</summary><p>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</p><p><strong>Adaptar un ejemplo</strong></p>
                     <p>Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.</p>
                     <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-fechas">Ver solución</button>
                     <div id="solucion-fechas" hidden>
@@ -163,10 +161,7 @@ ORDER BY dia;</code></pre>
                   <div class="prueba-tabla" id="tabla-calculo" hidden tabindex="0" role="region" aria-label="Resultado de la consulta">
                     <table><thead><tr><th>Vuelo</th><th>Día</th><th>Antes</th><th>Aire</th><th>Tras aterrizar</th></tr></thead><tbody id="resultado-filas"></tbody></table>
                   </div>
-                  <details><summary>Pista 1 · Restar dos horas</summary><p><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</p></details>
-                  <details><summary>Pista 2 · Elegir las dos filas</summary><p id="pista-filtro"></p><code id="filtro-par"></code></details>
-                  <details>
-                    <summary>Pista 3 · Completar una plantilla</summary>
+                  <details><summary>Cómo calcular las duraciones con SQL</summary><p><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</p><p><strong>Elegir las dos filas</strong></p><p id="pista-filtro"></p><code id="filtro-par"></code><p><strong>Completar una plantilla</strong></p>
                     <pre id="plantilla-par" class="sql-solucion"></pre>
                     <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-calculo">Ver solución</button>
                     <pre id="solucion-calculo" class="sql-solucion" hidden><code id="solucion-fases"></code></pre>
@@ -256,7 +251,7 @@ ORDER BY dia;</code></pre>
               <ol id="solucion-conceptos" hidden></ol>
             </details>
           </form>
-          <p><a href="%BASE_URL%caso/#informe-m8" id="revisar-m8">M8 · Ensayar el informe con el DL752</a> (opcional). Las cuatro partes del reto se conservan.</p>
+          <p><a href="%BASE_URL%caso/#informe-m8" id="revisar-m8">Ensayar el informe con el DL752</a> (opcional). Las cuatro partes del reto se conservan.</p>
           <p id="prueba-fin" tabindex="-1" role="status">0 de 4 partes resueltas.</p>
           <div id="informe-reto" hidden>
             <h2>Tu investigación de JFK a LAX</h2>

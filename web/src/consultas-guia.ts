@@ -92,17 +92,6 @@ function dibujarVectores(filas: Fila[], desde: number) {
 
 export function montarConsultas() {
   const opciones = document.querySelectorAll<HTMLButtonElement>("[data-consulta]");
-  const preguntaActual = elemento<HTMLButtonElement>("guia-pregunta");
-  function plegar() {
-    preguntaActual.setAttribute("aria-expanded", "false");
-    preguntaActual.focus({ preventScroll: true });
-  }
-  preguntaActual.addEventListener("click", () => {
-    preguntaActual.setAttribute("aria-expanded", String(preguntaActual.getAttribute("aria-expanded") !== "true"));
-  });
-  preguntaActual.parentElement!.addEventListener("keydown", evento => {
-    if (evento.key === "Escape" && preguntaActual.getAttribute("aria-expanded") === "true") plegar();
-  });
   const ejecutar = elemento<HTMLButtonElement>("guia-ejecutar");
   const medir = elemento<HTMLButtonElement>("guia-plan");
   const estado = elemento("guia-estado");
@@ -120,7 +109,6 @@ export function montarConsultas() {
     for (const boton of opciones) {
       const activa = boton.dataset.consulta === clave;
       boton.setAttribute("aria-pressed", String(activa));
-      if (activa) preguntaActual.textContent = boton.textContent;
     }
     const { sql, pista } = preguntas[clave];
     resaltarSql(elemento("guia-sql"), sql.trim());
@@ -133,7 +121,7 @@ export function montarConsultas() {
     const pregunta = preguntas[seleccion];
     const accion = plan ? medir : ejecutar;
     const conFoco = document.activeElement === accion;
-    for (const boton of [...opciones, preguntaActual, ejecutar, medir]) boton.disabled = true;
+    for (const boton of [...opciones, ejecutar, medir]) boton.disabled = true;
     vectores.hidden = panel.hidden = lectura.hidden = true;
     salida.replaceChildren();
     estado.textContent = "Preparando los archivos y ejecutando la consulta en DuckDB-Wasm…";
@@ -161,13 +149,12 @@ export function montarConsultas() {
       panel.hidden = true;
       estado.textContent = "No se pudo consultar la entrega. Revisa la conexión y vuelve a intentarlo. " + String(error);
     } finally {
-      for (const boton of [...opciones, preguntaActual, ejecutar, medir]) boton.disabled = false;
+      for (const boton of [...opciones, ejecutar, medir]) boton.disabled = false;
       if (conFoco && document.activeElement === document.body) accion.focus({ preventScroll: true });
     }
   }
   opciones.forEach(b => b.addEventListener("click", () => {
     elegir(b.dataset.consulta as Pregunta);
-    if (preguntaActual.getClientRects().length) plegar();
   }));
   ejecutar.addEventListener("click", () => consultar(false));
   medir.addEventListener("click", () => consultar(true));
@@ -180,7 +167,6 @@ export function montarConsultas() {
   });
   elemento("plan-m3").addEventListener("click", () => {
     if (medir.disabled) return;
-    elemento<HTMLDetailsElement>("motor").open = true;
     elegir("metar");
     medir.focus({ preventScroll: true });
     void consultar(true);
