@@ -162,6 +162,31 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     const posterior = practica.versiones[3].tabla.filas;
     assert.deepEqual(anterior.filter((f, i) => f[3] !== posterior[i][3]), [[1, "2026-09", "DL752", 10]]);
     assert.equal(posterior[0][3], 14);
+    // Las capturas nativas son independientes de las consultas en Wasm.
+    const meta = JSON.parse(await readFile(new URL("../src/metadatos.json", import.meta.url), "utf8"));
+    assert.deepEqual(meta.cambios.map(c => [c.tipo, c.id, c.minutos]),
+        [["update_preimage", 1, 10], ["update_postimage", 1, 14]]);
+    assert.equal(meta.cambios[0].row_id, meta.cambios[1].row_id);
+    const estados = meta.versiones.map(({ version, columnas }) => {
+        const { tabla, archivos } = practica.versiones[version];
+        assert.deepEqual(columnas.map(c => c.nombre), tabla.columnas);
+        const visibles = archivos.flatMap(({ contenido, posiciones }) =>
+            contenido.filas.filter((_, pos) => !posiciones.includes(pos)).map(f => f.slice(0, 4)));
+        assert.deepEqual(visibles.sort((a, b) => a[0] - b[0]), tabla.filas.map(f => f.slice(0, 4)));
+        return [visibles.length, visibles.reduce((s, f) => s + f[3], 0), columnas.length, archivos.length];
+    });
+    assert.deepEqual(estados.slice(1), [
+        [5, 40, 4, 2], [5, 44, 4, 3], [4, 40, 4, 3], [4, 37, 4, 2], [4, 37, 5, 2], [4, 37, 5, 1],
+    ]);
+    const orden = JSON.parse(await readFile(new URL("../src/orden.json", import.meta.url), "utf8"));
+    assert.deepEqual(orden.casos.map(({ antes, despues }) => [antes, despues].map(m => {
+        assert.equal(m.limites.reduce((s, g) => s + g.filas, 0), orden.filas);
+        assert.equal(m.coincidencias, 32768);
+        assert.equal(m.grupos, 8);
+        assert.equal(m.candidatos, m.limites.filter(g => g.diaMin <= 18 && g.diaMax >= 18).length);
+        assert.equal(m.candidatosId, m.limites.filter(g => g.idMin <= 18 && g.idMax >= 18).length);
+        return m.candidatos;
+    })), [[8, 8], [2, 1], [5, 1]]);
     db.registerFileText("salidas.csv", practica.csv);
     // Prácticas de sesión y entrada. La inferencia del CSV puede variar entre motores.
     for (const [orden, limite, ids] of [["ASC", "", [1, 2, 3]], ["ASC", " LIMIT 1", [1]], ["DESC", " LIMIT 1", [3]]]) {

@@ -1,6 +1,7 @@
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./laboratorio.css";
+import { montarHistorial } from "./historial";
 import { abrirPractica } from "./primeros";
 import "./laboratorio-vuelo.css";
 import { montarMotor } from "./laboratorio-motor";
@@ -274,6 +275,7 @@ if (periodo) {
     enlace.href = destino.href;
   }
 }
+montarHistorial();
 montarGuia();
 montarTema();
 montarMotor();
@@ -316,6 +318,10 @@ function mostrarSeccion(enfocar = false) {
     seccion.hidden = seccion !== actual;
   }
   if (destino === "prestaciones") elemento(destino).scrollIntoView();
+  else if (id === "f4" || id === "m4") {
+    elemento(id).scrollIntoView();
+    if (enfocar) elemento(id).focus({ preventScroll: true });
+  }
   else {
     window.scrollTo(0, 0);
     if (enfocar && actual instanceof HTMLElement) {

@@ -4,7 +4,7 @@
 
 Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante fácil y otra media. En la variante, reservar la solución para cuando el lector la pida o compruebe su trabajo. Mantener visibles las filas de partida, la pregunta y la evidencia necesaria para intentarlo. Los tiempos son orientativos. [Criterios de interacción y navegación](plan-aprendizaje-duckdb-ducklake.md#qué-dejar-a-la-vista)
 
-**Estado tras la fase 4.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). [F3](../web/tecnologia/index.html#f3) y [M3](../web/tecnologia/index.html#m3) están disponibles en la guía técnica. Las otras ocho prácticas siguen siendo propuestas.
+**Estado tras la fase 5.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). [F3](../web/tecnologia/index.html#f3) y [M3](../web/tecnologia/index.html#m3) están disponibles en la guía técnica. [F4 y M4](../web/laboratorio/index.html#f4) permiten investigar versiones. [F5](../web/tecnologia/index.html#f5) y [M5](../web/tecnologia/index.html#m5) comparan los límites de los grupos de Parquet. Quedan F6, M6, F7 y M7.
 
 ## Qué datos tiene delante el lector
 
@@ -149,7 +149,7 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 
 ### M4 · Reconstruir qué cambió
 
-**Medio · 10 min · Grabación existente más captura nativa pendiente para las tablas internas y el registro de cambios.** Entregar una versión sin título y pedir que se clasifique el cambio consultando pistas. Los siguientes valores proceden del [generador](../web/scripts/generar-laboratorio.py) y del JSON guardado, en el momento de cada paso.
+**Medio · 10 min · Grabación y [captura nativa del catálogo y los cambios](../web/src/metadatos.json).** Entregar una versión sin título y pedir que se clasifique el cambio consultando pistas. Los siguientes valores proceden del [generador](../web/scripts/generar-laboratorio.py) y del JSON guardado, en el momento de cada paso.
 
 | Estado | Filas visibles | Minutos | Columnas de usuario | Archivos de datos entonces | Explicación que se espera |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -162,7 +162,7 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 
 **Diseño.** Selector «Comparar con» y tres vistas coordinadas. La tabla de diferencias muestra altas, bajas y modificaciones por id. Una matriz de tipos pasa de dos enteros y dos textos a dos enteros y tres textos. La banda de archivos representa lo observado en cada paso. Indicar que releer una versión antigua tras compactar puede usar otros archivos para obtener las mismas filas.
 
-**Ampliación SQL prevista.** Contrastar una consulta histórica con el registro del cambio 3 a 3. En una nueva captura verificar las dos imágenes de la actualización, su identidad y los metadatos de esquema. Cruzar tablas y columnas vigentes antes de contar por tipo. Ofrecer `PIVOT` como presentación opcional. En la versión 7 explorar por qué hay columnas internas de procedencia en el Parquet sin exponerlas como columnas del usuario.
+**SQL de la captura.** Contrastar una consulta histórica con el registro del cambio 3 a 3. El [generador](../web/scripts/generar-laboratorio.py) comprueba las dos imágenes de la actualización y su identidad. Cruza esquema, tabla y columnas vigentes antes de contar por tipo. En la versión 7 explorar por qué hay columnas internas de procedencia en el Parquet sin exponerlas como columnas del usuario.
 
 **Pista y control.** Dos estados con total 40 contienen conjuntos diferentes. Una sustitución completa puede materializar bajas y altas aun cuando se reutilice una clave de negocio. Pedir el par de ids añadidos y retirados entre 4 y 5 desde el punto de vista del negocio. Entra el 6 y sale el 3. El id 1 mantiene 14. Separar esa comparación del registro físico del motor.
 
@@ -183,7 +183,7 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 
 ### M5 · Comparar dos formas de escribir
 
-**Medio · 10 min · Modelo nuevo, contraste con el perfil existente y futura grabación de DuckLake.** Usar días locales de un único mes. La consulta busca el día 18. Las dos disposiciones siguientes contienen los mismos ocho valores. Cada barra representa un archivo y cada celda un grupo conceptual. Los tamaños diminutos sirven para razonar a mano.
+**Medio · 10 min · Modelo conceptual, perfil real y [ensayo nativo](../web/src/orden.json).** Usar días locales de un único mes. La consulta busca el día 18. Las dos disposiciones siguientes contienen los mismos ocho valores. Cada barra representa un archivo y cada celda un grupo conceptual. Los tamaños diminutos sirven para razonar a mano.
 
 | Disposición | Archivo | Grupo 1 | Grupo 2 | Rango de archivo | ¿Se puede excluir el archivo? |
 | --- | --- | --- | --- | --- | --- |
@@ -196,7 +196,9 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 
 **Diseño.** Un selector de día con botones y entrada numérica mueve la misma línea sobre las dos disposiciones. Mostrar los grupos y resaltar los del archivo seleccionado junto a las filas que pasan el filtro. Contadores separados para archivos candidatos, grupos candidatos y coincidencias. En móvil apilar las dos disposiciones manteniendo los mismos límites de eje.
 
-**Prueba nativa por preparar.** Escribir en un catálogo de ensayo dos lotes repetibles, de tamaño suficiente para varios grupos, con la misma distribución lógica y el mismo volumen. Comparar sin orden declarado, orden por fecha desde el inicio y orden declarado tras el primer lote. Mantener fijos particiones, límite de inlining, hilos y tamaño objetivo. Registrar la opción de orden al insertar, el inventario antes y después de compactar, los límites físicos reales, el plan para fecha y para otra clave y la igualdad de filas. Si no se forman grupos comparables, mostrar el resultado observado y revisar la muestra. No prometer que el motor producirá A, B, C o D exactamente.
+**Protocolo del [ensayo reproducible](../web/scripts/capturar-orden.py).** Escribir en un catálogo de ensayo dos lotes repetibles, de tamaño suficiente para varios grupos, con la misma distribución lógica y el mismo volumen. Comparar sin orden declarado, orden por fecha desde el inicio y orden declarado tras el primer lote. Mantener fijos particiones, límite de inlining, hilos y tamaño objetivo. Registrar la opción de orden al insertar, el inventario antes y después de compactar, los límites físicos reales, el plan para fecha y para otra clave y la igualdad de filas. Si no se forman grupos comparables, mostrar el resultado observado y revisar la muestra. No prometer que el motor producirá A, B, C o D exactamente.
+
+**Resultado del ensayo.** Los dos lotes aportan 491.520 filas cada uno. Al buscar el día 18 coinciden 32.768 filas. Antes de compactar, los límites admiten 8, 2 y 5 grupos respectivamente. Después admiten 8, 1 y 1. Para el id 18 cambian de 1, 3 y 1 a 1, 5 y 5. Son candidatos calculados a partir de estadísticas físicas. El plan guardado es `EXPLAIN` y no cuenta grupos leídos.
 
 **Transferencia.** Abrir el [perfil del snapshot 13](../web/src/perfil-lago.json). Para agosto se observaron 6 de 12 archivos de vuelos en el lago de seis rutas, con cero particiones declaradas. Es una medición independiente de la demostración de orden. Tampoco mide los bytes de red del navegador, que obtiene el Parquet del mes completo.
 

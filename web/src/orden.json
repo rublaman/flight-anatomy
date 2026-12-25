@@ -1,0 +1,750 @@
+{
+  "duckdb": "2.0.1",
+  "ducklake": "1.1",
+  "extension": "08089b16dc",
+  "filas": 983040,
+  "casos": [
+    {
+      "nombre": "Sin ordenar por fecha",
+      "antes": {
+        "archivos": 2,
+        "grupos": 8,
+        "candidatos": 8,
+        "candidatosId": 1,
+        "coincidencias": 32768,
+        "limites": [
+          {
+            "archivo": 1,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 0,
+            "idMax": 122879
+          },
+          {
+            "archivo": 1,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 122880,
+            "idMax": 245759
+          },
+          {
+            "archivo": 1,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 245760,
+            "idMax": 368639
+          },
+          {
+            "archivo": 1,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 368640,
+            "idMax": 491519
+          },
+          {
+            "archivo": 2,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 491520,
+            "idMax": 614399
+          },
+          {
+            "archivo": 2,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 614400,
+            "idMax": 737279
+          },
+          {
+            "archivo": 2,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 737280,
+            "idMax": 860159
+          },
+          {
+            "archivo": 2,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 860160,
+            "idMax": 983039
+          }
+        ],
+        "planes": {
+          "fecha": {
+            "name": "PROJECTION",
+            "children": [
+              {
+                "name": "DUCKLAKE_SCAN",
+                "children": [],
+                "extra_info": {
+                  "Table": "lago.main.ensayo0",
+                  "Projections": [
+                    "fecha",
+                    "id"
+                  ],
+                  "Filters": "(fecha = '2026-09-18'::DATE)",
+                  "Estimated Cardinality": "32768"
+                }
+              }
+            ],
+            "extra_info": {
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Estimated Cardinality": "32768"
+            }
+          },
+          "id": {
+            "name": "DUCKLAKE_SCAN",
+            "children": [],
+            "extra_info": {
+              "Table": "lago.main.ensayo0",
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Filters": "(id = 18)",
+              "Estimated Cardinality": "1"
+            }
+          }
+        }
+      },
+      "despues": {
+        "archivos": 1,
+        "grupos": 8,
+        "candidatos": 8,
+        "candidatosId": 1,
+        "coincidencias": 32768,
+        "limites": [
+          {
+            "archivo": 1,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 0,
+            "idMax": 122879
+          },
+          {
+            "archivo": 1,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 122880,
+            "idMax": 245759
+          },
+          {
+            "archivo": 1,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 245760,
+            "idMax": 368639
+          },
+          {
+            "archivo": 1,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 368640,
+            "idMax": 491519
+          },
+          {
+            "archivo": 1,
+            "grupo": 4,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 491520,
+            "idMax": 614399
+          },
+          {
+            "archivo": 1,
+            "grupo": 5,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 614400,
+            "idMax": 737279
+          },
+          {
+            "archivo": 1,
+            "grupo": 6,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 737280,
+            "idMax": 860159
+          },
+          {
+            "archivo": 1,
+            "grupo": 7,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 860160,
+            "idMax": 983039
+          }
+        ],
+        "planes": {
+          "fecha": {
+            "name": "PROJECTION",
+            "children": [
+              {
+                "name": "DUCKLAKE_SCAN",
+                "children": [],
+                "extra_info": {
+                  "Table": "lago.main.ensayo0",
+                  "Projections": [
+                    "fecha",
+                    "id"
+                  ],
+                  "Filters": "(fecha = '2026-09-18'::DATE)",
+                  "Estimated Cardinality": "32768"
+                }
+              }
+            ],
+            "extra_info": {
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Estimated Cardinality": "32768"
+            }
+          },
+          "id": {
+            "name": "DUCKLAKE_SCAN",
+            "children": [],
+            "extra_info": {
+              "Table": "lago.main.ensayo0",
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Filters": "(id = 18)",
+              "Estimated Cardinality": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "nombre": "Desde el inicio",
+      "antes": {
+        "archivos": 2,
+        "grupos": 8,
+        "candidatos": 2,
+        "candidatosId": 3,
+        "coincidencias": 32768,
+        "limites": [
+          {
+            "archivo": 1,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 8,
+            "idMin": 0,
+            "idMax": 491496
+          },
+          {
+            "archivo": 1,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 8,
+            "diaMax": 15,
+            "idMin": 8,
+            "idMax": 491504
+          },
+          {
+            "archivo": 1,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 16,
+            "diaMax": 23,
+            "idMin": 15,
+            "idMax": 491511
+          },
+          {
+            "archivo": 1,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 23,
+            "diaMax": 30,
+            "idMin": 23,
+            "idMax": 491519
+          },
+          {
+            "archivo": 2,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 8,
+            "idMin": 491520,
+            "idMax": 983016
+          },
+          {
+            "archivo": 2,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 8,
+            "diaMax": 15,
+            "idMin": 491528,
+            "idMax": 983024
+          },
+          {
+            "archivo": 2,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 16,
+            "diaMax": 23,
+            "idMin": 491535,
+            "idMax": 983031
+          },
+          {
+            "archivo": 2,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 23,
+            "diaMax": 30,
+            "idMin": 491543,
+            "idMax": 983039
+          }
+        ],
+        "planes": {
+          "fecha": {
+            "name": "PROJECTION",
+            "children": [
+              {
+                "name": "DUCKLAKE_SCAN",
+                "children": [],
+                "extra_info": {
+                  "Table": "lago.main.ensayo1",
+                  "Projections": [
+                    "fecha",
+                    "id"
+                  ],
+                  "Filters": "(fecha = '2026-09-18'::DATE)",
+                  "Estimated Cardinality": "32768"
+                }
+              }
+            ],
+            "extra_info": {
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Estimated Cardinality": "32768"
+            }
+          },
+          "id": {
+            "name": "DUCKLAKE_SCAN",
+            "children": [],
+            "extra_info": {
+              "Table": "lago.main.ensayo1",
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Filters": "(id = 18)",
+              "Estimated Cardinality": "1"
+            }
+          }
+        }
+      },
+      "despues": {
+        "archivos": 1,
+        "grupos": 8,
+        "candidatos": 1,
+        "candidatosId": 5,
+        "coincidencias": 32768,
+        "limites": [
+          {
+            "archivo": 1,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 4,
+            "idMin": 0,
+            "idMax": 983012
+          },
+          {
+            "archivo": 1,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 4,
+            "diaMax": 8,
+            "idMin": 4,
+            "idMax": 983016
+          },
+          {
+            "archivo": 1,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 8,
+            "diaMax": 12,
+            "idMin": 8,
+            "idMax": 983020
+          },
+          {
+            "archivo": 1,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 12,
+            "diaMax": 15,
+            "idMin": 12,
+            "idMax": 983024
+          },
+          {
+            "archivo": 1,
+            "grupo": 4,
+            "filas": 122880,
+            "diaMin": 16,
+            "diaMax": 19,
+            "idMin": 15,
+            "idMax": 983027
+          },
+          {
+            "archivo": 1,
+            "grupo": 5,
+            "filas": 122880,
+            "diaMin": 19,
+            "diaMax": 23,
+            "idMin": 19,
+            "idMax": 983031
+          },
+          {
+            "archivo": 1,
+            "grupo": 6,
+            "filas": 122880,
+            "diaMin": 23,
+            "diaMax": 27,
+            "idMin": 23,
+            "idMax": 983035
+          },
+          {
+            "archivo": 1,
+            "grupo": 7,
+            "filas": 122880,
+            "diaMin": 27,
+            "diaMax": 30,
+            "idMin": 27,
+            "idMax": 983039
+          }
+        ],
+        "planes": {
+          "fecha": {
+            "name": "PROJECTION",
+            "children": [
+              {
+                "name": "DUCKLAKE_SCAN",
+                "children": [],
+                "extra_info": {
+                  "Table": "lago.main.ensayo1",
+                  "Projections": [
+                    "fecha",
+                    "id"
+                  ],
+                  "Filters": "(fecha = '2026-09-18'::DATE)",
+                  "Estimated Cardinality": "32768"
+                }
+              }
+            ],
+            "extra_info": {
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Estimated Cardinality": "32768"
+            }
+          },
+          "id": {
+            "name": "DUCKLAKE_SCAN",
+            "children": [],
+            "extra_info": {
+              "Table": "lago.main.ensayo1",
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Filters": "(id = 18)",
+              "Estimated Cardinality": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "nombre": "Tras el primer lote",
+      "antes": {
+        "archivos": 2,
+        "grupos": 8,
+        "candidatos": 5,
+        "candidatosId": 1,
+        "coincidencias": 32768,
+        "limites": [
+          {
+            "archivo": 1,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 0,
+            "idMax": 122879
+          },
+          {
+            "archivo": 1,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 122880,
+            "idMax": 245759
+          },
+          {
+            "archivo": 1,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 245760,
+            "idMax": 368639
+          },
+          {
+            "archivo": 1,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 30,
+            "idMin": 368640,
+            "idMax": 491519
+          },
+          {
+            "archivo": 2,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 8,
+            "idMin": 491520,
+            "idMax": 983016
+          },
+          {
+            "archivo": 2,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 8,
+            "diaMax": 15,
+            "idMin": 491528,
+            "idMax": 983024
+          },
+          {
+            "archivo": 2,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 16,
+            "diaMax": 23,
+            "idMin": 491535,
+            "idMax": 983031
+          },
+          {
+            "archivo": 2,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 23,
+            "diaMax": 30,
+            "idMin": 491543,
+            "idMax": 983039
+          }
+        ],
+        "planes": {
+          "fecha": {
+            "name": "PROJECTION",
+            "children": [
+              {
+                "name": "DUCKLAKE_SCAN",
+                "children": [],
+                "extra_info": {
+                  "Table": "lago.main.ensayo2",
+                  "Projections": [
+                    "fecha",
+                    "id"
+                  ],
+                  "Filters": "(fecha = '2026-09-18'::DATE)",
+                  "Estimated Cardinality": "32768"
+                }
+              }
+            ],
+            "extra_info": {
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Estimated Cardinality": "32768"
+            }
+          },
+          "id": {
+            "name": "DUCKLAKE_SCAN",
+            "children": [],
+            "extra_info": {
+              "Table": "lago.main.ensayo2",
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Filters": "(id = 18)",
+              "Estimated Cardinality": "1"
+            }
+          }
+        }
+      },
+      "despues": {
+        "archivos": 1,
+        "grupos": 8,
+        "candidatos": 1,
+        "candidatosId": 5,
+        "coincidencias": 32768,
+        "limites": [
+          {
+            "archivo": 1,
+            "grupo": 0,
+            "filas": 122880,
+            "diaMin": 1,
+            "diaMax": 4,
+            "idMin": 0,
+            "idMax": 983012
+          },
+          {
+            "archivo": 1,
+            "grupo": 1,
+            "filas": 122880,
+            "diaMin": 4,
+            "diaMax": 8,
+            "idMin": 4,
+            "idMax": 983016
+          },
+          {
+            "archivo": 1,
+            "grupo": 2,
+            "filas": 122880,
+            "diaMin": 8,
+            "diaMax": 12,
+            "idMin": 8,
+            "idMax": 983020
+          },
+          {
+            "archivo": 1,
+            "grupo": 3,
+            "filas": 122880,
+            "diaMin": 12,
+            "diaMax": 15,
+            "idMin": 12,
+            "idMax": 983024
+          },
+          {
+            "archivo": 1,
+            "grupo": 4,
+            "filas": 122880,
+            "diaMin": 16,
+            "diaMax": 19,
+            "idMin": 15,
+            "idMax": 983027
+          },
+          {
+            "archivo": 1,
+            "grupo": 5,
+            "filas": 122880,
+            "diaMin": 19,
+            "diaMax": 23,
+            "idMin": 19,
+            "idMax": 983031
+          },
+          {
+            "archivo": 1,
+            "grupo": 6,
+            "filas": 122880,
+            "diaMin": 23,
+            "diaMax": 27,
+            "idMin": 23,
+            "idMax": 983035
+          },
+          {
+            "archivo": 1,
+            "grupo": 7,
+            "filas": 122880,
+            "diaMin": 27,
+            "diaMax": 30,
+            "idMin": 27,
+            "idMax": 983039
+          }
+        ],
+        "planes": {
+          "fecha": {
+            "name": "PROJECTION",
+            "children": [
+              {
+                "name": "DUCKLAKE_SCAN",
+                "children": [],
+                "extra_info": {
+                  "Table": "lago.main.ensayo2",
+                  "Projections": [
+                    "fecha",
+                    "id"
+                  ],
+                  "Filters": "(fecha = '2026-09-18'::DATE)",
+                  "Estimated Cardinality": "32768"
+                }
+              }
+            ],
+            "extra_info": {
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Estimated Cardinality": "32768"
+            }
+          },
+          "id": {
+            "name": "DUCKLAKE_SCAN",
+            "children": [],
+            "extra_info": {
+              "Table": "lago.main.ensayo2",
+              "Projections": [
+                "id",
+                "fecha"
+              ],
+              "Filters": "(id = 18)",
+              "Estimated Cardinality": "1"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "opciones": [
+    "1 hilo",
+    "0 particiones",
+    "data_inlining_row_limit = 0",
+    "sort_on_insert = true",
+    "target_file_size = 128000000"
+  ]
+}

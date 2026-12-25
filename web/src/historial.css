@@ -1,0 +1,46 @@
+#historial-practicas section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grupo);
+  scroll-margin-block-start: var(--grupo);
+}
+#historial-practicas section:focus { outline: none; }
+#historial-practicas .lab-intro { margin: 0; }
+#historial-practicas .lab-intro strong { display: block; color: var(--a); margin-bottom: var(--campo); }
+#historial-practicas .lab-intro p { max-width: 80ch; }
+#m4 { margin-top: var(--capitulo); padding-top: var(--grupo); border-top: 1px solid var(--control); }
+#historial-practicas form, .hist-par > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+}
+.hist-linea { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 24px; }
+.hist-linea > span { align-self: center; color: var(--muted); }
+#historial-practicas label { display: grid; gap: 5px; max-width: 100%; font-size: .94rem; font-weight: 650; }
+#historial-practicas select { width: fit-content; min-width: 92px; font-size: 1rem; font-weight: 520; }
+.hist-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--columnas); }
+.hist-par > div { background: var(--surface); padding: var(--grupo); border-top: 3px solid var(--a-bar); }
+.hist-par > div + div { border-color: var(--control); }
+.hist-par h3:not(:first-child) { margin-top: 12px; }
+.hist-par :is(td, th) { padding: 8px 4px; white-space: normal; }
+.hist-elegida { background: var(--a-light); color: var(--a); font-weight: 680; }
+.hist-ficheros { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.hist-ficheros li { display: grid; padding: 8px 12px; border-left: 4px solid; }
+.hist-baja { color: var(--b); background: var(--b-light); }
+.hist-alta { color: var(--exito); background: var(--exito-suave); }
+.hist-banda { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.hist-banda span { flex: 0 1 28%; padding: 6px 0; text-align: center; background: var(--inset); border: 1px solid var(--line); }
+#historial-practicas summary { padding-block: 10px; color: var(--a); font-weight: 660; }
+#historial-practicas .lab-estado:empty { display: none; }
+#historial-practicas .lab-codigo { margin-top: 10px; white-space: pre-wrap; }
+#historial-practicas details { min-width: 0; }
+@media (width < 54em) {
+  .hist-par { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .hist-par > div { padding: 16px 10px; }
+  .hist-linea { column-gap: 12px; }
+}
+@media (width < 25em) {
+  .hist-par :is(td, th) { padding-inline: 2px; }
+  .hist-banda { font-size: .8rem; }
+}

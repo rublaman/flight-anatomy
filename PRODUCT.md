@@ -18,3 +18,5 @@ Desde cero distingue el recuento de viajes del de duraciones medidas. En Laborat
 La guía técnica incluye F3 y M3 junto a las consultas de vuelos. Desde el taller del caso se pueden explorar los ocho hitos del DL752 y corregir una unión en SQL. El editor guarda el borrador en la pestaña y contrasta septiembre con dos vuelos ficticios de igual duración.
 
 La tabla y las barras de contribuciones del comparador actualizan las horas BTS, el parte METAR y las estimaciones ADS-B. El retraso se mide respecto al horario de cada operación. Arquitectura incluye F8 para comparar cobertura por operación o por hito. M8 usa la pareja seleccionada y conserva la conclusión en la pestaña. Se puede acceder desde el caso o desde el reto sin añadir una quinta parte obligatoria.
+
+El Laboratorio permite seguir una salida ficticia y comparar dos versiones con capturas nativas (F4 y M4). En DuckDB y DuckLake, F5 contrasta predicciones con una consulta en el navegador y M5 aplica un filtro común a dos disposiciones de las mismas ventas. El modelo, el ensayo nativo y el perfil del lago se identifican por separado. Estas prácticas admiten acceso directo, restauración y progreso local.

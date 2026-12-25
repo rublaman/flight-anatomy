@@ -214,6 +214,7 @@
         </div>
 
         <h3>Qué consulta el motor en el catálogo</h3>
+        <p>En el laboratorio, DuckDB ejecuta el SQL y su extensión DuckLake recorre una base de catálogo DuckDB. Sigue el camino desde la versión hasta la fila en <a href="%BASE_URL%laboratorio/#f4">F4 · Seguir una corrección</a> o investiga dos estados en <a href="%BASE_URL%laboratorio/#m4">M4 · Reconstruir qué cambió</a>.</p>
         <dl class="tec-decision">
           <div><dt>Versión y esquema</dt><dd><code>ducklake_snapshot</code> distingue el identificador de la versión (<code>snapshot_id</code>) de la versión del esquema (<code>schema_version</code>). Una inserción puede cambiar el primero y conservar el segundo. El lector puede reutilizar la definición de las columnas.</dd></div>
           <div><dt>Identidad de las columnas</dt><dd>El <code>column_id</code> de <code>ducklake_column</code> se corresponde con el <code>field_id</code> del Parquet que escribe DuckLake. Así se puede renombrar una columna sin reescribir sus valores. Si se añade una columna, el lector usa su valor inicial por defecto en los archivos antiguos.</dd></div>
@@ -302,30 +303,61 @@
       <section id="tienda">
         <h2>Dos pruebas con las mismas ventas</h2>
         <p class="tec-lead">Una tienda ficticia registra 12.288 pedidos en tres meses. Primero cambia el orden en que se guardan las filas. Después corrige un importe y observa qué ocurre con el cierre anterior.</p>
-        <div class="pruebas-ventas">
-          <div>
-            <figure class="infografia ventas">
-              <figcaption>DuckDB · Ventas de febrero</figcaption>
-              <p>Cambia el orden de las filas del Parquet. ¿Cuántos grupos de 4.096 pedidos podría saltarse el lector?</p>
+        <div id="f5">
+          <h3>F5 · Adivinar qué grupos se abren</h3>
+          <p>Fácil · 4 min · Muestra sintética · <a href="#m5">Ir a la práctica media</a></p>
+          <p>¿Qué grupos puedes excluir al sumar febrero? Cada fila representa un pedido de 10 €. DuckDB solo necesita <code>mes</code> para filtrar e <code>importe</code> para sumar. Si el máximo de un grupo es enero, puedes saltarte el grupo entero.</p>
+          <div class="f5-muestra">
               <div class="tec-opciones" role="group" aria-label="Orden de las ventas en Parquet">
-                <button type="button" data-orden="0" aria-pressed="true">Por mes</button>
-                <button type="button" data-orden="1" aria-pressed="false">Por ID</button>
+                <button type="button" class="secondary" data-orden="0" aria-pressed="true">Por mes</button>
+                <button type="button" class="secondary" data-orden="1" aria-pressed="false">Por ID</button>
+                <button type="button" class="secondary" data-orden="2" aria-pressed="false">Variante sin febrero</button>
               </div>
-              <pre><code id="ventas-consulta"></code></pre>
-              <div id="ventas-grupos"></div>
-              <p class="resultado-ventas" id="ventas-lectura" role="status"></p>
-            </figure>
+              <p id="ventas-origen"></p>
+              <pre id="ventas-sql"><code id="ventas-consulta"></code></pre>
+              <form id="ventas-formulario">
+                <table>
+                  <caption>Límites de la columna mes</caption>
+                  <thead><tr><th>Grupo</th><th>Mín.</th><th>Máx.</th><th>Tu predicción</th></tr></thead>
+                  <tbody id="ventas-limites"></tbody>
+                </table>
+                <label for="ventas-motivo">¿Qué regla aplicas para descartar un grupo?</label>
+                <select required id="ventas-motivo">
+                  <option value="">Elige una razón</option>
+                  <option value="extremo">Febrero debe ser un extremo</option>
+                  <option value="fuera">Febrero queda fuera del intervalo</option>
+                  <option value="sin">Si faltan límites, lo excluyo</option>
+                </select>
+                <div class="tec-opciones">
+                  <button class="ejecutar-sql" id="ventas-comprobar">Comprobar predicción</button>
+                  <button class="secondary" type="button" id="ventas-restaurar">Restaurar ejercicio</button>
+                </div>
+              </form>
+              <details><summary>Pista para decidir</summary>Busca si el mínimo supera febrero o el máximo queda antes. Si faltan ambos límites, conserva el grupo para comprobar sus filas.</details>
+              <p id="ventas-guardado" role="status"></p>
+              <div id="ventas-lectura" role="status"></div>
+              <figure id="ventas-mapa" hidden>
+                <figcaption>Rangos de mes y pedidos que cumplen el filtro</figcaption>
+                <p>La barra cubre del mínimo al máximo. La línea naranja señala febrero.</p>
+                <div id="ventas-grupos"></div>
+                <p id="ventas-interpretacion"></p>
+              </figure>
+          </div>
+          <p>El Parquet público de vuelos de septiembre tiene un solo grupo. Con las ventas podemos comparar tres. El modelo identifica candidatos a partir de sus límites. Para conocer las lecturas físicas o el tiempo habría que medir la ejecución.</p>
+          <p>Ejecuta el SQL en tu navegador para verificar los límites y la suma de los dos archivos de ventas. La variante conceptual queda fuera de esta prueba.</p>
+          <button type="button" class="ejecutar-sql" id="ventas-ejecutar">Comprobar con DuckDB-Wasm</button>
+          <p id="ventas-estado" role="status"></p>
             <details class="lectura-tecnica" id="repetir-ventas">
               <summary>Reproducir la comparación en DuckDB</summary>
               <p>El gráfico usa los mínimos y máximos de <code>parquet_metadata</code> capturados en DuckDB nativo. Muestra qué grupos podría descartar el lector. El tiempo real depende también de la compresión, la caché y el equipo. Ordenar al escribir tiene un coste que puede compensar si filtras a menudo por mes.</p>
               <p>Puedes ejecutar el ejemplo en la memoria del navegador o copiar el SQL y probarlo en una carpeta vacía con DuckDB. La instrucción <code>COPY</code> crea dos archivos con las mismas filas.</p>
-              <button type="button" class="ejecutar-sql" id="ventas-ejecutar">Comprobar con DuckDB-Wasm</button>
-              <p id="ventas-estado" role="status"></p>
               <div class="cabecera-sql"><h3>Dos órdenes de escritura</h3><button type="button" class="secondary" data-copiar="ventas-repetir">Copiar SQL</button></div>
               <pre class="tec-filtro"><code id="ventas-repetir"></code></pre>
               <p><a href="https://duckdb.org/docs/2.0/data/parquet/metadata">Metadatos de Parquet</a> · <a href="https://duckdb.org/docs/2.0/guides/performance/file_formats">Rendimiento por formato</a></p>
             </details>
-          </div>
+          <p><a href="#m5">M5 · Comparar dos formas de escribir</a> o sigue aquí para ver cómo cambia el cierre.</p>
+        </div>
+        <div class="pruebas-ventas">
           <div>
             <figure class="infografia ventas historia-tec">
               <figcaption>DuckLake · Historial del cierre</figcaption>
@@ -343,6 +375,8 @@
               </dl>
               <p class="resultado-ventas" id="cierre-lectura" role="status"></p>
             </figure>
+          </div>
+          <div>
             <details class="lectura-tecnica" id="repetir-cierre">
               <summary>Repetir el cierre en DuckLake</summary>
               <p>Abre DuckDB nativo en una carpeta vacía y ejecuta el bloque completo. La primera instalación de la extensión requiere conexión a internet. El SQL crea un catálogo local, genera los pedidos y confirma cada cambio por separado. Observa cómo <code>AT</code> elige qué versión leer.</p>
@@ -352,6 +386,38 @@
             </details>
           </div>
         </div>
+      </section>
+
+      <section id="m5" aria-labelledby="titulo-m5">
+        <p>M5 · Dificultad media · 10 min · <a href="#f5">Repasar los grupos de Parquet</a></p>
+        <h2 id="titulo-m5">Comparar dos formas de escribir</h2>
+        <p class="tec-lead">¿Cuántos archivos puedes descartar si buscas un solo día? Cada punto es una venta ficticia. Los ocho días del mes son los mismos en ambos dibujos.</p>
+        <p>El catálogo permite descartar archivos por sus límites. Dentro de cada Parquet puedes repetir la prueba por grupo de filas. Por ejemplo, si buscas el día 8, un grupo del 1 al 5 queda fuera. Si el día cae dentro del intervalo, falta comprobar los valores.</p>
+        <div class="orden-controles lab-acciones">
+          <label>Día local <input id="orden-dia" required type="number" min="1" max="31" value="18"></label>
+          <button class="secondary" data-dia="18">Día 18</button>
+          <button class="secondary" data-dia="20">Día 20</button>
+          <label><input id="orden-faltan" type="checkbox"> Simular D y sus grupos sin estadísticas</label>
+        </div>
+        <p class="nota">Modelo conceptual · La línea vertical señala el filtro. Cada barra une las ventas de un grupo. Selecciona un archivo para inspeccionar sus dos grupos.</p>
+        <div id="orden-mapas"></div>
+        <p id="orden-detalle" role="status"></p>
+        <form id="orden-form">
+          <h3>¿Cuántos archivos quedan como candidatos?</h3>
+          <div class="orden-controles lab-acciones">
+            <label>Lotes A y B <input id="orden-ab" type="number" min="0" max="2" required></label>
+            <label>Rangos C y D <input id="orden-cd" type="number" min="0" max="2" required></label>
+            <button class="primary">Comprobar</button>
+            <button type="reset" class="secondary">Restaurar</button>
+          </div>
+        </form>
+        <p id="orden-resultado" role="status"></p>
+        <details><summary>Pista para contar</summary><p>Compara el día con los dos extremos del archivo, incluidos. Si faltan ambos límites, conserva el archivo. Después cuenta por separado los grupos y las filas que coinciden.</p></details>
+        <h3>Qué ocurre al escribir en DuckLake</h3>
+        <p>Una partición separa datos por una clave, por ejemplo el mes. Dentro del mes, ordenar cada lote por día puede dejar rangos solapados. Al compactar, DuckLake puede reunir archivos pequeños y aplicar el <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/sorted_tables">orden vigente</a> a los datos reescritos. Esto cuesta una lectura y una nueva escritura.</p>
+        <div id="orden-medida"></div>
+        <p><strong>Perfil real · Snapshot 13.</strong> Para agosto se leyeron 6 de 12 archivos de vuelos en el lago de seis rutas, sin particiones declaradas. La web descarga el Parquet mensual completo. <a href="%BASE_URL%arquitectura/#catalogo">Consultar el plan de lectura en Arquitectura</a>.</p>
+        <p>Para sumar importes basta leer las columnas de día e importe en los grupos que queden. Consulta la <a href="https://parquet.apache.org/docs/concepts/">estructura de Parquet</a> o <a href="#parquet">comprueba qué columnas necesita una consulta de vuelos</a>.</p>
       </section>
 
       <section id="practicas">
@@ -467,7 +533,7 @@
           <details><summary>Solución razonada y contraste</summary><pre class="bloque-sql"><code id="solucion-m3"></code></pre>
             <p>La condición en <code>ON</code> elige el despegue antes de conservar los vuelos sin pareja. X e Y suman 26 min y el viento de Y queda desconocido. <code>SUM(DISTINCT minutos)</code> elimina valores iguales y daría 13 aunque sean dos vuelos distintos.</p></details>
           <p>¿Necesitas los cuatro hitos? Resúmelos primero con <code>GROUP BY id_vuelo</code>, por ejemplo para contar sus relojes. Si quieres cada fila de detalle, calcula la suma de vuelos por separado.</p>
-          <p><a href="https://duckdb.org/docs/lts/sql/query_syntax/from#joins">Uniones en DuckDB</a> · <a href="https://duckdb.org/docs/lts/sql/functions/aggregates#distinct-clause-in-aggregate-functions">Agregados</a> · <a id="plan-m3" href="#motor">Inspeccionar el plan del viento</a> · <a href="%BASE_URL%caso/#duckdb">Volver al taller del caso</a></p>
+          <p><a href="https://duckdb.org/docs/lts/sql/query_syntax/from#joins">Uniones en DuckDB</a> · <a href="https://duckdb.org/docs/lts/sql/functions/aggregates#distinct-clause-in-aggregate-functions">Agregados</a> · <a id="plan-m3" href="#motor">Inspeccionar el plan del viento</a> · <a href="%BASE_URL%caso/#duckdb">Volver al taller del caso</a> · <a href="%BASE_URL%laboratorio/#f4">Seguir una corrección en DuckLake</a></p>
         </article>
         <details class="practica" id="parquet">
           <summary>Medir las columnas de un archivo Parquet</summary>
