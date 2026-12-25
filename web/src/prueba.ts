@@ -12,15 +12,15 @@ const preguntas = [
   {
     texto: "¿Qué ejecuta el SQL para calcular las duraciones de cientos de vuelos?",
     opciones: ["Parquet", "DuckDB", "DuckLake"], correcta: 1,
-    explicacion: "SQL expresa la pregunta y DuckDB ejecuta los cálculos.",
+    explicacion: "DuckDB ejecuta la pregunta escrita en SQL. Parquet organiza los datos en archivos y DuckLake registra qué datos pertenecen a cada versión de la tabla.",
   },
   {
-    texto: "Vuelve al DL752 del paso 5. ¿Cómo recuperarías el despegue de las 02:18 sin perder la corrección de las 01:58?",
+    texto: "En la grabación del DL752 real, la versión 1 muestra el despegue a las 02:18 UTC y la versión 2 lo adelanta a las 01:58. ¿Cómo repetirías el primer informe conservando la corrección?",
     opciones: ["Consultar el snapshot 1 de DuckLake", "Intercambiar A y B", "Borrar el archivo corregido"], correcta: 0,
-    explicacion: "El catálogo identifica las filas que corresponden a cada versión conservada.",
+    explicacion: "El catálogo conserva ambas versiones. Leer el snapshot 1 recupera las 02:18 UTC. La versión 2 sigue disponible con la hora corregida.",
   },
   {
-    texto: "Adelantas el despegue 15 minutos en el paso 4, confirmas y recargas. ¿Qué ocurre?",
+    texto: "El comparador marca 105 minutos en tierra en JFK. En una tabla temporal del navegador adelantas el despegue 15 minutos, confirmas y recargas la página. ¿Qué ocurre?",
     opciones: ["El comparador pasa a 90 min", "La grabación cambia a 90 min", "La copia se pierde y el comparador sigue en 105 min"], correcta: 2,
     explicacion: "La tabla de la simulación vive en memoria. En la pestaña puede quedar un resumen. La grabación mantiene su adelanto de 20 minutos y los archivos publicados siguen intactos.",
   },

@@ -40,7 +40,7 @@
             <div class="reto-consulta">
               <div class="reto-muestra">
                 <div>
-                  <p id="objetivo-filtro">En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una única consulta de lectura.</p>
+                  <p id="objetivo-filtro">En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una sola consulta. Filtra por fecha para que también funcione si otro vuelo sale ese día.</p>
                   <p class="nota">Probaremos tu filtro con filas desordenadas, días sin vuelos y varios viajes en la misma fecha. ¿Necesitas practicar? <a href="%BASE_URL%caso/#duckdb">Abrir el taller guiado</a>.</p>
                 </div>
                 <table>
@@ -60,11 +60,14 @@
                 </details>
                 <details>
                   <summary>Ver pista</summary>
-                  <p>Elige columnas con <code>SELECT</code>, indica la tabla con <code>FROM</code> y filtra el día con <code>WHERE</code>.</p>
+                  <p>Escribe <code>SELECT</code> y los dos nombres de columna separados por una coma. Añade <code>FROM vuelos</code> y después <code>WHERE</code> con la condición del día. Termina con un punto y coma.</p>
                   <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-filtro">Ver solución</button>
-                  <pre id="solucion-filtro" class="sql-solucion" hidden><code>SELECT vuelo, dia
+                  <div id="solucion-filtro" hidden>
+                    <pre class="sql-solucion"><code>SELECT vuelo, dia
 FROM vuelos
 WHERE dia = 18;</code></pre>
+                    <p class="lectura-ejemplo">En la muestra queda una fila. El filtro pide el día 18, así que también devolvería otros vuelos de ese día. Compruébalo en «Ver comprobaciones».</p>
+                  </div>
                 </details>
               </div>
             </div>
@@ -112,7 +115,7 @@ WHERE dia = 18;</code></pre>
               <h3>A · Busca vuelos con DuckDB</h3>
               <div class="reto-consulta">
                 <div class="reto-muestra">
-                  <p>La vista <code>viajes</code> reúne los cuatro horarios de cada viaje del mes. Es una tabla que DuckDB construye al consultar los archivos publicados. Usa el buscador para identificar un número de vuelo.</p>
+                  <p>La vista <code>viajes</code> reúne los cuatro horarios de cada viaje del mes. Es una tabla que DuckDB construye al consultar los archivos publicados. Usa el buscador para comprobar que el vuelo existe. Escribe su código también en la consulta y pulsa «Buscar fechas con SQL». Cada fila que devuelva será una opción para A o B.</p>
                   <label for="buscar-numero">Buscar un vuelo de septiembre</label>
                   <input id="buscar-numero" type="search" list="numeros-reto" placeholder="Ej. AA171" autocomplete="off">
                   <datalist id="numeros-reto"></datalist>
@@ -146,7 +149,7 @@ ORDER BY dia;</code></pre>
               <h3>B · Calcula los tres tramos con SQL</h3>
               <div class="reto-consulta">
                 <div class="reto-muestra">
-                  <p>Las fechas de los selectores son locales de Nueva York. Las cuatro columnas de horas contienen fecha y hora UTC para que DuckDB pueda restarlas incluso al cruzar la medianoche.</p>
+                  <p>Una fila del resultado debe corresponder a A y la otra a B. Elige los viajes por su fecha local de salida de Nueva York. Las cuatro columnas de horas contienen fecha y hora UTC para que DuckDB pueda restarlas incluso al cruzar la medianoche.</p>
                   <div class="prueba-tabla" tabindex="0" role="region" aria-label="Cuatro horas de los dos vuelos"><table>
                     <thead><tr><th>Hora UTC</th><th>A</th><th>B</th></tr></thead>
                     <tbody id="relojes-par"></tbody>
@@ -163,13 +166,18 @@ ORDER BY dia;</code></pre>
                   </div>
                   <details><summary>Cómo calcular las duraciones con SQL</summary><p><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</p><p><strong>Elegir las dos filas</strong></p><p id="pista-filtro"></p><code id="filtro-par"></code><p><strong>Completar una plantilla</strong></p>
                     <pre id="plantilla-par" class="sql-solucion"></pre>
+                    <p class="lectura-ejemplo">Sustituye los puntos suspensivos por las columnas de inicio y fin de cada tramo. La hora final de un tramo es la inicial del siguiente. <a href="%BASE_URL%#datos">Repasar las tres restas del DL752</a>.</p>
                     <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-calculo">Ver solución</button>
-                    <pre id="solucion-calculo" class="sql-solucion" hidden><code id="solucion-fases"></code></pre>
+                    <div id="solucion-calculo" hidden>
+                      <pre class="sql-solucion"><code id="solucion-fases"></code></pre>
+                      <p class="lectura-ejemplo">Cada llamada a <code>date_diff</code> mide un tramo. Busca el vuelo y el día al principio de cada fila para identificar A y B, aunque aparezcan en otro orden.</p>
+                    </div>
                   </details>
                 </div>
               </div>
               <div id="interpretar" tabindex="-1" class="paso-reto" hidden>
               <h3>C · Explica la diferencia</h3>
+              <p>Suma los tres tramos de cada fila y resta el total de A al de B. Después resta por columnas para localizar dónde se ganó o perdió más tiempo. Las dos filas permiten comparar duraciones. Para medir un retraso también necesitarías el horario previsto.</p>
               <p>Antes de sacar conclusiones, <a id="consultar-evidencias" href="%BASE_URL%caso/#comparar">contrasta tu pareja con los hitos y la meteorología</a>. Podrás volver aquí sin repetir el cálculo.</p>
               <details id="ayuda-par"><summary>Ayuda para calcular las fases</summary>
                 <p>Resta el inicio de cada tramo a su final. Al cruzar medianoche, cuenta también los minutos hasta las 00:00. Suma las tres fases para cada viaje.</p>
@@ -212,10 +220,11 @@ ORDER BY dia;</code></pre>
             <h2>3. Recupera el informe anterior con DuckLake</h2>
             <p>Pasamos a otro catálogo. Esta grabación de DuckLake usa salidas ficticias. Cada ID identifica un viaje y los minutos miden el tiempo desde la puerta hasta el despegue.</p>
             <div class="historia-reto"><span><strong>1 · Septiembre</strong>Tres salidas, dos del DL752 y una del DL810.</span><span><strong>2 · Añadimos agosto</strong>Dos salidas más. El informe de septiembre sigue igual.</span><span><strong>3 · Corrección</strong>Una fila cambia. ¿Qué decía antes?</span></div>
-            <p>Elige cada snapshot y compara el mismo ID. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a></p>
+            <p>Empieza por el snapshot 2 (anterior) y anota los minutos de cada ID. Cambia al 3 (actual) y busca el ID que cambió y otro que siga igual. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a></p>
             <label for="version-reto">Versión de la tabla salidas</label>
             <select id="version-reto"><option value="3">Snapshot 3 · Actual</option><option value="2">Snapshot 2 · Anterior</option></select>
             <code id="sql-historia"></code>
+            <p class="lectura-ejemplo">El número después de <code>VERSION</code> elige qué estado de la tabla se lee. Para el informe, deja fuera las filas de agosto y las de otros vuelos.</p>
             <div role="region" aria-live="polite" aria-label="Informe elegido" class="prueba-tabla" tabindex="0">
               <table><thead><tr><th>ID</th><th>Mes</th><th>Vuelo</th><th>Minutos</th></tr></thead><tbody id="filas-historia"></tbody></table>
             </div>
@@ -241,6 +250,7 @@ ORDER BY dia;</code></pre>
           </form>
           <form id="prueba-conceptos">
             <h2>4. Decide qué herramienta usar</h2>
+            <p>Elige una respuesta por situación y comprueba tus decisiones. Si dudas, vuelve al informe anterior e identifica qué programa hizo la suma y dónde quedó guardada la versión que consultaste.</p>
             <div id="preguntas"></div>
             <button type="submit" class="secondary">Comprobar mis respuestas</button>
             <p id="respuesta-conceptos" role="status"></p>
@@ -266,6 +276,7 @@ ORDER BY dia;</code></pre>
           </div>
         </section>
   </main>
+  <footer><!-- pie --></footer>
   <script type="module" src="/src/otro-vuelo.ts"></script>
 </body>
 </html>

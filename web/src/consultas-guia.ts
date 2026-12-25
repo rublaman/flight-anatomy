@@ -12,31 +12,31 @@ import columnas from "./sql/guia-columnas.sql?raw";
 const preguntas = {
   par: {
     sql: par,
-    pista: "dof es la fecha local de salida. El filtro pide dos viernes del mismo vuelo. Un minuto tiene 60 millones de microsegundos. ¿Qué operación hace SELECT para cambiar la unidad?",
+    pista: "Busca en WHERE el número de vuelo y sus dos fechas locales (dof). La columna tierra_salida_us mide la espera en microsegundos. Divide entre 60 millones para leer minutos y resta el resultado del 18 al del 25.",
     lectura: "El día 18 pasaron 13 minutos y el 25, 105. La diferencia es de 92 minutos antes de despegar. El 25, los 6.300.000.000 microsegundos de la tabla equivalen a esos 105 minutos.",
     plan: "Abre la lectura de Parquet. Busca las columnas que necesita y los filtros que aplica. Una columna puede intervenir en un filtro aunque no aparezca en la tabla de resultados.",
   },
   fases: {
     sql: fases,
-    pista: "Las tres primeras duraciones miden tramos del viaje. El total que comunica BTS debe coincidir con su suma. La última columna compara la llegada real con la hora programada.",
+    pista: "Suma salida, aire y llegada en cada fila y comprueba el total. Resta el total del día 18 al del 25. Compara la diferencia con retraso, que mide cuántos minutos antes o después de lo previsto llegó cada viaje.",
     lectura: "419 − 322 = 97 minutos más de viaje. La llegada del 25 fue 49 minutos más tarde de lo previsto. El −5 del día 18 significa que llegó cinco minutos antes. Cada cifra usa una referencia distinta.",
-    plan: "Busca las proyecciones. Al pedir más columnas aparecen nuevas expresiones, aunque se seleccionen las mismas dos fechas.",
+    plan: "Busca las proyecciones, los pasos que eligen o calculan columnas. Al pedir más columnas aparecen nuevas expresiones, aunque se seleccionen las mismas dos fechas.",
   },
   cobertura: {
     sql: cobertura,
-    pista: "GROUP BY reúne las operaciones de cada estado. count(*) cuenta filas. count(tierra_salida_us) solo cuenta las que tienen una duración para esa fase.",
+    pista: "GROUP BY reúne los viajes por estado. Compara las dos columnas. «vuelos» cuenta todas las filas con count(*). «con_duracion» usa count(tierra_salida_us) para contar solo las que tienen una duración de salida. ¿En qué estados difieren?",
     lectura: "Hay 4 cancelaciones y 1 desvío sin duración de salida válida. En esta entrega las 869 operaciones completadas tienen las tres fases válidas. Para comparar, el proyecto comprueba las tres por separado. Sustituir NULL por cero rebajaría la media.",
     plan: "Localiza la agrupación. Entra el mes entero y sale una fila por estado. Compara estas tres filas con las que emite el lector de Parquet.",
   },
   vector: {
     sql: vector,
     pista: "En DuckDB, dayofweek devuelve 5 para el viernes. La consulta recupera los cuatro viernes de septiembre. Ejecútala y elige qué posiciones conservar en el diagrama.",
-    lectura: "El diagrama ilustra un filtro sobre el resultado. Los botones reutilizan las cuatro filas devueltas por DuckDB. El orden en memoria durante la ejecución puede ser distinto.",
+    lectura: "Las posiciones empiezan en 0. Al pulsar «Desde el 18» quedan las posiciones 2 y 3, los dos últimos viernes. Los botones filtran las cuatro filas ya devueltas por DuckDB. El orden en memoria durante la ejecución puede ser distinto.",
     plan: "Localiza el filtro de día de la semana y la ordenación final. Los vectores internos del motor no aparecen en el plan. Ejecútalo como consulta para ver la ilustración.",
   },
   metar: {
     sql: metar,
-    pista: "JOIN conecta la operación con sus cuatro hitos por id_vuelo. Elegir solo el despegue evita repetir la operación cuatro veces. El METAR es el parte meteorológico asociado al hito.",
+    pista: "JOIN usa id_vuelo para conectar cada viaje con sus cuatro momentos clave. Filtra por despegue y compara el viento y las rachas en los dos partes meteorológicos (METAR). La velocidad se expresa en nudos.",
     lectura: "JFK registró 7 nudos el día 18 y 26 con rachas de 38 el 25. El reloj 2218 significa 22:18 en Nueva York. Un NULL indica que no consta la racha. Estos partes describen el entorno, pero no permiten atribuir los 92 minutos al viento.",
     plan: "Hay dos lecturas. Sigue las ramas desde vuelos.parquet e hitos.parquet hasta la unión. Comprueba en qué rama se aplica el filtro de despegue.",
   },

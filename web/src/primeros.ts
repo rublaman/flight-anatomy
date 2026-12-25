@@ -15,16 +15,18 @@ import lotes from "./sql/lab-lotes.sql?raw";
 const fichas = {
   f1: {
     titulo: "¿Cuántas filas has pedido?", nivel: "Fácil · 3 min",
-    ejemplo: "SELECT elige columnas. ORDER BY id ordena las tres salidas por su clave. Si dibujas las tres, ves 3 de 3. ¿Qué cuenta DuckDB cuando solo muestras una?",
+    lectura: "Busca LIMIT 1 dentro de pedido. Al cambiar de operación, compara el total que devuelve SQL con las filas que ves en pantalla.",
+    ejemplo: "SELECT elige columnas. ORDER BY id ordena las tres salidas por su clave. Compara «Solo una en pantalla» con «Pedir una con LIMIT 1». En ambos casos verás una salida. ¿Cuántas filas devuelve la consulta en cada caso?",
     opciones: ["Solo una en pantalla", "Pedir una con LIMIT 1", "Mostrar todo"],
     variante: "Invertir el orden (DESC)", prevision: "Filas que contará el motor", respuestas: ["1", "3"],
-    pista: "Cuenta la consulta interior. LIMIT después de count(*) solo limita la fila que contiene el total.",
+    pista: "Lee primero lo que hay entre paréntesis después de pedido. Si ahí aparece LIMIT 1, solo una fila pasa al recuento.",
     solucion: "La pantalla puede ocultar dos filas sin cambiar el resultado. LIMIT 1 dentro de la consulta sí reduce el conjunto. En orden descendente el primer ID pasa de 1 a 3.",
     siguiente: "#m1", paso: "Corregir una salida", fuente: "sql/query_syntax/limit",
   },
   m1: {
     titulo: "¿Vista o copia?", nivel: "Nivel medio · 7 min",
-    ejemplo: "El DL752 suma 10 + 6 = 16 min. La vista guarda la consulta y la copia guarda esas dos filas. Si corriges el ID 1 de 10 a 14 en el origen, ¿qué total leerás en cada una?",
+    lectura: "Sigue el mismo ID en las columnas actual y guardado. La primera lee la vista y la segunda lee la copia. Comprueba en qué momento se creó la copia.",
+    ejemplo: "El DL752 suma 10 + 6 = 16 min. La vista vuelve a consultar el origen cada vez. La copia conserva las dos filas del momento en que se creó. Si corriges el ID 1 de 10 a 14 en el origen, ¿qué total leerás en cada una?",
     opciones: ["Corregir el origen", "Regenerar tras corregir", "Estado inicial"],
     variante: "Cambiar solo el ID 2 de 4 a 14", prevision: "Vista y copia, en minutos", respuestas: ["16 y 16", "20 y 16", "20 y 20"],
     pista: "Localiza el ID modificado. ¿Pasa el filtro del DL752? ¿Cuándo se escribió la copia?",
@@ -33,20 +35,22 @@ const fichas = {
   },
   f2: {
     titulo: "Un código con ceros", nivel: "Fácil · 5 min",
-    ejemplo: "Cada fila de equipajes.csv identifica un lote distinto. Como texto, 003 y 03 conservan su grafía. Por ejemplo, convertir 007 en 7 elimina dos ceros. DESCRIBE revela qué tipo propone DuckDB al leer la muestra. ¿Cuántas etiquetas distintas quedan al convertirlas a entero?",
+    lectura: "El SQL muestra ambos formatos. La operación elegida determina qué columna se cuenta, lote (texto) o numero (entero). Si dos etiquetas distintas producen el mismo número, ¿podrías saber a cuál pertenece una maleta?",
+    ejemplo: "Cada fila de equipajes.csv identifica un lote distinto. Las etiquetas 003 y 03 distinguen dos lotes. Compara «Convertir a entero» con «Conservar como texto». ¿Cuántos códigos distintos quedan? Repite con A03 y observa si el recuento cambia.",
     opciones: ["Convertir a entero", "Conservar como texto"],
     variante: "Añadir el lote A03", prevision: "Valores distintos sin contar NULL", respuestas: ["1", "3", "4"],
     pista: "Compara los caracteres originales con el número. ¿Podrías reconstruir los ceros sin el CSV?",
-    solucion: "Los tres códigos numéricos producen el mismo 3. A03 hace fallar CAST a entero. TRY_CAST devuelve NULL en esa fila. Una celda vacía puede indicar ausencia, A03 contiene texto no convertible y 0 sí es un número.",
+    solucion: "003, 03 y 3 se convierten en el mismo número. CAST fallaría al convertir A03 a entero. TRY_CAST devuelve NULL, que queda fuera del recuento. Como texto, A03 cuenta como un cuarto código.",
     siguiente: "#m2", paso: "Revisar dos envíos", fuente: "data/csv/overview",
   },
   m2: {
     titulo: "¿Repetición o contradicción?", nivel: "Nivel medio · 8 min",
-    ejemplo: "Septiembre tiene 3 salidas y 20 min confirmados. Si dos archivos repiten el ID 3 con DL752 y 6 min, representan la misma salida. ¿Puedes aceptar el envío completo sin inventar una prioridad?",
+    lectura: "Al validar, compara las variantes del ID 1 con las del ID 3. Al aplicar la revisión, comprueba los minutos confirmados de septiembre y repite la operación.",
+    ejemplo: "Septiembre tiene 3 salidas y 20 min confirmados. Si dos archivos repiten el ID 3 con DL752 y 6 min, representan la misma salida. Compara ahora los minutos del ID 1 en A y B. ¿Qué valor podrías guardar sin tener que adivinar?",
     opciones: ["Validar A y B", "Aplicar revisión autorizada", "Repetir la revisión"],
     variante: "Leer B antes que A", prevision: "Minutos confirmados en septiembre", respuestas: ["20", "24", "40"],
     pista: "Compara mes, vuelo y minutos dentro de cada ID. El nombre del archivo sirve para rastrear la fila.",
-    solucion: "El ID 1 conserva dos duraciones incompatibles. ROW_NUMBER con QUALIFY permite elegir entre reintentos equivalentes. El orden de archivo no decide qué duración es válida. Solo la revisión completa autorizada permite sustituir septiembre.",
+    solucion: "El ID 1 tiene dos duraciones incompatibles. Aunque leas B primero, el conflicto sigue ahí y septiembre conserva sus 20 minutos. La revisión autorizada sustituye el mes completo. Al repetirla siguen siendo 24 minutos.",
     siguiente: "#practicar-cargas", paso: "Probar la validación y ROLLBACK", fuente: "sql/query_syntax/qualify",
   },
 };
@@ -168,7 +172,7 @@ async function calcular(id: Id, modo: number, sql: string, incluir: boolean) {
       const distintos = new Set(filas.map(f => modo ? f.lote : f.numero).filter(v => v != null)).size;
       return {
         valor: String(distintos),
-        html: `<p>DESCRIBE → <strong>${tipo}</strong> inferido. ${sql.includes("equipajes-extra") ? "Sin A03 se infería " + tipoBase + "." : ""} Con all_varchar se lee texto. Cada coincidencia cuenta un lote con el mismo entero.</p>`
+        html: `<p>DESCRIBE indica que DuckDB interpretó el código como <strong>${tipo}</strong> al leer el CSV. ${sql.includes("equipajes-extra") ? "Sin A03 se infería " + tipoBase + "." : ""} Con all_varchar se lee texto. Cada coincidencia cuenta un lote con el mismo entero.</p>`
           + tabla(["Texto", "Entero", "Coinciden"], filas.map(f => [f.lote, f.numero ?? "NULL", Number(f.coincidencias)]))
           + `<p class="${modo ? "" : "aviso aviso-riesgo"}"><strong>${modo ? "Texto recuperable" : "Pérdida de los ceros iniciales"}</strong> ${distintos} ${distintos === 1 ? "valor distinto" : "valores distintos"}. ${filas.some(f => f.numero == null) ? "A03 no se convierte en entero." : ""}</p>`,
       };
@@ -235,6 +239,7 @@ export function abrirPractica(destino: string, reiniciar = false) {
     <header class="lab-intro">
       <p>${ficha.nivel} · ${id === "f2" ? "Equipajes sintéticos" : "Salidas ficticias · septiembre de 2026"} · SQL en vivo${id === "m2" ? " · Publicación simulada" : ""}</p>
       <h2 id="pregunta">${ficha.titulo}</h2><p>${ficha.ejemplo}</p>
+      <p>Elige una operación y predice el resultado. Pulsa «Comprobar con SQL» y cambia una sola opción para averiguar qué afecta al cálculo.</p>
     </header>
     <form>
       <ol class="ruta-filas" aria-label="Esquema de la operación seleccionada" id="ruta-filas"></ol>
@@ -253,6 +258,7 @@ export function abrirPractica(destino: string, reiniciar = false) {
         <div>
           <h3>Consulta · DuckDB-Wasm</h3>
           <pre class="lab-codigo" tabindex="0"><code id="consulta-filas"></code></pre>
+          <p class="lectura-ejemplo">${ficha.lectura}</p>
           <div id="resultado-filas" role="status"></div>
         </div>
       </div>

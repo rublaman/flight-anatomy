@@ -69,15 +69,22 @@ function montarRecorrido(ruta: string, enlaces: HTMLAnchorElement[]) {
   }
   const pie = document.querySelector(".continuacion");
   const i = paginas.findIndex(pagina => pagina.ruta === ruta);
-  if (!pie || i <= 0 || i === paginas.length - 1) return;
-  const anterior = nodo("a", paginas[i - 1].nombre);
-  anterior.rel = "prev";
-  anterior.prepend(nodo("span", "Página anterior, ", "sr-only"));
-  anterior.href = enlaces[i - 1].href;
-  const siguiente = nodo("a", paginas[i + 1].accion, "hero-accion");
-  siguiente.rel = "next";
-  siguiente.href = enlaces[i + 1].href;
-  pie.append(anterior, siguiente);
+  if (!pie || i < 0) return;
+  if (i > 0) {
+    const anterior = nodo("a", paginas[i - 1].nombre);
+    anterior.rel = "prev";
+    anterior.prepend(nodo("span", "Página anterior, ", "sr-only"));
+    anterior.href = enlaces[i - 1].href;
+    pie.append(anterior);
+  } else {
+    const reloj = nodo("a", "Volver al reloj del DL752");
+    reloj.href = "#dos-vuelos";
+    pie.append(reloj);
+  }
+  const siguiente = nodo("a", paginas[i + 1]?.accion ?? "Volver al inicio", "hero-accion");
+  if (paginas[i + 1]) siguiente.rel = "next";
+  siguiente.href = (enlaces[i + 1] ?? enlaces[0]).href;
+  pie.append(siguiente);
 }
 
 function plegable(nav: HTMLElement, boton: HTMLButtonElement, lista: HTMLElement) {
@@ -141,8 +148,8 @@ export function montarGuia() {
     lista.append(enlace);
     return enlace;
   });
-  montarRecorrido(ruta, anclas);
   if (origenReto) return;
+  montarRecorrido(ruta, anclas);
 
   const main = document.querySelector("main")!;
   const iconosCaso: Record<string, IconoGuia> = {

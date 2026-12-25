@@ -10,6 +10,8 @@ Desde [el minuto 80](http://localhost:5173/flight-anatomy/#dos-vuelos), elige **
 
 Abre PowerShell en la raíz del repositorio (la carpeta que contiene `web`). Comprueba que tienes Node.js y npm con `node --version` y `npm.cmd --version`. El proyecto recomienda Node.js 24 LTS. El rango admitido está en [web/package.json](web/package.json).
 
+En VS Code, abre la carpeta del repositorio y elige **Terminal → Nueva terminal**. Si ya instalaste las dependencias, empieza directamente en el paso 2.
+
 La web trae los datos Parquet del piloto. Para abrirla basta con Node.js y npm. Puedes seguir estos pasos sin activar `.venv`, configurar credenciales ni arrancar un servidor de datos.
 
 1. Instala las dependencias la primera vez y cuando cambie `web/package-lock.json`. Espera a que termine el comando.
@@ -34,6 +36,7 @@ Si la ruta del error termina en `rolldown-binding.win32-x64-msvc.node`, comprueb
 
 - Si [el comparador local](http://localhost:5173/flight-anatomy/) ya abre, puedes usar el servidor que está en marcha.
 - Si necesitas reinstalar, pulsa `Ctrl+C` en la terminal que ejecuta Vite. Repite el paso 1 y, cuando termine correctamente, vuelve a arrancar el servidor con el paso 2.
+- Si después del `EPERM` Windows indica que «vite no se reconoce», la instalación puede haber quedado incompleta. Una vez cerrado el Vite anterior, completa el paso 1 antes de ejecutar el paso 2.
 - Si no encuentras esa terminal, puedes localizar el proceso de este repositorio desde su raíz. En la salida aparecerán el PID y el comando de cada proceso de Vite que coincida.
 
   ~~~powershell

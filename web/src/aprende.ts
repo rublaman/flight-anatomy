@@ -104,9 +104,9 @@ async function consultar(vuelo: string) {
     return fila;
   }));
   elemento("mini-lectura").textContent = vuelo
-    ? "WHERE conserva las salidas de " + vuelo + (duraciones.length === 1 ? ". Se incluye el ID " : ". Se incluyen los ID ") +
+    ? "WHERE filtra las filas. Quedan las salidas de " + vuelo + (duraciones.length === 1 ? ". Se incluye el ID " : ". Se incluyen los ID ") +
       filas.filter((f) => f[2] === vuelo).map((f) => f[0]).join(" y ") + "."
-    : "Sin WHERE se incluyen los tres registros, sea cual sea el vuelo.";
+    : "Sin WHERE entran las tres salidas, también la del DL810.";
   resultado.textContent = "…";
   cuenta.textContent = "Consultando el CSV en este navegador…";
   try {
@@ -119,9 +119,9 @@ async function consultar(vuelo: string) {
     if (turno > 1) flujo.setAttribute("data-resultado-listo", "");
     total.textContent = (vuelo || "Todos") + " · " + valor + unidad;
     cuenta.textContent = contar ? "count(*) cuenta cada fila elegida una vez, dure lo que dure el viaje."
-      : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + " minutos de media. round limita el resultado a dos decimales."
-      : duraciones.length === 1 ? "Una sola salida de " + valor + " minutos."
-      : duraciones.join(" + ") + " = " + valor + " minutos acumulados en " + duraciones.length + " viajes.";
+      : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + " minutos por salida. avg calcula la media y round la redondea a dos decimales."
+      : duraciones.length === 1 ? "SUM suma los minutos. Con una sola salida, el total coincide con sus " + valor + " minutos."
+      : "SUM suma los minutos de las filas elegidas. " + duraciones.join(" + ") + " = " + valor + " minutos acumulados en " + duraciones.length + " viajes.";
   } catch {
     if (turno !== revision) return;
     total.textContent = "Error al consultar";
@@ -174,4 +174,4 @@ function mostrarCopia(paso: number) {
   ][paso];
 }
 momentos.forEach((boton, i) => boton.addEventListener("click", () => mostrarCopia(i)));
-mostrarCopia(1);
+mostrarCopia(0);

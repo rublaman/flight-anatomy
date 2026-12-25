@@ -18,7 +18,7 @@
   mask-image: linear-gradient(90deg, transparent, black 13%);
 }
 .portada-texto { padding-block: clamp(42px, 4vw, 72px); }
-.ruta-portada { display: flex; align-items: center; gap: .75em; margin-block: var(--grupo) 12px; font-weight: 690; font-size: 1.03rem; }
+.ruta-portada { display: flex; align-items: center; gap: .6em; margin-block: var(--grupo) 12px; font-weight: 690; font-size: clamp(.85rem, 3.8vw, 1.03rem); }
 .ruta-portada strong { padding-right: 1em; margin-right: .25em; border-right: 1px solid #6c8dae; color: #0e41b0; }
 .ruta-portada span { color: #315581; }
 .portada h1 { font-size: clamp(3rem, 5.3vw, 5rem); font-weight: 665; line-height: 1.02; letter-spacing: -.04em; }
@@ -54,7 +54,7 @@
   gap: var(--grupo) var(--columnas);
   padding-block: var(--capitulo);
 }
-.cronica h2, .ingenieria h2, .autor h2 { font-size: clamp(1.8rem, 2.85vw, 2.6rem); line-height: 1.09; letter-spacing: -.035em; text-wrap: balance; }
+.cronica h2, .datos-portada h2, .ingenieria h2, .autor h2 { font-size: clamp(1.8rem, 2.85vw, 2.6rem); line-height: 1.09; letter-spacing: -.035em; text-wrap: balance; }
 .cronica div > p, .ingenieria p, .autor p { margin-block: 14px; max-width: 68ch; color: var(--muted); line-height: 1.6; font-size: 1.05rem; }
 .cronica a, .ingenieria a, .autor a { font-weight: 670; }
 .control-reloj { margin-top: var(--grupo); display: flex; align-items: center; gap: 20px; }
@@ -107,6 +107,7 @@
 #minutero { grid-column: 2; width: calc(100% + 16px); margin: 0 -8px; height: 44px; cursor: ew-resize; }
 #minutero:focus-visible { outline-offset: -2px; border-radius: 6px; }
 .cronologia label { display: block; text-align: center; font-size: .92rem; color: var(--muted); }
+.cronologia .lectura-ejemplo { margin-bottom: 0; }
 .cronica #lectura { display: grid; color: var(--ink); }
 #lectura span { grid-area: 1 / 1; }
 #lectura span + span { visibility: hidden; }
@@ -132,6 +133,27 @@
 .diferencia-salida strong { display: block; font-size: clamp(1.2rem, 1.9vw, 1.6rem); letter-spacing: -.02em; }
 .acciones-salida { grid-column: 2 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
 .acciones-salida a { display: inline-flex; align-items: center; min-height: 44px; }
+.datos-portada {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--apertura) var(--columnas);
+  padding-block: var(--capitulo);
+  scroll-margin-block-start: 0;
+}
+.datos-portada h3 { font-size: clamp(1.45rem, 2vw, 1.8rem); letter-spacing: -.025em; }
+.datos-portada p, .datos-portada dd { margin-block: 14px var(--grupo); color: var(--muted); line-height: 1.6; max-width: var(--lectura); }
+.datos-portada dt { border-top: 1px solid var(--line); padding-top: 20px; font-size: 1.1rem; font-weight: 680; }
+.datos-portada dd { margin-top: 6px; }
+.datos-portada a { font-weight: 660; }
+.acciones-datos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.datos-portada caption { text-align: left; color: var(--muted); padding-bottom: 10px; }
+.datos-portada :is(th, td) { padding: 10px 8px; }
+.datos-portada :is(.marca-a, .marca-b) { color: var(--serie); font-weight: 660; }
+.datos-portada th code { display: block; font: .84rem/1.6 var(--mono); color: var(--muted); }
+.datos-portada td { font-size: 1rem; }
+.datos-portada td:last-child { font-weight: 700; }
+.datos-portada tfoot { background: var(--accent-subtle); color: var(--accent-ink); }
+.datos-portada tfoot :is(td, code) { color: inherit; }
 .ingenieria { background: linear-gradient(110deg, var(--inset), var(--surface)); }
 .ingenieria .frame { align-items: start; }
 .ingenieria p a { display: inline-block; max-width: 100%; }
@@ -189,7 +211,7 @@
   .portada-texto { padding-block: 32px 20px; }
   .entradilla { max-width: 43%; }
   .portada-acciones { display: grid; justify-items: start; }
-  .cronica, .ingenieria .frame { grid-template-columns: minmax(0, 1fr); }
+  .cronica, .datos-portada, .ingenieria .frame { grid-template-columns: minmax(0, 1fr); }
   .prueba-salida, .autor article { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .autor article p { margin: 0; }
 }
@@ -203,7 +225,11 @@
   .portada-acciones { display: flex; gap: 12px 16px; }
   .portada-acciones a { font-size: .92rem; }
   .portada .hero-accion { padding-inline: 13px; }
-  .ruta-portada { font-size: .94rem; }
+  .ruta-portada { gap: .42em; }
+  .ruta-portada strong { padding-right: .55em; margin: 0; }
+  .datos-portada :is(th, td) { padding: 8px 4px; }
+  .datos-portada th code { font-size: .76rem; }
+  .datos-portada .hero-accion { text-align: center; }
   .etapas-portada a { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
   .etapas-portada a::after { grid-area: 1 / 2; }
   .etapas-portada a span { grid-column: 1 / -1; margin-left: 1.6rem; }

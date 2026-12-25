@@ -1,8 +1,19 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
   base: "/flight-anatomy/",
+  plugins: [{
+    name: "pie-compartido",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        const pie = readFileSync(resolve(import.meta.dirname, "src/pie.html"), "utf8");
+        return html.replace("<!-- pie -->", pie);
+      },
+    },
+  }],
   build: {
     rolldownOptions: {
       input: {

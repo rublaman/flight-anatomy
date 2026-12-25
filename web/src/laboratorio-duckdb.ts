@@ -22,37 +22,44 @@ export { tablaLaboratorio };
 const ejemplos = [
   {
     titulo: "Leer el CSV",
-    ayuda: "DuckDB abre el archivo y devuelve filas. SELECT * pide todas las columnas.",
+    ayuda: "Lee todas las filas del archivo. Antes de ejecutar, mira el CSV y cuenta los viajes del DL752.",
+    lectura: "Cada línea de datos se convierte en una fila. En el CSV inicial, los ID 1 y 3 comparten el número DL752. El asterisco conserva todas las columnas.",
     sql: `SELECT *\nFROM ${leerCsv}\nORDER BY id;`,
   },
   {
     titulo: "Agrupar por vuelo",
-    ayuda: "GROUP BY reúne las salidas del mismo vuelo y SUM suma sus minutos.",
+    ayuda: "GROUP BY reúne las salidas de cada vuelo y SUM suma sus minutos. ¿Cuántas filas esperas si el mismo número aparece dos veces?",
+    lectura: "Ahora cada fila representa un número de vuelo. Con los datos iniciales, DL752 suma 10 + 6 = 16 minutos y DL810 suma 4. Puedes comprobarlo en el CSV.",
     sql: `SELECT vuelo, sum(minutos) AS total_minutos\nFROM ${leerCsv}\nGROUP BY vuelo\nORDER BY vuelo;`,
   },
   {
     titulo: "Inspeccionar los tipos",
-    ayuda: "DESCRIBE muestra los nombres y los tipos de columna que DuckDB ha inferido.",
+    ayuda: "Usa DESCRIBE para saber qué columnas puedes sumar. Busca minutos y vuelo en column_name.",
+    lectura: "Lee column_type junto a cada nombre. BIGINT indica enteros y VARCHAR indica texto. Prueba a sustituir una duración por «sin dato», ejecuta de nuevo y comprueba el tipo de minutos. Recupera el número antes de seguir.",
     sql: `DESCRIBE SELECT * FROM ${leerCsv};`,
   },
   {
     titulo: "Crear una tabla temporal",
-    ayuda: "CREATE TABLE AS guarda las filas en una tabla. Edita el CSV después y consulta la tabla en el siguiente ejemplo.",
+    ayuda: "Guarda las filas del CSV en una tabla temporal llamada salidas. Te servirá para consultar los mismos datos aunque edites el archivo.",
+    lectura: "El último SELECT muestra la copia. Prueba a cambiar en «Editar el CSV» los 10 minutos del ID 1 por 14. A continuación usa «Consultar la tabla temporal» sin volver a crearla.",
     sql: `CREATE OR REPLACE TEMP TABLE salidas AS\nSELECT * FROM ${leerCsv};\n\nSELECT * FROM salidas ORDER BY id;`,
   },
   {
     titulo: "Consultar la tabla temporal",
-    ayuda: "Ejecuta primero «Crear una tabla temporal». Las filas quedan en memoria hasta reiniciar la sesión.",
+    ayuda: "Ejecuta antes «Crear una tabla temporal» en esta sesión. Si ya lo hiciste, busca el ID 1 y compara sus minutos con el CSV.",
+    lectura: "La consulta lee salidas tal como estaba al crearla. Si cambiaste 10 por 14 en el CSV después de copiarlo, aquí aún ves 10. Crea la tabla otra vez para actualizarla.",
     sql: "SELECT * FROM salidas ORDER BY id;",
   },
   {
     titulo: "Escribir y leer un Parquet",
-    ayuda: "COPY crea un Parquet en la memoria del navegador. La última consulta abre ese archivo y lee solo dos columnas.",
+    ayuda: "COPY guarda una copia en formato Parquet. La última consulta busca esperas de 6 minutos o más. ¿Entrará una salida de exactamente 6?",
+    lectura: "El signo >= incluye el límite. Con los datos iniciales aparecen las salidas de 10 y 6 minutos. Los 4 del DL810 siguen en el Parquet y quedan fuera del resultado.",
     sql: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;`,
   },
   {
     titulo: "Plan de lectura de Parquet",
-    ayuda: "Ejecuta primero «Escribir y leer un Parquet». Busca en el plan las columnas proyectadas y el filtro que recibe el lector.",
+    ayuda: "Ejecuta antes «Escribir y leer un Parquet». EXPLAIN permite ver qué pasos prevé DuckDB para leer el archivo.",
+    lectura: "Lee el plan desde abajo. En READ_PARQUET busca las columnas vuelo y minutos en Projections y la condición de 6 minutos en Filters. Para ver las filas, quita EXPLAIN y ejecuta de nuevo.",
     sql: "EXPLAIN SELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;",
   },
 ];
@@ -214,7 +221,7 @@ export function montarConsola(modoInicial: ModoSql) {
     ["DL752", Number(fecha.slice(-2)), ...horas.map((hora) => hora.slice(11, 16))]);
   muestra.append(nodo("strong", "Tabla vuelos · horas UTC"),
     tablaLaboratorio({ columnas, filas }, "Muestra original del DL752"),
-    nodo("p", "Se resaltan los campos usados en SELECT. Cada fila es un viaje.", "nota"));
+    nodo("p", "Cada fila es un viaje. El día es el de salida en Nueva York. Las horas usan UTC, un reloj común para ambos aeropuertos. Se resaltan los campos de SELECT.", "nota"));
   const tablaOrigen = muestra.querySelector<HTMLElement>(".lab-tabla-scroll")!;
   const deslizar = nodo("p", "Desplaza la tabla para ver las demás columnas.", "nota");
   muestra.append(deslizar);
@@ -293,6 +300,7 @@ export function montarConsola(modoInicial: ModoSql) {
     }
     textoConCodigo(elemento("lab-pista-texto"), reto.pista);
     resaltarSql(elemento("lab-solucion-sql"), reto.solucion);
+    textoConCodigo(elemento("lab-solucion-lectura"), reto.explicacion);
     elemento("lab-reto-resultados").replaceChildren(tablaLaboratorio(
       { columnas: reto.columnas, filas: reto.esperado }, "Filas esperadas para el ejercicio",
     ));
@@ -504,10 +512,10 @@ export function montarConsola(modoInicial: ModoSql) {
       mensaje = "Has elegido el viaje corto. Revisa en qué dirección ordenaste los minutos antes de aplicar LIMIT.";
     } else if (retoActivo === 5 && Number(filas[0]?.[0]) === 419) {
       mensaje = "419 es el viaje más largo. ¿Qué cifra de la tabla tiempos tienes que restarle para medir la distancia entre ambos?";
-    } else if (retoActivo === guia.length && sql.value.trim() === reto.inicio && total === 3) {
-      mensaje = "La consulta de partida devuelve las tres salidas. Añade un filtro para quedarte con las dos del DL752. Puedes abrir «Ver pista».";
+    } else if ("lecturaInicial" in reto && sql.value.trim() === reto.inicio.trim()) {
+      mensaje = reto.lecturaInicial;
     } else if (total !== esperado.length) {
-      mensaje = `El ejercicio pide ${esperado.length} ${esperado.length === 1 ? "fila" : "filas"} y tu consulta devolvió ${total}.`;
+      mensaje = `El ejercicio pide ${esperado.length} ${esperado.length === 1 ? "fila" : "filas"} y tu consulta devolvió ${total}. Compara la tabla con «Resultado esperado» y abre «Ver pista» para revisar el paso que falta.`;
     } else {
       mensaje = "El número de filas coincide. Compara los valores y el orden de las columnas con el resultado esperado.";
     }
@@ -527,6 +535,12 @@ export function montarConsola(modoInicial: ModoSql) {
     }
   }
 
+  function explicarEjemplo() {
+    if (modo !== "libre") return;
+    const ejemplo = ejemplos.find(e => e.sql === sql.value.trim());
+    if (ejemplo) resultados.append(nodo("p", ejemplo.lectura, "lectura-ejemplo"));
+  }
+
   function mostrarResultado(tabla: Awaited<ReturnType<AsyncDuckDBConnection["query"]>>, comparaDuraciones: boolean) {
     const columnas = tabla.schema.fields.map(({ name }) => name);
     if (columnas.includes("explain_value")) {
@@ -535,6 +549,7 @@ export function montarConsola(modoInicial: ModoSql) {
       const plan = nodo("pre", tabla.toArray().map((fila) => String(fila.explain_value)).join("\n"), "lab-codigo");
       plan.tabIndex = 0;
       resultados.append(plan);
+      explicarEjemplo();
       comprobarReto([], 0);
       return;
     }
@@ -545,6 +560,7 @@ export function montarConsola(modoInicial: ModoSql) {
     if (modo === "libre") mostrarVeredicto(estado, "correcto", "Consulta ejecutada", resumen);
     else estado.textContent = resumen;
     resultados.append(tablaLaboratorio({ columnas, filas }, "Resultado de DuckDB"));
+    explicarEjemplo();
     comprobarReto(filas, tabla.numRows, comparaDuraciones);
   }
 

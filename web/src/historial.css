@@ -8,7 +8,7 @@
 #historial-practicas .lab-intro { margin: 0; }
 #historial-practicas .lab-intro strong { display: block; color: var(--a); margin-bottom: var(--campo); }
 #historial-practicas .lab-intro p { max-width: 80ch; }
-#m4 { margin-top: var(--capitulo); padding-top: var(--grupo); border-top: 1px solid var(--control); }
+#m4 { margin-top: var(--capitulo); padding-top: var(--apertura); }
 #historial-practicas form, .hist-par > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

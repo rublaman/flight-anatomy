@@ -92,7 +92,12 @@
 .lab-guia > div > * { max-width: 100%; }
 .lab-guia > div > p { max-width: 73ch; }
 .lab-guia > div > div:empty { display: none; }
-.lab-guia h3, .lab-guia > div:not(:first-of-type) { border-top: 1px solid var(--line); padding-top: 30px; margin-top: 30px; }
+.lab-guia > h3, .lab-guia > div:not(:first-of-type) { padding-top: var(--apertura); margin-top: var(--grupo); }
+@media (min-width: 801px) {
+  .lab-guia > div:not(:first-of-type) {
+    background: linear-gradient(var(--line) 0 0) 0 10px / 100% 2px no-repeat;
+  }
+}
 .lab-guia label { font-weight: 640; }
 .lab-guia pre { font-size: .9rem; }
 #prestaciones { margin-top: 36px; }

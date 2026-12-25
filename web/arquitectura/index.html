@@ -40,7 +40,7 @@
     <main>
       <div class="frame arquitectura-contenido">
         <h1 id="arquitectura">Arquitectura del proyecto</h1>
-
+        <p class="arquitectura-objetivo">¿Cómo puedes comprobar los 105 minutos que tardó el DL752 del día 25 en despegar? Elige septiembre para seguir este ejemplo en el mapa. Selecciona cada etapa para ver qué recibe, qué transforma y qué entrega a la siguiente.</p>
 
         <section id="mapa" aria-labelledby="mapa-titulo" tabindex="-1">
           <div class="arquitectura-seccion-titulo">
@@ -209,6 +209,7 @@ WHERE v.origen = 'JFK' AND v.destino = 'LAX'
   AND d.fase = 'tierra_salida' AND d.estado = 'ok'
 ORDER BY v.dof;</code></pre>
                   </figure>
+                  <p class="lectura-ejemplo">Sigue las dos uniones con <code>lago.hitos</code>. La primera busca la salida de la puerta y la segunda el despegue. Al restar sus horas en UTC debes recuperar los 13 y 105 minutos de la tabla.</p>
                 </details>
               </section>
               <article class="etapa-detalle">
@@ -232,7 +233,7 @@ ORDER BY v.dof;</code></pre>
               </dl>
               <section class="prueba-tecnica" aria-labelledby="snapshot-titulo">
                 <div class="prueba-cabecera">
-                  <div><h3 id="snapshot-titulo">Volver a un snapshot</h3><p class="nota">Inventario medido en el catálogo local completo.</p></div>
+                  <div><h3 id="snapshot-titulo">Volver a un snapshot</h3><p class="nota">Estas cifras incluyen todas las rutas del catálogo local. Las 874 operaciones de septiembre que ves en el comparador corresponden solo a JFK → LAX.</p></div>
                   <div class="prueba-control" id="snapshot-control" hidden><label for="arquitectura-snapshot">Snapshot del catálogo</label><select id="arquitectura-snapshot"></select></div>
                 </div>
                 <div id="snapshot-resultado" hidden>
@@ -246,6 +247,7 @@ ORDER BY v.dof;</code></pre>
                   <figure class="arquitectura-codigo">
                     <figcaption><span>DuckDB · historial e inventario</span><button type="button" class="arquitectura-copiar" data-copiar="snapshot-sql" aria-label="Copiar SQL del snapshot" hidden>Copiar</button></figcaption>
                     <pre class="bloque-sql" tabindex="0"><code id="snapshot-sql"></code></pre>
+                    <p class="lectura-ejemplo">Alterna entre las versiones 7 y 13. Busca el número de versión en el SQL y compara los meses disponibles. ¿Qué datos de septiembre siguen en la versión que incorpora agosto?</p>
                   </figure>
                 </div>
               </section>
@@ -260,7 +262,7 @@ ORDER BY v.dof;</code></pre>
                     <div><dt>Filas examinadas</dt><dd id="archivos-filas"></dd></div>
                     <div><dt>Operador</dt><dd><code id="archivos-operador"></code></dd></div>
                   </dl>
-                  <p>El filtro usa la fecha local <code>dof</code>. DuckLake puede descartar archivos cuyos rangos de fecha quedan fuera del intervalo. Cada lote se escribió por ruta y mes y la tabla tiene cero particiones declaradas.</p>
+                  <p>Compara la lectura de todo el lago con la de agosto. Fíjate en «Parquet leídos» y «Filas examinadas». El filtro usa la fecha local <code>dof</code>. DuckLake puede descartar archivos cuyos rangos de fecha quedan fuera del intervalo. Cada lote se escribió por ruta y mes y la tabla tiene cero particiones declaradas.</p>
                   <figure class="arquitectura-codigo">
                     <figcaption><span>DuckDB · plan ejecutado</span><button type="button" class="arquitectura-copiar" data-copiar="archivos-sql" aria-label="Copiar SQL del plan de lectura" hidden>Copiar</button></figcaption>
                     <pre class="bloque-sql" tabindex="0"><code id="archivos-sql"></code></pre>
@@ -360,6 +362,7 @@ ORDER BY v.dof;</code></pre>
                   <figcaption><span>DuckDB-Wasm · hitos.sql</span><button type="button" class="arquitectura-copiar" data-copiar="wasm-sql" aria-label="Copiar SQL de los hitos" hidden>Copiar</button></figcaption>
                   <pre class="bloque-sql" tabindex="0"><code id="wasm-sql"></code></pre>
                 </figure>
+                <p class="lectura-ejemplo">Sigue un solo <code>id_vuelo</code> en el resultado. El orden de los cuatro hitos permite emparejar cada hora con la siguiente para reconstruir los tres tramos.</p>
                 <p class="etapa-enlaces"><a href="%BASE_URL%caso/#mesa" data-comparador>Ejecutar SQL y ver el plan en el comparador</a></p>
               </section>
               <article class="etapa-detalle">
@@ -436,7 +439,7 @@ ORDER BY v.dof;</code></pre>
           <header class="raw-cabecera">
             <div>
               <h2 id="raw-titulo">De data/raw a DuckDB nativo</h2>
-              <p>Python archiva los originales por su huella SHA-256. Elige un archivo del lote para ver qué contiene, qué transforma el código y qué filas produce.</p>
+              <p>Python archiva los originales por su huella SHA-256. Abre primero el ZIP de BTS y localiza las horas que permiten medir la espera. Cambia al archivo de IEM para ver el tiempo meteorológico y después a la traza ADS-B para comprobar qué movimientos se pueden estimar.</p>
             </div>
             <div id="raw-dias" role="group" aria-label="Fecha local del DL752"></div>
           </header>
@@ -477,6 +480,7 @@ ORDER BY v.dof;</code></pre>
         <section id="cobertura" class="practica-ocho" tabindex="-1" aria-labelledby="f8-titulo">
           <p class="nota">Fácil · 5 min · JFK → LAX · Datos publicados de 2026</p>
           <h2 id="f8-titulo">¿Qué cuenta este porcentaje?</h2>
+          <p>Elige septiembre y busca cuántos vuelos puedes comparar. Después cambia a «Hitos con informe METAR». Antes de comparar los porcentajes, comprueba cuántas filas representa el 100 % en cada caso.</p>
           <p class="aviso"><strong>Vuelos e hitos usan denominadores distintos.</strong>Una operación ocupa una fila en vuelos.parquet y cuatro en hitos.parquet, incluso si se cancela. El denominador cuenta todas las filas del archivo elegido.</p>
           <div class="controles-ocho">
             <label>Mes local BTS<select id="f8-mes"></select></label>
@@ -494,6 +498,7 @@ ORDER BY v.dof;</code></pre>
           <div id="f8-tabla"></div>
           <p id="f8-lectura"></p>
           <pre class="bloque-sql"><code id="f8-sql"></code></pre>
+          <p class="lectura-ejemplo">Localiza el archivo que aparece en <code>FROM</code>. Cada fila de ese archivo cuenta una vez. Suma los grupos del desglose completo y compara el total con el denominador de la barra.</p>
           <p class="nota">DuckDB-Wasm agrupa las filas en vivo. La web contrasta los recuentos con cada manifest.json. Para medir una fase por separado solo entran las operaciones completadas sin desvío.</p>
           <h3>Si falta la hora de salida, ¿qué cambia?</h3>
           <p>Variante ficticia sobre el primer mes. Quitamos la hora de salida de puerta a un vuelo comparable. Elige una predicción antes de ver la cuenta.</p>
@@ -572,20 +577,10 @@ ORDER BY v.dof;</code></pre>
             <p>Ahora puedes <a id="guia-comparar" href="%BASE_URL%caso/?mes=2026-09#recorrido">ver los dos DL752 en el comparador</a> o <a href="%BASE_URL%laboratorio/#practicar-cargas">probar qué ocurre si una carga incluye dos veces el mismo vuelo</a>.</p>
           </div>
         </section>
-        <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
       </div>
       <p class="sr-only" role="status" id="arquitectura-copia"></p>
     </main>
-
-    <footer>
-      <div class="frame footer-inner">
-        <div><h2>Lectura técnica</h2><p>Reglas de cálculo, contrato público, operación y recuperación de una entrega.</p></div>
-        <ul>
-          <li><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/docs/architecture.md">Diseño técnico</a></li>
-          <li><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/docs/datalake.md">Almacenamiento y cargas de DuckLake</a></li>
-        </ul>
-      </div>
-    </footer>
+    <footer><!-- pie --></footer>
     <script type="module" src="/src/arquitectura.ts"></script>
   </body>
 </html>

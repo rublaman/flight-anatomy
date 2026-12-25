@@ -33,10 +33,10 @@
   <main class="frame tec-cuerpo" id="aprende" tabindex="-1">
     <h1>Tu primera consulta con DuckDB</h1>
       <section id="ejemplo" aria-labelledby="mini-titulo">
-        <p class="tec-lead">Imagina que trabajas en JFK. Recibes un archivo con tres salidas. ¿Cuántos minutos pasó el DL752 en tierra antes de despegar, sumando todos sus viajes? Con <strong>SQL</strong> escribes la pregunta. <strong>DuckDB</strong> lee el archivo y calcula la respuesta en tu navegador.</p>
+        <p class="tec-lead">Imagina que trabajas en el aeropuerto JFK de Nueva York. Recibes un archivo con tres salidas. ¿Cuántos minutos pasó el DL752 en tierra antes de despegar, sumando todos sus viajes? Con <strong>SQL</strong> escribes la pregunta. <strong>DuckDB</strong> lee el archivo y calcula la respuesta en tu navegador.</p>
         <figure class="infografia" aria-labelledby="mini-titulo">
           <figcaption><h2 id="mini-titulo">¿Qué salidas entran en el cálculo?</h2></figcaption>
-          <p>Prueba con tres salidas ficticias. Cada fila es un viaje y cada columna recoge un dato. Cada ID identifica una salida inventada de septiembre de 2026. La marca ✓ indica qué filas participan.</p>
+          <p>Estas tres salidas de septiembre son ficticias. Cada fila representa un viaje y ya incluye los minutos entre puerta y despegue. En el <a href="%BASE_URL%#datos">caso real</a> calcularás ese tramo con dos horas. Suma los minutos de las dos filas marcadas con ✓ y comprueba el resultado. Elige «Todos». ¿Qué viaje se añade? Los botones cambian la consulta y la ejecutan por ti.</p>
           <div class="tec-opciones" role="group" aria-label="Vuelo y operación">
             <button type="button" aria-pressed="true" data-filtro="DL752">DL752</button>
             <button type="button" aria-pressed="false" data-filtro="DL810">DL810</button>
@@ -71,7 +71,7 @@
               <button type="button" id="mini-reintentar" hidden>Volver a ejecutar</button>
             </div>
           </div>
-          <p class="tec-pie">Estos minutos ficticios quedan fuera de la comparación de los dos viernes reales. DuckDB-Wasm ejecuta el SQL sobre una copia del CSV en este navegador. Cambia la operación para volver a usar las mismas filas. El archivo queda intacto.</p>
+          <p class="tec-pie">DuckDB-Wasm ejecuta el SQL en tu navegador sobre una copia del CSV. Cambia de «Minutos totales» a «Número de viajes» y observa qué parte de la consulta cambia sin tocar el archivo.</p>
         </figure>
       </section>
       <section id="vocabulario">
@@ -92,17 +92,20 @@
             <p>Imagina que desconoces la duración del viaje 3. En SQL se representa con <code>NULL</code>. El DL752 sigue teniendo dos viajes, pero solo uno tiene minutos registrados.</p>
             <p>La media sería 10 minutos. <code>avg(minutos)</code> toma solo el valor conocido, 10. Obtener 5 supondría asignar cero al viaje sin medir. Compara <code>count(*)</code> (dos filas) con <code>count(minutos)</code> (un valor conocido) para avisar de esa diferencia.</p>
             <h3>Prueba otra pregunta</h3>
-            <p>En el ejemplo de arriba, selecciona «Todos» y después «Media por viaje». ¿Por qué baja la media al incluir un viaje más?</p>
+            <p>Vuelve a <a href="#ejemplo">las tres salidas</a>, selecciona «Todos» y después «Media por viaje». ¿Por qué baja la media al incluir un viaje más?</p>
             <details class="lectura-tecnica"><summary>Comprobar mi respuesta</summary><p>El DL810 añade 4 minutos, menos que los 8 de media del DL752. Al repartir los 20 minutos entre los tres viajes, la media baja a 6,67.</p></details>
           </div>
         </div>
         <figure class="infografia" aria-labelledby="grupos-titulo">
           <figcaption><h3 id="grupos-titulo">¿Cuántos viajes tienen minutos registrados?</h3></figcaption>
+          <p>Antes de marcar la casilla, predice qué cifras del DL752 cambiarán si se pierde una medición. Después compara «Viajes» con «Medidos».</p>
           <div class="tec-opciones">
             <label><input id="sin-medida" type="checkbox"> Simular que faltan los minutos del ID 3</label>
           </div>
           <div class="tec-flujo grupos-sql">
-            <div><h3>Agrupar por vuelo</h3><pre tabindex="0"><code id="sql-grupos"></code></pre></div>
+            <div><h3>Agrupar por vuelo</h3><pre tabindex="0"><code id="sql-grupos"></code></pre>
+              <p class="lectura-ejemplo">El primer recuento incluye cada fila del grupo. El segundo solo cuenta las que tienen un valor en la columna de minutos.</p>
+            </div>
             <div>
               <h3>Un resultado por grupo</h3>
               <table><caption>Salidas ficticias · suma y media en minutos</caption>
@@ -122,18 +125,18 @@
         <p>Una <strong>base de datos</strong> organiza tablas y otros objetos. Aquí DuckDB-Wasm ejecuta DuckDB en un hilo de trabajo del navegador. La página abre una <strong>conexión</strong> con el motor. Mientras está abierta, las consultas comparten una <strong>sesión</strong> y pueden reutilizar sus tablas temporales.</p>
         <div class="tec-columnas">
           <div><h3>Del archivo a la tabla</h3>
-            <p>La primera salida en CSV tiene campos separados por comas. En JSON, un objeto asocia cada nombre con su valor y puede contener listas.</p>
+            <p>La primera salida en CSV tiene campos separados por comas. Busca el 10 en los dos ejemplos. En CSV necesitas el encabezado para saber qué mide. En JSON el nombre <code>minutos</code> acompaña al valor.</p>
             <pre class="tec-filtro">id,mes,vuelo,minutos
 1,2026-09,DL752,10
 
 {"id":1,"mes":"2026-09",
  "vuelo":"DL752","minutos":10}</pre>
             <p>DuckDB examina una muestra del CSV para proponer tipos. Esta <strong>inferencia</strong> permite sumar minutos. Parquet guarda los tipos y organiza los datos por columnas. Una exportación conserva las filas de ese momento.</p>
-            <p class="aviso"><strong>Un identificador puede parecer un número.</strong>Si conviertes 003 y 03 a entero, ambos pasan a ser 3. Lee los códigos como texto para distinguir los lotes.</p>
+            <p class="aviso"><strong>Un identificador puede parecer un número.</strong> Si conviertes 003 y 03 a entero, ambos pasan a ser 3. Lee los códigos como texto para distinguir los lotes.</p>
             <a href="%BASE_URL%laboratorio/#f2">Proteger los códigos</a> · <a href="%BASE_URL%laboratorio/#m2">Revisar dos envíos</a>
           </div>
           <div><h3>De la consulta a la copia</h3>
-            <p>Si el ID 1 cambia de 10 a 14 minutos, ¿qué muestra el informe del DL752?</p>
+            <p>Pulsa «Corregir origen» para cambiar el ID 1 de 10 a 14 minutos. ¿Qué barra cambia primero? Pulsa «Actualizar copia» y compara los dos totales.</p>
             <figure class="modelo" id="modelo-copia">
               <figcaption>Modelo del DL752 · Salidas ficticias</figcaption>
               <div class="pasos-copia" role="group" aria-label="Momento de la lectura">
@@ -157,20 +160,20 @@
           <div><h3>Snapshot 2 · Antes de corregir</h3><p>Septiembre · Solo DL752</p><strong><mark>10</mark> + 6 = 16 min</strong></div>
           <div><h3>Snapshot 3 · Después de corregir</h3><p>Septiembre · Solo DL752</p><strong><mark>14</mark> + 6 = 20 min</strong></div>
         </div>
-        <p>Esta grabación de DuckLake empieza con septiembre en el snapshot 1. El 2 añade agosto y el 3 corrige el ID 1. La consulta sigue filtrando septiembre y DL752. El ID 3 conserva sus 6 minutos. Los 4 del DL810 quedan fuera de ambas sumas.</p>
+        <p>Los botones muestran resultados grabados. El historial de DuckLake empieza con septiembre en el snapshot 1. El 2 añade agosto y el 3 corrige el ID 1. La consulta sigue filtrando septiembre y DL752. El ID 3 conserva sus 6 minutos. Los 4 del DL810 quedan fuera de ambas sumas.</p>
         <p>Para repetir el cálculo, mantenemos el mismo vuelo y mes en las dos consultas. En la tabla ficticia <code>salidas</code>, <code>mes</code> guarda el año y el mes como texto. Cambia solo el número de versión de 2 a 3.</p>
         <div class="tec-opciones" role="group" aria-label="Versión de las salidas ficticias">
           <button type="button" data-informe="2">Versión 2</button><button type="button" data-informe="3">Versión 3</button>
           <output id="suma-informe" aria-live="polite"></output>
         </div>
         <pre class="tec-filtro"><code id="sql-informe"></code></pre>
-        <p>Los 20 minutos de «Todos» eran 10 + 4 + 6 antes de la corrección. Los 20 del DL752 corregido salen de 14 + 6. Coincide la cifra, cambian las filas.</p>
+        <p class="lectura-ejemplo">Busca el número que sigue a <code>VERSION</code>. En la versión 3, los 20 minutos del DL752 salen de 14 + 6. En «Todos» también viste 20, pero entonces sumaste tres filas originales (10 + 4 + 6).</p>
         <h3>¿Qué ha cambiado al corregir la fila?</h3>
         <p>El filtro y la suma son iguales. Lo que cambia es la versión de la tabla que lee DuckDB. Para repetir el informe necesitas conservar tanto la consulta como el identificador de esa versión en su catálogo.</p>
         <p>En la guía siguiente podrás ver qué partes de un archivo se salta DuckDB y cómo registra DuckLake una corrección sin copiar la tabla entera.</p>
       </section>
-      <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
   </main>
+  <footer><!-- pie --></footer>
   <script type="module" src="/src/aprende.ts"></script>
 </body>
 </html>

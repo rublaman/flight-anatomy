@@ -48,6 +48,7 @@
           </div>
           <figure class="infografia esquema">
             <figcaption>Qué cambia al agrupar</figcaption>
+            <p>Imagina seis ventas de dos tiendas, A y B. Sigue las flechas de «Suma total» y cambia a «Suma por clave». Cada letra identifica una tienda. ¿Cuánto vendió cada una?</p>
             <div class="tec-opciones" role="group" aria-label="Tipo de agregación">
               <button type="button" aria-pressed="true" aria-controls="plan-total">Suma total</button>
               <button type="button" aria-pressed="false" aria-controls="plan-grupos">Suma por clave</button>
@@ -101,7 +102,7 @@
                   <li><strong>Agregación por hash</strong>Cada tarea busca la clave en una tabla hash local y actualiza su subtotal.</li>
                   <li><strong>Combinación</strong>El motor reúne las entradas de la misma clave y devuelve una fila por grupo.</li>
                 </ol>
-                <p>Cuantas más claves distintas haya, más memoria ocuparán los subtotales. El motor puede volcar parte de ellos a disco.</p>
+                <p>Los subtotales de A y B dan el mismo total de antes, 24 + 9 = 33. Cuantas más claves distintas haya, más memoria ocuparán los subtotales. El motor puede volcar parte de ellos a disco.</p>
               </div>
             </div>
             <small>Esquema de ejecución. El plan real depende de los datos.</small>
@@ -150,6 +151,7 @@
           </div>
           <figure class="infografia esquema historia-tec">
             <figcaption>Del catálogo a los archivos</figcaption>
+            <p>En «Lectura», sigue cómo el motor encuentra los archivos de una versión. Cambia a «Escritura» y localiza el paso a partir del cual otra persona puede leer los datos nuevos.</p>
             <div class="tec-opciones" role="group" aria-label="Operación de DuckLake">
               <button type="button" aria-pressed="true" aria-controls="flujo-lectura">Lectura</button>
               <button type="button" aria-pressed="false" aria-controls="flujo-escritura">Escritura</button>
@@ -229,7 +231,7 @@
           <p>En la versión 8 hay cuatro salidas repartidas entre dos archivos, norte.parquet y sur.parquet. Ana y Bruno abren transacciones desde esa misma versión. Una tercera persona mantiene abierta la lectura de su informe.</p>
           <figure class="infografia historia-tec carrera">
             <figcaption>Dos escrituras, un catálogo</figcaption>
-            <p>Modelo conceptual · Elige qué intentan hacer y recorre la confirmación.</p>
+            <p>Simulación · Elige «Dos inserciones» y avanza del paso 1 al 3. Anota si Bruno puede guardar tras Ana. Repite con los dos casos de borrado. ¿Qué cambia cuando los dos tocan el mismo archivo?</p>
             <div class="carrera-casos" role="group" aria-label="Operaciones simultáneas">
               <button type="button" aria-pressed="true">Dos inserciones</button>
               <button type="button" aria-pressed="false">Borrar en el mismo archivo</button>
@@ -333,6 +335,7 @@
               </div>
               <p id="ventas-origen"></p>
               <pre id="ventas-sql"><code id="ventas-consulta"></code></pre>
+              <p class="lectura-ejemplo">Decide para cada grupo si puede contener pedidos de febrero. Marca tu predicción y elige una razón. Después cambia de «Por mes» a «Por ID» y comprueba si puedes descartar los mismos grupos.</p>
               <form id="ventas-formulario">
                 <table>
                   <caption>Límites de la columna mes</caption>
@@ -386,6 +389,7 @@
                 <button type="button" data-cierre="2" aria-pressed="false"><span>3.</span> Columna</button>
               </div>
               <pre><code id="cierre-consulta"></code></pre>
+              <p class="lectura-ejemplo">Alterna entre «Carga», «Corrección» y «Columna». El filtro sigue buscando febrero. ¿En qué versión cambia el total y en cuál cambia solo la estructura de la tabla?</p>
               <dl class="cierre-datos">
                 <div><dt>Pedido 2</dt><dd id="cierre-pedido"></dd></div>
                 <div><dt>Archivos Parquet</dt><dd id="cierre-archivos"></dd></div>
@@ -422,6 +426,7 @@
         <p id="orden-detalle" role="status"></p>
         <form id="orden-form">
           <h3>¿Cuántos archivos quedan como candidatos?</h3>
+          <p>Para el día 18, cuenta primero los archivos A y B cuyo intervalo contiene ese día. Repite con C y D. Incluye un archivo si aún podría contener la venta, aunque no veas un punto en el día exacto. Prueba después el día 20.</p>
           <div class="orden-controles lab-acciones">
             <label>Lotes A y B <input id="orden-ab" type="number" min="0" max="2" required></label>
             <label>Rangos C y D <input id="orden-cd" type="number" min="0" max="2" required></label>
@@ -443,6 +448,7 @@
         <h2 id="titulo-f6">¿Dónde se guardaron las filas?</h2>
         <p>Abrir un archivo por cada venta cuesta tiempo. Con <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining">inlining</a>, DuckLake puede guardar una inserción pequeña en tablas internas del catálogo. Al volcar esas filas las escribe en Parquet. Una consulta reúne los datos de ambos lugares.</p>
         <p>Partimos de una tabla vacía de identificadores enteros. Con límite 0, hasta una sola fila va a Parquet, como en el piloto. ¿Qué pasa justo en el límite de 10?</p>
+        <p>Escoge una inserción y predice dónde quedarán las filas. Después de comprobarlo, alterna entre «Confirmado» y «Tras volcar». ¿Cambia el total que devuelve la consulta?</p>
         <form id="ensayo-f6">
           <div class="f6-opciones">
             <label>Inserciones y límite<select id="caso-f6"></select></label>
@@ -493,10 +499,11 @@
 
       <section id="practicas">
         <h2>Ejercicios con los vuelos de septiembre</h2>
-        <p class="tec-lead">Elige una práctica o <a href="%BASE_URL%caso/">pasa al caso guiado del DL752</a>. Practica <a href="#f3">uniones SQL</a> o <a href="#m3">corrige una suma</a> en DuckDB-Wasm. El ejemplo de corrección en DuckLake usa una grabación.</p>
+        <p class="tec-lead">Ahora trabajarás con los registros reales de JFK a LAX. La primera consulta busca los dos viernes del <a href="%BASE_URL%#datos">DL752 de la portada</a> en el archivo del mes. ¿Puedes recuperar los 13 y 105 minutos antes de despegar?</p>
+        <p>Después podrás <a href="#f3">unir cada viaje con sus cuatro hitos</a> y <a href="#m3">corregir una suma duplicada</a> o <a href="%BASE_URL%caso/">seguir el caso guiado</a>.</p>
         <article class="practica" id="motor">
           <h3>Ejecutar SQL y medir el plan de una consulta</h3>
-          <p>Busca dos vuelos entre las 874 operaciones de septiembre. Ejecuta la consulta y pulsa «Medir el plan» para ver qué operadores han hecho el trabajo. Si nunca has escrito SQL, puedes <a href="%BASE_URL%aprende/">empezar con tres filas</a>.</p>
+          <p>Elige una pregunta y pulsa «Ejecutar SQL». Compara la tabla con tu predicción. «Medir el plan» te permite ver cómo DuckDB obtuvo el resultado. Si nunca has escrito SQL, puedes <a href="%BASE_URL%aprende/">empezar con tres filas</a>.</p>
           <div class="cuaderno">
             <div class="preguntas">
               <h3>Elige una pregunta</h3>
@@ -507,11 +514,11 @@
                 <button type="button" aria-pressed="false" data-consulta="metar">¿Qué viento había al despegar?</button>
                 <button type="button" aria-pressed="false" data-consulta="vector">¿Cómo se filtra un vector?</button>
               </div>
-              <p id="guia-pista"></p>
               <a href="#f3">Del viento a la unión de vuelos e hitos</a>
             </div>
             <div class="consulta-viva">
               <pre tabindex="0" aria-label="Consulta SQL"><code id="guia-sql"></code></pre>
+              <p id="guia-pista" class="lectura-ejemplo"></p>
               <div class="acciones-sql">
                 <button type="button" id="guia-ejecutar" class="ejecutar-sql">Ejecutar SQL</button>
                 <button type="button" id="guia-plan" class="secondary">Medir el plan</button>
@@ -566,6 +573,7 @@
           <p id="estado-f3" role="status"></p>
           <div class="par-union">
             <div><pre class="bloque-sql"><code id="sql-f3"></code></pre>
+              <p class="lectura-ejemplo">Prueba «Solo vuelos», «Todos los hitos» y «Solo despegue». Compara el número de filas con el de operaciones distintas en cada resultado.</p>
               <details><summary>Cómo se leen los Parquet</summary><pre class="bloque-sql"><code id="origen-f3"></code></pre></details>
             </div>
             <div id="tabla-f3"></div>
@@ -577,7 +585,7 @@
         <article class="uniones" id="m3" tabindex="-1" aria-labelledby="titulo-m3">
           <p>Nivel medio · 8 min · <a href="#f3">Revisar las dos tablas</a></p>
           <h3 id="titulo-m3">¿Por qué ahora suman 472 minutos?</h3>
-          <p>Queremos añadir el viento de despegue a los tiempos de salida. ¿Cuánto sumarán si elegimos un solo hito por operación?</p>
+          <p>Queremos añadir el viento al despegar sin contar dos veces el mismo viaje. El día 18 pasaron 13 minutos en tierra en JFK y el 25, 105. Si cada duración aparece una vez por cada uno de los cuatro hitos, ¿cuántas veces sumas los mismos minutos?</p>
           <p class="aviso"><strong>Comprueba la clave antes de sumar.</strong>Cada coincidencia vuelve a aportar los minutos del vuelo. Busca cuántas filas hay por operación en cada lado de la unión.</p>
           <p class="nota">DL752 · JFK → LAX · Septiembre de 2026 · BTS e IEM · Snapshot 7<br>vuelos.parquet e hitos.parquet · SQL en vivo con DuckDB-Wasm</p>
           <div class="tec-opciones" role="group" aria-label="Comparar aportaciones">
@@ -585,10 +593,11 @@
             <button class="secondary" data-suma="despegue">Solo despegue</button>
           </div>
           <pre class="bloque-sql"><code id="clausula-m3"></code></pre>
+          <p class="lectura-ejemplo">Alterna entre las dos opciones. Busca qué condición se añade a la unión y cuenta cuántas veces aparece la duración del día 25 en las barras.</p>
           <figure><figcaption id="suma-m3" role="status"></figcaption><div id="barras-m3"></div></figure>
           <p>La <strong>suma</strong> de 13 + 105 = 118 min comprueba que contamos cada viaje una vez. El comparador mide la <strong>diferencia B − A</strong> de 105 − 13 = 92 min. El viento aporta contexto, pero no demuestra la causa.</p>
           <h4>Corrige la unión y conserva el viento</h4>
-          <p>Usa <code>vuelos</code> e <code>hitos</code> del DL752. Devuelve las cuatro columnas del editor en el mismo orden, una fila por operación. En septiembre los despegues tienen vientos de 7 y 26 nudos. El borrador se guarda en esta pestaña.</p>
+          <p>Pulsa «Probar ambas muestras» con la consulta inicial. Busca qué viaje se repite. Después edita la condición que une <code>vuelos</code> e <code>hitos</code> y vuelve a probar. Devuelve las cuatro columnas del editor en el mismo orden, una fila por operación. En septiembre los despegues tienen vientos de 7 y 26 nudos. El borrador se guarda en esta pestaña.</p>
           <p><strong>Datos ficticios.</strong> X e Y tardan 13 min cada uno. La tabla derecha solo contiene el METAR de despegue de X (9 nudos) y uno de aterrizaje de Y (6 nudos). ¿Cómo conservarías Y sin atribuirle ese viento?</p>
           <p>Con <code>LEFT JOIN</code> cada vuelo sin pareja conserva su fila con <code>NULL</code> a la derecha. Si después filtras por tipo en <code>WHERE</code>, perderás esa fila.</p>
           <div class="par-union">
@@ -611,6 +620,7 @@
           <p>Compara las columnas necesarias para buscar dos despegues con las que pide <code>SELECT *</code>. Consulta los tamaños para ver cuánto ocupa cada selección dentro del archivo.</p>
           <figure class="lector">
             <figcaption>Las 25 columnas de vuelos.parquet</figcaption>
+            <p>Elige «Dos despegues» y pulsa «Consultar tamaños en el archivo». Alterna con «Cobertura» y «SELECT *». Compara cuánto ocupan las columnas necesarias aunque la web descargue siempre el mismo archivo.</p>
             <div class="tec-opciones" role="group" aria-label="Columnas necesarias para cada consulta">
               <button type="button" class="secondary" data-proyeccion="par" aria-pressed="true">Dos despegues</button>
               <button type="button" class="secondary" data-proyeccion="cobertura" aria-pressed="false">Cobertura</button>
@@ -642,7 +652,7 @@
         </article>
         <article class="practica" id="almacenamiento">
           <h3>Reconstruir el despegue original con DuckLake</h3>
-          <p>El 25 de septiembre, el DL752 tardó 105 minutos en despegar desde que salió de la puerta. Compara los archivos y el tiempo que devuelve la consulta tras adelantar el despegue en una copia.</p>
+          <p>El 25 de septiembre, el DL752 tardó 105 minutos desde la salida de la puerta hasta el despegue. Elige «Versión 2» y busca la fila que deja de contar. Vuelve a «Versión 1». ¿Puedes recuperar los 105 minutos sin deshacer la corrección?</p>
           <figure class="lector versiones-lago">
             <figcaption>La misma operación antes y después de un UPDATE</figcaption>
             <p>Reproducción de un catálogo de prueba. El despegue se adelantó 20 minutos en esta copia. El signo +1 indica que, en UTC, ya es el día siguiente a la salida local.</p>
@@ -675,7 +685,7 @@
               </div>
               <p role="status" id="archivos-activos"></p>
             </figure>
-            <p>El inicio se incluye y el final se excluye. Sin versión final, el archivo sigue activo. Después de seleccionar los archivos hay que aplicar los borrados de esa versión.</p>
+            <p>Compara las versiones 4 y 5. El final de A y B coincide con el inicio de C. El inicio se incluye y el final se excluye. Sin versión final, el archivo sigue activo. Después de seleccionar los archivos hay que aplicar los borrados de esa versión.</p>
             <p><a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas del catálogo</a></p>
             <p><a href="https://ducklake.select/docs/stable/duckdb/usage/snapshots">Historial de snapshots</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/time_travel">Consultas históricas</a></p>
           </article>
@@ -731,6 +741,7 @@ CREATE SCHEMA aviacion_meta AUTHORIZATION analista;</code></pre>
           <div class="cabecera-sql"><h3>Reabrir en otra sesión</h3><button class="secondary" data-copiar="reconectar">Copiar SQL</button></div>
           <p>Cierra la conexión anterior. Abre otra desde el mismo directorio y repite los <code>LOAD</code> de la opción elegida arriba. Adjunta el catálogo existente en solo lectura. El catálogo ya conoce el directorio de datos.</p>
           <pre class="tec-filtro" tabindex="0"><code id="reconectar"></code></pre>
+          <p class="lectura-ejemplo">Si seguiste la práctica desde el principio, deben aparecer tres salidas. Comprueba que el ID 1 conserva los 14 minutos después de cerrar y volver a abrir la conexión.</p>
           <h3>¿Y si ya tengo tablas en otra base?</h3>
           <p>Conectar los metadatos no importa las filas de una base operacional. Para copiar una tabla, adjunta el origen con otro alias y escribe explícitamente en el lago. Este ejemplo opcional presupone un archivo <code>origen.duckdb</code> con una tabla <code>salidas</code> y un lago abierto en escritura.</p>
           <pre class="tec-filtro" tabindex="0"><code data-sql>ATTACH 'origen.duckdb' AS origen (READ_ONLY);
@@ -740,9 +751,9 @@ SELECT id, vuelo, minutos FROM origen.main.salidas;</code></pre>
           <a href="https://ducklake.select/docs/stable/duckdb/usage/connecting">Opciones de conexión de DuckLake</a>
         </article>
       </section>
-      <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
     </div>
   </main>
+  <footer><!-- pie --></footer>
   <script type="module" src="/src/tecnologia.ts"></script>
 </body>
 </html>

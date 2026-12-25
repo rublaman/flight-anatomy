@@ -1,4 +1,4 @@
-.uniones { margin-block: 36px; border-top: 1px solid var(--line); padding-top: 20px; overflow-wrap: anywhere; }
+.uniones { overflow-wrap: anywhere; }
 .uniones h3 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
 .uniones h4 { margin-top: 28px; font-size: 1.32rem; }
 .uniones p { line-height: 1.55; }

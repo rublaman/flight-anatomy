@@ -56,6 +56,7 @@ export function iniciarRetencion() {
   panel.innerHTML = `
     <p>El 19 de diciembre a las 12:00 UTC tienes que decidir cuánto historial conservar en un lago ficticio.
       Debes poder regenerar el informe del día 10 y consultar la versión actual. ¿Bastan siete días?</p>
+    <p>Busca el día 10 en la línea de tiempo. Elige tu respuesta y pulsa «Prever». Repite con 14 días. Comprueba en qué caso sigues teniendo acceso a la versión que se usó para el informe.</p>
     <p><a href="https://ducklake.select/docs/stable/duckdb/maintenance/expire_snapshots">Expirar un snapshot</a> impide volver a consultar esa versión. Para la limpieza física de este ensayo,
       cada archivo retirado espera al menos 48 horas desde su entrada en cola. Solo simulamos la decisión.</p>
     <div class="m6-controles">

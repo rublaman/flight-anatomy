@@ -68,12 +68,14 @@
       <details id="lab-reto-solucion">
         <summary><svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></svg>Ver solución</summary>
         <pre class="lab-codigo" tabindex="0"><code id="lab-solucion-sql"></code></pre>
+        <p id="lab-solucion-lectura" class="lectura-ejemplo"></p>
         <button id="lab-usar-solucion" class="secondary" type="button">Usar solución en el editor</button>
       </details>
     </div>
     <div id="lab-vista"><h3>Cómo se crea la tabla vuelos</h3>
       <p>Antes de cada ejercicio, DuckDB lee el CSV, añade el número de vuelo y extrae el día de la fecha. La tabla temporal se crea de nuevo en cada ejecución.</p>
       <pre class="lab-codigo" tabindex="0"><code id="lab-vista-sql"></code></pre>
+      <p class="lectura-ejemplo">Las dos filas reciben el mismo número de vuelo. Busca el día 18 o el 25 en <code>dia</code> para distinguirlas. Las cuatro horas conservan la fecha UTC completa.</p>
     </div>
     <button id="lab-volver-sql" type="button" class="lab-enlace-control">Volver al editor</button>
   </div>

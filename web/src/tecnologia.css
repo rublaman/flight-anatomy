@@ -8,7 +8,6 @@
 .tec-cuerpo > section:has(> .siguiente:last-child) { padding-bottom: 0; }
 .tec-cuerpo > section > .siguiente:last-child { margin-bottom: 0; border-bottom: 0; }
 .tec-cuerpo > section > :is(p, .lectura-tecnica, .tec-lista, .tec-decision):last-child { margin-bottom: 0; }
-.tec-cuerpo > section + section { border-top: 1px solid var(--line); }
 .tec-cuerpo h2 { display: flex; align-items: center; gap: 12px; }
 .tec-cuerpo .marca-motor { width: 1.15em; height: 1.15em; flex: none; }
 .tec-cuerpo p { max-width: var(--lectura); margin-block: 12px; }
@@ -27,6 +26,7 @@
 .historia-tec { --tinta: #98d2f6; }
 .infografia figcaption { font-size: clamp(1.25rem,2.1vw,1.8rem); line-height: 1.15; font-weight: 680; }
 .infografia p { color: var(--panel-texto); margin-block: 8px; }
+.infografia a { color: var(--tinta); }
 .infografia button { min-height: 44px; padding: 6px 16px; font-weight: 660; background: var(--panel-control); border-radius: 8px; border: 1px solid var(--control); color: #fafafa; }
 .infografia button[aria-pressed=true] { background: var(--tinta); border-color: var(--tinta); color: #191a1c; }
 .infografia button:hover { border-color: var(--tinta); }
@@ -104,7 +104,11 @@
 .lectura-tecnica[open] { padding-bottom: 16px; }
 .lectura-tecnica + .lectura-tecnica { border-top: 0; margin-top: -20px; }
 .tec-cuerpo summary:hover { text-decoration: underline; text-underline-offset: .2em; }
-.tec-cuerpo .practica { border-top: 1px solid var(--line); padding-block: 28px; }
+.tec-cuerpo .practica { padding-top: 28px; }
+#practicas > article + article, #indices, #concurrencia { padding-top: var(--apertura); margin-top: var(--capitulo); }
+#indices { border: 0; padding-bottom: 0; }
+#tecnologia #practicas > article > h3:first-child,
+#tecnologia :is(#indices, #concurrencia) > h3 { margin-top: 0; }
 .tec-cuerpo .practica > h3:first-child { font-size: 1.45rem; margin: 0 0 16px; }
 article.lectura-tecnica { padding-block: 22px; }
 article.lectura-tecnica > :is(h3, h4) { font-size: 1.16rem; line-height: 1.4; margin: 0; }

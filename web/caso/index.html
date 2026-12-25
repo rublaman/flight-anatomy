@@ -45,7 +45,7 @@
         <section id="horarios" data-capitulo="Horarios" data-solo-caso tabindex="-1" aria-labelledby="horarios-titulo">
           <div class="guia-intro">
             <h1 id="horarios-titulo">Dos viernes a bordo del DL752</h1>
-            <p>JFK → LAX · Septiembre de 2026. ¿Dónde se acumularon los 97 minutos de diferencia?</p>
+            <p>¿En qué tramo de JFK a LAX tardó más el DL752 del 25 de septiembre de 2026 (B) que el del 18 (A)? Elige cada tramo y resta A de B. Las tres diferencias deben sumar 97 minutos.</p>
           </div>
           <div class="horarios-panel">
             <p class="fuente-horarios"><a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> · Extracto real en <code>dl752.csv</code>, una fila por vuelo.</p>
@@ -91,6 +91,7 @@
           <header class="lab-intro">
             <h2 id="duckdb-titulo">2. Calcula la diferencia con SQL</h2>
             <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee una copia temporal de <code>dl752.csv</code> con los dos vuelos reales y crea la tabla <code>vuelos</code>. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
+            <p>Ejecuta la consulta inicial y compara el resultado con lo que pide el ejercicio. Busca las dos fechas en la tabla de entrada y abre «Resultado esperado» antes de editar el SQL. En móvil, «Datos y pistas» te lleva a esa tabla.</p>
             <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias.
               <button id="lab-modo-retos" class="lab-enlace-control" type="button">Volver a los ejercicios del DL752</button>
             </p>
@@ -115,7 +116,7 @@
           </div>
           <p id="carga" role="status">Abriendo los datos del mes…</p>
           <button id="reintentar" type="button" class="secondary" hidden>Volver a cargar</button>
-          <p class="nota" id="hora-programada">Elige dos salidas por su hora programada en Nueva York. DuckDB-Wasm consulta la copia publicada del mes. El gráfico muestra <strong>B − A</strong>. Prueba a intercambiarlos.</p>
+          <p class="nota" id="hora-programada">Elige un viaje de referencia (A) y otro para comparar (B) por su hora programada en Nueva York. En el gráfico, <strong>B − A</strong> es positivo si B tardó más y negativo si tardó menos. Intercambia los viajes y comprueba cómo cambia el signo.</p>
           <div id="buscador-mes" class="buscador-vuelo" hidden>
             <label for="buscar-mes">Buscar por número de vuelo</label>
             <input id="buscar-mes" type="search" placeholder="Ej. AA171" autocomplete="off">
@@ -216,6 +217,7 @@
             </div>
             <p>DuckDB calcula cada duración en microsegundos. Para leerla en minutos dividimos el resultado entre 60 000 000.</p>
             <pre class="bloque-sql"><code data-sql>fin.instante_utc_us - inicio.instante_utc_us AS calculada_us</code></pre>
+            <p class="lectura-ejemplo">En el tramo de salida, <code>inicio</code> es la salida de la puerta y <code>fin</code> es el despegue. Para el DL752 del día 25, la resta da 6 300 000 000 microsegundos, equivalentes a 105 minutos.</p>
             <p class="nota">BTS → DuckDB local → versión de DuckLake → archivos Parquet del mes → consulta en el navegador con DuckDB-Wasm.</p>
             <div class="recorrido-acciones">
               <a id="recorrido-mapa" class="flujo-link" href="%BASE_URL%arquitectura/#mapa" data-arquitectura>Seguir la entrega en Arquitectura</a>
@@ -228,7 +230,7 @@
             <p class="nota">Nivel medio · 12 min · Revisión opcional</p>
             <h2 id="m8-titulo">Defiende tu informe con dos filas</h2>
             <p id="m8-contexto"></p>
-            <p class="aviso"><strong>El signo depende del orden de los vuelos.</strong>Calcula B menos A en cada fase. Conserva los signos al sumar y usa el valor absoluto solo para comparar la magnitud de los cambios.</p>
+            <p class="aviso"><strong>El signo depende del orden de los vuelos.</strong> Calcula B menos A en cada fase. Conserva los signos al sumar y usa el valor absoluto solo para comparar la magnitud de los cambios.</p>
             <p>¿Qué fase cambia más en valor absoluto? <a href="#aportes">Elige el tramo en las barras</a> y usa las dos filas de <a href="#recorrido">relojes BTS</a> como evidencia. Si inviertes A y B, ¿qué signos cambiarán?</p>
             <p id="m8-evidencia"></p>
             <form id="m8-form">
@@ -260,7 +262,7 @@
         <section id="experimento" data-capitulo="Simulación" class="lab-seccion" aria-labelledby="experimento-titulo" tabindex="-1" data-solo-caso>
           <header class="lab-intro">
             <h2 id="experimento-titulo">4. Simula otro despegue del DL752</h2>
-            <p>Volvamos al vuelo del 25 de septiembre. Adelanta el despegue 15 minutos con el control o mira cómo la demostración automática lo adelanta 20. Las otras tres horas quedan fijas. ¿Cambiará el total de 419 minutos?</p>
+            <p>Volvamos al vuelo del 25 de septiembre. Adelanta el despegue 15 minutos con el control o mira cómo la demostración automática lo adelanta 20. Las otras tres horas quedan fijas. Antes de confirmar, compara cuánto tiempo se resta en tierra y cuánto se añade en el aire. Si la salida y la llegada a puerta siguen fijas, ¿cambiará el total de 419 minutos?</p>
             <p>Trabajas en una <strong>tabla temporal</strong>, una copia que se borra al salir del caso o recargar. Puedes confirmar un cambio (<code>COMMIT</code>), descartarlo (<code>ROLLBACK</code>) o descargar una copia en <strong>Parquet</strong>, un archivo que organiza los datos por columnas. El comparador sigue intacto. La pestaña puede recordar un resumen del último cambio confirmado.</p>
           </header>
           <div class="banco-vuelo" data-modo="flujo">
@@ -472,11 +474,11 @@
           <p><code>AND</code> exige que se cumplan las dos condiciones. <code>IN</code> acepta cualquiera de los días de la lista. ¿Qué filas quedarán si filtras solo por vuelo? ¿Y al añadir los dos días?</p>
           <label><input id="dos-fechas" type="checkbox"> Limitar a los días 18 y 25</label>
           <pre class="ensayo-sql"><code id="consulta-ensayo"></code></pre>
+          <p class="lectura-ejemplo">Ejecuta la consulta con la casilla desmarcada y repítela con la casilla marcada. Comprueba qué viernes desaparece al añadir el segundo filtro.</p>
           <button type="button" class="ejecutar-sql" id="ejecutar-ensayo">Probar en DuckDB</button>
           <p role="status" id="filas-ensayo"></p>
         </section>
-        <p>Ya puedes justificar los 97 minutos. Sigue el recorrido de los datos hasta el comparador o <a href="%BASE_URL%otro-vuelo/">pasa directamente al reto final</a>.</p>
-        <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
+        <p>Ya puedes justificar los 97 minutos. <a href="%BASE_URL%arquitectura/">Sigue el recorrido de los datos hasta el comparador</a> o <a href="%BASE_URL%otro-vuelo/">pasa directamente al reto final</a>.</p>
         </div>
         <div id="ampliacion">
         <section id="tecnica" class="tecnica" aria-labelledby="tecnica-titulo">
@@ -652,6 +654,7 @@
                 <div>
                   <h4>SQL de la medición local</h4>
                   <pre class="bloque-sql" tabindex="0" aria-label="SQL local"><code id="lago-sql"></code></pre>
+                  <p class="lectura-ejemplo">Busca la fecha en <code>WHERE</code>. Vuelve a «Todos los meses» y comprueba qué condición desaparece y cuántos archivos se leen ahora.</p>
                 </div>
               </div>
             </details>
@@ -660,7 +663,7 @@
           <section id="mesa" class="mesa-sql" aria-labelledby="mesa-titulo" tabindex="-1">
             <div class="laboratorio-cabecera">
               <h3 id="mesa-titulo">Consola DuckDB-Wasm</h3>
-              <p>Ejecuta las consultas del comparador y abre el plan para ver cómo DuckDB obtiene las filas.</p>
+              <p>Elige «Hitos de los vuelos A y B» y pulsa «Ejecutar SQL». Busca los cuatro momentos de cada viaje. Cambia de «Tabla» a «JSON» para ver más campos de las mismas filas. «Medir el plan» muestra cómo los obtuvo DuckDB.</p>
               <p><a href="#duckdb" data-paso-caso>Practicar SQL con el DL752</a></p>
               <p id="sql-entrega" class="nota">La consola se activa al abrir la entrega Parquet.</p>
             </div>
@@ -742,19 +745,7 @@
         </div>
       </div>
     </main>
-    <footer id="fuentes">
-      <div class="frame footer-inner">
-        <div>
-          <h2>Fuentes y datos</h2>
-          <p>BTS aporta los tiempos de puerta a puerta. Los METAR describen las condiciones observadas en los aeropuertos. El ADS‑B permite estimar movimiento y paradas.</p>
-        </div>
-        <ul>
-          <li><a href="https://transtats.bts.gov/PREZIP/" lang="en">Bureau of Transportation Statistics (BTS)</a></li>
-          <li><a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa Environmental Mesonet</a></li>
-          <li><a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> <span>·</span> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></li>
-        </ul>
-      </div>
-    </footer>
+    <footer id="fuentes"><!-- pie --></footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

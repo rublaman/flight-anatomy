@@ -1,7 +1,6 @@
 #raw {
   container-type: inline-size;
   padding-block: var(--grupo) var(--apertura);
-  border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 .raw-cabecera {

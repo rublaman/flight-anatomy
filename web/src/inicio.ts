@@ -5,7 +5,7 @@ import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { elemento, nodo } from "./formato";
 import { vuelos } from "./dl752";
-import { reloj as horaHito } from "./rastro";
+import { reloj as horaHito, tramos as nombresTramos } from "./rastro";
 import { iconoGuia } from "./iconos-guia";
 
 montarGuia();
@@ -48,16 +48,31 @@ const filas = vuelos.map(({ dia, tiempos }, i) => {
   salida.append(fecha, nodo("td", horaHito(tiempos[0], 0, false).hora),
     nodo("td", horaHito(tiempos[1], 1, false).hora), nodo("td", despegue + " min"));
   elemento("salidas").append(salida);
-  return { estado, pista, despegue, aterrizaje, total };
+  return { estado, pista, despegue, aterrizaje, total, tramos };
 });
 const [a, b] = filas;
+const campos = ["salida", "despegue", "aterrizaje", "llegada"];
+function compararTramo(nombre: string, calculo: string, primero: number, segundo: number) {
+  const fila = nodo("tr");
+  const titulo = nodo("th", nombre);
+  titulo.scope = "row";
+  titulo.append(nodo("code", calculo));
+  const diferencia = segundo - primero;
+  fila.append(titulo, nodo("td", String(primero), "marca-a"), nodo("td", String(segundo), "marca-b"),
+    nodo("td", diferencia.toLocaleString("es-ES", { signDisplay: "exceptZero" }).replace("-", "−")));
+  return fila;
+}
+nombresTramos.forEach((nombre, i) => {
+  elemento("fases-portada").append(compararTramo(nombre, campos[i + 1] + " − " + campos[i], a.tramos[i], b.tramos[i]));
+});
+elemento("total-portada").append(compararTramo("Puerta a puerta", "llegada − salida", a.total, b.total));
 elemento("resta-salida").textContent = `${b.despegue} − ${a.despegue} = ${b.despegue - a.despegue} min`;
 reloj.max = String(b.total);
 a.pista.style.width = 100 * a.total / b.total + "%";
 
 const momentos: [number, string][] = [
   [0, "Los dos aviones están en tierra. El primer despegue llega en el minuto " + a.despegue + "."],
-  [a.despegue, "El día 18 el avión ya está en el aire. El día 25 sigue en tierra en JFK. Aquí se acumulan 92 de los 97 minutos de diferencia."],
+  [a.despegue, "El día 18 ya está en el aire. El día 25 sigue en tierra en JFK. Al despegar habrá pasado 92 minutos más en tierra que el viernes anterior."],
   [b.despegue, "Los dos están en el aire. Este tramo dura 299 minutos el primer viernes y 306 el segundo. La diferencia aumenta otros 7 minutos."],
   [a.aterrizaje, "El vuelo del 18 ya ha aterrizado en Los Ángeles. Tardará 10 minutos en llegar a la puerta."],
   [a.total, "El día 18 el avión ya está en la puerta de LAX. El vuelo del 25 sigue en el aire."],

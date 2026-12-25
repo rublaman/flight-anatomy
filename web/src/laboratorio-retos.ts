@@ -9,6 +9,7 @@ type Reto = {
   titulo: string;
   objetivo: string;
   pista: string;
+  lecturaInicial: string;
   aviso?: string;
   inicio: string;
   solucion: string;
@@ -39,17 +40,19 @@ const recuentoPorId = `SELECT id, count(*) AS filas\nFROM ${leerCsv}\nGROUP BY i
 export const retos: Reto[] = [
   {
     titulo: "Filtrar las salidas del DL752",
-    objetivo: "En el registro de salidas, busca el DL752. Devuelve el número de salida (`id`) y los minutos de cada una.",
+    lecturaInicial: "Ves tres filas porque solo has elegido columnas. Busca en el CSV qué ID pertenece al DL810. ¿Qué condición dejaría fuera ese viaje?",
+    objetivo: "El archivo mezcla dos números de vuelo. Conserva solo las salidas del DL752 para no sumar minutos del DL810. Devuelve el identificador de cada salida (`id`) y sus `minutos`.",
     pista: "Para elegir filas, añade `WHERE vuelo = 'DL752'` después de `FROM`. `SELECT` ya elige las columnas.",
     inicio: `SELECT id, minutos\nFROM ${leerCsv};`,
     solucion: `SELECT id, minutos\nFROM ${leerCsv}\nWHERE vuelo = 'DL752';`,
     columnas: ["id", "minutos"],
     esperado: [[1, 10], [3, 6]],
-    explicacion: "WHERE te deja revisar un vuelo desde el mismo CSV. Cambia el filtro a 'DL810' para verlo.",
+    explicacion: "Los ID 1 y 3 son las dos salidas del DL752. El filtro deja fuera los 4 minutos del ID 2. El CSV conserva las tres filas.",
   },
   {
     titulo: "Sumar minutos por vuelo",
-    objetivo: "Calcula cuántos minutos acumuló cada vuelo antes de despegar. Devuelve una fila por vuelo.",
+    lecturaInicial: "El DL752 aparece dos veces, una por salida. Agrupa las filas que comparten el número de vuelo y suma sus minutos dentro de cada grupo.",
+    objetivo: "Para comparar el tiempo acumulado en tierra, pasa de una fila por salida a una por número de vuelo. Devuelve `vuelo` y la suma de sus `minutos`.",
     pista: "Agrupa con `GROUP BY vuelo` y pide `SUM(minutos)` en `SELECT` para obtener un total de cada grupo.",
     inicio: `SELECT vuelo, minutos\nFROM ${leerCsv};`,
     solucion: `SELECT vuelo, sum(minutos) AS total_minutos\nFROM ${leerCsv}\nGROUP BY vuelo;`,
@@ -59,9 +62,10 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Detectar una duración inválida",
+    lecturaInicial: "La primera parte, revisadas, intenta convertir cada texto en un número. La última muestra las tres filas originales. Filtra esa última parte por el resultado de la conversión, aunque no se vea en la tabla.",
     aviso: "Conserva el texto de entrada. Si solo guardas el resultado de la conversión, un valor inválido puede parecer un dato ausente.",
-    objetivo: "El CSV trae «sin dato» donde debería haber un número. Devuelve el `id` y el texto original de cada salida cuya cantidad no se pueda convertir.",
-    pista: "`TRY_CAST` devuelve `NULL` cuando falla la conversión. Añade `WHERE cantidad IS NULL` a la última consulta.",
+    objetivo: "Antes de sumar, localiza las duraciones que no se pueden leer como números. En este CSV hay una celda con «sin dato». Devuelve su `id` y su `texto_original` para poder corregirla.",
+    pista: "`TRY_CAST` intenta convertir el texto a entero. Si falla, `cantidad` queda sin valor (`NULL`). Añade `WHERE cantidad IS NULL` a la última consulta.",
     inicio: revisarCantidades + ";",
     solucion: revisarCantidades + "\nWHERE cantidad IS NULL;",
     columnas: ["id", "texto_original"],
@@ -71,39 +75,43 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Cargar las salidas válidas",
-    objetivo: "Usa el mismo CSV defectuoso. Crea una tabla temporal con las salidas que tienen una duración válida y devuelve las columnas `id` y `minutos`.",
+    lecturaInicial: "La fila del ID 2 ha entrado con los minutos vacíos. Filtra al crear la tabla, antes del primer punto y coma. Así la fila también quedará fuera de las consultas posteriores.",
+    objetivo: "El CSV contiene «sin dato» en lugar de una duración. Guarda en `salidas_limpias` solo las filas con minutos conocidos. Esa tabla temporal sirve para repetir el cálculo durante esta sesión. Devuelve `id` y `minutos`.",
     pista: "La primera sentencia ya convierte las cantidades. Añade `WHERE minutos IS NOT NULL` antes de su punto y coma. El último `SELECT` lee la tabla que acabas de crear.",
     inicio: cargarLimpias + ";\n\n" + leerLimpias,
     solucion: cargarLimpias + "\nWHERE minutos IS NOT NULL;\n\n" + leerLimpias,
     columnas: ["id", "minutos"],
     esperado: [[1, 10], [3, 6]],
-    explicacion: "La tabla temporal te permite reutilizar las dos salidas válidas en otras consultas. Puedes volver al CSV para revisar la fila excluida.",
+    explicacion: "Los ID 1 y 3 aportan 10 y 6 minutos. El ID 2 queda pendiente de revisión en el CSV. Comprueba que el filtro esté en la creación de la tabla, porque aquí solo se verifica el resultado final.",
     csv: salidasConError,
   },
   {
     titulo: "Cruzar salidas y costes",
+    lecturaInicial: "Ya tienes el importe de cada salida. Los importes de 20 y 12 pertenecen al mismo vuelo. ¿Cómo puedes reunirlos en una sola fila sin mezclar las tarifas?",
     aviso: "Comprueba que cada vuelo tenga una sola tarifa. Dos tarifas para la misma clave duplicarían el coste de sus salidas.",
-    objetivo: "El CSV contiene minutos y los costes ficticios por minuto están en otra tabla. Cruza las dos tablas para calcular el coste total de cada vuelo.",
+    objetivo: "Cada minuto en tierra cuesta 2 € para el DL752 y 5 € para el DL810 en este ejemplo ficticio. `JOIN` une cada salida con su tarifa por número de vuelo. Devuelve `vuelo` e `importe` total por vuelo.",
     pista: "`JOIN` ya asocia el coste por minuto a cada salida. Suma `minutos * coste` y agrupa por `salidas.vuelo`.",
     inicio: `WITH costes(vuelo, coste) AS (\n  VALUES ('DL752', 2), ('DL810', 5)\n)\nSELECT salidas.vuelo, minutos * coste AS importe\nFROM ${leerCsv} AS salidas\nJOIN costes ON salidas.vuelo = costes.vuelo;`,
     solucion: `WITH costes(vuelo, coste) AS (\n  VALUES ('DL752', 2), ('DL810', 5)\n)\nSELECT salidas.vuelo, sum(minutos * coste) AS importe\nFROM ${leerCsv} AS salidas\nJOIN costes ON salidas.vuelo = costes.vuelo\nGROUP BY salidas.vuelo;`,
     columnas: ["vuelo", "importe"],
     esperado: [["DL752", 32], ["DL810", 20]],
-    explicacion: "JOIN te permite mantener una lista de costes aparte y cruzarla con cada salida. DL752 suma 32 y DL810 suma 20.",
+    explicacion: "Para el DL752 se suman 10 × 2 y 6 × 2, en total 32 €. El DL810 solo tiene una salida de 4 minutos a 5 € por minuto, en total 20 €.",
   },
   {
     titulo: "Filtrar un Parquet recién escrito",
-    objetivo: "Exporta las salidas a un Parquet. Al abrir la copia, pide solo `vuelo` y `minutos` para las salidas de 6 minutos o más.",
+    lecturaInicial: "La copia conserva tres salidas y cuatro columnas. Cambia solo la lectura final. Necesitas dos columnas y un límite que incluya también la salida de exactamente 6 minutos.",
+    objetivo: "`COPY` guarda las tres salidas en un archivo Parquet, organizado por columnas. Para revisar las esperas de 6 minutos o más, lee de esa copia solo `vuelo` y `minutos`.",
     pista: "`COPY` ya prepara el archivo. En el último `SELECT`, sustituye `*` por las dos columnas pedidas y añade `WHERE minutos >= 6`.",
     inicio: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT * FROM read_parquet('salidas.parquet');`,
     solucion: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;`,
     columnas: ["vuelo", "minutos"],
     esperado: [["DL752", 10], ["DL752", 6]],
-    explicacion: "COPY guarda una copia que puedes volver a consultar. Aquí DuckDB lee solo vuelo y minutos del Parquet y devuelve las dos salidas que pasan el filtro.",
+    explicacion: "Quedan las salidas de 10 y 6 minutos. La de 4 sigue en el archivo. Usar > en lugar de >= también habría excluido la de 6.",
   },
   {
     titulo: "Comparar el total y la media",
-    objetivo: "Devuelve `vuelo`, `total` y `media`, en ese orden. Compara los minutos acumulados de cada vuelo con los minutos por salida.",
+    lecturaInicial: "Ya tienes una fila por vuelo y su suma. Falta una tercera columna. Mantén los grupos y añade la media al SELECT, separada del total por una coma.",
+    objetivo: "¿Un total mayor implica que cada salida tardó tanto? Calcula también la media, los minutos acumulados divididos entre las salidas de cada vuelo. Devuelve `vuelo`, `total` y `media`, en ese orden.",
     pista: "La consulta ya calcula `SUM(minutos)` por vuelo. Añade `AVG(minutos)` a la lista de columnas.",
     inicio: totalesPorVuelo,
     solucion: totalesPorVuelo.replace("AS total", "AS total, avg(minutos) AS media"),
@@ -113,8 +121,9 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Distinguir un cero de un dato ausente",
+    lecturaInicial: "La cifra 3 cuenta viajes, aunque falte la duración. Conserva esa cifra y añade otro recuento en la misma fila para los minutos conocidos.",
     aviso: "Cero es una medición válida. Sustituir un dato ausente por cero cambia la media de los tiempos.",
-    objetivo: "El CSV tiene una duración de cero y otra vacía. Devuelve cuántas `filas` hay y cuántas duraciones `medidas` contienen.",
+    objetivo: "Para saber cuántas salidas sirven para calcular la media, devuelve en una sola fila dos cifras, el número de viajes (`filas`) y el de duraciones conocidas (`medidas`). Fíjate en el cero y en la celda vacía.",
     pista: "`COUNT(*)` cuenta todas las filas. Usa `COUNT(minutos)` para contar las que tienen una duración, incluido el cero.",
     inicio: `SELECT count(*) AS filas\nFROM ${leerCsv};`,
     solucion: `SELECT count(*) AS filas, count(minutos) AS medidas\nFROM ${leerCsv};`,
@@ -125,14 +134,15 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Encontrar identificadores repetidos",
+    lecturaInicial: "Ves una fila por ID, incluso para los que aparecen una sola vez. Filtra después de contar para conservar únicamente los grupos cuyo recuento supere uno.",
     aviso: "No descartes una fila solo porque su ID se repite. Compara los minutos de ambas salidas antes de elegir una versión.",
-    objetivo: "Antes de cargar el lote, devuelve solo los `id` repetidos y cuántas `filas` tienen, en ese orden.",
+    objetivo: "Cada ID debería identificar una sola salida. Si se repite, podrías sumar dos veces el mismo viaje. Devuelve los `id` repetidos y cuántas `filas` tiene cada uno, en ese orden.",
     pista: "Usa `HAVING count(*) > 1` después de `GROUP BY id` para filtrar los grupos con más de una fila.",
     inicio: recuentoPorId + ";",
     solucion: recuentoPorId + "\nHAVING count(*) > 1;",
     columnas: ["id", "filas"],
     esperado: [[1, 2]],
-    explicacion: "El ID 1 aparece dos veces. El recuento detecta el conflicto incluso cuando las dos filas guardan minutos distintos.",
+    explicacion: "El ID 1 aparece dos veces. El recuento detecta la repetición. Al mirar el CSV descubres el conflicto entre 10 y 14 minutos. La consulta no decide cuál es correcto.",
     csv: "id,mes,vuelo,minutos\n1,2026-09,DL752,10\n2,2026-09,DL810,4\n1,2026-09,DL752,14",
   },
 ];

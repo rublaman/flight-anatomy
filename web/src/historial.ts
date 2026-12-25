@@ -104,6 +104,7 @@ function montarCorreccion() {
       </div>
       <div class="hist-par" aria-live="polite"><div id="f4-tabla"></div><div id="f4-rastro"></div></div>
       <h3>SQL de lectura para el ID elegido</h3><div id="f4-sql"></div>
+      <p class="lectura-ejemplo">Mantén el ID 1 y alterna entre las versiones 2 y 3. Compara los minutos de la tabla con los que aún aparecen en los archivos. Cuenta todas las filas guardadas en los archivos de datos (físicas). Para el total, suma solo las que devuelve la consulta (visibles).</p>
       <h3>Predice el resultado de la versión 3</h3>
       <div class="hist-linea">
         ${pregunta("f4-datos", "Filas físicas", [4, 5, 6])}
@@ -176,7 +177,7 @@ function montarComparacion() {
   const seis = meta.versiones.find(m => m.version === 6)!;
   elemento("m4").innerHTML = `
     <header class="lab-intro"><strong>Nivel medio · 10 min</strong><h2 id="m4-titulo">Reconstruir qué cambió</h2>
-      <p>Dos versiones suman 40 min. ¿Devuelven las mismas salidas? Compara primero los ids y sus minutos. Después busca cambios de columnas y archivos.</p>
+      <p>Elige V2 → V4. Ambas versiones suman 40 minutos. Compara cada ID y sus minutos para descubrir qué ha cambiado. Después prueba las otras parejas. Si las filas coinciden, revisa las columnas y los archivos.</p>
       <p class="nota">${origen}</p></header>
     <form id="m4-form">
       <div class="hist-linea">
@@ -186,7 +187,7 @@ function montarComparacion() {
       <div id="m4-mapa"></div>
       <div class="hist-par"><div id="m4-filas"></div><div id="m4-catalogo"></div></div>
       <h3>Contraste · de V4 a V5</h3>
-      <p>Al sustituir septiembre, el id 1 mantiene sus 14 min. ¿Qué otras claves cambiaron?</p>
+      <p>Responde estas dos preguntas siempre con las listas de V4 y V5, sea cual sea la pareja anterior. Busca un ID que solo aparezca en V5 y otro que haya dejado de aparecer.</p>
       <div class="hist-linea">${[4, 5].map(v => `<span><strong>V${v} · ids</strong> ${versiones[v].tabla!.filas.map(f => f[0]).join(", ")}</span>`).join("")}</div>
       <div class="hist-linea">${pregunta("m4-entra", "Id que entra", [1, 2, 3, 4, 5, 6])}
       ${pregunta("m4-sale", "Id que sale", [1, 2, 3, 4, 5, 6])}</div>

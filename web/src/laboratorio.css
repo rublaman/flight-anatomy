@@ -273,8 +273,6 @@
   #lab-ejemplo-ayuda { grid-column: auto; }
 }
 #carga-diferencias > h3 { padding-top: 12px; }
-.lab-pie { display: flex; gap: 10px 24px; flex-wrap: wrap; padding-block: 14px 28px; border-top: 1px solid var(--line); font-size: .9rem; }
-.lab-pie p { flex-basis: 100%; }
 
 @media (max-width: 760px) {
   .lab-taller { grid-template-columns: minmax(0, 1fr); }
@@ -303,7 +301,9 @@
 #lab-guardado { margin-top: 12px; max-width: var(--lectura); }
 .contenido > .lab-seccion .lab-intro h2 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); text-wrap: balance; }
 #versiones .siguiente { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
-#versiones, #experimento { margin-top: var(--capitulo); padding-top: var(--apertura); border-top: 1px solid var(--line); scroll-margin-block-start: 0; }
+.contenido > #duckdb, #versiones, #experimento { margin-top: var(--capitulo); padding-top: var(--apertura); scroll-margin-block-start: 0; }
+#horarios .siguiente { margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
+.lab-contenido { padding-bottom: var(--apertura); }
 .lectura-version > * { min-width: 0; }
 .vuelo-captura summary { color: var(--a); font-weight: 680; padding-block: 8px; }
 .vuelo-captura details { min-width: 0; }
@@ -346,7 +346,6 @@
 
 .lab-guia { max-width: 1000px; }
 .lab-guia p { line-height: 1.65; max-width: 74ch; }
-.lab-guia > h3 { margin-top: 26px; }
 .lab-guia > div { border: none; padding-inline: 0; background: transparent; }
 .lab-guia pre:has(code) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lab-guia .lab-tabla-scroll { max-height: 24rem; }

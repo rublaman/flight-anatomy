@@ -237,7 +237,8 @@ button:is(.ejecutar-sql, .primary, .secondary, .hero-accion):disabled {
 .comparador-indice a:hover { color: var(--a); text-decoration: underline; }
 .comparador-indice a[aria-current] { color: var(--seleccion); font-weight: 750; box-shadow: inset 0 -4px; }
 .section-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
-.seleccion-titulo { margin-block: var(--capitulo) 12px; gap: 16px var(--grupo); }
+.seleccion { margin-top: var(--capitulo); padding-top: var(--apertura); }
+.seleccion-titulo { margin-bottom: 12px; gap: 16px var(--grupo); }
 .seleccion-titulo .nota { margin-top: 5px; }
 .periodo, .campo-tecnico { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; }
 .periodo label, .campo-tecnico label { font-size: .85rem; font-weight: 680; }
@@ -508,9 +509,16 @@ details.flujo-detalle { margin-top: 10px; padding: 2px 10px; border: 1px solid v
 .entrega li { font-size: .83rem; color: var(--muted); }
 
 footer { background: var(--surface); border-top: 1px solid var(--line); }
-.footer-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: var(--grupo) var(--columnas); padding-block: var(--apertura); font-size: .89rem; color: var(--muted); }
-.footer-inner h2 { font-size: 1.3rem; color: var(--ink); margin-bottom: 5px; }
-.footer-inner ul { margin: 0; list-style: none; padding: 0; }
+.lectura-ejemplo {
+  max-width: var(--lectura);
+  margin-block: 10px 16px;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--a-bar);
+  color: var(--muted);
+  font-size: .94rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
 
 @media (max-width: 830px) {
   .mediciones { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -536,7 +544,7 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
   .selector.marca-a { grid-row: 1; }
   .selector.marca-b { grid-row: 2; }
   .swap { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
-  .detalle-vuelos, .footer-inner { grid-template-columns: minmax(0, 1fr); row-gap: var(--grupo); }
+  .detalle-vuelos { grid-template-columns: minmax(0, 1fr); row-gap: var(--grupo); }
   .metar { padding-inline: 12px; }
   .resultado { grid-template-columns: auto minmax(0, 1fr); }
   .resultado-enlace { grid-column: 2; justify-self: start; }
@@ -678,7 +686,7 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 .siguiente p { margin-top: var(--campo); }
 .guia-resumen { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--grupo) var(--columnas); margin-block: var(--grupo); }
 .guia-salto { margin-block: 18px; }
-#ampliacion { margin-top: 32px; }
+#ampliacion { margin-top: var(--capitulo); padding-block: var(--apertura); }
 #ampliacion .tecnica { padding-top: 0; border-top: 0; margin-top: 12px; }
 @media (max-width: 800px) {
   .guia-resumen { grid-template-columns: minmax(0,1fr); }
@@ -715,7 +723,7 @@ footer { background: var(--surface); border-top: 1px solid var(--line); }
 .comparacion, .recorrido, .flujo-ducklake, .lectura-lago, .mesa-sql, .horarios-panel, #historia-dl752 {
   border: none; border-top: 1px solid var(--line); background: transparent; padding-inline: 0; border-radius: 0;
 }
-.cierre-caso { padding-top: var(--apertura); margin-top: var(--capitulo); border-top: 1px solid var(--line); }
+.cierre-caso { padding-top: var(--apertura); margin-top: var(--capitulo); }
 @media (max-width: 880px) {
   .cadena-datos { grid-template-columns: 1fr; gap: 14px; }
   .cadena-datos li { display: grid; grid-template-columns: minmax(110px, 35%) 1fr; }
