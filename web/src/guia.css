@@ -289,6 +289,28 @@
   }
 }
 
+.paso-guia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px var(--grupo);
+  margin-top: var(--grupo);
+  padding: 14px 20px;
+  background: var(--inset);
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.paso-guia > span { flex: 1 1 32ch; color: var(--ink); }
+.paso-guia > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 660;
+}
+.paso-guia > a::after { content: "→"; font-size: 1.2em; }
+
 .pie-enlaces {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1.15fr;

@@ -26,6 +26,13 @@ const preguntas = [
   },
 ];
 
+const etapas = [
+  { id: "sql", titulo: "1. Filtrar por día" },
+  { id: "vuelos", titulo: "2. Investigar dos viajes" },
+  { id: "historia", titulo: "3. Recuperar una versión" },
+  { id: "conceptos", titulo: "4. Elegir la herramienta" },
+];
+
 export function montarPrueba() {
   const sesion = montarProgreso();
   for (const boton of elemento("prueba").querySelectorAll<HTMLButtonElement>(".ver-solucion")) {
@@ -39,6 +46,15 @@ export function montarPrueba() {
   const partes = new Map(Object.entries(sesion.estado.partes).filter(([id]) => id !== "vuelos"));
   const informe = elemento("informe-reto");
   const descarga = elemento<HTMLAnchorElement>("descargar-reto");
+  const pasos = etapas.map(({ id }) => {
+    const avance = nodo("div", undefined, "paso-guia");
+    const estado = nodo("span");
+    const enlace = nodo("a");
+    avance.hidden = true;
+    avance.append(estado, enlace);
+    elemento("prueba-" + id).append(avance);
+    return { id, avance, estado, enlace };
+  });
   function marcar(parte: string, acierto: boolean, contenido = "") {
     if (acierto) {
       partes.set(parte, contenido);
@@ -55,7 +71,15 @@ export function montarPrueba() {
       URL.revokeObjectURL(descarga.href);
       descarga.removeAttribute("href");
     }
-    informe.hidden = partes.size !== 4;
+    const pendientes = etapas.filter(etapa => !partes.has(etapa.id));
+    const progreso = `${etapas.length - pendientes.length} de ${etapas.length} partes resueltas.`;
+    for (const { id, avance, estado, enlace } of pasos) {
+      avance.hidden = !partes.has(id);
+      estado.textContent = progreso;
+      enlace.href = pendientes.length ? "#prueba-" + pendientes[0].id : "#prueba-fin";
+      enlace.textContent = pendientes[0]?.titulo ?? "Revisar y descargar el informe";
+    }
+    informe.hidden = pendientes.length > 0;
     if (!informe.hidden) {
       const texto = [
         "Anatomía de un vuelo · Investigación de JFK a LAX · Septiembre de 2026",
@@ -67,9 +91,13 @@ export function montarPrueba() {
       elemento("informe-texto").textContent = texto;
       descarga.href = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
     }
-    elemento("prueba-fin").textContent = partes.size === 4
-      ? "Has resuelto las cuatro partes. Has filtrado datos, comparado vuelos y reconstruido un cambio de versión. Abre tu pareja y contrasta los tiempos con las observaciones disponibles."
-      : partes.size + " de 4 partes resueltas.";
+    const fin = elemento("prueba-fin");
+    fin.textContent = informe.hidden ? progreso : "Has resuelto las cuatro partes. Revisa tu interpretación y descarga el informe.";
+    if (pendientes.length) {
+      const enlace = nodo("a", pendientes[0].titulo);
+      enlace.href = "#prueba-" + pendientes[0].id;
+      fin.append(" ", enlace);
+    }
   }
 
   const sql = elemento<HTMLTextAreaElement>("consulta-final");
@@ -154,7 +182,7 @@ export function montarPrueba() {
       : resta.valueAsNumber !== -5 ? "Las duraciones están bien. Resta A a B y conserva el signo del resultado." : "";
     mostrarVeredicto(respuestaReloj, pista ? "revisar" : "correcto",
       pista ? "Revisa el cálculo" : "Minutos comprobados",
-      pista || "B tardó 5 minutos menos que A desde la salida de la puerta hasta el despegue.");
+      pista || "B tardó 5 minutos menos que A desde la salida de la puerta hasta el despegue. Usa el mismo orden, B − A, para comparar los viajes reales de la parte 2.");
   });
 
   const conceptos = elemento<HTMLFormElement>("prueba-conceptos");

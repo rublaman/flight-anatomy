@@ -41,13 +41,13 @@ const paginas: { ruta: string; nombre: string; icono: IconoGuia; accion?: string
   { ruta: "aprende/", nombre: "Desde cero", icono: "libro", accion: "Empezar desde cero",
     objetivo: "Filtra tres salidas, suma los minutos y recupera el total anterior a una corrección." },
   { ruta: "tecnologia/", nombre: "DuckDB y DuckLake", icono: "datos", accion: "Ver cómo funcionan DuckDB y DuckLake",
-    objetivo: "Explora el motor de DuckDB y compara el catálogo de DuckLake con Iceberg, Delta Lake y Hudi." },
+    objetivo: "Sigue una suma, descubre cómo se guarda una corrección y lee los dos viajes reales." },
   { ruta: "caso/", nombre: "Caso DL752", icono: "vuelo", accion: "Investigar el DL752",
     objetivo: "Calcula los tres tramos con SQL y comprueba los 97 minutos con los horarios reales." },
   { ruta: "arquitectura/", nombre: "Arquitectura", icono: "mapa", accion: "Recorrer la arquitectura",
     objetivo: "Sigue los datos desde los archivos originales hasta el gráfico que ves en el navegador." },
   { ruta: "laboratorio/", nombre: "Laboratorio", icono: "laboratorio", accion: "Practicar en el laboratorio",
-    objetivo: "Escribe SQL libremente y prueba qué pasa si una carga contiene un duplicado." },
+    objetivo: "Practica con el archivo de tres salidas y aprende a detectar datos repetidos antes de sumarlos." },
   { ruta: "otro-vuelo/", nombre: "Reto final", icono: "meta", accion: "Resolver el reto final",
     objetivo: "Elige otros dos viajes, contrasta sus horarios y descarga tu informe." },
 ];
@@ -203,6 +203,8 @@ function montarIndice(main: HTMLElement, items: Capitulo[], ruta: string) {
     lista.append(enlace);
     return { destino, enlace, nombre, i };
   });
+  // El índice incluye también prácticas opcionales y el informe final.
+  const numerados = capitulos.filter(c => /^\d+\. /.test(c.nombre));
   let anterior: typeof capitulos[number] | undefined;
   // Al desplegar el índice o cambiar de tamaño, desplazar solo la lista.
   function mostrarActual() {
@@ -219,8 +221,14 @@ function montarIndice(main: HTMLElement, items: Capitulo[], ruta: string) {
     anterior?.enlace.removeAttribute("aria-current");
     capitulo.enlace.setAttribute("aria-current", "location");
     anterior = capitulo;
-    actual.textContent = capitulo.nombre;
-    posicion.textContent = contador.textContent = `${capitulo.i + 1} / ${items.length}`;
+    const numero = numerados.indexOf(capitulo) + 1;
+    actual.textContent = numero ? capitulo.nombre.replace(/^\d+\. /, "") : capitulo.nombre;
+    let referencia = `${capitulo.i + 1} / ${items.length}`;
+    if (numerados.length) {
+      referencia = capitulo.destino.id === "prueba-fin" ? "" : "Opcional";
+      if (numero) referencia = `${numero} / ${numerados.length}`;
+    }
+    posicion.textContent = contador.textContent = referencia;
     indice.style.setProperty("--posicion", (capitulo.i + 1) / items.length * 100 + "%");
     mostrarActual();
   }

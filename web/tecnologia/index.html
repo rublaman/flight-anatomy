@@ -34,7 +34,8 @@
     <header class="tec-portada">
       <div class="frame">
         <h1>DuckDB y DuckLake por dentro</h1>
-        <p>¿Qué hace el motor para leer menos datos? ¿Cómo sabe qué filas siguen vigentes tras un cambio? Sigue el recorrido de una consulta, <a href="#decisiones">compara los formatos de tabla</a> y <a href="#tienda">prueba lo aprendido</a>.</p>
+        <p>En «Desde cero» sumaste minutos y recuperaste un informe anterior. Aquí verás cómo lo hace DuckDB y qué información conserva DuckLake.</p>
+        <p>Para empezar, sigue los dos esquemas y luego <a href="#practicas">ejecuta las consultas de vuelos</a>. La <a href="#decisiones">comparativa de formatos</a>, las <a href="#tienda">prácticas con ventas</a> y la <a href="#local">instalación local</a> son opcionales.</p>
       </div>
     </header>
     <div class="frame tec-cuerpo">
@@ -42,9 +43,9 @@
         <div class="principio">
           <div>
             <h2><span class="marca-motor marca-duckdb" aria-hidden="true"></span>El motor de DuckDB</h2>
-            <p>DuckDB es una <strong>base de datos analítica integrada</strong>. El motor trabaja dentro del proceso que lo invoca. Una aplicación Python puede consultar un Parquet o guardar tablas en un archivo <code>.duckdb</code> sin desplegar un servidor.</p>
-            <p>Una consulta analítica suele recorrer muchas filas y usar pocas columnas. DuckDB almacena juntos los valores de cada columna y los procesa en bloques. Así puede sumar una columna sin leer las demás.</p>
-            <p>El coste también depende de la pregunta. Una suma global necesita un acumulador por tarea. Al añadir <code>GROUP BY</code>, el motor debe distinguir las claves y conservar un subtotal por grupo.</p>
+            <p>DuckDB es el <strong>motor</strong> que lee los datos y realiza los cálculos. Funciona dentro del programa que lo utiliza. En esta web trabaja en el navegador. También puedes usarlo en un programa de Python en tu equipo.</p>
+            <p>Para sumar los minutos necesitas una sola columna de muchos viajes. Esa es una consulta analítica. DuckDB almacena juntos los valores de cada columna y los procesa en bloques. Así puede sumar una columna sin leer las demás.</p>
+            <p>Para sumar todos los minutos, cada tarea mantiene una suma parcial. Si pides una suma por vuelo con <code>GROUP BY</code>, cada tarea guarda un subtotal para cada número de vuelo.</p>
           </div>
           <figure class="infografia esquema">
             <figcaption>Qué cambia al agrupar</figcaption>
@@ -73,11 +74,11 @@
                   <div class="paso"><span>Total</span><b>33</b></div>
                 </div>
                 <ol>
-                  <li><strong>Lectura</strong>El lector entrega bloques con los importes que pasan el filtro.</li>
+                  <li><strong>Lectura</strong>El lector reparte los seis importes en dos bloques de tres.</li>
                   <li><strong>Agregación local</strong>Cada tarea añade los valores a su suma parcial y puede soltar el bloque.</li>
                   <li><strong>Combinación</strong>El motor reúne los subtotales y devuelve una sola fila.</li>
                 </ol>
-                <p>La memoria para los acumuladores depende del número de tareas, aunque crezca el número de filas.</p>
+                <p>Una tarea suma 20 y la otra 13. Cada una solo necesita recordar su suma parcial mientras recorre las filas.</p>
               </div>
               <div id="plan-grupos" hidden>
                 <div class="circuito" role="img" aria-label="Ejemplo por clave. Un bloque suma 16 para A y 4 para B. El otro suma 8 para A y 5 para B. El resultado es 24 para A y 9 para B.">
@@ -99,21 +100,26 @@
                 </div>
                 <ol>
                   <li><strong>Lectura</strong>Cada bloque incluye también la clave que identifica el grupo.</li>
-                  <li><strong>Agregación por hash</strong>Cada tarea busca la clave en una tabla hash local y actualiza su subtotal.</li>
+                  <li><strong>Agregación por hash</strong>Cada tarea usa una tabla de búsqueda (hash) para encontrar la letra A o B y actualizar su subtotal.</li>
                   <li><strong>Combinación</strong>El motor reúne las entradas de la misma clave y devuelve una fila por grupo.</li>
                 </ol>
                 <p>Los subtotales de A y B dan el mismo total de antes, 24 + 9 = 33. Cuantas más claves distintas haya, más memoria ocuparán los subtotales. El motor puede volcar parte de ellos a disco.</p>
               </div>
             </div>
-            <small>Esquema de ejecución. El plan real depende de los datos.</small>
+            <small>Esquema ilustrativo. El plan es el conjunto de pasos que elige el motor para responder a la consulta.</small>
           </figure>
+        </div>
+
+        <div class="paso-guia">
+          <span>Al agrupar por tienda obtienes dos subtotales. Si mañana se corrige una venta, ¿qué versión leerá el motor?</span>
+          <a href="#ducklake">Seguir una corrección</a>
         </div>
 
         <h3>De dónde viene el rendimiento</h3>
         <dl class="tec-decision">
-          <div><dt>Planificar antes de leer</dt><dd>El analizador reconoce el SQL y el enlazador resuelve nombres y tipos. El optimizador usa las estadísticas disponibles para estimar cuántas filas pasarán cada filtro y decidir, por ejemplo, qué tablas unir primero. El plan físico concreta las operaciones.</dd></div>
+          <div><dt>Planificar antes de leer</dt><dd>Cada paso del plan se llama operador. El analizador reconoce el SQL y el enlazador resuelve nombres y tipos. El optimizador usa las estadísticas disponibles para estimar cuántas filas pasarán cada filtro y decidir, por ejemplo, qué tablas unir primero. El plan físico concreta las operaciones.</dd></div>
           <div><dt>Descartar trabajo</dt><dd>DuckDB pide al lector las columnas necesarias y le delega los filtros que admite. Son las optimizaciones de proyección y filtrado, o <em>pushdown</em>. Un archivo Parquet agrupa las filas y guarda las columnas por separado en cada grupo. Si sus mínimos y máximos dejan fuera el valor buscado, el lector se salta ese grupo.</dd></div>
-          <div><dt>Procesar vectores</dt><dd>En memoria, un <code>DataChunk</code> reúne un vector por columna. El tamaño estándar es de 2.048 posiciones por vector. Una operación se aplica al bloque y reparte su coste entre las filas. Un vector de selección indica qué posiciones siguen adelante sin copiar cada valor.</dd></div>
+          <div><dt>Procesar vectores</dt><dd>Un vector reúne varios valores de una columna. En memoria, un <code>DataChunk</code> reúne un vector por columna. El tamaño estándar es de 2.048 posiciones por vector. Una operación se aplica al bloque y reparte su coste entre las filas. Un vector de selección indica qué posiciones siguen adelante sin copiar cada valor.</dd></div>
           <div><dt>Dividir y combinar</dt><dd>Una cadena de operadores o <em>pipeline</em> puede encadenar la lectura, el filtro y el cálculo sin guardar una tabla completa en cada paso. Con suficientes grupos de filas, varios hilos trabajan en paralelo. Una ordenación global puede obligarlos a reunir resultados antes de continuar.</dd></div>
         </dl>
         <p class="fuentes"><a href="https://duckdb.org/docs/2.0/internals/overview">Planificación</a> · <a href="https://duckdb.org/docs/2.0/internals/vector">Vectores</a> · <a href="https://duckdb.org/2024/03/29/external-aggregation">Agregación por hash</a> · <a href="https://duckdb.org/docs/2.0/guides/performance/how_to_tune_workloads">Paralelismo y memoria</a></p>
@@ -127,7 +133,7 @@
         </article>
         <article class="lectura-tecnica" id="persistencia">
           <h3>Transacciones, concurrencia y recuperación en un archivo .duckdb</h3>
-          <p>Al abrir una base nativa para escritura, un proceso puede usar varias conexiones. El control de concurrencia multiversión (MVCC) mantiene una vista coherente para los lectores mientras avanzan otras transacciones. Dos escrituras que modifican la misma fila a la vez pueden entrar en conflicto. Si falla una, hay que reintentar la transacción completa.</p>
+          <p>Una transacción reúne cambios que se confirman o se descartan juntos. Al abrir una base nativa para escritura, un proceso puede usar varias conexiones. El control de concurrencia multiversión (MVCC) mantiene una vista coherente para los lectores mientras avanzan otras transacciones. Dos escrituras que modifican la misma fila a la vez pueden entrar en conflicto. Si falla una, hay que reintentar la transacción completa.</p>
           <p>El registro de escritura anticipada (<em>WAL</em>) permite recuperar cambios confirmados tras una interrupción. Un <code>CHECKPOINT</code> consolida el registro en la base. Para compartir el archivo directamente entre varios procesos, todos deben abrirlo en modo de solo lectura.</p>
           <p><a href="https://duckdb.org/docs/2.0/connect/concurrency">Concurrencia</a> · <a href="https://duckdb.org/docs/2.0/guides/troubleshooting/crashes#recovering-data">Recuperación</a> · <a href="https://duckdb.org/docs/2.0/sql/statements/checkpoint">CHECKPOINT</a></p>
         </article>
@@ -146,8 +152,8 @@
           <div>
             <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span>Cómo funciona DuckLake</h2>
             <p>Un archivo Parquet describe sus propias filas. Cuando una tabla ocupa muchos archivos, ¿cómo se sabe cuáles forman la última versión confirmada y qué filas siguen vigentes?</p>
-            <p>DuckLake es un <strong>formato abierto de tablas</strong>. Define un catálogo de metadatos en una base SQL con transacciones y claves primarias. Los datos se guardan principalmente en Parquet, en disco local o en almacenamiento de objetos.</p>
-            <p>Un <em>snapshot</em> identifica un estado confirmado de todo el lago. La extensión de DuckLake en DuckDB consulta el catálogo para localizar los archivos y el esquema de esa versión. Una sola transacción puede publicar cambios en varias tablas a la vez.</p>
+            <p>DuckLake es un <strong>formato abierto de tablas</strong>. El conjunto de archivos y su catálogo forman el lago. Los archivos Parquet guardan los datos por columnas. El catálogo indica qué archivos pertenecen a cada versión y registra los nombres y tipos de las columnas. Esa definición se llama <strong>esquema</strong>.</p>
+            <p>Una <strong>transacción</strong> reúne cambios que se guardan o descartan juntos. Al confirmarlos queda registrada una versión del lago, el <strong>snapshot</strong>. La extensión DuckLake permite a DuckDB consultar el catálogo y localizar los datos de esa versión.</p>
           </div>
           <figure class="infografia esquema historia-tec">
             <figcaption>Del catálogo a los archivos</figcaption>
@@ -216,8 +222,13 @@
           </figure>
         </div>
 
+        <div class="paso-guia">
+          <span>La web publica una copia de los vuelos de septiembre. Usa esos datos para recuperar los minutos de los dos viernes sin instalar nada.</span>
+          <a href="#practicas">Pasar a los vuelos reales</a>
+        </div>
+
         <h3>Qué consulta el motor en el catálogo</h3>
-        <p>En el laboratorio, DuckDB ejecuta el SQL y su extensión DuckLake recorre una base de catálogo DuckDB. Sigue el camino desde la versión hasta la fila en <a href="%BASE_URL%laboratorio/#f4">Seguir una corrección</a> o investiga dos estados en <a href="%BASE_URL%laboratorio/#m4">Reconstruir qué cambió</a>.</p>
+        <p>Las capturas del Laboratorio muestran cómo DuckDB consultó un catálogo local mediante la extensión DuckLake. Sigue el camino desde la versión hasta la fila en <a href="%BASE_URL%laboratorio/#f4">Seguir una corrección</a> o investiga dos estados en <a href="%BASE_URL%laboratorio/#m4">Reconstruir qué cambió</a>.</p>
         <dl class="tec-decision">
           <div><dt>Versión y esquema</dt><dd><code>ducklake_snapshot</code> distingue el identificador de la versión (<code>snapshot_id</code>) de la versión del esquema (<code>schema_version</code>). Una inserción puede cambiar el primero y conservar el segundo. El lector puede reutilizar la definición de las columnas.</dd></div>
           <div><dt>Identidad de las columnas</dt><dd>El <code>column_id</code> de <code>ducklake_column</code> se corresponde con el <code>field_id</code> del Parquet que escribe DuckLake. Así se puede renombrar una columna sin reescribir sus valores. Si se añade una columna, el lector usa su valor inicial por defecto en los archivos antiguos.</dd></div>
@@ -494,16 +505,16 @@
         <p>Nivel medio · 10 min · Simulación</p>
         <h2 id="titulo-m6">¿Qué historia podemos perder?</h2>
         <div id="simulador-m6"></div>
-        <p>Continúa en el Laboratorio con <a href="%BASE_URL%laboratorio/#f7">Revisar una propuesta de puertas</a>.</p>
+        <p>Ahora puedes <a href="#practicas">aplicar los filtros a vuelos reales</a>. Como ampliación, en el Laboratorio puedes <a href="%BASE_URL%laboratorio/#f7">revisar una propuesta de puertas</a>.</p>
       </section>
 
       <section id="practicas">
         <h2>Ejercicios con los vuelos de septiembre</h2>
         <p class="tec-lead">Ahora trabajarás con los registros reales de JFK a LAX. La primera consulta busca los dos viernes del <a href="%BASE_URL%#datos">DL752 de la portada</a> en el archivo del mes. ¿Puedes recuperar los 13 y 105 minutos antes de despegar?</p>
-        <p>Después podrás <a href="#f3">unir cada viaje con sus cuatro hitos</a> y <a href="#m3">corregir una suma duplicada</a> o <a href="%BASE_URL%caso/">seguir el caso guiado</a>.</p>
+        <p>Antes trabajaste con tres salidas ficticias. Ahora <code>vuelos.parquet</code> contiene una fila por operación real de septiembre. Cada viaje tiene cuatro momentos clave o <strong>hitos</strong> en <code>hitos.parquet</code>. Son la salida de la puerta, el despegue, el aterrizaje y la llegada a la puerta.</p>
         <article class="practica" id="motor">
           <h3>Ejecutar SQL y medir el plan de una consulta</h3>
-          <p>Elige una pregunta y pulsa «Ejecutar SQL». Compara la tabla con tu predicción. «Medir el plan» te permite ver cómo DuckDB obtuvo el resultado. Si nunca has escrito SQL, puedes <a href="%BASE_URL%aprende/">empezar con tres filas</a>.</p>
+          <p>Las consultas ya están escritas. Empieza por «¿Cuánto tardaron en despegar?» y pulsa «Ejecutar SQL». Después elige «¿Son 97 minutos de retraso?» y vuelve a ejecutar. «Medir el plan» muestra los pasos de la consulta y las filas que entrega cada uno. Si nunca has escrito SQL, puedes <a href="%BASE_URL%aprende/">empezar con tres filas</a>.</p>
           <div class="cuaderno">
             <div class="preguntas">
               <h3>Elige una pregunta</h3>
@@ -541,6 +552,11 @@
             <div id="sql-plan" class="plan-marco" aria-labelledby="plan-titulo" hidden></div>
             <p id="guia-lectura" class="pista" hidden></p>
           </div>
+          <div class="paso-guia">
+            <span>Si has localizado los 13 y 105 minutos, ya puedes calcularlos tú a partir de las horas de puerta y despegue.</span>
+            <a href="%BASE_URL%caso/">Empezar el caso DL752</a>
+          </div>
+          <p>Como ampliación, <a href="#f3">une los viajes con sus hitos</a> y <a href="#m3">averigua por qué la suma se multiplica por cuatro</a>.</p>
           <p>Para repetir el ejemplo en DuckDB nativo, descarga <a href="%BASE_URL%datos/vuelos.parquet" download>vuelos.parquet</a> y <a href="%BASE_URL%datos/hitos.parquet" download>hitos.parquet</a> en una misma carpeta. Copia la consulta y ejecútala desde allí. Los dos archivos corresponden a septiembre de 2026, snapshot 7 del catálogo del proyecto.</p>
 
           <h3>Qué hace DuckDB al recibir el SQL</h3>
@@ -555,7 +571,7 @@
         <article class="uniones" id="f3" tabindex="-1" aria-labelledby="titulo-f3">
           <p>Fácil · 4 min · <a href="#m3">Ir al reto de SQL</a></p>
           <h3 id="titulo-f3">Dos vuelos de BTS, cuatro hitos por vuelo</h3>
-          <p>¿Cuántas filas tendrás al juntar las tablas? El número DL752 se repite. La clave <code>id_vuelo</code> identifica una operación y conecta su fila de <strong>vuelos</strong> con cuatro filas de <strong>hitos</strong>. A esta relación de uno a muchos la llamamos <strong>cardinalidad</strong>.</p>
+          <p>¿Cuántas filas tendrás al juntar las tablas? El número DL752 se repite. Una unión (<code>JOIN</code>) empareja filas de dos tablas según una condición (<code>ON</code>). La clave <code>id_vuelo</code> identifica una operación y conecta su fila de <strong>vuelos</strong> con cuatro filas de <strong>hitos</strong>. A esta relación de uno a muchos la llamamos <strong>cardinalidad</strong>.</p>
           <p class="nota">JFK → LAX · Septiembre de 2026 · BTS e IEM · DuckDB-Wasm en vivo<br>
             <a href="%BASE_URL%datos/manifest.json">Snapshot 7</a> · vuelos.parquet e hitos.parquet · Horas locales de JFK y LAX</p>
           <div id="lineas-f3"></div>

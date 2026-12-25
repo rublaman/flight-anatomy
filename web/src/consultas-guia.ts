@@ -12,7 +12,7 @@ import columnas from "./sql/guia-columnas.sql?raw";
 const preguntas = {
   par: {
     sql: par,
-    pista: "Busca en WHERE el número de vuelo y sus dos fechas locales (dof). La columna tierra_salida_us mide la espera en microsegundos. Divide entre 60 millones para leer minutos y resta el resultado del 18 al del 25.",
+    pista: "FROM abre el archivo y WHERE elige el vuelo. AND exige que se cumplan todas las condiciones. IN acepta cualquiera de las dos fechas de la lista (dof). La columna tierra_salida_us mide la espera en microsegundos. Divide entre 60 millones para leer minutos y resta el resultado del 18 al del 25.",
     lectura: "El día 18 pasaron 13 minutos y el 25, 105. La diferencia es de 92 minutos antes de despegar. El 25, los 6.300.000.000 microsegundos de la tabla equivalen a esos 105 minutos.",
     plan: "Abre la lectura de Parquet. Busca las columnas que necesita y los filtros que aplica. Una columna puede intervenir en un filtro aunque no aparezca en la tabla de resultados.",
   },
@@ -36,7 +36,7 @@ const preguntas = {
   },
   metar: {
     sql: metar,
-    pista: "JOIN usa id_vuelo para conectar cada viaje con sus cuatro momentos clave. Filtra por despegue y compara el viento y las rachas en los dos partes meteorológicos (METAR). La velocidad se expresa en nudos.",
+    pista: "JOIN usa id_vuelo para conectar cada viaje con sus cuatro momentos clave. El filtro ya elige el despegue. Compara el viento y las rachas en los dos partes meteorológicos (METAR). La velocidad se expresa en nudos.",
     lectura: "JFK registró 7 nudos el día 18 y 26 con rachas de 38 el 25. El reloj 2218 significa 22:18 en Nueva York. Un NULL indica que no consta la racha. Estos partes describen el entorno, pero no permiten atribuir los 92 minutos al viento.",
     plan: "Hay dos lecturas. Sigue las ramas desde vuelos.parquet e hitos.parquet hasta la unión. Comprueba en qué rama se aplica el filtro de despegue.",
   },

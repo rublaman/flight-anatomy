@@ -33,7 +33,8 @@
 <main class="frame arquitectura-contenido">
         <section id="prueba" aria-labelledby="prueba-titulo">
           <h1 id="prueba-titulo">Investiga otro vuelo</h1>
-          <p>Compara dos viajes de JFK a LAX en septiembre. Entrega un informe que otra persona pueda reproducir con tu SQL. Tus borradores se conservan en esta pestaña.</p>
+          <p>Para descargar tu informe completa cuatro partes. Primero filtrarás una tabla pequeña. Después compararás dos viajes reales de JFK a LAX, recuperarás una versión anterior con datos ficticios y elegirás qué herramienta usar en cada situación.</p>
+          <p>Los borradores se conservan en esta pestaña. Si necesitas practicar la resta de horas, usa el <a href="#practica-reloj">ejemplo opcional de medianoche</a>.</p>
           <p id="aviso-reto" class="nota" role="status"></p>
           <form id="prueba-sql">
             <h2>1. Escribe tu propia consulta</h2>
@@ -73,8 +74,8 @@ WHERE dia = 18;</code></pre>
             </div>
           </form>
           <form id="practica-reloj" aria-labelledby="practica-reloj-titulo">
-            <h2 id="practica-reloj-titulo">Practica con dos horarios ficticios</h2>
-            <p>Calcula los minutos desde la salida de la puerta hasta el despegue en cada viaje. Después resta B − A para ver cuánto cambió el tramo. Puedes hacer esta práctica antes de investigar los vuelos reales.</p>
+            <h2 id="practica-reloj-titulo">Práctica opcional con dos horarios ficticios</h2>
+            <p>Calcula los minutos desde la salida de la puerta hasta el despegue en cada viaje. Después resta B − A para ver cuánto cambió el tramo. Esta práctica no cuenta para las cuatro partes del informe.</p>
             <div class="reto-consulta">
               <div class="reto-muestra">
                 <table>
@@ -108,7 +109,7 @@ WHERE dia = 18;</code></pre>
           </form>
           <form id="prueba-vuelos">
             <h2>2. Investiga dos vuelos reales</h2>
-            <p>Ahora usarás los viajes comparables de JFK a LAX de septiembre de 2026. Busca las fechas de un vuelo, elige dos y calcula sus tres fases. Puedes investigar el AA171 de los días 8 y 15 o elegir tu propio caso.</p>
+            <p>Ahora usarás los registros de BTS de septiembre de 2026. Elige dos viajes con las tres fases medidas. Primero busca fechas con SQL, después calcula los minutos y por último explica la diferencia. Puedes probar con el AA171 de los días 8 y 15.</p>
             <button type="button" class="secondary" id="preparar-par">Cargar los registros de BTS</button>
             <p id="estado-par" role="status"></p>
             <div id="buscar-par" class="paso-reto" hidden>
@@ -149,7 +150,7 @@ ORDER BY dia;</code></pre>
               <h3>B · Calcula los tres tramos con SQL</h3>
               <div class="reto-consulta">
                 <div class="reto-muestra">
-                  <p>Una fila del resultado debe corresponder a A y la otra a B. Elige los viajes por su fecha local de salida de Nueva York. Las cuatro columnas de horas contienen fecha y hora UTC para que DuckDB pueda restarlas incluso al cruzar la medianoche.</p>
+                  <p>Una fila del resultado debe corresponder a A y la otra a B. Elige los viajes por su fecha local de salida de Nueva York. Cada columna de hora incluye la fecha en UTC, el reloj común de los aeropuertos. Si necesitas repasar cómo elegir dos viajes, <a href="%BASE_URL%caso/#ensayo">prueba los dos filtros del DL752</a>.</p>
                   <div class="prueba-tabla" tabindex="0" role="region" aria-label="Cuatro horas de los dos vuelos"><table>
                     <thead><tr><th>Hora UTC</th><th>A</th><th>B</th></tr></thead>
                     <tbody id="relojes-par"></tbody>
@@ -218,7 +219,7 @@ ORDER BY dia;</code></pre>
           </form>
           <form id="prueba-historia">
             <h2>3. Recupera el informe anterior con DuckLake</h2>
-            <p>Pasamos a otro catálogo. Esta grabación de DuckLake usa salidas ficticias. Cada ID identifica un viaje y los minutos miden el tiempo desde la puerta hasta el despegue.</p>
+            <p>Deja a un lado los dos viajes reales. Ahora vuelve a las salidas ficticias de «Desde cero» para comprobar cómo repetir un informe después de corregir un dato. Cada versión guardada en esta grabación de DuckLake se llama snapshot. Cada ID identifica un viaje y los minutos miden el tiempo desde la puerta hasta el despegue.</p>
             <div class="historia-reto"><span><strong>1 · Septiembre</strong>Tres salidas, dos del DL752 y una del DL810.</span><span><strong>2 · Añadimos agosto</strong>Dos salidas más. El informe de septiembre sigue igual.</span><span><strong>3 · Corrección</strong>Una fila cambia. ¿Qué decía antes?</span></div>
             <p>Empieza por el snapshot 2 (anterior) y anota los minutos de cada ID. Cambia al 3 (actual) y busca el ID que cambió y otro que siga igual. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a></p>
             <label for="version-reto">Versión de la tabla salidas</label>
@@ -250,7 +251,7 @@ ORDER BY dia;</code></pre>
           </form>
           <form id="prueba-conceptos">
             <h2>4. Decide qué herramienta usar</h2>
-            <p>Elige una respuesta por situación y comprueba tus decisiones. Si dudas, vuelve al informe anterior e identifica qué programa hizo la suma y dónde quedó guardada la versión que consultaste.</p>
+            <p>Recuerda qué programa hizo la suma y dónde se registró la versión. Las preguntas sobre el despegue vuelven al <a href="%BASE_URL%caso/#experimento">caso del DL752</a>. Elige una respuesta por situación y pulsa «Comprobar mis respuestas».</p>
             <div id="preguntas"></div>
             <button type="submit" class="secondary">Comprobar mis respuestas</button>
             <p id="respuesta-conceptos" role="status"></p>

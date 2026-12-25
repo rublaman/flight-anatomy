@@ -22,7 +22,7 @@ export { tablaLaboratorio };
 const ejemplos = [
   {
     titulo: "Leer el CSV",
-    ayuda: "Lee todas las filas del archivo. Antes de ejecutar, mira el CSV y cuenta los viajes del DL752.",
+    ayuda: "read_csv abre el archivo y header = true indica que la primera línea contiene los nombres de las columnas. Antes de ejecutar, cuenta los viajes del DL752 en el CSV.",
     lectura: "Cada línea de datos se convierte en una fila. En el CSV inicial, los ID 1 y 3 comparten el número DL752. El asterisco conserva todas las columnas.",
     sql: `SELECT *\nFROM ${leerCsv}\nORDER BY id;`,
   },
@@ -40,19 +40,19 @@ const ejemplos = [
   },
   {
     titulo: "Crear una tabla temporal",
-    ayuda: "Guarda las filas del CSV en una tabla temporal llamada salidas. Te servirá para consultar los mismos datos aunque edites el archivo.",
+    ayuda: "CREATE TEMP TABLE crea una tabla temporal. Aquí OR REPLACE permite sustituir la copia llamada salidas al ejecutar de nuevo. Te servirá para consultar los mismos datos aunque edites el archivo.",
     lectura: "El último SELECT muestra la copia. Prueba a cambiar en «Editar el CSV» los 10 minutos del ID 1 por 14. A continuación usa «Consultar la tabla temporal» sin volver a crearla.",
     sql: `CREATE OR REPLACE TEMP TABLE salidas AS\nSELECT * FROM ${leerCsv};\n\nSELECT * FROM salidas ORDER BY id;`,
   },
   {
     titulo: "Consultar la tabla temporal",
     ayuda: "Ejecuta antes «Crear una tabla temporal» en esta sesión. Si ya lo hiciste, busca el ID 1 y compara sus minutos con el CSV.",
-    lectura: "La consulta lee salidas tal como estaba al crearla. Si cambiaste 10 por 14 en el CSV después de copiarlo, aquí aún ves 10. Crea la tabla otra vez para actualizarla.",
+    lectura: "La consulta lee la tabla salidas tal como estaba al crearla. Si cambiaste 10 por 14 en el CSV después de copiarlo, aquí aún ves 10. Crea la tabla otra vez para actualizarla.",
     sql: "SELECT * FROM salidas ORDER BY id;",
   },
   {
     titulo: "Escribir y leer un Parquet",
-    ayuda: "COPY guarda una copia en formato Parquet. La última consulta busca esperas de 6 minutos o más. ¿Entrará una salida de exactamente 6?",
+    ayuda: "COPY guarda una copia en formato Parquet. read_parquet la abre y >= significa «mayor o igual que». ¿Entrará una salida de exactamente 6?",
     lectura: "El signo >= incluye el límite. Con los datos iniciales aparecen las salidas de 10 y 6 minutos. Los 4 del DL810 siguen en el Parquet y quedan fuera del resultado.",
     sql: `COPY (SELECT * FROM ${leerCsv})\nTO 'salidas.parquet' (FORMAT PARQUET);\n\nSELECT vuelo, minutos\nFROM read_parquet('salidas.parquet')\nWHERE minutos >= 6;`,
   },
@@ -121,7 +121,6 @@ export function montarConsola(modoInicial: ModoSql) {
   const clave = enLaboratorio ? claveSql + "-laboratorio" : claveSql;
   let modo = modoInicial;
   elemento("consola-sql").innerHTML = consola;
-  if (enLaboratorio) elemento<HTMLAnchorElement>("lab-comparar").href = import.meta.env.BASE_URL + "caso/#comparar";
   const csvBase = salidas.trimEnd();
   const csv = elemento<HTMLTextAreaElement>("lab-csv");
   const sql = elemento<HTMLTextAreaElement>("lab-sql");
@@ -265,6 +264,13 @@ export function montarConsola(modoInicial: ModoSql) {
     }
     const actual = borradorActual();
     sql.value = actual.sql;
+    if (modo === "libre") {
+      const indice = ejemplos.findIndex(e => e.sql === actual.sql.trim());
+      if (indice >= 0) {
+        selector.selectedIndex = indice;
+        mostrarEjemplo();
+      }
+    }
     sql.rows = Math.min(12, Math.max(5, actual.sql.split("\n").length + 1));
     sql.scrollTop = 0;
     pintarCodigo();
@@ -312,6 +318,7 @@ export function montarConsola(modoInicial: ModoSql) {
     elemento("lab-ver-tabla").textContent = conReto ? "Datos y pistas" : "Ver CSV";
     panelRetos.hidden = elemento("lab-ayuda").hidden = !conReto;
     panelLibre.hidden = conReto;
+    sql.setAttribute("aria-describedby", conReto ? "lab-sql-objetivo" : "lab-ejemplo-ayuda");
     if (conReto) rellenarReto();
     cargarBorrador();
     limpiarResultado("");
@@ -485,10 +492,17 @@ export function montarConsola(modoInicial: ModoSql) {
       actualizarProgreso();
       guardar();
       mensaje = reto.explicacion;
-      const finGuia = retoActivo + 1 === guia.length;
-      elemento("lab-sql-continuar").hidden = retoActivo + 1 === retos.length;
-      retoSiguiente.hidden = finGuia;
-      elemento("lab-comparar").hidden = !finGuia;
+      const fin = retoActivo + 1 === guia.length || retoActivo + 1 === retos.length;
+      const continuar = elemento<HTMLAnchorElement>("lab-comparar");
+      elemento("lab-sql-continuar").hidden = false;
+      retoSiguiente.hidden = fin;
+      continuar.hidden = !fin;
+      if (fin) {
+        continuar.href = enLaboratorio ? import.meta.env.BASE_URL + "otro-vuelo/" : "#comparar";
+        continuar.textContent = enLaboratorio ? "Empezar el reto final" : "Ver en el comparador";
+      } else {
+        retoSiguiente.textContent = "Siguiente · " + retos[retoActivo + 1].titulo;
+      }
     } else if (coincide && !comparaDuraciones) {
       retosVerificados.delete(retoActivo);
       actualizarProgreso();
@@ -538,7 +552,17 @@ export function montarConsola(modoInicial: ModoSql) {
   function explicarEjemplo() {
     if (modo !== "libre") return;
     const ejemplo = ejemplos.find(e => e.sql === sql.value.trim());
-    if (ejemplo) resultados.append(nodo("p", ejemplo.lectura, "lectura-ejemplo"));
+    if (!ejemplo) return;
+    resultados.append(nodo("p", ejemplo.lectura, "lectura-ejemplo"));
+    const indice = ejemplos.indexOf(ejemplo) + 1;
+    if (indice === ejemplos.length) return;
+    const siguiente = nodo("button", "Cargar ejemplo · " + ejemplos[indice].titulo, "lab-enlace-control");
+    siguiente.type = "button";
+    siguiente.onclick = () => {
+      selector.selectedIndex = indice;
+      cargarEjemplo.click();
+    };
+    resultados.append(siguiente);
   }
 
   function mostrarResultado(tabla: Awaited<ReturnType<AsyncDuckDBConnection["query"]>>, comparaDuraciones: boolean) {

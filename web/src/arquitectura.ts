@@ -78,15 +78,13 @@ function mostrarEtapa(indice: number) {
   const previa = etapas[indice - 1];
   const posterior = etapas[indice + 1];
   anterior.hidden = !previa;
-  siguiente.hidden = !posterior;
+
   if (previa) {
     anterior.href = previa.enlace.hash;
     anterior.textContent = "← " + previa.nombre;
   }
-  if (posterior) {
-    siguiente.href = posterior.enlace.hash;
-    siguiente.textContent = posterior.nombre + " →";
-  }
+  siguiente.href = posterior?.enlace.hash ?? "#entrega";
+  siguiente.textContent = (posterior?.nombre ?? "Inspeccionar la entrega") + " →";
 }
 
 function leerAncla(inicio = false) {

@@ -108,7 +108,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   function aceptarCalculo(filas: string[][]) {
     mostrarFilas(filas);
     mostrarVeredicto(resultado, "correcto", "Tres fases comprobadas",
-      "Las duraciones coinciden con BTS. Tu consulta también recalcula los minutos cuando cambian las horas de prueba.");
+      "Tu consulta calcula las tres duraciones incluso si cambian las horas. Usa las dos filas de la tabla en el apartado C para explicar la diferencia.");
     elemento("interpretar").hidden = false;
     memoria.calculado = true;
     guardar();
@@ -196,7 +196,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     if (opciones.length < 2) throw new Error("Elige otro vuelo con al menos dos viajes.");
     memoria.numeros = numeros;
     mostrarVeredicto(mensaje, "correcto", "Fechas comprobadas",
-      numeros.join(" y ") + " · " + opciones.length + " viajes. Elige dos fechas para continuar.");
+      numeros.join(" y ") + " · " + opciones.length + " viajes. Comprueba qué fechas están seleccionadas en A y B. Puedes cambiarlas antes de calcular los tramos en el apartado B.");
     for (const [i, selector] of selectores.entries()) {
       selector.replaceChildren(...opciones.map((v) => new Option(nombreVuelo(v) + " · " + reloj(v.programada), v.id_vuelo)));
       const indice = restaurar ? opciones.findIndex(v => v.id_vuelo === campos[selector.id]) : -1;

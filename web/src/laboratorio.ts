@@ -319,6 +319,8 @@ function mostrarSeccion(enfocar = false) {
   if (actual.id === "sql-libre") {
     const practicar = id === "practicar-sql";
     elemento("intro-sql-libre").hidden = practicar;
+    elemento("paso-libre").hidden = practicar;
+    elemento("paso-retos").hidden = !practicar;
     elemento("practicar-sql").hidden = !practicar;
     actual.setAttribute("aria-labelledby", practicar ? "practicar-sql-titulo" : "libre-titulo");
     cambiarModoSql(practicar ? "retos" : "libre");

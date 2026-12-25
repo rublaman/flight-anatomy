@@ -40,8 +40,9 @@
     <main>
       <div class="frame arquitectura-contenido">
         <h1 id="arquitectura">Arquitectura del proyecto</h1>
-        <p class="arquitectura-objetivo">¿Cómo puedes comprobar los 105 minutos que tardó el DL752 del día 25 en despegar? Elige septiembre para seguir este ejemplo en el mapa. Selecciona cada etapa para ver qué recibe, qué transforma y qué entrega a la siguiente.</p>
+        <p class="arquitectura-objetivo">¿Cómo puedes comprobar los 105 minutos que tardó el DL752 del día 25 en despegar? Elige septiembre para seguir este ejemplo en el mapa. Pulsa «Reproducir recorrido» para ver los siete pasos o abre el primero y avanza con los enlaces al pie de cada etapa.</p>
 
+        <p>Un <strong>lote</strong> reúne los datos de una ruta y un mes. La <strong>entrega</strong> es la copia que se publica para la web. Incluye una lista de archivos, el <strong>manifiesto</strong>, y una huella digital de cada uno para comprobar que llega intacto.</p>
         <section id="mapa" aria-labelledby="mapa-titulo" tabindex="-1">
           <div class="arquitectura-seccion-titulo">
             <div>
@@ -406,7 +407,7 @@ ORDER BY v.dof;</code></pre>
           <aside id="entrega" class="arquitectura-entrega" aria-labelledby="entrega-titulo" tabindex="-1">
             <h2 id="entrega-titulo">Entrega del piloto</h2>
             <p class="nota" id="entrega-periodo"></p>
-            <p class="nota">El manifiesto identifica la versión necesaria para regenerar la entrega. Conservarla depende de la política del catálogo. <a href="%BASE_URL%tecnologia/#m6">Simular el efecto de la retención</a>.</p>
+            <p class="nota">El manifiesto identifica la versión necesaria para regenerar la entrega. Busca el total de operaciones y compara cuántas tienen las tres duraciones válidas. Conservarla depende de la política del catálogo. <a href="%BASE_URL%tecnologia/#m6">Simular el efecto de la retención</a>.</p>
             <p id="entrega-estado" class="nota" role="status" hidden></p>
             <div id="entrega-datos" hidden>
               <dl class="entrega-resumen">
@@ -431,7 +432,7 @@ ORDER BY v.dof;</code></pre>
                 </dl>
               </details>
             </div>
-            <p class="etapa-enlaces"><a id="entrega-manifiesto" href="%BASE_URL%datos/manifest.json">Abrir el manifiesto</a><a href="#cobertura">Calcular la cobertura</a><a href="%BASE_URL%caso/#comparar" data-comparador>Comparar este mes</a></p>
+            <p class="etapa-enlaces"><a id="entrega-manifiesto" href="%BASE_URL%datos/manifest.json">Abrir el manifiesto</a><a href="#raw">Examinar las fuentes de septiembre</a><a href="#cobertura">Calcular la cobertura</a><a href="%BASE_URL%caso/#comparar" data-comparador>Comparar este mes</a></p>
           </aside>
         </div>
 
@@ -473,14 +474,14 @@ ORDER BY v.dof;</code></pre>
             </div>
             <p id="raw-aviso" class="aviso"></p>
             <p class="raw-publicar"><strong>¿Qué queda guardado?</strong> Las tablas <code>piloto_*</code> son temporales. Tras validar el lote, <code>lago.py</code> asocia las filas a su <code>id_lote</code> y confirma la ventana en DuckLake. El navegador recibe una exportación Parquet del snapshot.</p>
-            <p class="etapa-enlaces"><a href="#calculo">Ver el SQL de preparación</a><a href="#catalogo">Seguir el lote hasta DuckLake</a><a href="#entrega">Ver la entrega del mes</a></p>
+            <p class="etapa-enlaces"><a href="#calculo">Ver el SQL de preparación</a><a href="#catalogo">Seguir el lote hasta DuckLake</a><a href="#cobertura">Comprobar cuántos viajes puedes comparar →</a></p>
           </div>
         </section>
 
         <section id="cobertura" class="practica-ocho" tabindex="-1" aria-labelledby="f8-titulo">
           <p class="nota">Fácil · 5 min · JFK → LAX · Datos publicados de 2026</p>
           <h2 id="f8-titulo">¿Qué cuenta este porcentaje?</h2>
-          <p>Elige septiembre y busca cuántos vuelos puedes comparar. Después cambia a «Hitos con informe METAR». Antes de comparar los porcentajes, comprueba cuántas filas representa el 100 % en cada caso.</p>
+          <p>La cobertura indica qué parte del total dispone de los datos que necesitamos. Elige septiembre y busca cuántos vuelos puedes comparar. Después cambia a «Hitos con informe METAR». Antes de comparar los porcentajes, comprueba cuántas filas representa el 100 % en cada caso.</p>
           <p class="aviso"><strong>Vuelos e hitos usan denominadores distintos.</strong>Una operación ocupa una fila en vuelos.parquet y cuatro en hitos.parquet, incluso si se cancela. El denominador cuenta todas las filas del archivo elegido.</p>
           <div class="controles-ocho">
             <label>Mes local BTS<select id="f8-mes"></select></label>
@@ -511,6 +512,10 @@ ORDER BY v.dof;</code></pre>
           <details><summary>Pista</summary>¿Se cancela un vuelo por perder una marca de tiempo?</details>
           <details><summary>Solución razonada</summary>El vuelo se completó, pero sin la hora de puerta no podemos restarla del despegue. Perdemos un comparable. En los datos reales, 3.496 cuenta los hitos con informe en agosto y todos los hitos de septiembre.</details>
           <a id="f8-caso" href="%BASE_URL%caso/#comparar">Comparar dos vuelos del primer mes</a>
+          <div class="paso-guia">
+            <span>Ya sabes qué viajes entran en la comparación. Vuelve a las tres salidas ficticias para practicar cómo detectar una fila repetida o una duración ausente.</span>
+            <a href="%BASE_URL%laboratorio/#sql-libre">Practicar en el Laboratorio</a>
+          </div>
         </section>
 
         <section id="datos-del-vuelo" class="guia-arquitectura" aria-labelledby="datos-del-vuelo-titulo" tabindex="-1">

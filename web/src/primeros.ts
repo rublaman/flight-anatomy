@@ -21,7 +21,7 @@ const fichas = {
     variante: "Invertir el orden (DESC)", prevision: "Filas que contará el motor", respuestas: ["1", "3"],
     pista: "Lee primero lo que hay entre paréntesis después de pedido. Si ahí aparece LIMIT 1, solo una fila pasa al recuento.",
     solucion: "La pantalla puede ocultar dos filas sin cambiar el resultado. LIMIT 1 dentro de la consulta sí reduce el conjunto. En orden descendente el primer ID pasa de 1 a 3.",
-    siguiente: "#m1", paso: "Corregir una salida", fuente: "sql/query_syntax/limit",
+    siguiente: "#m1", paso: "Comparar una vista y una copia", fuente: "sql/query_syntax/limit",
   },
   m1: {
     titulo: "¿Vista o copia?", nivel: "Nivel medio · 7 min",
@@ -31,7 +31,7 @@ const fichas = {
     variante: "Cambiar solo el ID 2 de 4 a 14", prevision: "Vista y copia, en minutos", respuestas: ["16 y 16", "20 y 16", "20 y 20"],
     pista: "Localiza el ID modificado. ¿Pasa el filtro del DL752? ¿Cuándo se escribió la copia?",
     solucion: "La vista relee 14 + 6. La copia sigue en 10 + 6 hasta regenerarla. El ID 2 pertenece al DL810 y queda fuera de ambas sumas.",
-    siguiente: "#f2", paso: "Proteger los códigos", fuente: "sql/statements/create_view",
+    siguiente: "#f2", paso: "Conservar los ceros de los códigos", fuente: "sql/statements/create_view",
   },
   f2: {
     titulo: "Un código con ceros", nivel: "Fácil · 5 min",
@@ -41,7 +41,7 @@ const fichas = {
     variante: "Añadir el lote A03", prevision: "Valores distintos sin contar NULL", respuestas: ["1", "3", "4"],
     pista: "Compara los caracteres originales con el número. ¿Podrías reconstruir los ceros sin el CSV?",
     solucion: "003, 03 y 3 se convierten en el mismo número. CAST fallaría al convertir A03 a entero. TRY_CAST devuelve NULL, que queda fuera del recuento. Como texto, A03 cuenta como un cuarto código.",
-    siguiente: "#m2", paso: "Revisar dos envíos", fuente: "data/csv/overview",
+    siguiente: "#m2", paso: "Detectar conflictos entre dos archivos", fuente: "data/csv/overview",
   },
   m2: {
     titulo: "¿Repetición o contradicción?", nivel: "Nivel medio · 8 min",
@@ -51,7 +51,7 @@ const fichas = {
     variante: "Leer B antes que A", prevision: "Minutos confirmados en septiembre", respuestas: ["20", "24", "40"],
     pista: "Compara mes, vuelo y minutos dentro de cada ID. El nombre del archivo sirve para rastrear la fila.",
     solucion: "El ID 1 tiene dos duraciones incompatibles. Aunque leas B primero, el conflicto sigue ahí y septiembre conserva sus 20 minutos. La revisión autorizada sustituye el mes completo. Al repetirla siguen siendo 24 minutos.",
-    siguiente: "#practicar-cargas", paso: "Probar la validación y ROLLBACK", fuente: "sql/query_syntax/qualify",
+    siguiente: "#practicar-sql", paso: "Empezar los ejercicios guiados de SQL", fuente: "sql/query_syntax/qualify",
   },
 };
 type Id = keyof typeof fichas;
@@ -270,7 +270,7 @@ export function abrirPractica(destino: string, reiniciar = false) {
       <p>Dentro de la CLI, <code>.tables</code> lista tablas y <code>.maxrows</code> controla la presentación en modos compatibles. En el editor web usa SQL, por ejemplo <code>SHOW TABLES;</code>. Puedes consultar un CSV sin crear una tabla.</p>
       <a href="https://duckdb.org/docs/stable/clients/cli/dot_commands">Comandos de la CLI</a></details>` : ""}
     <p class="nota">Cada ejecución empieza con la muestra original y cierra su conexión al terminar. El borrador de SQL libre se guarda aparte. <a href="https://duckdb.org/docs/stable/${ficha.fuente}">Referencia de DuckDB</a></p>
-    <p><a href="${ficha.siguiente}">${ficha.paso} →</a></p>`;
+    <div class="paso-guia"><span>Práctica ${Object.keys(fichas).indexOf(id) + 1} de 4 · Filas y tipos</span><a href="${ficha.siguiente}">${ficha.paso}</a></div>`;
   const modo = elemento<HTMLSelectElement>("modo-filas");
   const variante = elemento<HTMLInputElement>("variante-filas");
   const incluir = panel.querySelector<HTMLInputElement>("#agosto-filas");

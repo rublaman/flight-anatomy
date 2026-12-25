@@ -72,7 +72,7 @@ ORDER BY extension_name;</code></pre>
           <p class="lectura-ejemplo">Busca la fila de <code>parquet</code>. Compara las columnas <code>installed</code> y <code>loaded</code> para saber si la extensión está instalada y si esta sesión ya la ha cargado.</p>
           <button type="button" class="ejecutar-sql" id="motor-listar">Consultar extensiones del navegador</button>
           <div id="motor-extensiones" aria-live="polite"></div>
-          <div class="lab-acciones"><a href="https://duckdb.org/docs/stable/extensions/overview">Extensiones de DuckDB</a><a href="#conexion">Conectar DuckLake en local</a></div>
+          <div class="lab-acciones"><a href="https://duckdb.org/docs/stable/extensions/overview">Extensiones de DuckDB</a><a href="#conexion">Siguiente práctica · Conectar DuckLake</a></div>
         </div>
       </section>
 
@@ -112,6 +112,10 @@ SELECT * FROM lago.salidas AT (VERSION =&gt; 2)
 WHERE id = 1;</code></pre>
           <p class="lectura-ejemplo">Este ejemplo usa el catálogo de la grabación de salidas. La primera consulta lista las versiones. La segunda busca el ID 1 en la versión 2. Abre la grabación y pasa a la 3 para ver qué valor sustituyó a los 10 minutos.</p>
           <a href="#ducklake-nativo">Explorar los archivos de la demostración de salidas</a>
+          <div class="paso-guia">
+            <span>Una vez identificado el destino de los datos, comprueba qué sucede al intentar guardar una salida repetida.</span>
+            <a href="#practicar-cargas">Validar un lote</a>
+          </div>
         </div>
       </section>
 
@@ -128,23 +132,31 @@ WHERE id = 1;</code></pre>
       <section id="sql-libre" hidden class="lab-seccion" aria-labelledby="libre-titulo" tabindex="-1">
         <header id="intro-sql-libre" class="lab-intro">
           <h2 id="libre-titulo">SQL libre con salidas ficticias</h2>
+          <p>El Laboratorio permite practicar en cualquier orden. Si es tu primera vez, empieza por las tres salidas ficticias de «Desde cero», sigue con los ejercicios de filas y termina con el SQL guiado.</p>
           <p>Elige «Leer el CSV», pulsa «Usar ejemplo» y después «Ejecutar SQL». El asterisco pide todas las columnas. Sustituye <code>*</code> por <code>vuelo, minutos</code> y ejecuta de nuevo. Con el CSV inicial deberías ver los mismos tres viajes con menos datos por fila.</p>
-          <p><a href="#f1">Seguir las filas del CSV</a> · <a href="#f2">Inspeccionar códigos</a> · <a href="#practicar-sql">Abrir los ejercicios guiados de SQL</a></p>
+          <p>Si prefieres que cada consulta tenga un objetivo y una solución, <a href="#practicar-sql">abre los nueve ejercicios guiados</a>.</p>
         </header>
         <header id="practicar-sql" class="lab-intro" hidden>
           <h2 id="practicar-sql-titulo">Ejercicios guiados de SQL</h2>
-          <p>Elige un ejercicio y ejecuta la consulta inicial. Compara las filas que obtengas con «Resultado esperado», modifica el SQL y vuelve a ejecutarlo. Si te atascas, abre «Ver pista» junto a los datos del ejercicio.</p>
+          <p>Empieza por el ejercicio 1. Ejecuta la consulta inicial para ver qué falta. Compara las filas que obtengas con «Resultado esperado», modifica el SQL y vuelve a ejecutarlo. Si te atascas, abre «Ver pista» junto a los datos del ejercicio.</p>
           <p>Usarás salidas ficticias. En el primer ejercicio, <code>minutos</code> mide el tiempo entre la puerta y el despegue. Filtra por el número de vuelo DL752 y usa el ID de cada salida para distinguir los dos viajes.</p>
-          <p><a href="#sql-libre">Volver a SQL libre</a> · <a href="%BASE_URL%otro-vuelo/#practica-reloj">Practicar con horarios antes del reto final</a></p>
+          <p>Al resolver un ejercicio aparecerá el enlace al siguiente. El selector te permite volver a cualquiera de los nueve sin perder tus consultas.</p>
         </header>
         <div id="consola-sql"></div>
         <p class="nota" id="lab-guardado"></p>
-        <p class="lab-salidas">Después puedes <a href="#conceptos">inspeccionar el plan</a> o <a href="#practicar-cargas">simular una carga con duplicados</a>. Para practicar con vuelos reales, abre el <a href="%BASE_URL%caso/#duckdb">taller del DL752</a>.</p>
+        <div class="paso-guia" id="paso-libre">
+          <span>¿Has recuperado los tres viajes? Comprueba ahora si mostrar una sola fila cambia el recuento.</span>
+          <a href="#f1">Contar filas</a>
+        </div>
+        <div class="paso-guia" id="paso-retos" hidden>
+          <span>Para ampliar la práctica, puedes examinar cómo DuckDB lee y filtra los datos.</span>
+          <a href="#conceptos">Leer el plan de una consulta</a>
+        </div>
       </section>
 
       <section id="practicar-cargas" hidden class="lab-seccion" aria-labelledby="practica-titulo" tabindex="-1">
         <header class="lab-intro">
-          <h2 id="practica-titulo">Simulador de cargas por lotes</h2><p><a href="#m2">Distinguir repeticiones y conflictos antes de cargar</a> · <a href="#f7">Revisar una propuesta de puertas (opcional)</a></p>
+          <h2 id="practica-titulo">Simulador de cargas por lotes</h2>
           <p>Un lote es un grupo de filas que cargamos juntas. Elige un caso y pulsa «Preparar la carga» y «Comprobar el lote». Compara el borrador con la última versión confirmada. Si falla una regla, busca el ID afectado antes de descartar el borrador.</p>
           <p class="nota">Usamos minutos ficticios antes de despegar para DL752 y DL810. Este simulador guarda sus versiones solo en tu navegador. Después puedes inspeccionar los <a href="#ducklake-nativo">archivos de una ejecución real de DuckLake</a>.</p>
         </header>
@@ -248,6 +260,10 @@ WHERE id = 1;</code></pre>
             </div>
           </section>
         </div>
+        <div class="paso-guia">
+          <span>El simulador muestra qué versión se guarda. En la grabación verás qué pasa con la fila anterior cuando corriges sus minutos.</span>
+          <a href="#f4">Seguir una corrección</a>
+        </div>
       </section>
 
       <section id="f7" hidden class="lab-seccion puertas" aria-labelledby="titulo-f7">
@@ -272,7 +288,10 @@ WHERE id = 1;</code></pre>
         <details><summary>Pista y solución · ¿Basta con cubrir el 100 %?</summary>
           <p>El id 1 pasa de vacío a A12 solo en la copia. Con B04 se completan 2 de 2, pero el informe conserva 0 de 2. Para saber si B04 es correcta, comprueba el aviso de Operaciones en el ejercicio siguiente.</p>
         </details>
-        <a href="#m7">Revisar el borrador completo frente a Operaciones</a>
+        <div class="paso-guia">
+          <span>Completar dos puertas no garantiza que ambas sean correctas. Contrasta las propuestas con el aviso del aeropuerto.</span>
+          <a href="#m7">Resolver el conflicto</a>
+        </div>
       </section>
 
       <section id="m7" hidden class="lab-seccion puertas" aria-labelledby="titulo-m7">
@@ -318,15 +337,18 @@ WHERE id = 1;</code></pre>
         <p>El <strong>snapshot</strong> fija una versión de lectura. Una <strong>rama de datos</strong> permite escribir por separado a partir de esa base. La <strong>propuesta</strong> reúne los cambios. La <strong>revisión</strong> compara cada celda con la base y el estado vigente.</p>
         <p>Una <strong>transacción</strong> confirma todos los cambios juntos o los deshace. Aquí simulamos la <strong>publicación</strong> al hacer visible el resultado aprobado en la consulta. La <strong>exportación</strong> crea una copia fija. En el piloto se confirma una ventana local y se publica la entrega web por separado.</p>
         <p>El navegador guarda el borrador y el motivo localmente si puede. Al recargar debes revisar otra vez. La aprobación y las exportaciones simuladas se pierden. En la demo de QoD el servidor controla permisos, ramas y aprobaciones. Estas funciones quedan fuera de DuckDB-Wasm y de la <a href="%BASE_URL%tecnologia/#concurrencia">resolución de conflictos de DuckLake</a>.</p>
-        <a href="%BASE_URL%arquitectura/#cobertura">Comprobar la cobertura con vuelos reales</a>
+        <div class="paso-guia">
+          <span>Ya puedes comprobar las cifras y explicar qué evidencia las respalda. En el reto elegirás dos viajes y redactarás tu propio informe.</span>
+          <a href="%BASE_URL%otro-vuelo/">Investigar otro vuelo</a>
+        </div>
       </section>
 
       <section id="historial-practicas" hidden class="lab-seccion" aria-label="Comparar versiones de salidas ficticias"></section>
       <section id="ducklake-nativo" hidden class="lab-seccion" aria-labelledby="nativo-titulo">
         <div class="lab-intro">
           <h2 id="nativo-titulo">Versiones de salidas ficticias</h2>
-          <p>Esta grabación usa minutos ficticios antes de despegar. Elige una operación y pulsa el botón de acción. Compara la tabla con «Ver estado anterior». Sigue el ID 1 para distinguir una corrección de sus minutos de un cambio de archivo.</p>
-          <p>Después de compactar, investiga <a href="%BASE_URL%tecnologia/#mantenimiento">dónde se guardan las filas</a> y <a href="%BASE_URL%tecnologia/#m6">qué archivos necesita un informe histórico</a>.</p>
+          <p>Esta grabación usa minutos ficticios antes de despegar. Empieza por la primera operación y sigue con «Siguiente operación» después de cada cambio. Compara la tabla con «Ver estado anterior». Sigue el ID 1 para distinguir una corrección de sus minutos de un cambio de archivo.</p>
+          <p>Ampliación opcional · Después de compactar, investiga <a href="%BASE_URL%tecnologia/#mantenimiento">dónde se guardan las filas</a> y <a href="%BASE_URL%tecnologia/#m6">qué archivos necesita un informe histórico</a>.</p>
           <p><a href="#f4">Seguir una corrección</a> o <a href="#m4">Comparar dos versiones</a> con estos mismos datos.</p>
           <p>Para intervenir en una carga en vivo, abre el <a href="%BASE_URL%caso/#experimento">flujo del DL752</a>.</p>
         </div>
@@ -421,6 +443,10 @@ WHERE id = 1;</code></pre>
             </div>
           </div>
         </section>
+        <div class="paso-guia">
+          <span>En la versión 6 apareció la columna de puerta de embarque. Practica cómo rellenarla en un borrador sin alterar el informe anterior.</span>
+          <a href="#f7">Asignar puertas</a>
+        </div>
       </section>
     </div>
   </main>

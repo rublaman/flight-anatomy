@@ -45,7 +45,7 @@
         <section id="horarios" data-capitulo="Horarios" data-solo-caso tabindex="-1" aria-labelledby="horarios-titulo">
           <div class="guia-intro">
             <h1 id="horarios-titulo">Dos viernes a bordo del DL752</h1>
-            <p>¿En qué tramo de JFK a LAX tardó más el DL752 del 25 de septiembre de 2026 (B) que el del 18 (A)? Elige cada tramo y resta A de B. Las tres diferencias deben sumar 97 minutos.</p>
+            <p>¿En qué tramo de JFK a LAX tardó más el DL752 del 25 de septiembre de 2026 (B) que el del 18 (A)? Cada tramo empieza y termina en un momento del viaje, llamado hito. Elige un tramo, calcula su duración en cada viaje y resta A de B. Las tres diferencias deben sumar 97 minutos.</p>
           </div>
           <div class="horarios-panel">
             <p class="fuente-horarios"><a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> · Extracto real en <code>dl752.csv</code>, una fila por vuelo.</p>
@@ -90,8 +90,8 @@
         <section id="duckdb" data-capitulo="Taller SQL" class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1" data-solo-caso>
           <header class="lab-intro">
             <h2 id="duckdb-titulo">2. Calcula la diferencia con SQL</h2>
-            <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee una copia temporal de <code>dl752.csv</code> con los dos vuelos reales y crea la tabla <code>vuelos</code>. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
-            <p>Ejecuta la consulta inicial y compara el resultado con lo que pide el ejercicio. Busca las dos fechas en la tabla de entrada y abre «Resultado esperado» antes de editar el SQL. En móvil, «Datos y pistas» te lleva a esa tabla.</p>
+            <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee una copia de <code>dl752.csv</code> con los dos vuelos reales y crea la tabla temporal <code>vuelos</code>. Se prepara de nuevo al ejecutar la consulta. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
+            <p>La primera consulta está completa. Pulsa «Ejecutar SQL» y compara el resultado con la tabla de entrada. En los siguientes ejercicios editarás la consulta hasta obtener el «Resultado esperado». En móvil, «Datos y pistas» te lleva a la ayuda.</p>
             <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias.
               <button id="lab-modo-retos" class="lab-enlace-control" type="button">Volver a los ejercicios del DL752</button>
             </p>
@@ -230,7 +230,7 @@
             <p class="nota">Nivel medio · 12 min · Revisión opcional</p>
             <h2 id="m8-titulo">Defiende tu informe con dos filas</h2>
             <p id="m8-contexto"></p>
-            <p class="aviso"><strong>El signo depende del orden de los vuelos.</strong> Calcula B menos A en cada fase. Conserva los signos al sumar y usa el valor absoluto solo para comparar la magnitud de los cambios.</p>
+            <p class="aviso"><strong>El signo depende del orden de los vuelos.</strong> Calcula B menos A en cada fase. Suma las diferencias con su signo. Para elegir el tramo que más cambió, compara los valores absolutos, es decir, los minutos sin el signo. Por ejemplo, −8 representa un cambio mayor que +3.</p>
             <p>¿Qué fase cambia más en valor absoluto? <a href="#aportes">Elige el tramo en las barras</a> y usa las dos filas de <a href="#recorrido">relojes BTS</a> como evidencia. Si inviertes A y B, ¿qué signos cambiarán?</p>
             <p id="m8-evidencia"></p>
             <form id="m8-form">
@@ -468,9 +468,9 @@
             <p>GitHub Pages sirve esos archivos. DuckDB-Wasm, la versión de DuckDB para el navegador, busca las filas de ambos vuelos. La web resta las duraciones y Plotly dibuja las barras. El catálogo local permanece fuera de la web.</p>
           </div>
         </section>
-        <section class="ensayo" aria-labelledby="ensayo-titulo">
+        <section id="ensayo" class="ensayo" aria-labelledby="ensayo-titulo">
           <h3 id="ensayo-titulo">Antes de investigar otro vuelo, combina dos filtros</h3>
-          <p>En el taller, <code>vuelos</code> tenía dos filas. En el reto, <code>viajes</code> contiene todo el mes. Practica aquí con cuatro filas ficticias. Hay tres DL752, los días 11, 18 y 25, y un DL810 el día 18.</p>
+          <p>En el taller, <code>vuelos</code> tenía dos filas. En el reto, <code>viajes</code> contiene los vuelos comparables del mes. Para encontrar una pareja tendrás que filtrar por número de vuelo y por día. Practica aquí con cuatro filas ficticias. Hay tres DL752, los días 11, 18 y 25, y un DL810 el día 18.</p>
           <p><code>AND</code> exige que se cumplan las dos condiciones. <code>IN</code> acepta cualquiera de los días de la lista. ¿Qué filas quedarán si filtras solo por vuelo? ¿Y al añadir los dos días?</p>
           <label><input id="dos-fechas" type="checkbox"> Limitar a los días 18 y 25</label>
           <pre class="ensayo-sql"><code id="consulta-ensayo"></code></pre>
@@ -478,7 +478,10 @@
           <button type="button" class="ejecutar-sql" id="ejecutar-ensayo">Probar en DuckDB</button>
           <p role="status" id="filas-ensayo"></p>
         </section>
-        <p>Ya puedes justificar los 97 minutos. <a href="%BASE_URL%arquitectura/">Sigue el recorrido de los datos hasta el comparador</a> o <a href="%BASE_URL%otro-vuelo/">pasa directamente al reto final</a>.</p>
+        <div class="paso-guia">
+          <span>Ya sabes dónde se acumularon los 97 minutos. Sigue ahora los 105 minutos del día 25 desde el archivo de origen hasta el gráfico.</span>
+          <a href="%BASE_URL%arquitectura/">Recorrer la arquitectura</a>
+        </div>
         </div>
         <div id="ampliacion">
         <section id="tecnica" class="tecnica" aria-labelledby="tecnica-titulo">

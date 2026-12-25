@@ -292,7 +292,7 @@
 #lab-muestra .lab-tabla-scroll { margin-top: 12px; }
 #lab-muestra :is(td, th) { padding: 9px 6px; }
 .lab-seccion:focus { outline: none; }
-.lab-salidas { max-width: var(--lectura); margin-top: var(--grupo); line-height: 1.6; }
+
 #lab-muestra .campo-sql { background: var(--a-light); color: var(--a); font-weight: 680; }
 #lab-muestra th.campo-sql { box-shadow: inset 0 3px var(--a); }
 #lab-muestra th:not(.campo-sql) { background: var(--inset); color: var(--muted); }

@@ -13,6 +13,7 @@
 #entrega-controles select { font-weight: 520; }
 .arquitectura-contenido { padding-top: var(--apertura); }
 .arquitectura-objetivo { margin-top: 12px; color: var(--muted); font-size: var(--texto-intro); max-width: var(--lectura); }
+.arquitectura-objetivo + p { max-width: var(--lectura); line-height: 1.6; margin-top: 12px; }
 
 .guia-arquitectura {
   display: grid;
@@ -424,6 +425,7 @@ details.etapa-detalle {
   scroll-margin-block-start: 0;
 }
 #prueba form > * { min-width: 0; }
+#prueba form > .paso-guia { margin-top: 0; }
 #prueba h2 { font-size: clamp(1.55rem, 2.4vw, 2rem); margin-bottom: 4px; }
 #prueba > p { margin-top: 12px; line-height: 1.6; color: var(--muted); }
 #prueba h1 + p { font-size: var(--texto-intro); }

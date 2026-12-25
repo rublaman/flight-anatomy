@@ -35,10 +35,10 @@
       <div class="frame portada-texto">
         <h1 id="titular">¿Dónde se fueron<br> 97 minutos?</h1>
         <p class="ruta-portada"><strong>DL752</strong> Nueva York (JFK) <span aria-hidden="true">→</span> Los Ángeles (LAX)</p>
-        <p class="entradilla">El 25 de septiembre de 2026, el vuelo DL752 de Delta tardó 97 minutos más que el día 18. ¿Pasó ese tiempo en tierra o en el aire? Aprende SQL con <strong>DuckDB</strong> y <strong>DuckLake</strong> para comprobarlo con datos reales.</p>
+        <p class="entradilla">El 25 de septiembre de 2026, el vuelo DL752 de Delta tardó 97 minutos más que el día 18. ¿Pasó ese tiempo en tierra o en el aire? Descúbrelo con los horarios reales. Aprenderás a escribir preguntas en <strong>SQL</strong>, a calcular las respuestas con <strong>DuckDB</strong> y a recuperar versiones anteriores con <strong>DuckLake</strong>.</p>
         <div class="portada-acciones">
           <a class="hero-accion" id="ir-reloj" href="#dos-vuelos">Ver el minuto 80</a>
-          <a href="#datos">Conocer los datos</a>
+          <a href="#datos">Datos y fuentes</a>
         </div>
       </div>
     </section>
@@ -46,7 +46,7 @@
     <section class="frame cronica" id="dos-vuelos" aria-labelledby="cronica-titulo">
       <div>
         <h2 id="cronica-titulo">Dos viernes, un mismo reloj</h2>
-        <p>El minuto cero es la salida de la puerta de JFK en cada viaje. Pulsa «Reproducir» o mueve el reloj para ver cuándo despega cada avión.</p>
+        <p>Compara el viaje del día 18 (A) con el del 25 (B). El reloj empieza cuando cada avión deja la puerta de embarque en JFK, antes de rodar hasta la pista. Pulsa «Reproducir» o mueve el reloj. ¿Cuál sigue en tierra en el minuto 80?</p>
         <p id="lectura" role="status"></p>
         <div class="control-reloj">
           <button type="button" class="secondary" id="reproducir" aria-controls="minutero barras lectura">Reproducir</button>
@@ -54,7 +54,7 @@
         </div>
       </div>
       <figure class="cronologia">
-        <figcaption>DL752 · Septiembre de 2026 <span>De puerta a puerta · BTS</span></figcaption>
+        <figcaption>DL752 · Septiembre de 2026 <span>De puerta a puerta</span></figcaption>
         <div id="barras"></div>
         <div class="escala">
           <input type="range" id="minutero" min="0" max="419" value="80">
@@ -65,10 +65,10 @@
       <section class="prueba-salida" aria-labelledby="prueba-titulo">
         <div>
           <h3 id="prueba-titulo">¿Cuánto tardó en despegar?</h3>
-          <p>Resta la hora de salida de la puerta a la del despegue en cada fila. Después compara la duración del día 25 (B) con la del 18 (A).</p>
+          <p>Cada fila es un viaje. En cada una resta la hora de salida de la puerta a la del despegue. Después calcula B − A. Un valor positivo indica que B tardó más.</p>
         </div>
         <table>
-          <caption>Horas de <code>dl752.csv</code> convertidas a la hora local de JFK</caption>
+          <caption>Horarios del Bureau of Transportation Statistics (BTS) · Hora local de JFK</caption>
           <thead><tr><th scope="col">Vuelo</th><th scope="col">Puerta</th><th scope="col">Despegue</th><th scope="col">Duración</th></tr></thead>
           <tbody id="salidas"></tbody>
         </table>
@@ -77,6 +77,7 @@
           <span>más en JFK el día 25</span>
         </div>
         <div class="acciones-salida">
+          <a href="#datos">Localizar los 5 minutos que faltan →</a>
           <a href="%BASE_URL%caso/#horarios">Ver los cuatro horarios de cada vuelo</a>
           <a href="%BASE_URL%arquitectura/?mes=2026-09&amp;tramo=0#mapa">Rastrear los 105 minutos</a>
         </div>
@@ -86,17 +87,17 @@
     <section class="frame datos-portada" id="datos" aria-labelledby="datos-titulo">
       <div>
         <h2 id="datos-titulo">¿De dónde salen los 97 minutos?</h2>
-        <p>El <strong>Bureau of Transportation Statistics (BTS)</strong> publica cuatro horas por viaje. En el taller SQL usarás dos filas de <code>dl752.csv</code>, una por viernes. En el archivo, las horas están en UTC, una referencia común para Nueva York y Los Ángeles. La columna <code>dia</code> conserva la fecha de salida en Nueva York. Por eso el vuelo del 25 tiene horas del 26 en UTC.</p>
+        <p><strong>BTS</strong> publica cuatro horas por viaje. El avión sale de la puerta, despega, aterriza y llega a la puerta de destino. Las reunimos en <code>dl752.csv</code>, un archivo de texto con una fila por viaje y una columna por dato. Las comas separan los valores. En el archivo, las horas están en UTC, una referencia común para Nueva York y Los Ángeles. La columna <code>dia</code> conserva la fecha de salida en Nueva York. Por eso el vuelo del 25 tiene horas del 26 en UTC.</p>
         <table>
           <caption>Duración en minutos · DL752 · Septiembre de 2026</caption>
           <thead><tr><th scope="col">Tramo y campos del CSV</th><th scope="col" class="marca-a">A · 18</th><th scope="col" class="marca-b">B · 25</th><th scope="col">B − A</th></tr></thead>
           <tbody id="fases-portada"></tbody>
           <tfoot id="total-portada"></tfoot>
         </table>
-        <p class="lectura-ejemplo">Lee la última columna de arriba abajo. B tardó más en JFK y en el aire, pero recuperó dos minutos en LAX. El retraso de B fue de 49 minutos respecto a su hora prevista de llegada.</p>
+        <p class="lectura-ejemplo">Suma la última columna, 92 + 7 − 2 = 97 minutos más de viaje. B tardó más en JFK y en el aire, pero recuperó dos minutos en LAX. El retraso de B fue de 49 minutos respecto a su hora prevista de llegada.</p>
         <div class="acciones-datos">
-          <a class="hero-accion" href="%BASE_URL%caso/#duckdb">Calcular los tres tramos con SQL</a>
-          <a href="%BASE_URL%aprende/">Empezar con tres filas ficticias</a>
+          <a class="hero-accion" href="%BASE_URL%aprende/">Empezar desde cero</a>
+          <a href="%BASE_URL%caso/#duckdb">Ya conozco SQL · Ir al taller del DL752</a>
         </div>
       </div>
       <div>
@@ -104,9 +105,9 @@
         <p>Los horarios permiten localizar la diferencia. Para investigar qué ocurrió en JFK, el comparador añade otras dos fuentes.</p>
         <dl>
           <dt>Movimiento estimado · ADS-B</dt>
-          <dd>Con las posiciones de <a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> estimamos que el día 25 el avión pasó unos 40 minutos parado o muy lento y 10 en movimiento. De los 105 minutos en tierra, 55 quedan sin clasificar.</dd>
+          <dd>Las señales ADS-B indican dónde estaba el avión. Con las posiciones de <a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> estimamos que el día 25 el avión pasó unos 40 minutos parado o muy lento y 10 en movimiento. De los 105 minutos en tierra, 55 quedan sin clasificar.</dd>
           <dt>Tiempo observado · METAR</dt>
-          <dd>El parte del aeropuerto que recoge <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa Environmental Mesonet (IEM)</a> indica lluvia ligera y rachas de 38 nudos al despegar el día 25. Eso no demuestra que el viento causara la espera.</dd>
+          <dd>Un METAR es un parte meteorológico del aeropuerto. El que recoge <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa Environmental Mesonet (IEM)</a> indica lluvia ligera y rachas de 38 nudos al despegar el día 25. Eso no demuestra que el viento causara la espera.</dd>
         </dl>
         <a href="%BASE_URL%caso/#comparar">Examinar las evidencias del DL752</a>
       </div>
@@ -132,12 +133,12 @@
       </article>
       <article>
         <h3>¿Cómo se corrige solo septiembre?</h3>
-        <p>Una transacción sustituye los vuelos de esa ruta y ese mes solo si pasan los controles de identificadores, referencias y recuentos.</p>
+        <p>Agrupamos los cambios de esa ruta y ese mes en una transacción. Si todas las comprobaciones pasan, se guardan juntos. Si alguna falla, se conserva la versión anterior.</p>
         <a href="%BASE_URL%laboratorio/#practicar-cargas">Provocar un duplicado en el laboratorio</a>
       </article>
       <article>
         <h3>¿Dónde se ejecuta el SQL?</h3>
-        <p>Tu navegador descarga DuckDB-Wasm y los archivos Parquet de una versión concreta, comprueba los datos y ejecuta la consulta en tu equipo.</p>
+        <p>Tu navegador descarga los datos en Parquet, un formato que los organiza por columnas. DuckDB-Wasm es la versión de DuckDB que ejecuta las consultas en tu navegador.</p>
         <a href="%BASE_URL%tecnologia/#parquet">Medir las columnas que necesita una consulta</a>
       </article>
       <div><a href="%BASE_URL%caso/#mesa">Ver el SQL del comparador</a><a href="%BASE_URL%tecnologia/#catalogos">Montar un lago local</a></div>

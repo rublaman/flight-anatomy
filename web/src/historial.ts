@@ -116,7 +116,7 @@ function montarCorreccion() {
       ${pregunta("f4-baja", "¿Qué id desaparece de la tabla?", [1, 2, 3])}
       ${acciones("Suma solo los archivos de datos. Descuenta cada posición marcada en su archivo correspondiente.")}
     </form>
-    <a href="#m4">Reconstruir qué cambió →</a>`;
+    <div class="paso-guia"><span>Ya has seguido un ID. Compara ahora dos versiones completas.</span><a href="#m4">Reconstruir qué cambió</a></div>`;
   practica("f4", mostrarSalida, () => {
     const correcto = ["datos", "visibles", "vuelo", "total", "baja"].every((campo, i) =>
       Number(control("f4-" + campo).value) === [6, 5, 20, 44, 2][i]);
@@ -206,8 +206,9 @@ function montarComparacion() {
       <p>El catálogo enlaza esquema, tabla y columnas por sus claves. Cada entrada rige desde el snapshot inicial incluido hasta el final excluido. Si el final es NULL, sigue vigente.</p>
       <div id="m4-sql"></div>
     </details>
-    <div class="hist-linea"><a href="#ducklake-nativo">Reproducir las nueve operaciones</a>
-      <a href="${import.meta.env.BASE_URL}tecnologia/#f5">Adivinar qué grupos se abren →</a></div>`;
+    <div class="paso-guia"><span>Para ver cómo se creó cada versión, recorre la grabación desde la primera carga.</span>
+      <a href="#ducklake-nativo">Reproducir las nueve operaciones</a></div>
+    <p>Ampliación opcional · <a href="${import.meta.env.BASE_URL}tecnologia/#f5">Predecir qué grupos se abren en Parquet</a></p>`;
   control("m4-par").onchange = () => { control("m4-clase").value = ""; };
   practica("m4", comparar, () => {
     const { clase, razon } = parActual();
