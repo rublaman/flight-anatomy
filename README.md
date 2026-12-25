@@ -28,11 +28,14 @@ En [Desde cero](web/aprende/index.html#vocabulario), simula que falta una duraci
 
 En [F4](http://localhost:5173/flight-anatomy/laboratorio/#f4) sigue el id 1 de V2 a V3. En [M4](http://localhost:5173/flight-anatomy/laboratorio/#m4) compara V2 con V4 y después V6 con V7. En [F5](http://localhost:5173/flight-anatomy/tecnologia/#f5) predice qué grupos contienen posibles ventas de febrero y comprueba la suma con DuckDB-Wasm. En [M5](http://localhost:5173/flight-anatomy/tecnologia/#m5) prueba los días 18 y 20.
 
+En [F6](http://localhost:5173/flight-anatomy/tecnologia/#f6), elige 10 filas con límite 10, predice su ubicación y compara «Confirmado» con «Tras volcar». En [M6](http://localhost:5173/flight-anatomy/tecnologia/#m6), selecciona C y pulsa «Prever» con 7 y 14 días. El simulador solo guarda las elecciones en el navegador. La política del piloto sigue conservando todo el historial.
+
 Para regenerar las capturas desde la raíz con DuckDB nativo y la extensión DuckLake, ejecuta estos comandos. Usan catálogos temporales de ensayo y actualizan los JSON de ejemplo en `web/src`. El segundo genera 983.040 filas sintéticas.
 
 ```powershell
 uv run --locked --no-python-downloads python web/scripts/generar-laboratorio.py
 uv run --locked --no-python-downloads python web/scripts/capturar-orden.py
+uv run --locked --no-python-downloads python web/scripts/capturar-mantenimiento.py
 npm --prefix web run check:data
 ```
 

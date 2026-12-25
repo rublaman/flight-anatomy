@@ -8,7 +8,8 @@ const secciones: Record<string, Capitulo[]> = {
   ],
   "tecnologia/": [
     ["duckdb", "DuckDB"], ["ducklake", "DuckLake"], ["decisiones", "Comparativa"],
-    ["tienda", "F5 · Ventas"], ["m5", "M5 · Orden físico"], ["practicas", "Ejercicios con vuelos"], ["local", "Práctica local"],
+    ["tienda", "F5 · Ventas"], ["m5", "M5 · Orden físico"], ["mantenimiento", "F6 · Volcado"],
+    ["m6", "M6 · Retención"], ["practicas", "Ejercicios con vuelos"], ["local", "Práctica local"],
   ],
   "laboratorio/": [
     ["sql-libre", "SQL libre"], ["primeros", "Filas y archivos"], ["practicar-sql", "Ejercicios de SQL"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],

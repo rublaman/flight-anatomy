@@ -4,7 +4,7 @@
 
 Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante fácil y otra media. En la variante, reservar la solución para cuando el lector la pida o compruebe su trabajo. Mantener visibles las filas de partida, la pregunta y la evidencia necesaria para intentarlo. Los tiempos son orientativos. [Criterios de interacción y navegación](plan-aprendizaje-duckdb-ducklake.md#qué-dejar-a-la-vista)
 
-**Estado tras la fase 5.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). [F3](../web/tecnologia/index.html#f3) y [M3](../web/tecnologia/index.html#m3) están disponibles en la guía técnica. [F4 y M4](../web/laboratorio/index.html#f4) permiten investigar versiones. [F5](../web/tecnologia/index.html#f5) y [M5](../web/tecnologia/index.html#m5) comparan los límites de los grupos de Parquet. Quedan F6, M6, F7 y M7.
+**Estado tras la fase 6.** Ya se puede seguir el ejemplo resuelto de los [105 minutos](../web/caso/index.html#horarios) desde el [reloj de Inicio](../web/index.html#dos-vuelos). Sirve de referencia para distinguir el extracto de dos viajes de la entrega mensual y de las filas ficticias. Están disponibles [F8](../web/arquitectura/index.html#cobertura) y [M8](../web/caso/index.html#informe-m8). También se pueden ejecutar [F1](../web/laboratorio/index.html#f1), [M1](../web/laboratorio/index.html#m1), [F2](../web/laboratorio/index.html#f2) y [M2](../web/laboratorio/index.html#m2). [F3](../web/tecnologia/index.html#f3) y [M3](../web/tecnologia/index.html#m3) están disponibles en la guía técnica. [F4 y M4](../web/laboratorio/index.html#f4) permiten investigar versiones. [F5](../web/tecnologia/index.html#f5) y [M5](../web/tecnologia/index.html#m5) comparan los límites de los grupos de Parquet. [F6](../web/tecnologia/index.html#f6) y [M6](../web/tecnologia/index.html#m6) permiten comprobar un volcado y prever una política de retención. Quedan F7 y M7.
 
 ## Qué datos tiene delante el lector
 
@@ -206,21 +206,21 @@ Cada pareja comienza con un ejemplo resuelto a la vista y propone una variante f
 
 ### F6 · ¿Dónde se guardaron las filas?
 
-**Fácil · 5 min · Nueva grabación nativa.** Proponer tres inserciones independientes en tablas de ensayo de tipos sencillos, inicialmente vacías. Declarar el límite de inlining en cada caso, mantener la compactación habilitada y verificar las opciones efectivas. Mostrar las predicciones siguientes con la etiqueta «por comprobar en la captura».
+**Fácil · 5 min · [Captura nativa](../web/src/mantenimiento.json).** El [generador](../web/scripts/capturar-mantenimiento.py) crea una tabla vacía de enteros por caso y verifica el límite y la compactación habilitada. La predicción queda por comprobar hasta que se consulta la captura. Estos son los resultados observados.
 
-| Inserción elegible | Límite | Lugar previsto al confirmar | Filas lógicas tras volcar |
+| Inserción elegible | Límite | Lugar observado al confirmar | Filas lógicas tras volcar |
 | --- | ---: | --- | ---: |
 | 3 filas | 0 | Parquet, como en la práctica del proyecto | 3 |
 | 10 filas | 10 | Tablas internas del catálogo | 10 |
 | 11 filas | 10 | Parquet | 11 |
 
-**Diseño.** Dos compartimentos rotulados «Catálogo» y «Parquet» y, debajo, una única tabla lógica. Elegir caso y avanzar de «Confirmado» a «Tras volcar». Para las diez filas se espera un cambio de ubicación y el mismo resultado. Mostrar siempre la metadata del archivo en el catálogo, incluso cuando contiene cero filas de negocio en línea.
+**Diseño.** Dos compartimentos rotulados «Catálogo» y «Parquet» y, debajo, una única tabla lógica. Elegir caso y avanzar de «Confirmado» a «Tras volcar». Las diez filas pasaron del catálogo a un Parquet sin cambiar los identificadores. Mostrar siempre la metadata del archivo en el catálogo, incluso cuando contiene cero filas de negocio en línea.
 
 **Pista y control.** Un inventario de cero Parquet puede corresponder a una tabla con datos. Verificar el recuento por SQL y el inventario por separado. El límite se aplica a la inserción elegible. No deducirlo de la suma histórica de todas las filas. Como ampliación, comparar una inserción de 11 filas con dos de 5 y 6 en tablas separadas con límite 10. Ambas opciones suman 11. Para observar una lectura mixta, añadir 3 filas a la tabla que ya tiene las 11 en Parquet y comprobar las 14 antes de volcar.
 
 ### M6 · ¿Qué historia podemos perder?
 
-**Medio · 10 min · Simulación sin escrituras.** El reloj se fija en el 19 de diciembre a las 12:00 UTC. El catálogo ficticio conserva S1 del día 1, S2 del 10 y S3 del 18. Un informe necesita S2 para regenerarse desde el lago. El equipo quiere mantener además la versión actual. El lector elige una ventana de 7 o 14 días. Para el ejercicio, el margen de espera de archivos retirados es de 48 horas.
+**Media · 10 min · Simulación sin escrituras en el lago.** El reloj se fija en el 19 de diciembre a las 12:00 UTC. El catálogo ficticio conserva S1 del día 1, S2 del 10 y S3 del 18. Un informe necesita S2 para regenerarse desde el lago. El equipo quiere mantener además la versión actual. El lector elige una ventana de 7 o 14 días. Para el ejercicio, el margen de espera de archivos retirados es de 48 horas.
 
 | Objeto ficticio | Tamaño | Referencia o situación a las 12:00 | Diagnóstico inicial |
 | --- | ---: | --- | --- |

@@ -1,0 +1,54 @@
+#simulador-m6 { font-variant-numeric: tabular-nums; container-type: inline-size; }
+#simulador-m6 h3 { font-size: 1.16rem; }
+.m6-controles { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-block: 20px; }
+#simulador-m6 .m6-controles label { display: flex; margin: 0; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 650; }
+#m6-corte { align-self: center; }
+#m6-eje {
+  position: relative;
+  margin: 56px 36px 48px;
+  height: 6px;
+  background: linear-gradient(to right, var(--b-bar) var(--corte), var(--exito) var(--corte));
+}
+#m6-eje span, #m6-eje b {
+  position: absolute;
+  font-size: .92rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+#m6-eje span { color: var(--exito); bottom: 14px; }
+#m6-eje .fuera { color: var(--b); }
+#m6-eje b { top: 16px; left: var(--corte); }
+#m6-eje span::after, #m6-eje b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+#m6-eje span::after { top: calc(100% + 5px); width: 12px; height: 12px; border-radius: 50%; }
+#m6-eje b::before { bottom: 100%; width: 3px; height: 27px; }
+#m6-informe, #m6-archivo, #m6-resultado:not(:empty) { padding: 12px 16px; border-left: 4px solid var(--control); background: var(--inset); }
+#m6-informe.activo, #m6-archivo { background: var(--a-light); border-color: var(--a); }
+.m6-inventario { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--columnas); margin-block: var(--grupo); }
+.m6-inventario caption { text-align: left; font-weight: 700; font-size: 1rem; padding-bottom: 12px; }
+.m6-inventario :is(th,td) { text-align: center; padding: 4px 2px; white-space: normal; }
+.m6-inventario :is(th,td):last-child { text-align: left; padding-left: 6px; }
+.m6-inventario button { min-width: 44px; font-weight: 690; }
+.m6-inventario tr:has([aria-pressed=true]), .m6-inventario tbody tr:hover { background: var(--a-light); }
+#simulador-m6 .m6-inventario button[aria-pressed=true] { background: var(--seleccion); color: var(--sobre-seleccion); }
+#m6-barra { display: flex; margin-top: 16px; text-align: center; font-weight: 700; }
+#m6-barra span { padding-block: 8px; background: var(--inset); box-shadow: inset 0 0 0 1px var(--control); }
+#m6-barra span:nth-child(even) { background: var(--a-light); }
+#m6-barra span.activo { background: var(--seleccion); color: var(--sobre-seleccion); box-shadow: none; }
+#m6-form { border-top: 1px solid var(--line); margin-bottom: var(--grupo); }
+#m6-resultado:not(:empty) { border-color: var(--exito); background: var(--exito-suave); }
+#m6-resultado.bloqueo:not(:empty) { border-color: var(--b); background: var(--b-light); }
+#m6-resultado p:last-child { margin-bottom: 0; }
+@container (max-width: 720px) {
+  .m6-inventario { grid-template-columns: 1fr; gap: 18px; }
+}
+@container (max-width: 345px) {
+  .m6-inventario :is(th,td) { font-size: .8rem; }
+  .m6-inventario td:last-child { overflow-wrap: anywhere; }
+  #m6-eje span, #m6-eje b { font-size: .8rem; }
+}

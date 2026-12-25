@@ -1,0 +1,18 @@
+.f6-opciones { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
+#mantenimiento .f6-opciones label { display: grid; margin: 0; gap: 6px; min-width: 0; font-weight: 650; }
+.f6-opciones [aria-pressed=true] { border-color: var(--exito); background: var(--exito-suave); color: var(--exito); }
+#mapa-f6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); font-variant-numeric: tabular-nums; }
+#mapa-f6 > div { display: grid; align-content: start; gap: 6px; padding: clamp(10px, 2vw, 22px); background: var(--surface); }
+#mapa-f6 strong { font-size: 1.15rem; }
+#mapa-f6 small, #fuente-f6 { font-size: .92rem; color: var(--muted); }
+.f6-marcas { display: flex; gap: 3px; margin-block: 4px; }
+.f6-marcas i { flex: 1; height: 24px; background: var(--line); }
+.f6-marcas .ocupada { background: var(--exito); }
+#mapa-f6 .f6-tabla { grid-column: 1 / -1; background: var(--exito-suave); white-space: pre-wrap; overflow-wrap: anywhere; }
+.f6-tabla code { white-space: normal; }
+.f6-tareas { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding-block: 16px; border-block: 1px solid var(--line); }
+.f6-tareas dd { margin: 0; }
+@media (max-width: 560px) {
+  .f6-tareas { grid-template-columns: 1fr; gap: 8px; }
+  .f6-opciones label { width: 100%; }
+}

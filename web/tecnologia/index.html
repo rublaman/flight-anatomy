@@ -230,13 +230,7 @@
           <p>Dos inserciones compatibles permiten reintentar la confirmación de los metadatos reutilizando los archivos. Si ambas operaciones borran filas del mismo archivo, hay un conflicto y se aborta una transacción. Antes de repetirla conviene revisar el nuevo estado.</p>
           <p><a href="https://ducklake.select/docs/stable/duckdb/advanced_features/transactions">Aislamiento y transacciones</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/conflict_resolution">Resolución de conflictos</a></p>
         </details>
-        <details class="lectura-tecnica" id="mantenimiento">
-          <summary>Escrituras pequeñas, compactación y retención del historial</summary>
-          <p>Con <em>data inlining</em>, DuckLake puede guardar lotes pequeños en tablas del catálogo para evitar muchos Parquet diminutos. El lector combina esas filas con las de los archivos. Si un archivo contiene datos de varias versiones, también puede tener que comprobar la versión de cada fila.</p>
-          <p>Compactar reúne archivos pequeños. Reescribir archivos con muchos borrados reduce el trabajo en las lecturas futuras. Ambas operaciones requieren escritura y pueden ocupar espacio adicional mientras las versiones anteriores sigan disponibles.</p>
-          <p>La retención determina qué informes se podrán reproducir. Expirar un snapshot elimina el acceso a esa versión. La limpieza posterior puede recuperar espacio de los archivos que han quedado sin referencias. Tras un fallo también pueden quedar archivos huérfanos que el catálogo nunca llegó a registrar.</p>
-          <p><a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining">Datos en el catálogo</a> · <a href="https://ducklake.select/docs/stable/duckdb/maintenance/recommended_maintenance">Mantenimiento</a> · <a href="https://ducklake.select/docs/stable/duckdb/maintenance/cleanup_of_files">Limpieza de archivos</a></p>
-        </details>
+        <p>Explora el <a href="#mantenimiento">mantenimiento de DuckLake</a> o <a href="#m6">comprueba qué informe depende de una versión antigua</a>.</p>
         <details class="lectura-tecnica" id="elegir-catalogo">
           <summary>Qué base de datos elegir para el catálogo</summary>
           <p>Para un único proceso, el proyecto usa un catálogo DuckDB local. DuckLake recomienda SQLite si se conectan varios clientes locales y PostgreSQL si hay clientes remotos. Todos los lectores necesitan acceso al catálogo y a los archivos que este referencia.</p>
@@ -247,50 +241,41 @@
 
       <section id="decisiones">
         <h2 id="formatos">DuckLake frente a Iceberg, Delta Lake y Hudi</h2>
-        <p class="tec-lead">Los cuatro formatos permiten consultar un conjunto coherente de archivos mientras llegan cambios. La diferencia está en dónde se registra esa versión y qué debe hacer el lector para reconstruirla.</p>
+        <p class="tec-lead">Ayer corregimos una fila y añadimos la columna opcional <code>motivo</code>. ¿Cómo ve el cambio un lector nuevo? ¿Qué necesita quien quiere repetir el informe anterior?</p>
         <table class="formatos" aria-labelledby="formatos">
           <thead>
-            <tr><th scope="col">Formato</th><th scope="col">Cómo se lee una versión</th><th scope="col">Cómo se publica un cambio</th><th scope="col">Qué valorar al elegir</th></tr>
+            <tr><th scope="col">Formato</th><th scope="col">Escritura y publicación</th><th scope="col">Lectura y esquema</th><th scope="col">Mantenimiento y coste</th></tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row"><a href="https://ducklake.select/docs/stable/specification/queries">DuckLake</a></th>
-              <td><span class="criterio" aria-hidden="true">Lectura</span>El lector consulta tablas SQL para localizar el esquema, los archivos y los borrados de un snapshot del lago.</td>
-              <td><span class="criterio" aria-hidden="true">Publicación</span>Una transacción del catálogo registra el nuevo snapshot. Puede abarcar varias tablas.</td>
-              <td><span class="criterio" aria-hidden="true">Criterio de elección</span>Permite coordinar varias tablas e inspeccionar metadatos con SQL. Hay que operar y respaldar el catálogo.</td>
+              <th scope="row"><a href="https://ducklake.select/docs/stable/specification/queries">DuckLake 1.1</a></th>
+              <td><span class="criterio" aria-hidden="true">Escritura y publicación</span>El escritor registra la nueva fila y el borrado de la anterior. Una transacción del catálogo SQL confirma un snapshot que puede abarcar varias tablas.</td>
+              <td><span class="criterio" aria-hidden="true">Lectura y esquema</span>El lector combina archivos y filas del catálogo según el snapshot y aplica los borrados. Al <a href="https://ducklake.select/docs/stable/duckdb/usage/schema_evolution">añadir la columna</a> sin valor predeterminado, las filas previas muestran <code>NULL</code>.</td>
+              <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span>Al <a href="https://ducklake.select/docs/stable/duckdb/maintenance/expire_snapshots">expirar un snapshot</a> se pierde el acceso a esa versión de todo el lago. La <a href="https://ducklake.select/docs/stable/duckdb/maintenance/cleanup_of_files">limpieza física</a> llega después. Hay que respaldar juntos el catálogo y los archivos retenidos.</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://iceberg.apache.org/spec/">Apache Iceberg</a></th>
-              <td><span class="criterio" aria-hidden="true">Lectura</span>El lector sigue los metadatos de la tabla hasta el snapshot. Los manifiestos enumeran archivos y estadísticas.</td>
-              <td><span class="criterio" aria-hidden="true">Publicación</span>Se escriben nuevos metadatos y se sustituye de forma atómica la referencia a la versión vigente.</td>
-              <td><span class="criterio" aria-hidden="true">Criterio de elección</span>Si varios motores comparten tablas, comprueba el catálogo común, la versión del formato y los tipos de borrado que admite cada motor.</td>
+              <td><span class="criterio" aria-hidden="true">Escritura y publicación</span>El escritor prepara archivos y manifiestos. Publica el cambio al sustituir de forma atómica la referencia a los metadatos de la tabla.</td>
+              <td><span class="criterio" aria-hidden="true">Lectura y esquema</span>El lector sigue el snapshot hasta los manifiestos de datos y borrados. Cada campo tiene un identificador propio, lo que permite <a href="https://iceberg.apache.org/docs/latest/evolution/">añadir columnas sin reescribir los datos</a>.</td>
+              <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span>Reorganizar manifiestos cuesta escrituras y puede reducir los que se consultan. Al <a href="https://iceberg.apache.org/docs/latest/maintenance/">expirar snapshots</a>, los archivos compartidos siguen ocupando espacio mientras otra versión los necesite.</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://github.com/delta-io/delta/blob/master/PROTOCOL.md">Delta Lake</a></th>
-              <td><span class="criterio" aria-hidden="true">Lectura</span>En el modo basado en archivos se reconstruye la tabla desde un punto de control, si existe, y las entradas posteriores de <code>_delta_log</code>.</td>
-              <td><span class="criterio" aria-hidden="true">Publicación</span>Una entrada JSON numerada reúne las acciones de la versión, como añadir o retirar archivos.</td>
-              <td><span class="criterio" aria-hidden="true">Criterio de elección</span>Los puntos de control acortan la lectura del historial. Verifica qué funciones del protocolo admiten tus lectores y escritores.</td>
+              <td><span class="criterio" aria-hidden="true">Escritura y publicación</span>En el modo basado en archivos, el escritor puede sustituir un Parquet. Una entrada JSON numerada en <code>_delta_log</code> publica las altas y bajas de archivos.</td>
+              <td><span class="criterio" aria-hidden="true">Lectura y esquema</span>El lector reconstruye el estado desde un punto de control y las acciones posteriores, o desde el inicio. El registro incluye el esquema actualizado al <a href="https://docs.delta.io/delta-batch/#add-columns">añadir la columna</a>.</td>
+              <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span>Los puntos de control acortan la lectura del registro. Los plazos de retención del registro y los datos pueden diferir. Si <a href="https://docs.delta.io/delta-utility/"><code>VACUUM</code></a> retira el Parquet anterior, pierdes la lectura histórica aunque conserves el registro.</td>
             </tr>
             <tr>
               <th scope="row"><a href="https://hudi.apache.org/docs/table_types/">Apache Hudi</a></th>
-              <td><span class="criterio" aria-hidden="true">Lectura</span>La <a href="https://hudi.apache.org/docs/timeline/">cronología</a> indica qué operaciones terminaron y qué versión de cada grupo de archivos corresponde leer.</td>
-              <td><span class="criterio" aria-hidden="true">Publicación</span>La operación se marca como completada. <em>Copy on Write</em> reescribe la base afectada. <em>Merge on Read</em> puede dejar cambios en registros aparte.</td>
-              <td><span class="criterio" aria-hidden="true">Criterio de elección</span>Con actualizaciones frecuentes, decide si asumir más trabajo al escribir o al consultar y compactar.</td>
+              <td><span class="criterio" aria-hidden="true">Escritura y publicación</span><em>Copy on Write</em> reescribe la base afectada. <em>Merge on Read</em> puede guardar cambios aparte. La <a href="https://hudi.apache.org/docs/timeline/">cronología</a> marca la operación como completada.</td>
+              <td><span class="criterio" aria-hidden="true">Lectura y esquema</span>La consulta del snapshot lee las bases y combina los cambios pendientes cuando los hay. Ambos modos admiten <a href="https://hudi.apache.org/docs/schema_evolution/">añadir un campo opcional al final</a> sin reordenar los anteriores.</td>
+              <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span><em>Merge on Read</em> traslada parte del trabajo a la lectura y la compactación. Ajusta la <a href="https://hudi.apache.org/docs/cleaning/">limpieza de versiones de archivo</a> para cubrir el informe y las consultas largas en curso.</td>
             </tr>
           </tbody>
         </table>
-        <p>Para decidir, prueba una actualización, un borrado y una lectura histórica con los clientes que vas a usar. Que dos motores lean Parquet no garantiza que interpreten igual el historial de una tabla.</p>
-        <details class="lectura-tecnica" id="retencion">
-          <summary>Qué ocurre con el historial al liberar espacio</summary>
-          <p>Para reproducir un informe necesitas tanto los metadatos de su versión como los archivos que esa versión utilizaba. Cada formato gestiona esa dependencia de forma distinta.</p>
-          <ul>
-            <li><a href="https://ducklake.select/docs/stable/duckdb/maintenance/cleanup_of_files">DuckLake</a> separa la expiración de snapshots en el catálogo de la limpieza de los archivos que dejan de necesitarse.</li>
-            <li><a href="https://iceberg.apache.org/docs/latest/maintenance/">Iceberg</a> puede retirar archivos al expirar snapshots si ninguna versión que deba conservarse los referencia.</li>
-            <li>En <a href="https://docs.delta.io/delta-utility/">Delta Lake</a>, <code>VACUUM</code> elimina archivos fuera del plazo de retención. El registro de cambios por sí solo resulta insuficiente para recuperar sus filas.</li>
-            <li>El servicio de limpieza de <a href="https://hudi.apache.org/docs/cleaning/">Hudi</a> puede conservar un número de confirmaciones o de versiones de archivo. El margen debe cubrir también las lecturas largas en curso.</li>
-          </ul>
-        </details>
-
+        <h3 id="retencion">Qué conservar para repetir el informe</h3>
+        <p>Guarda la consulta y el identificador de versión. Conserva sus metadatos, el esquema y los datos que permiten reconstruirla. En <a href="#m6">M6</a>, el archivo compartido B sigue disponible en S3. Si pierdes S2 y su archivo C, B por sí solo no basta para repetir el informe.</p>
+        <p>Antes de elegir, prueba la corrección y la lectura histórica con las versiones de los clientes que usarás. Comprueba que interpretan los borrados y los cambios de esquema del formato. Evalúa por separado el <a href="#motores">motor de consulta</a> y la <a href="#elegir-catalogo">base del catálogo de DuckLake</a>.</p>
         <h3 id="motores">Cuándo elegir DuckDB y cuándo usar otro motor</h3>
         <p>DuckDB por sí solo sirve para explorar archivos o mantener tablas analíticas locales. Aquí usamos DuckLake para confirmar juntos los vuelos, los hitos y las duraciones de cada lote y poder exportarlos desde el mismo snapshot. En el navegador basta con DuckDB-Wasm y los Parquet publicados.</p>
         <dl class="tec-decision">
@@ -418,6 +403,58 @@
         <div id="orden-medida"></div>
         <p><strong>Perfil real · Snapshot 13.</strong> Para agosto se leyeron 6 de 12 archivos de vuelos en el lago de seis rutas, sin particiones declaradas. La web descarga el Parquet mensual completo. <a href="%BASE_URL%arquitectura/#catalogo">Consultar el plan de lectura en Arquitectura</a>.</p>
         <p>Para sumar importes basta leer las columnas de día e importe en los grupos que queden. Consulta la <a href="https://parquet.apache.org/docs/concepts/">estructura de Parquet</a> o <a href="#parquet">comprueba qué columnas necesita una consulta de vuelos</a>.</p>
+      </section>
+
+      <section id="mantenimiento" aria-labelledby="titulo-f6">
+        <p id="f6">F6 · Fácil · 5 min · Entorno de ensayo · <a href="#m6">Ir a retención</a></p>
+        <h2 id="titulo-f6">¿Dónde se guardaron las filas?</h2>
+        <p>Abrir un archivo por cada venta cuesta tiempo. Con <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining">inlining</a>, DuckLake puede guardar una inserción pequeña en tablas internas del catálogo. Al volcar esas filas las escribe en Parquet. Una consulta reúne los datos de ambos lugares.</p>
+        <p>Partimos de una tabla vacía de identificadores enteros. Con límite 0, hasta una sola fila va a Parquet, como en el piloto. ¿Qué pasa justo en el límite de 10?</p>
+        <form id="ensayo-f6">
+          <div class="f6-opciones">
+            <label>Inserciones y límite<select id="caso-f6"></select></label>
+            <label>¿Dónde estarán al confirmar?
+              <select id="prediccion-f6" required>
+                <option value="">Haz una predicción</option>
+                <option value="catalogo">Solo en el catálogo</option>
+                <option value="parquet">Solo en Parquet</option>
+                <option value="ambos">En ambos</option>
+              </select>
+            </label>
+          </div>
+          <div class="lab-acciones f6-opciones">
+            <button class="primary">Comprobar</button>
+            <button class="secondary" type="reset">Restablecer</button>
+          </div>
+        </form>
+        <p id="comentario-f6" role="status"></p>
+        <div id="captura-f6" hidden>
+          <div class="f6-opciones" role="group" aria-label="Momento de la captura">
+            <button type="button" class="secondary" id="confirmado-f6">Confirmado</button>
+            <button type="button" class="secondary" id="volcado-f6">Tras volcar</button>
+          </div>
+          <div id="mapa-f6" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <p id="fuente-f6"></p>
+        <details><summary>Cómo se verificó la captura</summary>
+          <p>El ensayo consulta <code>lago.options()</code> y comprueba el límite y <code>auto_compact</code>. Cuenta por separado los identificadores de las tablas internas y de los Parquet activos enumerados por <code>ducklake_list_files</code>. Compara su unión con la tabla lógica antes y después de llamar a <code>ducklake_flush_inlined_data</code>.</p>
+        </details>
+        <details><summary>Pista para contar las filas</summary><p>Mira cada inserción por separado. El límite incluye el valor indicado. Si el inventario está vacío, comprueba igualmente cuántas filas devuelve SQL.</p></details>
+        <h3>Qué conviene reescribir</h3>
+        <p>Compara una inserción de 11 con dos de 5 y 6. Después prueba 11 y 3 para ver una lectura mixta. Si sigues volcando lotes pequeños, cada archivo añade otra apertura a la lectura.</p>
+        <dl class="f6-tareas">
+          <dt><a href="https://ducklake.select/docs/stable/duckdb/maintenance/merge_adjacent_files">Compactar</a></dt>
+          <dd>Varios archivos pequeños compatibles → menos archivos que abrir. DuckLake omite los que tienen borrados pendientes de aplicar. <a href="#orden-medida">Ver el ensayo de M5</a>.</dd>
+          <dt><a href="https://ducklake.select/docs/stable/duckdb/maintenance/rewrite_data_files">Aplicar borrados</a></dt>
+          <dd>Archivo con muchas filas excluidas → nuevo archivo con las filas vigentes. Las consultas futuras tienen menos exclusiones que comprobar.</dd>
+        </dl>
+        <p>Ambas operaciones leen y escriben datos. Los archivos anteriores pueden seguir ocupando espacio mientras otra versión los necesite. <a href="#m6">Comprueba qué versiones puedes retirar</a>.</p>
+      </section>
+
+      <section id="m6" aria-labelledby="titulo-m6">
+        <p>M6 · Media · 10 min · Simulación</p>
+        <h2 id="titulo-m6">¿Qué historia podemos perder?</h2>
+        <div id="simulador-m6"></div>
       </section>
 
       <section id="practicas">
