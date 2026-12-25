@@ -25,8 +25,8 @@
   place-items: center;
   text-align: center;
 }
-.circuito .paso span { align-self: start; color: #c2d5f3; font-size: .92rem; font-weight: 610; }
-.circuito b { display: grid; place-items: center; width: 100%; padding: 3px 0; background: #193e70; border-radius: 3px; }
+.circuito .paso span { align-self: start; color: var(--panel-texto); font-size: .92rem; font-weight: 610; }
+.circuito b { display: grid; place-items: center; width: 100%; padding: 3px 0; background: color-mix(in srgb, #69baff 23%, var(--marino)); border-radius: 6px; }
 .circuito .paso:last-child b { font-size: 1.18rem; padding-block: 6px; background: var(--tinta); color: var(--on-accent); }
 .circuito .paso:last-child .grupo-b { background: #80dcff; }
 #plan-grupos .paso:not(:last-child) b { font-size: .94rem; padding-block: 1px; }

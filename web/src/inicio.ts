@@ -6,6 +6,7 @@ import { montarTema } from "./tema";
 import { elemento, nodo } from "./formato";
 import { vuelos } from "./dl752";
 import { reloj as horaHito } from "./rastro";
+import { iconoGuia } from "./iconos-guia";
 
 montarGuia();
 montarTema();
@@ -13,6 +14,10 @@ montarTema();
 const reloj = elemento<HTMLInputElement>("minutero");
 const mando = elemento<HTMLButtonElement>("reproducir");
 const barras = elemento("barras");
+const marcaTiempo = nodo("div", undefined, "marca-tiempo");
+marcaTiempo.append(iconoGuia("avion"));
+barras.append(marcaTiempo);
+elemento("ir-reloj").prepend(iconoGuia("reloj"));
 const lectura = elemento("lectura");
 const estados = ["En JFK", "En el aire", "En LAX", "En puerta"];
 const filas = vuelos.map(({ dia, tiempos }, i) => {

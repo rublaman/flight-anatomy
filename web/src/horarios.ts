@@ -1,6 +1,7 @@
 import { vuelos } from "./dl752";
 import { elemento, nodo } from "./formato";
 import { campos, minutos, reloj, tramoInicial } from "./rastro";
+import { icono } from "./iconos";
 
 const hitos = ["Puerta JFK", "Despegue JFK", "Aterrizaje LAX", "Puerta LAX"];
 const preguntas = ["¿Cuánto tardó en despegar?", "¿Cuánto duró el vuelo en el aire?", "¿Cuánto tardó en llegar a la puerta?"];
@@ -27,19 +28,25 @@ export function montarHorarios() {
   const botones = document.querySelectorAll<HTMLButtonElement>(".tramos button");
   const enlace = elemento<HTMLAnchorElement>("rastrear");
   let fase: number;
+  const trayectos = elemento("trayectos");
 
   function pintar() {
+    // La escala cambia con el tramo. Pasar a UTC solo actualiza los relojes.
+    const cambiaTramo = trayectos.dataset.tramo !== String(fase);
+    trayectos.dataset.tramo = String(fase);
     const valores = vuelos.map(v => minutos(v.tiempos, fase));
     const [a, b] = valores;
     const paso = Math.max(a, b) > 60 ? 60 : 5;
     const escala = Math.ceil(Math.max(a, b) / paso) * paso;
     elemento("titulo-tramo").textContent = preguntas[fase];
     botones.forEach((boton, i) => boton.setAttribute("aria-pressed", String(fase === i)));
-    elemento("trayectos").replaceChildren(...vuelos.map(({ dia, tiempos }, i) => {
+    trayectos.replaceChildren(...vuelos.map(({ dia, tiempos }, i) => {
       const fila = nodo("div", undefined, "trayecto " + (i ? "marca-b" : "marca-a"));
       const pista = nodo("div", undefined, "pista-tiempo");
       const barra = nodo("div");
       const tramo = nodo("i");
+      tramo.append(icono("avion"));
+      if (cambiaTramo) tramo.classList.add("tramo-nuevo");
       tramo.style.width = 100 * valores[i] / escala + "%";
       barra.append(tramo);
       const eje = nodo("div", undefined, "eje-tiempo");

@@ -84,6 +84,7 @@
   align-items: center;
   gap: 9px;
   min-width: 178px;
+  border-radius: 24px;
   background: var(--accent);
   border-color: var(--accent-ink);
   color: var(--on-accent);
@@ -91,12 +92,12 @@
 .arquitectura-reproducir:hover { background: var(--accent-hover); }
 
 .arquitectura-tablero {
-  --linea-tablero: #596e83;
+  --linea-tablero: var(--panel-linea);
   --salto: clamp(24px, 3vw, 42px);
   margin-top: var(--grupo);
   border-radius: 12px;
-  background: var(--marino);
-  --hero-dim: #c4d2df;
+  background: var(--panel);
+  --hero-dim: var(--panel-texto);
   box-shadow: none;
   color: #eef7ff;
   overflow: clip;
@@ -124,7 +125,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--salto);
   padding: clamp(16px, 2vw, 30px);
-  background: radial-gradient(circle, #405063 1px, transparent 1.15px) center / 17px 17px;
+  background: radial-gradient(circle, var(--panel-linea) 1px, transparent 1.15px) center / 17px 17px;
 }
 .arquitectura-nodos { display: contents; list-style: none; }
 .arquitectura-nodos li {
@@ -165,13 +166,13 @@
   min-height: 78px;
   padding: 12px;
   border: 1px solid var(--linea-tablero);
-  border-radius: 4px;
+  border-radius: 8px;
   color: inherit;
-  background: #29394a;
+  background: var(--panel-control);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.arquitectura-nodos a:hover { border-color: var(--tono); background: #384d63; }
+.arquitectura-nodos a:hover { border-color: var(--tono); background: color-mix(in srgb, var(--tono) 10%, var(--panel-control)); }
 .arquitectura-nodos a[aria-current] { background: var(--accent); color: #292517; border-color: transparent; box-shadow: 0 6px 15px #020d1966; }
 .arquitectura-nodos [aria-current] :is(.nodo-signo, small) { color: #5f5011; }
 .arquitectura-nodos [aria-current] .marca-duckdb { background-image: url("./marcas/duckdb-light.svg"); }
@@ -181,7 +182,7 @@
 .nodo-signo .marca-duckdb { background-image: url("./marcas/duckdb-dark.svg"); }
 .nodo-signo .marca-ducklake { background-image: url("./marcas/ducklake-dark.svg"); }
 .nodo-nombre { display: grid; gap: 4px; line-height: 1.3; }
-.nodo-nombre small { color: #c4d2df; font-size: .84rem; white-space: pre-line; font-variant-numeric: tabular-nums; }
+.nodo-nombre small { color: var(--panel-texto); font-size: .84rem; white-space: pre-line; font-variant-numeric: tabular-nums; }
 .mapa-destino { align-self: center; justify-self: center; font-weight: 650; color: #a2d4f7; }
 .arquitectura-lectura {
   display: flex;

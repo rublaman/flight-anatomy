@@ -50,6 +50,11 @@
 .eje-aporte { height: 100%; background: linear-gradient(to right,transparent calc(50% - 1px),var(--control) 0 50%,transparent 0); }
 .eje-aporte i { position: absolute; top: calc(50% - 6px); left: 50%; height: 12px; background: var(--b-bar); }
 .eje-aporte .menos { left: auto; right: 50%; background: var(--a-bar); }
+@media (prefers-reduced-motion: no-preference) {
+  .eje-aporte i { transform-origin: left; animation: mostrar-aporte 360ms cubic-bezier(.15,.75,.2,1); }
+  .eje-aporte .menos { transform-origin: right; }
+  @keyframes mostrar-aporte { from { scale: 0 1; } }
+}
 #cronologia:not(:empty) { background: var(--surface); margin-top: 18px; padding: var(--pad); }
 .linea-utc { margin-top: 18px; display: grid; grid-template-columns: 10em 1fr; gap: 6px 14px; font-variant-numeric: tabular-nums; font-size: .94rem; }
 .linea-utc > :not(strong) { grid-column: 2; }

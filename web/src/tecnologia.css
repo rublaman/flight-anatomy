@@ -23,25 +23,25 @@
 .tec-cuerpo section > h3 { margin-top: 32px; }
 .tec-columnas { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--columnas); margin-top: var(--apertura); }
 .tec-columnas h3 { font-size: 1.35rem; }
-.infografia { background: var(--marino); color: #f6f6f3; margin: var(--grupo) 0 0; padding: var(--pad); border-radius: 12px; --tinta: var(--accent); --focus: #94dbff; }
+.infografia { background: var(--panel); color: #f6f6f3; margin: var(--grupo) 0 0; padding: var(--pad); border-radius: 14px; --tinta: var(--accent); --focus: #94dbff; }
 .historia-tec { --tinta: #98d2f6; }
 .infografia figcaption { font-size: clamp(1.25rem,2.1vw,1.8rem); line-height: 1.15; font-weight: 680; }
-.infografia p { color: #c1ccda; margin-block: 8px; }
-.infografia button { min-height: 44px; padding: 6px 16px; font-weight: 660; background: #2c3c4e; border-radius: 6px; border: 1px solid #8496a9; color: #eff8ff; }
+.infografia p { color: var(--panel-texto); margin-block: 8px; }
+.infografia button { min-height: 44px; padding: 6px 16px; font-weight: 660; background: var(--panel-control); border-radius: 8px; border: 1px solid var(--control); color: #fafafa; }
 .infografia button[aria-pressed=true] { background: var(--tinta); border-color: var(--tinta); color: #191a1c; }
 .infografia button:hover { border-color: var(--tinta); }
 .tec-flujo { display: grid; grid-template-columns: 1fr 1.2fr .9fr; gap: var(--columnas); }
-.tec-flujo > div { position: relative; min-width: 0; border-top: 2px solid #516275; padding-top: 16px; }
+.tec-flujo > div { position: relative; min-width: 0; border-top: 2px solid var(--panel-linea); padding-top: 16px; }
 .tec-flujo > div + div::before { content: "→"; position: absolute; top: -.85em; right: calc(100% + var(--columnas) / 2); transform: translateX(50%); font-size: 1.6rem; color: var(--tinta); }
 .tec-flujo h3 { font-size: 1.12rem; margin-bottom: 12px; color: var(--tinta); }
 .tec-flujo table { border-collapse: collapse; width: 100%; color: #e5e6e9; font-variant-numeric: tabular-nums; }
 .tec-flujo caption { text-align: left; font-size: .9rem; }
-.tec-flujo :is(td,th) { background: transparent; padding: 8px; text-align: left; color: inherit; border-bottom: 1px solid #435568; }
+.tec-flujo :is(td,th) { background: transparent; padding: 8px; text-align: left; color: inherit; border-bottom: 1px solid var(--panel-linea); }
 .tec-flujo th { font-size: .87rem; }
-.tec-flujo .incluida { background: #324e68; color: white; box-shadow: inset 3px 0 var(--tinta); font-weight: 680; }
-.tec-flujo pre { margin: 0; background: #10161f; color: white; white-space: pre-wrap; overflow-wrap: anywhere; font: .94rem/1.65 var(--mono); padding: 12px; border-radius: 5px; }
+.tec-flujo .incluida { background: color-mix(in srgb, var(--tinta) 12%, var(--panel-control)); color: white; font-weight: 680; }
+.tec-flujo pre { margin: 0; background: var(--code); color: white; white-space: pre-wrap; overflow-wrap: anywhere; font: .94rem/1.65 var(--mono); padding: 12px; border-radius: 8px; }
 .tec-flujo p, .infografia .tec-pie { font-size: .94rem; }
-.infografia .tec-pie { max-width: none; border-top: 1px solid #516275; margin-top: 14px; padding-top: 14px; }
+.infografia .tec-pie { max-width: none; border-top: 1px solid var(--panel-linea); margin-top: 14px; padding-top: 14px; }
 .tec-numero { display: block; font-size: clamp(2rem,3.4vw,3.3rem); color: var(--tinta); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .tec-lista, .tec-decision { margin: var(--grupo) 0; padding: 0; }
 .tec-lista { counter-reset: etapa; }
@@ -61,7 +61,7 @@
 }
 .tec-filtro { padding:18px; background:#222326; color:#f3f9ff; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .tec-opciones label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: 12px; }
-#mini-operacion { color: white; background: #2c3c4e; border-color: #8496a9; }
+#mini-operacion { color: white; background: var(--panel-control); border-color: var(--control); }
 #mini-operacion:hover { border-color: var(--tinta); }
 .lectura-sql { margin: var(--grupo) 0 0; }
 .lectura-sql div { display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: var(--campo) var(--columnas); padding-block: 16px; border-block-start: 1px solid var(--line); }
@@ -126,7 +126,7 @@ article.lectura-tecnica { display: grid; gap: 12px var(--columnas); }
 .esquema figcaption, .ventas figcaption { font-size: 1.4rem; }
 .esquema .tec-opciones, .ventas .tec-opciones { margin-block: 16px; }
 .esquema ol { list-style: decimal-leading-zero; margin: 0; padding-left: 2rem; }
-.esquema li { color: #d3e6ff; padding: 6px 0 8px 6px; }
+.esquema li { color: var(--panel-texto); padding: 6px 0 8px 6px; }
 .esquema li::marker { color: var(--tinta); font: 650 1rem var(--mono); }
 .esquema strong { display: block; color: white; font-size: 1.05rem; }
 .esquema p { border-top: 1px solid #516275; color: var(--tinta); margin: 10px 0; padding-top: 14px; font-weight: 610; }
@@ -219,7 +219,7 @@ article.lectura-tecnica { display: grid; gap: 12px var(--columnas); }
 #tecnologia .plan-marco { border: 0; border-top: 1px solid var(--line); }
 #tecnologia .plan-marco p { margin: 4px 0; }
 #tecnologia .plan-inspector code { overflow-wrap: anywhere; }
-#vectores { margin: 0; grid-column: 1 / -1; padding: var(--pad); background: var(--marino); color: #fff; }
+#vectores { margin: 0; grid-column: 1 / -1; padding: var(--pad); background: var(--panel); color: #fff; }
 #vectores figcaption { font-size: 1.4rem; font-weight: 690; }
 #vectores p { color: #d3e6ff; }
 #vectores button { background: transparent; color: white; border-color: #9ab0d4; }
