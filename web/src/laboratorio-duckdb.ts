@@ -14,6 +14,7 @@ import { alTerminarConsulta, mensajeSql, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
 import { flujoSql } from "./flujo-sql";
 import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
+import { montarMedidor } from "./medidor";
 
 import { tablaLaboratorio, type Tabla } from "./tabla";
 export { tablaLaboratorio };
@@ -115,6 +116,7 @@ export function montarConsola(modoInicial: ModoSql) {
   const panelRetos = elemento("lab-opciones-reto");
   const panelLibre = elemento("lab-opciones-libre");
   const flujo = flujoSql(elemento("lab-flujo-sql"));
+  const medirAvance = montarMedidor("lab-progreso", "lab-reto-cuenta");
 
   const defectoLibre = { sql: ejemplos[0].sql, csv: csvBase };
   const defectosRetos = retos.map((reto) => ({ sql: reto.inicio, csv: reto.csv ?? csvBase }));
@@ -167,8 +169,8 @@ export function montarConsola(modoInicial: ModoSql) {
   function actualizarProgreso() {
     const inicio = retoActivo < guia.length ? 0 : guia.length;
     const grupo = inicio === 0 ? guia : adicionales;
-    const comprobados = grupo.map((_, i) => retosVerificados.has(inicio + i));
-    elemento("lab-reto-cuenta").textContent = comprobados.filter(Boolean).length + " de " + grupo.length + " comprobados";
+    const comprobados = grupo.filter((_, i) => retosVerificados.has(inicio + i)).length;
+    medirAvance(comprobados, grupo.length);
     opcionesRetos.forEach(({ opcion, titulo }, indice) => {
       opcion.text = titulo + (retosVerificados.has(indice) ? " · Comprobado" : "");
     });

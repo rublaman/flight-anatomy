@@ -20,11 +20,16 @@
   border-block: 1px solid var(--line);
   padding: 16px 0;
 }
-.lab-eleccion { display: flex; align-items: center; gap: 16px; }
+.lab-eleccion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem);
+  align-items: center;
+  gap: var(--grupo);
+}
+.lab-eleccion-control { display: flex; align-items: center; gap: 12px; }
 .lab-eleccion-reto { min-width: 0; }
-.lab-eleccion label, .lab-editor-titulo, #lab-muestra strong { font-weight: 660; }
+.lab-eleccion-control label, .lab-editor-titulo, #lab-muestra strong { font-weight: 660; }
 #lab-reto { max-width: 100%; font-weight: 610; min-width: 0; }
-#lab-reto-cuenta { margin-inline-start: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #lab-ejecutar[aria-busy=true]::before {
   width: 14px;
   height: 14px;
@@ -326,10 +331,9 @@
   #lab-volver-sql, #lab-ver-tabla { display: block; justify-self: start; }
   .lab-consola .atajo-sql { display: none; }
   .lab-editor .lab-acciones { justify-content: space-between; }
-  .lab-eleccion { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
-  .lab-eleccion-reto { grid-area: 2 / 1 / 3 / -1; }
+  .lab-eleccion { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lab-eleccion-control { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   #lab-reto { width: 100%; }
-  #lab-reto-cuenta { grid-area: 1 / 2; }
 }
 @media (max-width: 450px) {
   /* El nombre puede ocupar dos líneas. El selector nativo conserva el teclado y el menú táctil. */

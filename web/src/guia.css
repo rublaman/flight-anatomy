@@ -254,28 +254,55 @@
   @keyframes abrir-navegacion { from { opacity: .6; translate: 0 -6px; } }
 }
 
-/* Los cuatro puntos delimitan los tres tramos. Las tablas conservan líneas simples. */
-:where(.tec-cuerpo > section + section, #indices, #concurrencia, #practicas > article + article,
-       .contenido > #duckdb, .contenido > .seleccion, #experimento, #versiones, .cierre-caso, #ampliacion,
-       #raw, #cobertura, .guia-arquitectura, #prueba > form, #m4, .lab-guia > h3,
-       .datos-portada, .ingenieria .frame, .autor) {
-  position: relative;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 6px 0 auto;
-    height: 10px;
-    pointer-events: none;
-    --hito: radial-gradient(circle, var(--canvas) 2px, var(--seleccion) 2.5px 4px, transparent 4.5px);
-    background:
-      var(--hito) 0 center / 10px 10px,
-      var(--hito) 22px center / 10px 10px,
-      var(--hito) 76px center / 10px 10px,
-      var(--hito) 98px center / 10px 10px,
-      linear-gradient(var(--seleccion) 0 0) 5px center / 98px 2px,
-      linear-gradient(var(--line) 0 0) right center / calc(100% - 108px) 2px;
-    background-repeat: no-repeat;
-  }
+:where(.con-separador) { position: relative; }
+.separador-capitulo {
+  --vuelo: var(--avance-lectura, .5);
+  --tamano-avion: 22px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--tamano-avion);
+  overflow: clip;
+  pointer-events: none;
+  color: var(--a);
+}
+.separador-capitulo::before, .separador-capitulo::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  height: 3px;
+  border-radius: 2px;
+}
+.separador-capitulo::before { background: color-mix(in srgb, var(--line), var(--control) 82%); }
+.separador-capitulo::after {
+  background: currentColor;
+  transform: scaleX(var(--vuelo));
+  transform-origin: left center;
+}
+.separador-avion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translateX(calc(var(--vuelo) * (100% - var(--tamano-avion))));
+}
+.separador-avion .icono {
+  display: block;
+  width: var(--tamano-avion);
+  height: var(--tamano-avion);
+  padding: 2px;
+  rotate: 90deg;
+  border-radius: 50%;
+  background: var(--canvas);
+  fill: currentColor;
+  stroke-width: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .separador-capitulo { --vuelo: .5; }
+}
+@media (forced-colors: active) {
+  .separador-capitulo::before { border-block-start: 3px solid GrayText; }
+  .separador-capitulo::after { border-block-start: 3px solid LinkText; }
+  .separador-avion .icono { color: LinkText; background: Canvas; }
 }
 
 /* Al saltar desde el índice, enmarcar solo el título del capítulo. */

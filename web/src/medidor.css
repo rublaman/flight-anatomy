@@ -1,0 +1,49 @@
+.panel-avance {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--inset);
+}
+
+.medidor-ejercicios { display: grid; gap: 8px; min-width: 0; }
+.medidor-ejercicios-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: .92rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.medidor-ejercicios-cabecera strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.medidor-ejercicios progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--exito);
+}
+
+@media (forced-colors: none) {
+  .medidor-ejercicios progress {
+    --segmento: calc(100% / var(--total-segmentos, 1));
+    --mitad-hueco: 2px;
+    appearance: none;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--line), var(--control) 38%);
+    /* Los huecos se centran en cada fracción del valor nativo. */
+    mask-image: repeating-linear-gradient(to right,
+      transparent 0 var(--mitad-hueco),
+      #000 var(--mitad-hueco) calc(var(--segmento) - var(--mitad-hueco)),
+      transparent calc(var(--segmento) - var(--mitad-hueco)) var(--segmento));
+  }
+  .medidor-ejercicios progress::-webkit-progress-bar { background: transparent; }
+  .medidor-ejercicios progress::-webkit-progress-value { background: var(--exito); }
+  .medidor-ejercicios progress::-moz-progress-bar { background: var(--exito); }
+}
