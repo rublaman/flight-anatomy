@@ -325,6 +325,31 @@ details.etapa-detalle {
 .prueba-cifras dd { font-size: 1.32rem; font-weight: 740; line-height: 1.25; }
 .prueba-cifras dd code { display: inline-block; font-size: .88rem; }
 .prueba-cifras ~ p { margin-top: 12px; }
+#inventario-lectura { table-layout: fixed; }
+#inventario-lectura caption { text-align: left; padding-bottom: 10px; font-size: .94rem; }
+#inventario-lectura th:first-child { width: 6rem; padding-left: 0; }
+#inventario-lectura th { text-wrap: balance; }
+#inventario-lectura[data-paso="0"] tbody th,
+#inventario-lectura[data-paso="1"] thead th:not(:first-child) { color: var(--a); }
+#inventario-lectura[data-paso="1"] td:not([data-leido]) { background-color: var(--inset); }
+#inventario-lectura[data-paso="2"] td[data-leido] { background-color: var(--a-light); }
+#inventario-lectura td { position: relative; color: var(--muted); }
+#inventario-lectura td::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 5px) 4ch auto 12px;
+  height: 10px;
+  background: var(--a-bar);
+  transform-origin: left;
+  clip-path: inset(0 calc(100% - var(--filas)) 0 0);
+}
+#inventario-lectura td:not([data-leido]) > span:first-child { text-decoration: line-through; }
+#inventario-lectura td:not([data-leido])::before { background: transparent; border: 1px dashed var(--control); }
+#inventario-lectura td[data-leido] { color: var(--ink); font-weight: 680; }
+@media (prefers-reduced-motion: no-preference) {
+  #inventario-lectura [data-leido]::before { animation: mostrar-lectura .38s ease-out; }
+  @keyframes mostrar-lectura { from { transform: scaleX(0); } }
+}
 
 .arquitectura-codigo {
   min-width: 0;

@@ -9,7 +9,7 @@ import { iniciarVolcado } from "./mantenimiento";
 import { iniciarRetencion } from "./retencion";
 import { montarConcurrencia } from "./concurrencia";
 import { montarOrden } from "./orden";
-import { montarEsquema } from "./esquemas";
+import { montarEsquemas } from "./esquemas";
 import { elemento, nodo } from "./formato";
 import { resaltarSql } from "./resaltado-sql";
 import escritura from "./sql/catalogo-practica.sql?raw";
@@ -35,8 +35,8 @@ montarConsultas();
 montarUniones();
 montarProyeccion();
 
-document.querySelectorAll<HTMLElement>(".esquema").forEach(montarEsquema);
-document.querySelectorAll<HTMLElement>(".consulta-esquema code").forEach(codigo => resaltarSql(codigo));
+montarEsquemas();
+document.querySelectorAll<HTMLElement>("#pasos-motor .consulta-esquema code").forEach(codigo => resaltarSql(codigo));
 
 elemento("guion-python").textContent = guion;
 elemento<HTMLAnchorElement>("descargar-guion").href = descarga;

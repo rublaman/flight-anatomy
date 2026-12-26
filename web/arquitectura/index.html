@@ -234,7 +234,7 @@ ORDER BY v.dof;</code></pre>
                 <h2 id="catalogo-titulo">Versionar y consultar en DuckLake</h2>
                 <p>DuckDB ejecuta el SQL. DuckLake registra el esquema, las transacciones y la visibilidad de los archivos en <code>catalog.duckdb</code>. Las filas se guardan en Parquet bajo <code>data/lake/parquet/</code>.</p>
               </header>
-              <p class="etapa-enlaces"><a href="#modelo-del-vuelo">Ver qué tablas guardamos para un vuelo</a></p>
+              <p class="etapa-enlaces"><a href="#modelo-del-vuelo">Ver qué tablas guardamos para un vuelo</a><a href="%BASE_URL%tecnologia/#flujo-escritura">Seguir una escritura</a><a href="%BASE_URL%tecnologia/#flujo-rollback">Simular un rollback</a></p>
               <dl class="etapa-io">
                 <div><dt>Entrada</dt><dd>Tablas preparadas y lote identificado por la ruta, la ventana, los originales y la revisión de las reglas.</dd></div>
                 <div><dt>Salida</dt><dd>Un lote activo para esa ventana y el snapshot del catálogo en el que se puede leer.</dd></div>
@@ -270,7 +270,13 @@ ORDER BY v.dof;</code></pre>
                     <div><dt>Filas examinadas</dt><dd id="archivos-filas"></dd></div>
                     <div><dt>Operador</dt><dd><code id="archivos-operador"></code></dd></div>
                   </dl>
-                  <p>Compara la lectura de todo el lago con la de agosto. Fíjate en «Parquet leídos» y «Filas examinadas». El filtro usa la fecha local <code>dof</code>. DuckLake puede descartar archivos cuyos rangos de fecha quedan fuera del intervalo. Cada lote se escribió por ruta y mes y la tabla tiene cero particiones declaradas.</p>
+                  <div id="pasos-archivos" class="secuencia-breve"></div>
+                  <table id="inventario-lectura">
+                    <caption>Filas por Parquet. Las barras muestran los archivos leídos.</caption>
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                  <p>Elige septiembre y busca JFK → LAX. La consulta del lago incluye todas las rutas de ese mes. La <a href="%BASE_URL%tecnologia/#motor">práctica de SQL en el navegador</a> usa la entrega de esa ruta exportada desde el snapshot 7.</p>
                   <figure class="arquitectura-codigo">
                     <figcaption><span>DuckDB · plan ejecutado</span><button type="button" class="arquitectura-copiar" data-copiar="archivos-sql" aria-label="Copiar SQL del plan de lectura" hidden>Copiar</button></figcaption>
                     <pre class="bloque-sql" tabindex="0"><code id="archivos-sql"></code></pre>

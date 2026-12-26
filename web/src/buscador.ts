@@ -27,6 +27,11 @@ const accesos: [string, string, string, IconoGuia][] = [
   ["laboratorio/#f2", "Laboratorio", "Conservar los ceros de los códigos", "archivo"],
   ["laboratorio/#m2", "Laboratorio", "Detectar conflictos entre dos envíos", "validar"],
   ["tecnologia/#f5", "DuckDB y DuckLake", "Filtrar grupos de filas en Parquet", "filtro"],
+  ["tecnologia/#plan-grupos", "DuckDB y DuckLake", "Del SQL a la agregación por tienda", "barras"],
+  ["tecnologia/#flujo-lectura", "DuckDB y DuckLake", "Lectura de Parquet y borrados", "archivo"],
+  ["tecnologia/#flujo-escritura", "DuckDB y DuckLake", "Escritura y COMMIT de una corrección", "guardar"],
+  ["tecnologia/#flujo-versiones", "DuckDB y DuckLake", "Versiones y consultas históricas", "capas"],
+  ["tecnologia/#flujo-rollback", "DuckDB y DuckLake", "Descartar una corrección con ROLLBACK", "historial"],
   ["arquitectura/#calculo", "Arquitectura", "Pasar los horarios de BTS a UTC", "reloj"],
   ["arquitectura/#catalogo", "Arquitectura", "Consultar el catálogo de DuckLake", "capas"],
 ];

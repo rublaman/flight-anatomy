@@ -12,6 +12,7 @@ import contarSalidas from "./sql/lab-contar.sql?raw";
 import { resaltarSql } from "./resaltado-sql";
 import { alTerminarConsulta, mensajeSql, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
+import { flujoSql } from "./flujo-sql";
 import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
 
 import { tablaLaboratorio, type Tabla } from "./tabla";
@@ -113,6 +114,7 @@ export function montarConsola(modoInicial: ModoSql) {
   const retoEstado = elemento("lab-reto-estado");
   const panelRetos = elemento("lab-opciones-reto");
   const panelLibre = elemento("lab-opciones-libre");
+  const flujo = flujoSql(elemento("lab-flujo-sql"));
 
   const defectoLibre = { sql: ejemplos[0].sql, csv: csvBase };
   const defectosRetos = retos.map((reto) => ({ sql: reto.inicio, csv: reto.csv ?? csvBase }));
@@ -251,6 +253,7 @@ export function montarConsola(modoInicial: ModoSql) {
   }
 
   function limpiarResultado(mensaje: string) {
+    flujo.limpiar();
     salida.hidden = !mensaje;
     resultados.replaceChildren();
     estado.textContent = mensaje;
@@ -281,6 +284,17 @@ export function montarConsola(modoInicial: ModoSql) {
       { columnas: reto.columnas, filas: reto.esperado }, "Filas esperadas para el ejercicio",
     ));
     textoConCodigo(objetivo, reto.objetivo);
+    const taller = retoActivo < guia.length;
+    flujo.preparar({
+      nombre: taller ? "Vuelos" : "CSV",
+      icono: "archivo",
+      titulo: taller ? "De dl752.csv a vuelos" : "Leer salidas.csv",
+      texto: taller
+        ? "DuckDB crea la tabla temporal vuelos a partir de tu copia del CSV. Extrae el día y conserva los cuatro instantes UTC de cada operación."
+        : "DuckDB-Wasm usa tu copia del archivo de salidas ficticias. Revisa las filas de entrada en «Editar el CSV».",
+    }, {
+      nombre: reto.operacion, icono: "sql", titulo: "Objetivo del ejercicio", texto: reto.proceso,
+    }, "El ejercicio pide " + reto.columnas.join(", ") + ". Ejecuta tu borrador para contrastar las columnas y el número de filas.");
   }
 
   function mostrarModo() {
@@ -441,6 +455,7 @@ export function montarConsola(modoInicial: ModoSql) {
         errorSql.querySelector("details")!.open = false;
         errorSql.hidden = false;
         mostrarVeredicto(elemento("lab-error-mensaje"), "error", "DuckDB no pudo ejecutar el SQL", mensaje);
+        if (modo === "retos") flujo.error();
       }
     } finally {
       bloquearEdicion(false);
@@ -538,6 +553,7 @@ export function montarConsola(modoInicial: ModoSql) {
   function mostrarResultado(tabla: Awaited<ReturnType<AsyncDuckDBConnection["query"]>>, comparaDuraciones: boolean) {
     const columnas = tabla.schema.fields.map(({ name }) => name);
     if (columnas.includes("explain_value")) {
+      if (modo === "retos") flujo.plan();
       if (modo === "libre") mostrarVeredicto(estado, "correcto", "Consulta ejecutada", "DuckDB generó el plan de ejecución.");
       else estado.textContent = "Plan de ejecución";
       const plan = nodo("pre", tabla.toArray().map((fila) => String(fila.explain_value)).join("\n"), "lab-codigo");
@@ -548,6 +564,7 @@ export function montarConsola(modoInicial: ModoSql) {
       return;
     }
     const filas = tabla.slice(0, 40).toArray().map((fila) => columnas.map((columna) => fila[columna]));
+    if (modo === "retos") flujo.filas(tabla.numRows, columnas);
     const resumen = tabla.numRows > filas.length
       ? `Mostrando ${filas.length} de ${tabla.numRows} filas de la última sentencia.`
       : `${tabla.numRows} ${tabla.numRows === 1 ? "fila devuelta" : "filas devueltas"} por la última sentencia.`;

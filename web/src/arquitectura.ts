@@ -10,6 +10,7 @@ import sqlHitos from "./sql/hitos.sql?raw";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { resaltarSql } from "./resaltado-sql";
+import { montarSecuencia } from "./secuencia";
 import { vuelos } from "./dl752";
 import { campos, minutos, reloj, tramoInicial, tramos } from "./rastro";
 
@@ -237,7 +238,33 @@ for (const { nombre } of perfil.consultas) {
   opcion.selected = nombre === "2026-08";
   selectorFiltro.append(opcion);
 }
-elemento("archivos-origen").textContent = `Medición local de lago.vuelos en el snapshot ${perfil.snapshot} con DuckDB ${perfil.motor}.`;
+elemento("archivos-origen").textContent = `Captura de lago.vuelos en el snapshot ${perfil.snapshot} con DuckDB ${perfil.motor}. El filtro cambia la consulta grabada.`;
+
+const pasosArchivos = montarSecuencia(elemento("pasos-archivos"), "Lectura del inventario de DuckLake");
+const inventario = elemento<HTMLTableElement>("inventario-lectura");
+const periodosPerfil = [...new Set(perfil.archivos.map(a => a.primero.slice(0, 7)))];
+const maximo = Math.max(...perfil.archivos.map(a => a.filas));
+const cabecera = inventario.tHead!.insertRow();
+for (const titulo of ["Ruta", ...periodosPerfil.map(m => formatoMes.format(new Date(m + "-01T00:00:00Z")))]) {
+  const campo = nodo("th", titulo);
+  campo.scope = "col";
+  cabecera.append(campo);
+}
+const celdas = new Map<string, HTMLTableCellElement>();
+for (const ruta of new Set(perfil.archivos.map(a => a.ruta))) {
+  const fila = inventario.tBodies[0].insertRow();
+  const etiqueta = nodo("th", ruta);
+  etiqueta.scope = "row";
+  fila.append(etiqueta);
+  for (const mes of periodosPerfil) {
+    const archivo = perfil.archivos.find(a => a.ruta === ruta && a.primero.startsWith(mes));
+    const celda = fila.insertCell();
+    if (!archivo) continue;
+    celda.style.setProperty("--filas", 100 * archivo.filas / maximo + "%");
+    celda.append(nodo("span", numero.format(archivo.filas)), nodo("span", "", "sr-only"));
+    celdas.set(archivo.nombre, celda);
+  }
+}
 
 function mostrarLectura() {
   const consulta = perfil.consultas.find(({ nombre }) => nombre === selectorFiltro.value);
@@ -245,6 +272,22 @@ function mostrarLectura() {
   elemento("archivos-leidos").textContent = `${numero.format(consulta.archivos.length)} de ${numero.format(perfil.archivos.length)}`;
   elemento("archivos-filas").textContent = numero.format(consulta.filas);
   elemento("archivos-operador").textContent = consulta.plan.operador;
+  for (const [nombre, celda] of celdas) {
+    const leido = consulta.archivos.includes(nombre);
+    celda.toggleAttribute("data-leido", leido);
+    celda.lastElementChild!.textContent = leido ? " filas, archivo leído" : " filas, archivo descartado";
+  }
+  pasosArchivos.cargar([
+    { nombre: "Catálogo", icono: "datos", titulo: "Snapshot " + perfil.snapshot + " de DuckLake",
+      texto: "El catálogo identifica " + perfil.archivos.length + " archivos de vuelos. Cada lote se escribió por ruta y mes. La tabla no tiene particiones declaradas." },
+    { nombre: "Filtro", icono: "filtro", titulo: selectorFiltro.selectedOptions[0].text,
+      texto: consulta.nombre === "todo" ? "La consulta no limita la fecha. Ningún archivo queda fuera por su intervalo."
+        : "DuckLake compara el filtro sobre dof con los intervalos de fecha local. Puede omitir " +
+          (perfil.archivos.length - consulta.archivos.length) + " archivos cuyas fechas quedan fuera del mes." },
+    { nombre: "Lectura", icono: "archivo", titulo: consulta.plan.operador,
+      texto: "DuckDB examinó " + numero.format(consulta.filas) + " filas de " + consulta.archivos.length +
+        " archivos. La consulta agrupa por nombre de archivo y suma el retraso de salida en cada uno." },
+  ], paso => { inventario.dataset.paso = String(paso); });
   resaltarSql(elemento("archivos-sql"), adjuntarSnapshot(perfil.snapshot) + "\n\n" + consulta.sql);
 }
 
