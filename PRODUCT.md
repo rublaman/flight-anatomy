@@ -19,6 +19,10 @@ Inicio, Horarios y el mapa calculan las duraciones con el extracto real `dl752.c
 
 La guía de DuckDB abre con una consulta en vivo que identifica el motor y cuenta las operaciones de septiembre. Explica las novedades de 2.0 y compara la ejecución local, en el navegador, en AWS Lambda y en un servidor. Lambda es un ejemplo de arquitectura. Los ejercicios de SQL en el navegador agrupan el código y los controles en un panel azul con borde. Las recetas para ejecutar en local se presentan por separado.
 
+En el benchmark se alternan tamaño y tiempo de consulta para seis disposiciones de Parquet medidas por DuckDB en S3. En DuckLake, la matriz de rutas y meses muestra cómo cambian los archivos leídos y las operaciones contadas al combinar origen y fecha con AND u OR. Usa capturas nativas del snapshot 13 y enlaza con el inventario de Arquitectura.
+
+El reloj de los hilos simula la lectura de cuatro grupos de Parquet con tres latencias. Señala en qué pasos el hilo de trabajo procesa datos o carece de ellos y qué adelantan los hilos de E/S. En la comparativa de motores se sigue la pregunta por el tiempo en JFK a través de los datos, el cálculo y el resultado. Se puede cambiar de motor manteniendo el paso actual.
+
 Desde cero distingue el recuento de viajes del de duraciones medidas. En Laboratorio, Filas y archivos agrupa F1, M1, F2 y M2. El lector predice el resultado, ejecuta SQL en el navegador y puede restaurar una práctica sin borrar el trabajo de SQL libre. M2 simula la decisión de publicación con envíos ficticios.
 
 La guía técnica incluye F3 y M3 junto a las consultas de vuelos. Desde el taller del caso se pueden explorar los ocho hitos del DL752 y corregir una unión en SQL. El editor guarda el borrador en la pestaña y contrasta septiembre con dos vuelos ficticios de igual duración.

@@ -20,7 +20,7 @@ async function probar(browser, width, colorScheme) {
   const texto = (selector, fragmento) => el(selector).filter({ hasText: fragmento }).first().waitFor();
   async function comprobarAncho() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    const recortes = await el(".secuencia:visible, .secuencia button:visible, .pizarra:visible").evaluateAll(
+    const recortes = await el(".secuencia:visible, .secuencia button:visible, .pizarra:visible, .matriz-lago td, .matriz-lago pre, #barras-grupos dd, .ruta-motor > div, .reloj-io").evaluateAll(
       elementos => elementos.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.id || e.textContent.slice(0, 40)));
     assert.deepEqual(recortes, []);
   }
@@ -35,12 +35,48 @@ async function probar(browser, width, colorScheme) {
   await el('.atajos-tecnicos a[href="#duckdb-2"]').press("Enter");
   await texto(".versiones-motor", "DuckDB " + version[1]);
   await el('.capitulos-lista a[href="#duckdb-2"][aria-current="location"]').waitFor({ state: "attached" });
-  await el('#duckdb-2 a[href="#benchmark"]').press("Enter");
-  await el("#benchmark summary").press("Enter");
+  await el('#duckdb-2 a[href="#lectura-asincrona"]').press("Enter");
+  await texto("#estado-io", "El hilo de CPU espera B.");
+  await texto("#estado-io", "procesa B. E/S 1 lee C. E/S 2 lee D.");
+  const reloj = el("#tiempo-io");
+  for (const [espera, fin, sinDatos] of [[1, 9, 1], [3, 11, 3], [5, 14, 6]]) {
+    await el("#latencia-io").selectOption(String(espera));
+    const total = 4 * (espera + 2);
+    assert.equal(await reloj.getAttribute("max"), String(total));
+    assert.deepEqual(await el(".titulo-io span").allTextContents(),
+      [`${total} pasos · ${4 * espera} de espera`, `${fin} pasos · ${sinDatos} de espera`]);
+    await reloj.press("Home");
+    await texto("#estado-io", "El hilo queda libre.");
+    for (let t = 1; t <= fin; t++) {
+      await reloj.press("ArrowRight");
+      if (espera === 5 && t === 9) await texto("#estado-io", "La tarea espera C.");
+    }
+    await texto("#estado-io p:last-child", "Consulta terminada");
+    assert(!((await el("#estado-io p:first-child").innerText()).includes("terminada")));
+    await reloj.press("End");
+    assert.equal(await el("#estado-io p").filter({ hasText: "Consulta terminada" }).count(), 2);
+    await comprobarAncho();
+  }
+  await el("#reproducir-io").press("Enter");
+  await texto("#paso-io", "Paso 1 de 28");
+  await el("#reproducir-io").press("Enter");
+  await texto("#reproducir-io", "Reproducir");
+  await el("#inicio-io").press("Enter");
+  assert.equal(await reloj.inputValue(), "0");
+  await el('#lectura-asincrona a[href="#benchmark"]').press("Enter");
+  await el("#medicion-lecturas").press("Enter");
   await texto("#benchmark details p", "TPC-H");
   await comprobarAncho();
-  await el("#benchmark summary").press("Enter");
-  for (const [termino, destino] of [["DuckLabs", "ducklabs"], ["ACID", "acid"], ["Iceberg", "decisiones"]]) {
+  await el("#medicion-lecturas").press("Enter");
+  assert.deepEqual(await el("#barras-grupos dd").allTextContents(),
+    ["21.600 MB", "21.400 MB", "20.500 MB", "14.700 MB", "12.800 MB", "12.300 MB"]);
+  await el('[name="medida-grupos"]:checked').press("ArrowRight");
+  assert.deepEqual(await el("#barras-grupos dd").allTextContents(),
+    ["2,74 s", "2,11 s", "2,27 s", "3,69 s", "8,01 s", "25,26 s"]);
+  await comprobarAncho();
+  await el("#grupos-tiempo").press("ArrowLeft");
+  await texto("#lectura-grupos", "12.300 MB");
+  for (const [termino, destino] of [["DuckLabs", "ducklabs"], ["ACID", "acid"], ["DuckLake 1.1", "filtros-lago"], ["Iceberg", "decisiones"]]) {
     await page.keyboard.press("Control+k");
     await el('dialog input[type="search"]').fill(termino);
     await page.keyboard.press("Enter");
@@ -57,6 +93,29 @@ async function probar(browser, width, colorScheme) {
   await el('dialog a[href="#entornos"]').press("Enter");
   await el('.capitulos-lista a[href="#entornos"][aria-current="location"]').waitFor({ state: "attached" });
   await comprobarAncho();
+
+  await ir("tecnologia/#filtros-lago");
+  await texto("#resultado-filtros", "54 operaciones");
+  for (const [modo, archivos, operaciones, sql] of [
+    ["origen", 4, 3015, "origen = 'JFK';"], ["fecha", 6, 150, "WHERE dof"],
+    ["alguno", 8, 3111, "OR dof"], ["ambos", 2, 54, "AND dof"],
+  ]) {
+    const boton = el(`[data-filtro-lago="${modo}"]`);
+    if (width < 600) await boton.tap();
+    else await boton.press("Enter");
+    assert.equal(await boton.getAttribute("aria-pressed"), "true");
+    assert.equal(await el("[data-filtro-lago][aria-pressed=true]").count(), 1);
+    const filas = await el("#matriz-archivos td:not(.omitido)").allTextContents();
+    assert.equal(filas.length, archivos);
+    assert.equal(filas.reduce((total, f) => total + parseInt(f), 0), operaciones);
+    await texto("#resultado-filtros", archivos + " de 12 archivos");
+    await texto("#sql-filtros", sql);
+    if (modo === "alguno") await texto("#plan-filtros", "5.758 filas");
+    await comprobarAncho();
+  }
+  await el("#filtros-lago summary").first().press("Enter");
+  await el('#filtros-lago a[href="#grupos-parquet"]').press("Enter");
+  await el('.capitulos-lista a[href="#benchmark"][aria-current="location"]').waitFor({ state: "attached" });
 
   await ir("tecnologia/#plan-grupos");
   await texto("#plan-grupos", "A 24");
@@ -82,6 +141,25 @@ async function probar(browser, width, colorScheme) {
     await el('#pasos-motor [aria-label="Paso siguiente"]').press("Enter");
     await texto("#pasos-motor .secuencia-reproducir", "Continuar");
   }
+
+  await ir("tecnologia/#motores");
+  const pasosMotores = el("#pasos-motores .secuencia-pasos button");
+  await pasosMotores.first().press("ArrowRight");
+  for (const [motor, calculo] of [["polars", "Plan de DataFrame"], ["sqlite", "Búsqueda por índice"], ["clickhouse", "Calcula el servidor"]]) {
+    const boton = el(`[data-rival="${motor}"]`);
+    if (width < 600) await boton.tap();
+    else await boton.press("Enter");
+    assert.equal(await boton.getAttribute("aria-pressed"), "true");
+    await texto("#pasos-motores [aria-current]", "Cálculo");
+    await texto(".ruta-motor:first-child [data-activa]", "4 de 25 columnas");
+    await texto(".ruta-motor:last-child [data-activa]", calculo);
+    await comprobarAncho();
+  }
+  await pasosMotores.nth(1).press("End");
+  assert.deepEqual(await el(".ruta-motor [data-activa] span").allTextContents(), ["13 min y 105 min", "13 min y 105 min"]);
+  await el("#pasos-motores .secuencia-reproducir").press("Enter");
+  await texto("#pasos-motores [aria-current]", "Datos");
+  await el("#pasos-motores .secuencia-reproducir").press("Enter");
 
   await ir("tecnologia/#flujo-rollback");
   assert.equal(await el("#flujo-rollback").getAttribute("aria-pressed"), "true");

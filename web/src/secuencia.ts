@@ -108,7 +108,7 @@ export function montarSecuencia(raiz: HTMLElement, nombre: string) {
   }).observe(raiz);
 
   return {
-    cargar(nuevos: Paso[], dibujar: (indice: number) => void = () => {}) {
+    cargar(nuevos: Paso[], dibujar: (indice: number) => void = () => {}, inicio = 0) {
       pasos = [...nuevos];
       pintar = dibujar;
       camino.replaceChildren();
@@ -122,7 +122,7 @@ export function montarSecuencia(raiz: HTMLElement, nombre: string) {
         camino.append(item);
         return boton;
       });
-      elegir(0);
+      elegir(inicio);
     },
     cambiarSalida(paso: Paso, seleccionar = false) {
       const ultimo = pasos.length - 1;

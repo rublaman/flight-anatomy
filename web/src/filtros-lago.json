@@ -1,0 +1,131 @@
+{
+  "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+  "snapshot": 13,
+  "motor": "2.0.1",
+  "formato": "1.1",
+  "extension": "08089b16dc",
+  "consultas": {
+    "origen": {
+      "sql": "SELECT count(*)\nFROM lago.vuelos AT (VERSION => 13)\nWHERE origen = 'JFK';",
+      "leidos": 4,
+      "salida_lector": 3015,
+      "total": 3015
+    },
+    "fecha": {
+      "sql": "SELECT count(*)\nFROM lago.vuelos AT (VERSION => 13)\nWHERE dof = DATE '2026-09-25';",
+      "leidos": 6,
+      "salida_lector": 150,
+      "total": 150
+    },
+    "ambos": {
+      "sql": "SELECT count(*)\nFROM lago.vuelos AT (VERSION => 13)\nWHERE origen = 'JFK'\n  AND dof = DATE '2026-09-25';",
+      "leidos": 2,
+      "salida_lector": 54,
+      "total": 54
+    },
+    "alguno": {
+      "sql": "SELECT count(*)\nFROM lago.vuelos AT (VERSION => 13)\nWHERE origen = 'JFK'\n   OR dof = DATE '2026-09-25';",
+      "leidos": 8,
+      "salida_lector": 5758,
+      "total": 3111
+    }
+  },
+  "rutas": {
+    "ATL → ORD": {
+      "2026-08": {
+        "filas": 626,
+        "origen": 0,
+        "fecha": 0,
+        "ambos": 0,
+        "alguno": 0
+      },
+      "2026-09": {
+        "filas": 633,
+        "origen": 0,
+        "fecha": 22,
+        "ambos": 0,
+        "alguno": 22
+      }
+    },
+    "JFK → LAX": {
+      "2026-08": {
+        "filas": 916,
+        "origen": 916,
+        "fecha": 0,
+        "ambos": 0,
+        "alguno": 916
+      },
+      "2026-09": {
+        "filas": 874,
+        "origen": 874,
+        "fecha": 32,
+        "ambos": 32,
+        "alguno": 874
+      }
+    },
+    "JFK → SFO": {
+      "2026-08": {
+        "filas": 621,
+        "origen": 621,
+        "fecha": 0,
+        "ambos": 0,
+        "alguno": 621
+      },
+      "2026-09": {
+        "filas": 604,
+        "origen": 604,
+        "fecha": 22,
+        "ambos": 22,
+        "alguno": 604
+      }
+    },
+    "LAX → JFK": {
+      "2026-08": {
+        "filas": 916,
+        "origen": 0,
+        "fecha": 0,
+        "ambos": 0,
+        "alguno": 0
+      },
+      "2026-09": {
+        "filas": 872,
+        "origen": 0,
+        "fecha": 31,
+        "ambos": 0,
+        "alguno": 31
+      }
+    },
+    "ORD → ATL": {
+      "2026-08": {
+        "filas": 626,
+        "origen": 0,
+        "fecha": 0,
+        "ambos": 0,
+        "alguno": 0
+      },
+      "2026-09": {
+        "filas": 633,
+        "origen": 0,
+        "fecha": 22,
+        "ambos": 0,
+        "alguno": 22
+      }
+    },
+    "SFO → JFK": {
+      "2026-08": {
+        "filas": 620,
+        "origen": 0,
+        "fecha": 0,
+        "ambos": 0,
+        "alguno": 0
+      },
+      "2026-09": {
+        "filas": 605,
+        "origen": 0,
+        "fecha": 21,
+        "ambos": 0,
+        "alguno": 21
+      }
+    }
+  }
+}
