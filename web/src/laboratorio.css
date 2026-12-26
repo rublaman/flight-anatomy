@@ -360,3 +360,6 @@
 .lab-guia pre:has(code) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .lab-guia .lab-tabla-scroll { max-height: 24rem; }
 .banco-vuelo { box-shadow: none; }
+.guia-reto { margin-top: 6px; max-width: 62rem; }
+.guia-reto summary { justify-content: flex-start; gap: 12px; color: var(--a); font-weight: 650; }
+.guia-reto > a { display: inline-block; padding-bottom: 10px; font-size: .94rem; }

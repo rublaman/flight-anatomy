@@ -1,6 +1,8 @@
 [
   {
     "titulo": "Leer la tabla",
+    "operacion": "Proyectar",
+    "proceso": "Cada viaje conserva su fila. Proyectar significa elegir qué columnas del viaje quieres mostrar.",
     "objetivo": "Cada fila es un viaje y cada columna es un dato. `SELECT` elige columnas y `FROM` indica la tabla. Lee los nombres separados por la coma. Ejecuta la consulta y busca qué columna distingue los dos viajes del DL752.",
     "pista": "El punto y coma termina la consulta. Prueba a quitar `vuelo,` para ver una sola columna.",
     "inicio": "SELECT vuelo, dia\nFROM vuelos;",
@@ -23,6 +25,8 @@
   },
   {
     "titulo": "Elegir el día 25",
+    "operacion": "Filtrar",
+    "proceso": "Una condición sobre el día decide qué filas sobreviven. Los demás viajes siguen disponibles en la tabla temporal.",
     "objetivo": "`WHERE` conserva solo las filas que cumplen una condición. Prueba primero `WHERE dia = 18` al final de la consulta, antes del punto y coma. Después consigue que aparezca únicamente el día 25.",
     "pista": "Cambia la condición a `WHERE dia = 25` después de `FROM vuelos`. El punto y coma va al final.",
     "inicio": "SELECT vuelo, dia\nFROM vuelos;",
@@ -41,6 +45,8 @@
   },
   {
     "titulo": "Medir la espera",
+    "operacion": "Restar",
+    "proceso": "Cada fila tiene cuatro instantes UTC. Para medir la espera, empareja la salida de puerta con el despegue de ese mismo viaje.",
     "objetivo": "`date_diff` cuenta minutos entre el inicio y el fin. `AS` da nombre al resultado. Aunque la columna se llama `tierra`, la consulta mide desde que el avión deja la puerta en JFK hasta que llega a la puerta en LAX. Modifica la hora final para calcular solo los minutos antes de despegar.",
     "pista": "Sustituye `llegada` por `despegue`. Los tres argumentos son la unidad, la hora inicial y la final.",
     "inicio": "SELECT dia,\n  date_diff('minute', salida, llegada) AS tierra\nFROM vuelos;",
@@ -63,6 +69,8 @@
   },
   {
     "titulo": "Completar las tres fases",
+    "operacion": "Medir fases",
+    "proceso": "Cuatro instantes consecutivos delimitan tres intervalos. Cada fase termina donde empieza la siguiente.",
     "objetivo": "Ya tienes los minutos en tierra al salir y en el aire. Copia el cálculo de `aire` en una tercera expresión. Usa `aterrizaje` como inicio y `llegada` a la puerta como final para medir el recorrido en tierra en LAX.",
     "pista": "Separa las columnas con comas. Después de `AS aire` añade una coma y la nueva expresión con `AS final`.",
     "inicio": "SELECT dia,\n  date_diff('minute', salida, despegue) AS tierra,\n  date_diff('minute', despegue, aterrizaje) AS aire\nFROM vuelos;",
@@ -91,6 +99,8 @@
   },
   {
     "titulo": "Encontrar el viaje más largo",
+    "operacion": "Ordenar",
+    "proceso": "Calcula una duración por viaje, ordénalas de mayor a menor y conserva la primera fila. El día debe salir de esa misma fila.",
     "objetivo": "`ORDER BY` ordena las filas. `DESC` pone primero el valor más alto y `LIMIT` limita cuántas filas recibes. Devuelve únicamente el día y la duración del viaje más largo.",
     "pista": "Después de `FROM vuelos`, escribe `ORDER BY total DESC` y luego `LIMIT 1` antes del punto y coma.",
     "inicio": "SELECT dia,\n  date_diff('minute', salida, llegada) AS total\nFROM vuelos;",
@@ -109,6 +119,8 @@
   },
   {
     "titulo": "Comprobar los 97 minutos",
+    "operacion": "Comparar",
+    "proceso": "La consulta interna calcula un total por viaje. La externa reúne los totales y calcula la distancia entre los extremos.",
     "objetivo": "`WITH` da el nombre `tiempos` al resultado de la primera consulta mientras se ejecuta esta instrucción. La segunda consulta lee esos dos totales. Ejecútala y comprueba por qué `diferencia` todavía muestra el viaje más largo. Modifícala para restar el menor (`min`) al mayor (`max`).",
     "pista": "Sustituye `max(total)` por `max(total) - min(total)`. `WITH` da a la tabla de resultados el nombre `tiempos`.",
     "inicio": "WITH tiempos AS (\n  SELECT dia, date_diff('minute', salida, llegada) AS total\n  FROM vuelos\n)\nSELECT max(total) AS diferencia\nFROM tiempos;",

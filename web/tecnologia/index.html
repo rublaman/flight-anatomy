@@ -33,8 +33,8 @@
   <main id="tecnologia" tabindex="-1">
     <header class="tec-portada">
       <div class="frame">
-        <h1>DuckDB y DuckLake por dentro</h1>
-        <p>DuckDB calcula una suma. Si mañana se corrige una fila, ¿cómo recuperarías el resultado de hoy con DuckLake?</p>
+        <h1>DuckDB y DuckLake</h1>
+        <p>¿Qué cambia con <a href="#ducklake">COMMIT o ROLLBACK</a>?</p>
         <nav class="atajos-tecnicos" aria-label="Recorridos de la guía técnica">
           <a href="#practicas">Consultar vuelos</a>
           <a href="#decisiones">Comparar formatos</a>
@@ -48,80 +48,68 @@
         <div class="principio">
           <div>
             <h2><span class="marca-motor marca-duckdb" aria-hidden="true"></span>El motor de DuckDB</h2>
-            <p>DuckDB es el <strong>motor</strong> que ejecuta SQL. Aquí se ejecuta en tu navegador. Para preparar los vuelos lo usamos desde Python.</p>
-            <p>Para sumar seis ventas basta con leer los importes. Para saber cuánto vendió cada tienda también necesitas su nombre. Prueba las dos consultas en el esquema.</p>
-            <a href="%BASE_URL%aprende/#vocabulario">Repasar GROUP BY con tres salidas</a>
+            <p>DuckDB ejecuta SQL en tu navegador y en Python. Compara los pasos con y sin <code>GROUP BY</code>.</p>
           </div>
-          <figure class="infografia esquema">
-            <figcaption>Qué cambia al agrupar</figcaption>
-            <p>Las tiendas A y B suman 33 € en ventas. ¿Cuánto corresponde a cada una?</p>
+          <figure class="infografia esquema" id="esquema-motor">
+            <figcaption>Sumar seis ventas</figcaption>
             <div class="tec-opciones" role="group" aria-label="Tipo de agregación">
               <button type="button" aria-pressed="true" aria-controls="plan-total">Suma total</button>
               <button type="button" aria-pressed="false" aria-controls="plan-grupos">Suma por tienda</button>
-              <button type="button" class="ver-flujo" hidden>
-                <svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>
-                <span>Ver flujo</span>
-              </button>
             </div>
-            <div aria-live="polite">
-              <div id="plan-total">
-                <pre class="consulta-esquema"><code>SELECT sum(importe) AS total
+            <div id="pasos-motor">
+              <div class="pizarra">
+                <div id="plan-total">
+                  <pre class="consulta-esquema"><code>SELECT sum(importe) AS total
 FROM ventas;</code></pre>
-                <div class="circuito" role="img" aria-label="Ejemplo de suma total. Los bloques 10, 6, 4 y 8, 2, 3 producen dos subtotales, 20 y 13. El resultado es 33.">
-                  <div class="paso"><span>Bloques</span><b>10 + 6 + 4</b><b>8 + 2 + 3</b></div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 25H100"/>
-                    <path pathLength="1" d="M0 75H100"/>
-                  </svg>
-                  <div class="paso"><span>Parciales</span><b>20</b><b>13</b></div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 25C50 25 50 50 100 50"/>
-                    <path pathLength="1" d="M0 75C50 75 50 50 100 50"/>
-                  </svg>
-                  <div class="paso"><span>Total</span><b>33</b></div>
+                  <div class="circuito" role="img" aria-label="Ejemplo de suma total. Los bloques 10, 6, 4 y 8, 2, 3 producen dos subtotales, 20 y 13. El resultado es 33.">
+                    <div class="paso"><span>Bloques</span><b>10 + 6 + 4</b><b>8 + 2 + 3</b></div>
+                    <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <path pathLength="1" d="M0 25H100"/>
+                      <path pathLength="1" d="M0 75H100"/>
+                    </svg>
+                    <div class="paso"><span>Parciales</span><b>20</b><b>13</b></div>
+                    <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <path pathLength="1" d="M0 25C50 25 50 50 100 50"/>
+                      <path pathLength="1" d="M0 75C50 75 50 50 100 50"/>
+                    </svg>
+                    <div class="paso"><span>Total</span><b>33</b></div>
+                  </div>
                 </div>
-                <ol>
-                  <li><strong>Lectura</strong>El lector reparte los seis importes en dos bloques de tres.</li>
-                  <li><strong>Agregación local</strong>Cada tarea añade los valores a su suma parcial y puede soltar el bloque.</li>
-                  <li><strong>Combinación</strong>El motor reúne los subtotales y devuelve una sola fila.</li>
-                </ol>
-                <p>Una tarea suma 20 y la otra 13. Cada una solo necesita recordar su suma parcial mientras recorre las filas.</p>
-              </div>
-              <div id="plan-grupos" hidden>
-                <pre class="consulta-esquema"><code>SELECT tienda, sum(importe) AS total
+                <div id="plan-grupos" hidden>
+                  <pre class="consulta-esquema"><code>SELECT tienda, sum(importe) AS total
 FROM ventas
 GROUP BY tienda;</code></pre>
-                <div class="circuito" role="img" aria-label="Ejemplo por clave. Un bloque suma 16 para A y 4 para B. El otro suma 8 para A y 5 para B. El resultado es 24 para A y 9 para B.">
-                  <div class="paso"><span>Bloques</span><b>A 10 + 6</b><b class="grupo-b">B 4</b><b>A 8</b><b class="grupo-b">B 2 + 3</b></div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 12.5H100"/>
-                    <path pathLength="1" d="M0 37.5H100" class="grupo-b"/>
-                    <path pathLength="1" d="M0 62.5H100"/>
-                    <path pathLength="1" d="M0 87.5H100" class="grupo-b"/>
-                  </svg>
-                  <div class="paso"><span>Parciales</span><b>A 16</b><b class="grupo-b">B 4</b><b>A 8</b><b class="grupo-b">B 5</b></div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 12.5 C55 12.5 45 25 100 25"/>
-                    <path pathLength="1" d="M0 37.5 C55 37.5 45 75 100 75" class="grupo-b"/>
-                    <path pathLength="1" d="M0 62.5 C55 62.5 45 25 100 25"/>
-                    <path pathLength="1" d="M0 87.5 C55 87.5 45 75 100 75" class="grupo-b"/>
-                  </svg>
-                  <div class="paso"><span>Por clave</span><b>A 24</b><b class="grupo-b">B 9</b></div>
+                  <div class="circuito" role="img" aria-label="Ejemplo por clave. Un bloque suma 16 para A y 4 para B. El otro suma 8 para A y 5 para B. El resultado es 24 para A y 9 para B.">
+                    <div class="paso"><span>Bloques</span><b>A 10 + 6</b><b class="grupo-b">B 4</b><b>A 8</b><b class="grupo-b">B 2 + 3</b></div>
+                    <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <path pathLength="1" d="M0 12.5H100"/>
+                      <path pathLength="1" d="M0 37.5H100" class="grupo-b"/>
+                      <path pathLength="1" d="M0 62.5H100"/>
+                      <path pathLength="1" d="M0 87.5H100" class="grupo-b"/>
+                    </svg>
+                    <div class="paso"><span>Parciales</span><b>A 16</b><b class="grupo-b">B 4</b><b>A 8</b><b class="grupo-b">B 5</b></div>
+                    <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+                      <path pathLength="1" d="M0 12.5 C55 12.5 45 25 100 25"/>
+                      <path pathLength="1" d="M0 37.5 C55 37.5 45 75 100 75" class="grupo-b"/>
+                      <path pathLength="1" d="M0 62.5 C55 62.5 45 25 100 25"/>
+                      <path pathLength="1" d="M0 87.5 C55 87.5 45 75 100 75" class="grupo-b"/>
+                    </svg>
+                    <div class="paso"><span>Por clave</span><b>A 24</b><b class="grupo-b">B 9</b></div>
+                  </div>
                 </div>
-                <ol>
-                  <li><strong>Lectura</strong>Cada bloque incluye también la clave que identifica el grupo.</li>
-                  <li><strong>Agregación por hash</strong>Cada tarea usa una tabla de búsqueda (hash) para encontrar la letra A o B y actualizar su subtotal.</li>
-                  <li><strong>Combinación</strong>El motor reúne las entradas de la misma clave y devuelve una fila por grupo.</li>
-                </ol>
-                <p>Los subtotales de A y B dan el mismo total de antes, 24 + 9 = 33. Cuantas más claves distintas haya, más memoria ocuparán los subtotales. El motor puede volcar parte de ellos a disco.</p>
+                <div id="operacion-motor"></div>
               </div>
             </div>
-            <small>Ejemplo ilustrativo con seis ventas ficticias. Los botones cambian el esquema y el SQL que representa, sin ejecutar la consulta.</small>
+            <div class="pie-esquema">
+              <small>Simulación con ventas ficticias. Los bloques ilustran un reparto posible.</small>
+              <a href="#motor">Medir un plan con vuelos reales</a>
+            </div>
           </figure>
+          <a href="%BASE_URL%aprende/#vocabulario">Repasar GROUP BY con tres salidas</a>
         </div>
 
         <div class="paso-guia">
-          <span>Al agrupar por tienda obtienes dos subtotales. Si mañana se corrige una venta, ¿qué versión leerá el motor?</span>
+          <span>Ya sabes cómo se calcula un total. Si se corrige una fila, ¿qué versión leerá el motor?</span>
           <a href="#ducklake">Seguir una corrección</a>
         </div>
 
@@ -161,75 +149,39 @@ GROUP BY tienda;</code></pre>
         <div class="principio">
           <div>
             <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span>Cómo funciona DuckLake</h2>
-            <p>Imagina que corriges una venta después de cerrar el mes. La hoja de hoy debe incluir la corrección. El informe que entregaste ayer tiene que poder reproducirse.</p>
-            <p><strong>DuckLake</strong> es un formato abierto de tablas. En este proyecto los archivos <strong>Parquet</strong> guardan datos por columnas. El <strong>catálogo</strong> registra qué archivos corresponden a cada versión y cómo se llaman y de qué tipo son las columnas. Esa definición es el esquema.</p>
-            <p>Una <strong>transacción</strong> reúne cambios que se guardan o descartan juntos. Al confirmarlos queda registrada una versión del lago, el <strong>snapshot</strong>. Con la extensión DuckLake, DuckDB puede leer la versión que se usó ayer si aún se conserva.</p>
+            <p><strong>DuckLake</strong> es un formato abierto de tablas. En este proyecto, los archivos <strong>Parquet</strong> guardan los datos por columnas. El <strong>catálogo SQL</strong> registra su esquema y los archivos que corresponden a cada versión o <strong>snapshot</strong>.</p>
+            <p>En una copia de prueba del DL752 adelantamos el despegue del día 25 en 20 minutos. ¿En qué momento puede otro lector ver el cambio? Compara la escritura con un <code>ROLLBACK</code>.</p>
           </div>
-          <figure class="infografia esquema historia-tec">
-            <figcaption>Del catálogo a los archivos</figcaption>
-            <p>En «Lectura», sigue cómo el motor encuentra los archivos de una versión. Cambia a «Escritura» y localiza el paso a partir del cual otra persona puede leer los datos nuevos.</p>
+          <figure class="infografia esquema historia-tec" id="esquema-lago">
+            <figcaption>Una corrección del DL752</figcaption>
             <div class="tec-opciones" role="group" aria-label="Operación de DuckLake">
-              <button type="button" aria-pressed="true" aria-controls="flujo-lectura">Lectura</button>
-              <button type="button" aria-pressed="false" aria-controls="flujo-escritura">Escritura</button>
-              <button type="button" class="ver-flujo" hidden>
-                <svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>
-                <span>Ver flujo</span>
-              </button>
+              <button type="button" id="flujo-lectura" aria-pressed="true" aria-controls="pasos-lago">Lectura</button>
+              <button type="button" id="flujo-escritura" aria-pressed="false" aria-controls="pasos-lago">Escritura</button>
+              <button type="button" id="flujo-versiones" aria-pressed="false" aria-controls="pasos-lago">Versiones</button>
+              <button type="button" id="flujo-rollback" aria-pressed="false" aria-controls="pasos-lago">Rollback</button>
             </div>
-            <div aria-live="polite">
-              <div id="flujo-lectura">
-                <div class="circuito" role="img" aria-label="Lectura de DuckLake. Del snapshot al catálogo y del catálogo a las filas visibles.">
-                  <div class="paso"><span>Snapshot</span>
-                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M5 28 32 41 59 28M5 37 32 50 59 37"/><path class="dato" d="M5 19 32 6 59 19 32 32Z"/></svg>
+            <div id="pasos-lago">
+              <div class="pizarra">
+                <pre class="consulta-esquema"><code id="operacion-lago"></code></pre>
+                <div id="mapa-lago">
+                  <div class="rama-lago">
+                    <span>Catálogo</span><strong id="version-lago"></strong>
+                    <svg aria-hidden="true" viewBox="0 0 100 80" preserveAspectRatio="none">
+                      <path d="M0 40C55 40 45 18 100 18"/>
+                      <path d="M0 40C55 40 45 62 100 62"/>
+                    </svg>
+                    <div id="filas-lago"></div>
                   </div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 50H100"/>
-                  </svg>
-                  <div class="paso"><span>Catálogo</span>
-                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M12 14V42C12 52 52 52 52 42V14M12 28C12 38 52 38 52 28"/><ellipse class="dato" cx="32" cy="14" rx="20" ry="7"/><path d="M19 26h3m-3 14h3"/></svg>
-                  </div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 50H100"/>
-                  </svg>
-                  <div class="paso"><span>Filas</span>
-                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><rect x="7" y="9" width="50" height="38" rx="3"/><path d="M8 21H56M8 34H56M23 10V46"/><path class="dato" d="M30 15H48M30 28H40M30 41H47"/></svg>
-                  </div>
+                  <div class="lectores-lago" id="lectores-lago"></div>
                 </div>
-                <ol>
-                  <li><strong>Fijar la versión</strong>El lector elige el snapshot visible para su transacción o solicita uno anterior.</li>
-                  <li><strong>Consultar el catálogo</strong>Resuelve las columnas, selecciona archivos por sus estadísticas y localiza los borrados.</li>
-                  <li><strong>Reconstruir las filas</strong>El motor lee las columnas necesarias y aplica las reglas de visibilidad de esa versión.</li>
-                </ol>
-                <p>Dos lectores pueden consultar versiones distintas sobre parte de los mismos archivos.</p>
-              </div>
-              <div id="flujo-escritura" hidden>
-                <div class="circuito" role="img" aria-label="Escritura de DuckLake. De los Parquet al catálogo y a la confirmación del snapshot.">
-                  <div class="paso"><span>Parquet</span>
-                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M13 14V50H43M21 6H42L52 16V43H21ZM42 6V16H52"/><path class="dato" d="M29 22V36M36 22V36M43 22V36"/></svg>
-                  </div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 50H100"/>
-                  </svg>
-                  <div class="paso"><span>Catálogo</span>
-                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M12 14V42C12 52 52 52 52 42V14M12 28C12 38 52 38 52 28"/><ellipse class="dato" cx="32" cy="14" rx="20" ry="7"/><path d="M19 26h3m-3 14h3"/></svg>
-                  </div>
-                  <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <path pathLength="1" d="M0 50H100"/>
-                  </svg>
-                  <div class="paso"><span>Snapshot</span>
-                    <svg class="simbolo-flujo" viewBox="0 0 64 56" aria-hidden="true"><path d="M5 28 32 41 59 28M5 37 32 50 59 37"/><path class="dato" d="M5 19 32 6 59 19 32 32Z"/></svg>
-                  </div>
-                </div>
-                <ol>
-                  <li><strong>Preparar los cambios</strong>El escritor genera archivos para las filas nuevas y registra las posiciones que se eliminan.</li>
-                  <li><strong>Validar en el catálogo</strong>Registra los metadatos y comprueba si otra transacción ha publicado cambios incompatibles.</li>
-                  <li><strong>Confirmar el snapshot</strong>El catálogo publica el conjunto completo de cambios mediante una transacción SQL.</li>
-                </ol>
-                <p>Un archivo puede estar en el almacenamiento antes de que su contenido sea visible para otros lectores.</p>
               </div>
             </div>
-            <small>Esquema de una operación con datos en Parquet.</small>
+            <div class="pie-esquema">
+              <small id="origen-lago"></small>
+              <a id="practica-lago" href="#almacenamiento">Ver filas y archivos</a>
+            </div>
           </figure>
+          <a href="%BASE_URL%arquitectura/#catalogo">Explorar el catálogo del piloto por ruta y mes</a>
         </div>
 
         <div class="paso-guia">
@@ -245,7 +197,7 @@ GROUP BY tienda;</code></pre>
           <div><dt>Archivos visibles</dt><dd>Si un archivo empieza en la versión 2 y termina en la 5, lo leen las versiones 2, 3 y 4. La 5 ya lo excluye. La <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_data_file">regla del catálogo</a> para una versión <code>s</code> es <code>begin_snapshot ≤ s</code> y, además, <code>end_snapshot IS NULL</code> o <code>s &lt; end_snapshot</code>.</dd></div>
           <div><dt>Visibilidad de cada fila</dt><dd><code>ducklake_delete_file</code> relaciona el archivo de datos con las posiciones borradas. Una actualización puede conservar el original, ocultar solo la fila anterior y escribir la nueva en otro archivo. Sumar todos los Parquet con un comodín podría contar ambas filas.</dd></div>
         </dl>
-        <p class="fuentes"><a href="https://ducklake.select/docs/stable/specification/introduction">Especificación 1.1</a> · <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_snapshot">Snapshots</a> · <a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/schema_evolution">Evolución del esquema</a></p>
+        <p class="fuentes"><a href="https://ducklake.select/docs/stable/specification/introduction">Especificación 1.1</a> · <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_snapshot">Snapshots</a> · <a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas</a> · <a href="https://duckdb.org/docs/2.0/sql/statements/transactions">COMMIT y ROLLBACK</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/schema_evolution">Evolución del esquema</a></p>
 
         <article id="concurrencia">
           <h3>¿Qué pasa cuando dos personas escriben a la vez?</h3>
@@ -539,7 +491,7 @@ GROUP BY tienda;</code></pre>
             </div>
             <div class="consulta-viva">
               <pre tabindex="0" aria-label="Consulta SQL"><code id="guia-sql"></code></pre>
-              <p id="guia-pista" class="lectura-ejemplo"></p>
+              <div id="guia-pista" class="secuencia-breve"></div>
               <div class="acciones-sql">
                 <button type="button" id="guia-ejecutar" class="ejecutar-sql">Ejecutar SQL</button>
                 <button type="button" id="guia-plan" class="secondary">Medir el plan</button>

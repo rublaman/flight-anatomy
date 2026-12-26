@@ -7,6 +7,8 @@ const salidasConError = `id,mes,vuelo,minutos
 
 type Reto = {
   titulo: string;
+  operacion: string;
+  proceso: string;
   objetivo: string;
   pista: string;
   lecturaInicial: string;
@@ -40,6 +42,8 @@ const recuentoPorId = `SELECT id, count(*) AS filas\nFROM ${leerCsv}\nGROUP BY i
 export const retos: Reto[] = [
   {
     titulo: "Filtrar las salidas del DL752",
+    operacion: "Filtrar",
+    proceso: "Elige las filas por número de vuelo antes de mostrar sus minutos. Dos salidas pueden compartir vuelo y tener identificadores distintos.",
     lecturaInicial: "Ves tres filas porque solo has elegido columnas. Busca en el CSV qué ID pertenece al DL810. ¿Qué condición dejaría fuera ese viaje?",
     objetivo: "El archivo mezcla dos números de vuelo. Conserva solo las salidas del DL752 para no sumar minutos del DL810. Devuelve el identificador de cada salida (`id`) y sus `minutos`.",
     pista: "Para elegir filas, añade `WHERE vuelo = 'DL752'` después de `FROM`. `SELECT` ya elige las columnas.",
@@ -51,6 +55,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Sumar minutos por vuelo",
+    operacion: "Agrupar",
+    proceso: "Las salidas con la misma clave aportan minutos al mismo acumulador. Cada clave produce una fila.",
     lecturaInicial: "El DL752 aparece dos veces, una por salida. Agrupa las filas que comparten el número de vuelo y suma sus minutos dentro de cada grupo.",
     objetivo: "Para comparar el tiempo acumulado en tierra, pasa de una fila por salida a una por número de vuelo. Devuelve `vuelo` y la suma de sus `minutos`.",
     pista: "Agrupa con `GROUP BY vuelo` y pide `SUM(minutos)` en `SELECT` para obtener un total de cada grupo.",
@@ -62,6 +68,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Detectar una duración inválida",
+    operacion: "Convertir",
+    proceso: "Conserva el texto y convierte una copia a número. Localiza las conversiones sin valor y recupera el original para investigarlo.",
     lecturaInicial: "La primera parte, revisadas, intenta convertir cada texto en un número. La última muestra las tres filas originales. Filtra esa última parte por el resultado de la conversión, aunque no se vea en la tabla.",
     aviso: "Conserva el texto de entrada. Si solo guardas el resultado de la conversión, un valor inválido puede parecer un dato ausente.",
     objetivo: "Ahora el CSV contiene «sin dato». `TRY_CAST` intenta convertir cada texto en un número entero y devuelve `NULL` si falla. Localiza esa fila antes de sumar. Devuelve su `id` y su `texto_original` para poder corregirla.",
@@ -75,6 +83,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Cargar las salidas válidas",
+    operacion: "Validar",
+    proceso: "Comprueba los minutos antes de guardar cada fila en la tabla temporal. Otra consulta leerá esa tabla en la misma sesión.",
     lecturaInicial: "La fila del ID 2 ha entrado con los minutos vacíos. Filtra al crear la tabla, antes del primer punto y coma. Así la fila también quedará fuera de las consultas posteriores.",
     objetivo: "El CSV vuelve a contener «sin dato». `CREATE OR REPLACE TEMP TABLE` crea o sustituye una tabla temporal con el resultado de la consulta que sigue a `AS`. Guarda en `salidas_limpias` solo las filas con minutos conocidos. Esa tabla temporal sirve para repetir el cálculo durante esta sesión. Devuelve `id` y `minutos`.",
     pista: "La primera sentencia ya convierte las cantidades. Añade `WHERE minutos IS NOT NULL` antes de su punto y coma. El último `SELECT` lee la tabla que acabas de crear.",
@@ -87,6 +97,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Cruzar salidas y costes",
+    operacion: "Unir",
+    proceso: "Empareja cada salida con su tarifa, multiplica los minutos por el coste y acumula esos importes por vuelo.",
     lecturaInicial: "Ya tienes el importe de cada salida. Los importes de 20 y 12 pertenecen al mismo vuelo. ¿Cómo puedes reunirlos en una sola fila sin mezclar las tarifas?",
     aviso: "Comprueba que cada vuelo tenga una sola tarifa. Dos tarifas para la misma clave duplicarían el coste de sus salidas.",
     objetivo: "Cada minuto en tierra cuesta 2 € para el DL752 y 5 € para el DL810 en este ejemplo ficticio. `VALUES` define las dos tarifas. `JOIN` une cada salida con su tarifa cuando el número de vuelo coincide, como indica `ON`. Devuelve `vuelo` e `importe` total por vuelo.",
@@ -99,6 +111,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Filtrar un Parquet recién escrito",
+    operacion: "Copiar",
+    proceso: "Primero guarda todas las filas en Parquet. El filtro y la selección de columnas pertenecen a la lectura de la copia.",
     lecturaInicial: "La copia conserva tres salidas y cuatro columnas. Cambia solo la lectura final. Necesitas dos columnas y un límite que incluya también la salida de exactamente 6 minutos.",
     objetivo: "`COPY` guarda las tres salidas en un archivo Parquet, organizado por columnas. Para revisar las esperas de 6 minutos o más, lee de esa copia solo `vuelo` y `minutos`.",
     pista: "`COPY` ya prepara el archivo. En el último `SELECT`, sustituye `*` por las dos columnas pedidas y añade `WHERE minutos >= 6`.",
@@ -110,6 +124,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Comparar el total y la media",
+    operacion: "Resumir",
+    proceso: "Forma un grupo por vuelo y calcula dos medidas sobre sus minutos. El total acumula los valores y la media los reparte entre las mediciones.",
     lecturaInicial: "Ya tienes una fila por vuelo y su suma. Falta una tercera columna. Mantén los grupos y añade la media al SELECT, separada del total por una coma.",
     objetivo: "¿Un total mayor implica que cada salida tardó tanto? Calcula también la media, los minutos acumulados divididos entre las salidas de cada vuelo. Devuelve `vuelo`, `total` y `media`, en ese orden.",
     pista: "La consulta ya calcula `SUM(minutos)` por vuelo. Añade `AVG(minutos)` a la lista de columnas.",
@@ -121,6 +137,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Distinguir un cero de un dato ausente",
+    operacion: "Contar",
+    proceso: "Compara el recuento de filas con el de valores presentes. Un cero sí aporta una medición.",
     lecturaInicial: "La cifra 3 cuenta viajes, aunque falte la duración. Conserva esa cifra y añade otro recuento en la misma fila para los minutos conocidos.",
     aviso: "Cero es una medición válida. Sustituir un dato ausente por cero cambia la media de los tiempos.",
     objetivo: "Para saber cuántas salidas sirven para calcular la media, devuelve en una sola fila dos cifras, el número de viajes (`filas`) y el de duraciones conocidas (`medidas`). Fíjate en el cero y en la celda vacía.",
@@ -134,6 +152,8 @@ export const retos: Reto[] = [
   },
   {
     titulo: "Encontrar identificadores repetidos",
+    operacion: "Detectar",
+    proceso: "Agrupa por identificador y cuenta las filas por grupo. Después conserva solo los grupos con más de una aparición.",
     lecturaInicial: "Ves una fila por ID, incluso para los que aparecen una sola vez. Filtra después de contar para conservar únicamente los grupos cuyo recuento supere uno.",
     aviso: "No descartes una fila solo porque su ID se repite. Compara los minutos de ambas salidas antes de elegir una versión.",
     objetivo: "Cada ID debería identificar una sola salida. Si se repite, podrías sumar dos veces el mismo viaje. Devuelve los `id` repetidos y cuántas `filas` tiene cada uno, en ese orden.",

@@ -2,6 +2,7 @@ import { elemento, nodo } from "./formato";
 import { mostrarPlan } from "./plan";
 import { resaltarSql } from "./resaltado-sql";
 import { tablaLaboratorio } from "./tabla";
+import { flujoSql } from "./flujo-sql";
 import par from "./sql/guia-par.sql?raw";
 import fases from "./sql/guia-fases.sql?raw";
 import cobertura from "./sql/guia-cobertura.sql?raw";
@@ -12,30 +13,40 @@ import columnas from "./sql/guia-columnas.sql?raw";
 const preguntas = {
   par: {
     sql: par,
+    operacion: "Filtrar",
+    objetivo: "¿Cuántas filas esperas tras elegir la aerolínea, el número y las dos fechas?",
     pista: "FROM abre el archivo y WHERE elige el vuelo. AND exige que se cumplan todas las condiciones. IN acepta cualquiera de las dos fechas de la lista (dof). La columna tierra_salida_us mide la espera en microsegundos. Divide entre 60 millones para leer minutos y resta el resultado del 18 al del 25.",
     lectura: "El día 18 pasaron 13 minutos y el 25, 105. La diferencia es de 92 minutos antes de despegar. El 25, los 6.300.000.000 microsegundos de la tabla equivalen a esos 105 minutos.",
     plan: "Abre la lectura de Parquet. Busca las columnas que necesita y los filtros que aplica. Una columna puede intervenir en un filtro aunque no aparezca en la tabla de resultados.",
   },
   fases: {
     sql: fases,
+    operacion: "Calcular",
+    objetivo: "Compara las tres fases del viaje con el total y el retraso respecto al horario.",
     pista: "Suma salida, aire y llegada en cada fila y comprueba el total. Resta el total del día 18 al del 25. Compara la diferencia con retraso, que mide cuántos minutos antes o después de lo previsto llegó cada viaje.",
     lectura: "419 − 322 = 97 minutos más de viaje. La llegada del 25 fue 49 minutos más tarde de lo previsto. El −5 del día 18 significa que llegó cinco minutos antes. Cada cifra usa una referencia distinta.",
     plan: "Busca las proyecciones, los pasos que eligen o calculan columnas. Al pedir más columnas aparecen nuevas expresiones, aunque se seleccionen las mismas dos fechas.",
   },
   cobertura: {
     sql: cobertura,
+    operacion: "Agrupar",
+    objetivo: "Predice qué estados tendrán menos duraciones que vuelos. Comprueba los dos recuentos.",
     pista: "GROUP BY reúne los viajes por estado. Compara las dos columnas. «vuelos» cuenta todas las filas con count(*). «con_duracion» usa count(tierra_salida_us) para contar solo las que tienen una duración de salida. ¿En qué estados difieren?",
     lectura: "Hay 4 cancelaciones y 1 desvío sin duración de salida válida. En esta entrega las 869 operaciones completadas tienen las tres fases válidas. Para comparar, el proyecto comprueba las tres por separado. Sustituir NULL por cero rebajaría la media.",
     plan: "Localiza la agrupación. Entra el mes entero y sale una fila por estado. Compara estas tres filas con las que emite el lector de Parquet.",
   },
   vector: {
     sql: vector,
+    operacion: "Filtrar",
+    objetivo: "Busca los viernes y prueba después una selección de posiciones sobre las filas obtenidas.",
     pista: "En DuckDB, dayofweek devuelve 5 para el viernes. La consulta recupera los cuatro viernes de septiembre. Ejecútala y elige qué posiciones conservar en el diagrama.",
     lectura: "Las posiciones empiezan en 0. Al pulsar «Desde el 18» quedan las posiciones 2 y 3, los dos últimos viernes. Los botones filtran las cuatro filas ya devueltas por DuckDB. El orden en memoria durante la ejecución puede ser distinto.",
     plan: "Localiza el filtro de día de la semana y la ordenación final. Los vectores internos del motor no aparecen en el plan. Ejecútalo como consulta para ver la ilustración.",
   },
   metar: {
     sql: metar,
+    operacion: "Unir",
+    objetivo: "Busca un despegue por viaje y comprueba si hay rachas registradas en ambos días.",
     pista: "JOIN usa id_vuelo para conectar cada viaje con sus cuatro momentos clave. El filtro ya elige el despegue. Compara el viento y las rachas en los dos partes meteorológicos (METAR). La velocidad se expresa en nudos.",
     lectura: "JFK registró 7 nudos el día 18 y 26 con rachas de 38 el 25. El reloj 2218 significa 22:18 en Nueva York. Un NULL indica que no consta la racha. Estos partes describen el entorno, pero no permiten atribuir los 92 minutos al viento.",
     plan: "Hay dos lecturas. Sigue las ramas desde vuelos.parquet e hitos.parquet hasta la unión. Comprueba en qué rama se aplica el filtro de despegue.",
@@ -91,6 +102,7 @@ function dibujarVectores(filas: Fila[], desde: number) {
 }
 
 export function montarConsultas() {
+  const flujo = flujoSql(elemento("guia-pista"));
   const opciones = document.querySelectorAll<HTMLButtonElement>("[data-consulta]");
   const ejecutar = elemento<HTMLButtonElement>("guia-ejecutar");
   const medir = elemento<HTMLButtonElement>("guia-plan");
@@ -110,9 +122,34 @@ export function montarConsultas() {
       const activa = boton.dataset.consulta === clave;
       boton.setAttribute("aria-pressed", String(activa));
     }
-    const { sql, pista } = preguntas[clave];
-    resaltarSql(elemento("guia-sql"), sql.trim());
-    elemento("guia-pista").textContent = pista;
+    const { sql, pista, operacion, objetivo } = preguntas[clave];
+    const codigo = elemento("guia-sql");
+    // Las cinco consultas son fijas. El resaltado conserva el texto que se copia.
+    const lineas = sql.trim().split(/\r?\n/).map(linea => {
+      const tramo = nodo("span");
+      resaltarSql(tramo, linea);
+      return tramo;
+    });
+    codigo.replaceChildren(...lineas.flatMap((linea, i) => i ? ["\n", linea] : [linea]));
+    const hitos = clave === "metar";
+    flujo.preparar({
+      icono: "archivo", nombre: hitos ? "2 Parquet" : "Parquet",
+      titulo: "Septiembre de 2026 · snapshot 7",
+      texto: hitos
+        ? "La web verifica vuelos.parquet e hitos.parquet. DuckDB-Wasm lee las dos copias en el worker del navegador."
+        : "DuckDB-Wasm lee vuelos.parquet en el navegador. El archivo publicado contiene las 874 operaciones de JFK a LAX. La consulta no abre el catálogo local.",
+    }, {
+      icono: hitos ? "unir" : clave === "cobertura" ? "capas" : "sql",
+      nombre: operacion, titulo: operacion + " en DuckDB-Wasm", texto: pista,
+    }, objetivo, paso => {
+      for (const linea of lineas) {
+        const origen = linea.textContent.includes("read_parquet");
+        const salida = /^(SELECT| {7}|ORDER BY)/.test(linea.textContent);
+        const operacion = clave === "fases" ? linea.textContent.includes("60000000")
+          : /^(WHERE|GROUP BY|JOIN|  USING|  AND)/.test(linea.textContent);
+        linea.classList.toggle("linea-activa", [origen, operacion, salida][paso]);
+      }
+    });
     vectores.hidden = panel.hidden = lectura.hidden = true;
     salida.replaceChildren();
     estado.textContent = "La consulta usa los datos reales de septiembre de 2026.";
@@ -124,6 +161,7 @@ export function montarConsultas() {
     for (const boton of [...opciones, ejecutar, medir]) boton.disabled = true;
     vectores.hidden = panel.hidden = lectura.hidden = true;
     salida.replaceChildren();
+    flujo.limpiar();
     estado.textContent = "Preparando los archivos y ejecutando la consulta en DuckDB-Wasm…";
     try {
       const motor = await datos();
@@ -131,6 +169,7 @@ export function montarConsultas() {
       if (resultado.tipo === "plan") {
         panel.hidden = false;
         mostrarPlan(resultado.plan);
+        flujo.plan();
         estado.textContent = "Plan medido con EXPLAIN ANALYZE. Puedes inspeccionarlo debajo.";
         lectura.textContent = pregunta.plan;
       } else {
@@ -142,10 +181,12 @@ export function montarConsultas() {
           salida.append(tabla(resultado.muestra, "Resultado de la consulta"));
         }
         estado.textContent = resultado.totalFilas + " filas devueltas por DuckDB-Wasm.";
+        flujo.filas(resultado.totalFilas, Object.keys(resultado.muestra[0] ?? {}));
         lectura.textContent = pregunta.lectura;
       }
       lectura.hidden = false;
     } catch (error) {
+      flujo.error();
       panel.hidden = true;
       estado.textContent = "No se pudo consultar la entrega. Revisa la conexión y vuelve a intentarlo. " + String(error);
     } finally {
