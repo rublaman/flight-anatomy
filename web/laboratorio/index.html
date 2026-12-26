@@ -48,11 +48,13 @@
         <h3>Del SQL a los operadores</h3>
         <div>
           <p>El analizador reconoce la sentencia y el enlazador resuelve las tablas, las columnas y sus tipos. El optimizador reordena el plan lógico. Después, el planificador elige operadores físicos para leer, filtrar, proyectar columnas o agrupar filas.</p>
-          <label class="lab-filtro"><input type="checkbox" id="motor-filtro" checked> Filtrar el día 25</label>
-          <pre class="lab-codigo" tabindex="0"><code id="motor-ejemplo"></code></pre>
-          <p class="lectura-ejemplo">Ejecuta el plan con la casilla marcada. Después desmárcala y vuelve a ejecutarlo. ¿Qué condición desaparece del lector de Parquet?</p>
-          <button type="button" class="ejecutar-sql" id="motor-plan">Ejecutar EXPLAIN</button>
-          <div id="motor-resultado" aria-live="polite"></div>
+          <div class="ejercicio-sql">
+            <label class="lab-filtro"><input type="checkbox" id="motor-filtro" checked> Filtrar el día 25</label>
+            <pre class="lab-codigo" tabindex="0"><code id="motor-ejemplo"></code></pre>
+            <p class="lectura-ejemplo">Ejecuta el plan con la casilla marcada. Después desmárcala y vuelve a ejecutarlo. ¿Qué condición desaparece del lector de Parquet?</p>
+            <button type="button" class="ejecutar-sql" id="motor-plan">Ejecutar EXPLAIN</button>
+            <div id="motor-resultado" aria-live="polite"></div>
+          </div>
           <p>DuckDB crea <code>muestra.parquet</code> con los dos vuelos originales. Lee el plan de abajo arriba. En <code>READ_PARQUET</code>, busca los filtros en <code>Filters</code> y las columnas en <code>Projections</code>. El lector puede omitir columnas que no necesita y descartar grupos de filas si sus estadísticas excluyen la fecha. Con dos filas puede tener que leer el grupo completo.</p>
           <p><code>EXPLAIN</code> muestra el plan previsto. <code>EXPLAIN ANALYZE</code> también ejecuta la consulta y mide sus operadores. Puedes explorar un <a href="%BASE_URL%caso/#mesa" data-comparador>plan medido del comparador</a>.</p>
         </div>
@@ -66,12 +68,14 @@
         <div>
           <p>Una extensión añade capacidades al motor, como el lector de Parquet o un nuevo tipo de catálogo. Algunas vienen integradas. En DuckDB nativo, <code>INSTALL ducklake</code> descarga y guarda el binario compatible con la versión y la plataforma. <code>LOAD ducklake</code> lo activa en la instancia abierta. Algunas extensiones se cargan automáticamente al usarlas.</p>
           <p>WebAssembly tiene su propia distribución. Comprueba qué extensiones reconoce esta sesión y cuáles tiene cargadas. El listado puede diferir del de tu instalación local.</p>
-          <pre class="lab-codigo" tabindex="0"><code data-sql id="motor-inventario">SELECT extension_name, installed, loaded
+          <div class="ejercicio-sql">
+            <pre class="lab-codigo" tabindex="0"><code data-sql id="motor-inventario">SELECT extension_name, installed, loaded
 FROM duckdb_extensions()
 ORDER BY extension_name;</code></pre>
-          <p class="lectura-ejemplo">Busca la fila de <code>parquet</code>. Compara las columnas <code>installed</code> y <code>loaded</code> para saber si la extensión está instalada y si esta sesión ya la ha cargado.</p>
-          <button type="button" class="ejecutar-sql" id="motor-listar">Consultar extensiones del navegador</button>
-          <div id="motor-extensiones" aria-live="polite"></div>
+            <p class="lectura-ejemplo">Busca la fila de <code>parquet</code>. Compara las columnas <code>installed</code> y <code>loaded</code> para saber si la extensión está instalada y si esta sesión ya la ha cargado.</p>
+            <button type="button" class="ejecutar-sql" id="motor-listar">Consultar extensiones del navegador</button>
+            <div id="motor-extensiones" aria-live="polite"></div>
+          </div>
           <div class="lab-acciones"><a href="https://duckdb.org/docs/stable/extensions/overview">Extensiones de DuckDB</a><a href="#conexion">Siguiente práctica · Conectar DuckLake</a></div>
         </div>
       </section>

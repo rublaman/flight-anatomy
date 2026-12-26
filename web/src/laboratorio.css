@@ -41,10 +41,11 @@
 .lab-reto-selector > div { min-width: 0; }
 .lab-reto-selector label { display: block; margin-bottom: 4px; font-size: .91rem; font-weight: 740; }
 .lab-editor, .lab-entrada { display: grid; align-content: start; gap: 12px; }
-.lab-editor-titulo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-@media (min-width: 56em) {
-  .lab-consola:has(#lab-opciones-libre:not([hidden])) .lab-editor-titulo { min-height: 48px; }
-}
+.lab-editor-titulo { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.lab-guia .ejercicio-sql { display: grid; width: 100%; gap: 14px; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.lab-guia .ejercicio-sql > * { max-width: 100%; }
+.lab-guia .ejercicio-sql :is(pre, p) { margin: 0; }
+.lab-guia .ejercicio-sql > div:empty { display: none; }
 .lab-editor-titulo .lab-enlace-control { margin-block: -10px; }
 .lab-consola summary { justify-content: start; gap: 12px; min-height: 52px; font-weight: 610; }
 .lab-consola summary::after { margin-left: auto; }

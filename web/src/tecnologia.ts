@@ -17,7 +17,7 @@ import historia from "./sql/catalogo-historia.sql?raw";
 
 import "./plan.css";
 import { montarUniones } from "./uniones";
-import { montarConsultas, montarProyeccion } from "./consultas-guia";
+import { montarConsultas, montarProyeccion, montarVersion } from "./consultas-guia";
 import { salida25, minutosHastaDespegue } from "./dl752";
 import capturas from "./dl752-ducklake.json";
 import guion from "../ejemplos/primer_lago.py?raw";
@@ -31,6 +31,7 @@ iniciarVolcado();
 iniciarRetencion();
 montarConcurrencia();
 montarCatalogo();
+montarVersion();
 montarConsultas();
 montarUniones();
 montarProyeccion();

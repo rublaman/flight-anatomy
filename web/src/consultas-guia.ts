@@ -3,12 +3,14 @@ import { mostrarPlan } from "./plan";
 import { resaltarSql } from "./resaltado-sql";
 import { tablaLaboratorio } from "./tabla";
 import { flujoSql } from "./flujo-sql";
+import { alTerminarConsulta } from "./editor-sql";
 import par from "./sql/guia-par.sql?raw";
 import fases from "./sql/guia-fases.sql?raw";
 import cobertura from "./sql/guia-cobertura.sql?raw";
 import metar from "./sql/guia-metar.sql?raw";
 import vector from "./sql/guia-vector.sql?raw";
 import columnas from "./sql/guia-columnas.sql?raw";
+import version from "./sql/guia-version.sql?raw";
 
 const preguntas = {
   par: {
@@ -99,6 +101,30 @@ function dibujarVectores(filas: Fila[], desde: number) {
   elemento("vector-seleccion").textContent = "El filtro dia ≥ " + desde + " conserva "
     + (posiciones.length === 1 ? "la posición " : "las posiciones ") + "[" + posiciones.join(", ")
     + "]. Al dividir por 60.000.000 obtenemos [" + minutos.join(", ") + "] minutos.";
+}
+
+export function montarVersion() {
+  const ejecutar = elemento<HTMLButtonElement>("ejecutar-version");
+  const estado = elemento("resultado-version");
+  resaltarSql(elemento("sql-version"), version.trim());
+  ejecutar.addEventListener("click", async () => {
+    const mostrarResultado = alTerminarConsulta(ejecutar);
+    ejecutar.disabled = true;
+    estado.textContent = "Preparando DuckDB-Wasm y verificando el Parquet de septiembre…";
+    try {
+      const sesion = await datos();
+      const resultado = await sesion.ejemplo(version, false, false);
+      if (resultado.tipo !== "resultado" || !resultado.muestra.length) throw new Error("Falta el recuento.");
+      const { motor, salidas } = resultado.muestra[0];
+      estado.replaceChildren(nodo("strong", `DuckDB ${motor} · ${salidas} salidas previstas`),
+        "El motor del navegador contó todas las filas, incluidas las canceladas.");
+    } catch {
+      estado.textContent = "No se pudo leer el archivo. Revisa la conexión y vuelve a pulsar «Ejecutar SQL».";
+    } finally {
+      ejecutar.disabled = false;
+      mostrarResultado(estado);
+    }
+  });
 }
 
 export function montarConsultas() {

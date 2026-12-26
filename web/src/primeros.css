@@ -4,7 +4,7 @@
 .primeros p { margin-block:12px; line-height:1.55; max-width:76ch; }
 .primeros h3 { font-size:1.08rem; margin-block:12px; }
 .ensayo { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); gap:var(--grupo); margin-block:20px; }
-.ensayo > div { min-width:0; border-top:2px solid var(--control); }
+.ensayo > div { min-width:0; }
 .ensayo label { display:block; font-weight:600; padding-block:10px; line-height:1.45; }
 .ensayo select { display:block; margin-top:6px; width:100%; min-height:44px; font:inherit; background:var(--surface); color:var(--ink); padding:6px; border:1px solid var(--control); border-radius:6px; }
 .ensayo input { width:20px; height:20px; vertical-align:middle; accent-color:var(--seleccion); }

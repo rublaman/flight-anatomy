@@ -25,6 +25,39 @@ async function probar(browser, width, colorScheme) {
     assert.deepEqual(recortes, []);
   }
 
+  await ir("tecnologia/");
+  if (width < 600) await el("#ejecutar-version").tap();
+  else await el("#ejecutar-version").press("Enter");
+  await texto("#resultado-version", "874 salidas previstas");
+  const version = (await el("#resultado-version strong").innerText()).match(/v(\d+\.\d+\.\d+)/);
+  assert(version);
+  await comprobarAncho();
+  await el('.atajos-tecnicos a[href="#duckdb-2"]').press("Enter");
+  await texto(".versiones-motor", "DuckDB " + version[1]);
+  await el('.capitulos-lista a[href="#duckdb-2"][aria-current="location"]').waitFor({ state: "attached" });
+  await el('#duckdb-2 a[href="#benchmark"]').press("Enter");
+  await el("#benchmark summary").press("Enter");
+  await texto("#benchmark details p", "TPC-H");
+  await comprobarAncho();
+  await el("#benchmark summary").press("Enter");
+  for (const [termino, destino] of [["DuckLabs", "ducklabs"], ["ACID", "acid"], ["Iceberg", "decisiones"]]) {
+    await page.keyboard.press("Control+k");
+    await el('dialog input[type="search"]').fill(termino);
+    await page.keyboard.press("Enter");
+    await el(`.capitulos-lista a[href="#${destino}"][aria-current="location"]`).waitFor({ state: "attached" });
+    await comprobarAncho();
+  }
+  const marcas = await el(".formatos tbody th a").evaluateAll(enlaces => enlaces.map(enlace => {
+    const marca = enlace.firstElementChild;
+    return marca instanceof HTMLImageElement ? marca.naturalWidth > 0 : getComputedStyle(marca).backgroundImage !== "none";
+  }));
+  assert.deepEqual(marcas, [true, true, true, true]);
+  await page.keyboard.press("Control+k");
+  await el('dialog input[type="search"]').fill("AWS Lambda");
+  await el('dialog a[href="#entornos"]').press("Enter");
+  await el('.capitulos-lista a[href="#entornos"][aria-current="location"]').waitFor({ state: "attached" });
+  await comprobarAncho();
+
   await ir("tecnologia/#plan-grupos");
   await texto("#plan-grupos", "A 24");
   const motor = el("#pasos-motor .secuencia-pasos button");
