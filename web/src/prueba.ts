@@ -3,6 +3,7 @@ import { montarProgreso, type Marcar, type Sesion } from "./progreso";
 import { montarInvestigacion } from "./investigacion";
 import { alTerminarConsulta, mensajeSql, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
+import { montarMedidor } from "./medidor";
 import casos from "./casos-filtro.json";
 import grabacion from "./laboratorio-ducklake.json";
 import csv from "./dl752.csv?raw";
@@ -46,7 +47,7 @@ export function montarPrueba() {
   const partes = new Map(Object.entries(sesion.estado.partes).filter(([id]) => id !== "vuelos"));
   const informe = elemento("informe-reto");
   const descarga = elemento<HTMLAnchorElement>("descargar-reto");
-  const progresoReto = elemento<HTMLProgressElement>("progreso-reto");
+  const medirAvance = montarMedidor("progreso-reto", "cuenta-reto");
   const continuar = elemento<HTMLAnchorElement>("continuar-reto");
   const pasos = etapas.map(({ id }) => {
     const avance = nodo("div", undefined, "paso-guia");
@@ -74,9 +75,9 @@ export function montarPrueba() {
       descarga.removeAttribute("href");
     }
     const pendientes = etapas.filter(etapa => !partes.has(etapa.id));
-    const progreso = `${etapas.length - pendientes.length} de ${etapas.length} partes resueltas.`;
-    progresoReto.value = etapas.length - pendientes.length;
-    elemento("cuenta-reto").textContent = progreso;
+    const resueltas = etapas.length - pendientes.length;
+    const progreso = `${resueltas} de ${etapas.length} partes resueltas.`;
+    medirAvance(resueltas, etapas.length);
     const destino = pendientes.length ? "#prueba-" + pendientes[0].id : "#prueba-fin";
     continuar.href = destino;
     continuar.textContent = pendientes[0]?.titulo ?? "Revisar y descargar el informe";

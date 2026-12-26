@@ -34,9 +34,14 @@
         <section id="prueba" aria-labelledby="prueba-titulo">
           <h1 id="prueba-titulo">Tu informe de JFK a LAX</h1>
           <p>Elige dos viajes reales de septiembre y explica en qué tramo se separan sus tiempos. Al completar las cuatro partes podrás descargar el informe con tus cálculos, las consultas y las fuentes.</p>
-          <div class="avance-reto">
-            <label for="progreso-reto" id="cuenta-reto"></label>
-            <progress id="progreso-reto" max="4" value="0"></progress>
+          <div class="panel-avance avance-reto">
+            <div class="medidor-ejercicios">
+              <div class="medidor-ejercicios-cabecera">
+                <label for="progreso-reto">Partes resueltas</label>
+                <strong id="cuenta-reto" aria-hidden="true">0 de 4</strong>
+              </div>
+              <progress id="progreso-reto" max="4" value="0"></progress>
+            </div>
             <a id="continuar-reto" href="#prueba-sql"></a>
           </div>
           <p class="nota">Tus respuestas se guardan en esta pestaña. <a href="#practica-reloj">Practicar con un vuelo que cruza la medianoche</a> es opcional.</p>

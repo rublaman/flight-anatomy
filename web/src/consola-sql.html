@@ -1,12 +1,20 @@
 <div class="lab-consola">
   <div id="lab-opciones-reto" class="lab-sql-barra" hidden>
     <div class="lab-eleccion">
-      <label for="lab-reto">Ejercicio</label>
-      <div class="lab-eleccion-reto">
-        <select id="lab-reto" aria-describedby="lab-sql-objetivo"></select>
-        <span id="lab-titulo-reto" aria-hidden="true"></span>
+      <div class="lab-eleccion-control">
+        <label for="lab-reto">Ejercicio</label>
+        <div class="lab-eleccion-reto">
+          <select id="lab-reto" aria-describedby="lab-sql-objetivo"></select>
+          <span id="lab-titulo-reto" aria-hidden="true"></span>
+        </div>
       </div>
-      <span id="lab-reto-cuenta" class="nota"></span>
+      <div class="panel-avance medidor-ejercicios">
+        <div class="medidor-ejercicios-cabecera">
+          <label for="lab-progreso">Ejercicios comprobados</label>
+          <strong id="lab-reto-cuenta" aria-hidden="true"></strong>
+        </div>
+        <progress id="lab-progreso" value="0"></progress>
+      </div>
     </div>
     <p id="lab-sql-objetivo" aria-live="polite"></p>
     <p id="lab-precaucion" class="aviso" hidden></p>

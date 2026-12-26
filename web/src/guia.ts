@@ -1,6 +1,7 @@
 import { elemento, nodo } from "./formato";
 import { iconoGuia, type IconoGuia } from "./iconos-guia";
 import { montarBuscador } from "./buscador";
+import { montarSeparadores } from "./separadores";
 import "./guia.css";
 
 type Capitulo = [id: string, titulo: string, icono: IconoGuia, grupo?: string];
@@ -160,10 +161,11 @@ export function montarGuia() {
       destino: pagina + "#" + id, pagina: nombre, titulo, icono,
     }))
   ), origenReto);
+  const main = document.querySelector("main")!;
+  montarSeparadores(main);
   if (origenReto) return;
   montarRecorrido(ruta, anclas);
 
-  const main = document.querySelector("main")!;
   const iconosCaso: Record<string, IconoGuia> = {
     horarios: "reloj", duckdb: "sql", comparar: "barras", experimento: "laboratorio",
     versiones: "historial", "resumen-guia": "validar",
