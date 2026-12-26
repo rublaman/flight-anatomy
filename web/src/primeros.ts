@@ -243,7 +243,7 @@ export function abrirPractica(destino: string, reiniciar = false) {
     </header>
     <form>
       <ol class="ruta-filas" aria-label="Esquema de la operación seleccionada" id="ruta-filas"></ol>
-      <div class="ensayo">
+      <div class="ensayo ejercicio-sql">
         <div>
           <label>Operación<select id="modo-filas">${ficha.opciones.map(o => `<option>${o}</option>`).join("")}</select></label>
           <label><input id="variante-filas" type="checkbox"> ${ficha.variante}</label>

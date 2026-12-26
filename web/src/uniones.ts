@@ -160,6 +160,7 @@ function montarReto(muestra: Muestra) {
   const estado = elemento("estado-m3");
   const clave = "flight-anatomy-m3-v1";
   const etiquetas = new Map(muestra.vuelos.map(v => [v.id_vuelo, fecha(v.dia)]));
+  editor.placeholder = "Escribe la consulta que une vuelos e hitos…";
   editor.value = inicial.trim();
   try { editor.value = sessionStorage.getItem(clave) ?? editor.value; } catch { /* Sin almacenamiento */ }
   montarEditorSql(editor, ejecutar);

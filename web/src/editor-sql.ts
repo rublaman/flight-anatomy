@@ -31,7 +31,7 @@ export function mensajeSql(error: unknown, contexto: "arranque" | "consulta" | "
 
 // Deshabilitar el botón durante la consulta puede mandar el foco al documento.
 // Al terminar, respetamos a quien haya seguido navegando mientras tanto.
-export function alTerminarConsulta(boton: HTMLButtonElement, sql: HTMLTextAreaElement) {
+export function alTerminarConsulta(boton: HTMLButtonElement, sql?: HTMLTextAreaElement) {
   const desdeBoton = document.activeElement === boton;
   return (salida: HTMLElement) => {
     if (desdeBoton && document.activeElement === document.body) boton.focus({ preventScroll: true });

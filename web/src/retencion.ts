@@ -45,7 +45,7 @@ function dependencias() {
       <div>${enlazados.map(boton).join("")}</div>
     </div>
     <p class="nota">Las líneas discontinuas indican referencias que se perderían con este corte.</p>
-    <h4 class="m6-cola-titulo">Fuera de las tres versiones</h4>
+    <h3 class="m6-cola-titulo">Fuera de las tres versiones</h3>
     <div class="m6-cola">${cola.map(boton).join("")}</div>
   </figure>`;
 }

@@ -41,7 +41,7 @@
 .carrera-lecturas div { display: grid; align-content: space-between; color: #c1ccda; }
 .carrera-lecturas strong { font-size: clamp(1.2rem, 4cqi, 2rem); color: #fff; font-variant-numeric: tabular-nums; }
 .carrera-lecturas div + div strong { color: #8ce5ce; }
-#carrera-resultado { max-width: 80ch; margin-bottom: 0; }
+#carrera-resultado { max-width: var(--lectura); margin-bottom: 0; }
 @container (width < 44rem) {
   .carrera-casos button { flex: 1 1 100%; }
   .carrera-pasos button { font-size: .88rem; padding: 6px 3px; }

@@ -55,8 +55,8 @@
                   <tbody><tr><td>DL752</td><td>18</td></tr><tr><td>DL752</td><td>25</td></tr></tbody>
                 </table>
               </div>
-              <div class="reto-editor">
-                <label for="consulta-final">SQL editable</label>
+              <div class="reto-editor ejercicio-sql">
+                <label for="consulta-final">Ejercicio de filtrado · SQL editable</label>
                 <textarea id="consulta-final" aria-describedby="objetivo-filtro" rows="5" placeholder="Escribe aquí tu SELECT…" spellcheck="false" autocapitalize="off" required></textarea>
                 <div class="acciones-sql"><button type="submit" class="ejecutar-sql">Comprobar con DuckDB</button></div>
                 <p id="respuesta-sql" role="status"></p>
@@ -127,7 +127,7 @@ WHERE dia = 18;</code></pre>
                   <datalist id="numeros-reto"></datalist>
                   <p id="coincidencias-reto" class="nota" role="status"></p>
                 </div>
-                <div class="reto-editor">
+                <div class="reto-editor ejercicio-sql">
                   <label for="sql-fechas"><strong>Devuelve <code>vuelo</code> y <code>dia</code> para todas las fechas de uno o dos números de vuelo.</strong></label>
                   <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="SELECT … FROM viajes WHERE …"></textarea>
                   <div class="acciones-sql"><button type="button" class="ejecutar-sql" id="consultar-fechas">Buscar fechas con SQL</button></div>
@@ -161,7 +161,7 @@ ORDER BY dia;</code></pre>
                     <tbody id="relojes-par"></tbody>
                   </table></div>
                 </div>
-                <div class="reto-editor">
+                <div class="reto-editor ejercicio-sql">
                   <label for="sql-fases"><strong>De ambos viajes, devuelve <code>vuelo</code>, <code>dia</code> y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.</label>
                   <p class="nota">Columnas disponibles · <code>vuelo</code> (texto), <code>dia</code> (número), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> y <code>llegada</code> (horas UTC con fecha).</p>
                   <textarea id="sql-fases" rows="7" spellcheck="false" autocapitalize="off" placeholder="SELECT vuelo, dia, …"></textarea>

@@ -54,9 +54,13 @@ Si la ruta del error termina en `rolldown-binding.win32-x64-msvc.node`, comprueb
 
 En [Desde cero](http://localhost:5173/flight-anatomy/aprende/) puedes filtrar tres viajes ficticios, comparar la suma con la media y recuperar el total anterior a una corrección.
 
-La guía técnica explica cómo [DuckDB](http://localhost:5173/flight-anatomy/tecnologia/#duckdb) planifica una consulta, procesa vectores y reparte el trabajo. En [DuckLake](http://localhost:5173/flight-anatomy/tecnologia/#ducklake) puedes seguir una lectura o una escritura desde el catálogo SQL hasta los archivos. La [comparativa](http://localhost:5173/flight-anatomy/tecnologia/#decisiones) contrasta DuckLake con Apache Iceberg, Delta Lake y Apache Hudi. Después distingue los casos de uso de DuckDB, Polars, SQLite y ClickHouse.
+En [Por qué usar DuckDB](http://localhost:5173/flight-anatomy/tecnologia/#por-que-duckdb) puedes identificar el motor del navegador y contar las 874 salidas previstas de septiembre. Repite la consulta en local con el mismo Parquet. La guía explica [qué cambia en DuckDB 2.0](http://localhost:5173/flight-anatomy/tecnologia/#duckdb-2) y [dónde ejecutarlo](http://localhost:5173/flight-anatomy/tecnologia/#entornos). El ejemplo con AWS Lambda y S3 es ilustrativo. La web sigue funcionando con archivos estáticos y DuckDB-Wasm.
 
-Elige un paso con el ratón o con las flechas izquierda y derecha. También puedes pulsar «Reproducir» y pausar la secuencia. Compara [confirmar la corrección](http://localhost:5173/flight-anatomy/tecnologia/#flujo-escritura) con [descartarla](http://localhost:5173/flight-anatomy/tecnologia/#flujo-rollback) y [volver a la versión original](http://localhost:5173/flight-anatomy/tecnologia/#flujo-versiones). Los diagramas simulan la transacción a partir de dos capturas de prueba. El piloto conserva los 105 minutos del día 25.
+La [cronología de DuckLabs y AWS](http://localhost:5173/flight-anatomy/tecnologia/#ducklabs) distingue la adquisición de la empresa de la gestión del proyecto abierto. El [gráfico de lectura de Parquet](http://localhost:5173/flight-anatomy/tecnologia/#benchmark) muestra los [tiempos publicados por DuckDB](https://duckdb.org/2026/07/31/asynchronous-io#benchmarks) para 1.5.5 y 2.0.0-dev. Despliega «Cómo se midieron los tiempos» para consultar los equipos y las condiciones de cada prueba.
+
+Sigue cómo [DuckDB](http://localhost:5173/flight-anatomy/tecnologia/#duckdb) planifica una consulta, procesa vectores y reparte el trabajo. En [DuckLake](http://localhost:5173/flight-anatomy/tecnologia/#ducklake) puedes seguir una lectura o una escritura desde el catálogo SQL hasta los archivos. La [comparativa](http://localhost:5173/flight-anatomy/tecnologia/#decisiones) contrasta DuckLake con Apache Iceberg, Delta Lake y Apache Hudi. Después distingue los casos de uso de DuckDB, Polars, SQLite y ClickHouse.
+
+Elige un paso con el ratón o con las flechas izquierda y derecha. También puedes pulsar «Reproducir» y pausar la secuencia. Para entender las [garantías ACID](http://localhost:5173/flight-anatomy/tecnologia/#acid), compara [confirmar la corrección](http://localhost:5173/flight-anatomy/tecnologia/#flujo-escritura) con [descartarla](http://localhost:5173/flight-anatomy/tecnologia/#flujo-rollback) y [volver a la versión original](http://localhost:5173/flight-anatomy/tecnologia/#flujo-versiones). Los diagramas simulan la transacción a partir de dos capturas de prueba. El piloto conserva los 105 minutos del día 25.
 
 En [Arquitectura](http://localhost:5173/flight-anatomy/arquitectura/#catalogo) cambia el mes en «Cuántos archivos lee el filtro» y busca el Parquet de JFK → LAX. En [las consultas de septiembre](http://localhost:5173/flight-anatomy/tecnologia/#motor) el esquema destaca las líneas de SQL de cada paso. En el taller del caso y en SQL guiado, abre «Seguir el ejercicio paso a paso». La reproducción explica el objetivo. Solo «Ejecutar SQL» obtiene las filas de tu borrador en DuckDB-Wasm.
 
@@ -156,6 +160,8 @@ npm --prefix web run build
 La compilación queda en `web/dist`. El workflow de Pages valida cada cambio. La publicación se lanza manualmente desde la rama principal con GitHub Actions como origen de Pages.
 
 ## Consultar la documentación técnica
+
+Los [iconos de la comparativa](web/src/marcas/) se sirven desde la propia web. Proceden de los sitios oficiales de [DuckLake](https://duckdb.org/design/), [Apache Iceberg](https://iceberg.apache.org/assets/images/favicon-96x96.png), [Delta Lake](https://delta.io/favicon.svg) y [Apache Hudi](https://hudi.apache.org/assets/images/favicon.ico).
 
 El proyecto incluye la skill oficial [duckdb-docs](https://github.com/duckdb/duckdb-skills/tree/44dfbbb414e54187964a2212eae28495f6ae21d9/skills/duckdb-docs) y su [licencia MIT](.agents/skills/LICENSE.duckdb-docs). En Windows, el [buscador local](scripts/buscar_docs.py) usa el DuckDB del proyecto. Introduce los términos en inglés.
 

@@ -12,13 +12,26 @@
 .uniones .lab-tabla-scroll tr.destacada td { background: var(--inset); font-weight: 680; }
 .par-union { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; align-items: start; }
 .par-union > div { min-width: 0; }
+#tecnologia .par-union label, .par-union .bloque-sql:first-child { margin-top: 0; }
+.par-union.ejercicio-sql { margin-block: 16px; }
+.par-union > div > :last-child { margin-bottom: 0; }
+.par-union #editor-m3:disabled {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--code-line);
+  border-radius: 8px;
+  background: var(--code);
+  font: 1rem/1.5 var(--mono);
+}
+.par-union #editor-m3:disabled::placeholder { color: var(--code-muted); }
 #estado-f3, #suma-m3 { font-size: 1.22rem; font-weight: 680; }
 #lineas-f3 { min-height: 196px; margin-top: 20px; }
 .linea-f3, .grupo-m3 { --color: var(--a); --fondo: var(--a-light); }
 .linea-f3:nth-child(2), .grupo-m3:nth-child(3) { --color: var(--b); --fondo: var(--b-light); }
 .linea-f3 { display: grid; grid-template-columns: repeat(5,1fr); align-items: center; padding-block: 8px; }
 .linea-f3 button { color: var(--color); background: var(--fondo); padding: 10px; border: 1px solid transparent; border-radius: 6px; }
-.linea-f3 button[aria-pressed=true] { color: var(--color); background: var(--fondo); border-color: currentColor; box-shadow: inset 4px 0; }
+.linea-f3 button[aria-pressed=true] { color: var(--color); background: var(--fondo); border-color: currentColor; box-shadow: inset 0 0 0 1px; }
 .linea-f3 > div { text-align: center; font-size: .93rem; color: var(--muted); }
 .linea-f3 strong { display: block; font-size: 1.22rem; font-variant-numeric: tabular-nums; }
 .linea-f3 div strong { border-top: 2px solid var(--line); margin-top: 10px; }
@@ -43,5 +56,5 @@
   .linea-f3 button { grid-column: 1/-1; }
   .linea-f3 button strong { display: inline; margin-left: 12px; }
   .linea-f3 > div { font-size: .81rem; }
-  .uniones .lab-tabla-scroll :is(td,th) { font-size: .82rem; padding: 5px 3px; }
+  .uniones .lab-tabla-scroll :is(td,th) { font-size: .87rem; padding: 8px 6px; }
 }

@@ -17,6 +17,8 @@ En el caso se puede destacar la hora local o UTC y cambiar de tramo. A identific
 
 Inicio, Horarios y el mapa calculan las duraciones con el extracto real `dl752.csv`. El comparador consulta los Parquet del mes. El taller opera sobre una copia temporal. Desde cero parte de tres filas ficticias. La guía técnica explica cómo DuckDB ejecuta una consulta y cómo DuckLake publica y reconstruye versiones. Compara los formatos de tabla y, por separado, los motores de consulta. La tienda y los vuelos sirven para poner a prueba esos conceptos. El proyecto usa DuckDB local como catálogo. PostgreSQL y SQLite se presentan como alternativas.
 
+La guía de DuckDB abre con una consulta en vivo que identifica el motor y cuenta las operaciones de septiembre. Explica las novedades de 2.0 y compara la ejecución local, en el navegador, en AWS Lambda y en un servidor. Lambda es un ejemplo de arquitectura. Los ejercicios de SQL en el navegador agrupan el código y los controles en un panel azul con borde. Las recetas para ejecutar en local se presentan por separado.
+
 Desde cero distingue el recuento de viajes del de duraciones medidas. En Laboratorio, Filas y archivos agrupa F1, M1, F2 y M2. El lector predice el resultado, ejecuta SQL en el navegador y puede restaurar una práctica sin borrar el trabajo de SQL libre. M2 simula la decisión de publicación con envíos ficticios.
 
 La guía técnica incluye F3 y M3 junto a las consultas de vuelos. Desde el taller del caso se pueden explorar los ocho hitos del DL752 y corregir una unión en SQL. El editor guarda el borrador en la pestaña y contrasta septiembre con dos vuelos ficticios de igual duración.

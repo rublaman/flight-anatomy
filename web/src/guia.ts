@@ -9,8 +9,12 @@ const secciones: Record<string, Capitulo[]> = {
     ["ejemplo", "Tu primera consulta", "sql"], ["vocabulario", "Leer una tabla", "tabla"], ["sesion", "Archivos y sesión", "carpeta"], ["historia", "Corregir un dato", "historial"],
   ],
   "tecnologia/": [
-    ["duckdb", "Motor de consultas", "datos", "DuckDB"], ["indices", "Índices y archivos", "buscar"],
-    ["ducklake", "Tablas y versiones", "capas", "DuckLake"], ["concurrencia", "Escrituras simultáneas", "unir"],
+    ["por-que-duckdb", "Por qué usar DuckDB", "datos", "DuckDB"], ["ducklabs", "DuckLabs y AWS", "historial"],
+    ["duckdb-2", "Novedades de 2.0", "lista"],
+    ["benchmark", "Benchmark de Parquet", "barras"], ["entornos", "Dónde ejecutarlo", "mapa"],
+    ["duckdb", "Motor de consultas", "sql"], ["indices", "Índices y archivos", "buscar"],
+    ["ducklake", "Tablas y versiones", "capas", "DuckLake"], ["acid", "Transacciones ACID", "validar"],
+    ["concurrencia", "Escrituras simultáneas", "unir"],
     ["decisiones", "Comparar formatos", "comparar"],
     ["tienda", "Filtrar ventas", "filtro", "Prácticas con ventas"], ["m5", "Ordenar archivos", "orden"],
     ["mantenimiento", "Volcar filas", "guardar"], ["m6", "Simular la retención", "reloj"],
@@ -42,7 +46,7 @@ const paginas: { ruta: string; nombre: string; icono: IconoGuia; accion?: string
   { ruta: "aprende/", nombre: "Desde cero", icono: "libro", accion: "Empezar desde cero",
     objetivo: "Filtra tres salidas, suma los minutos y recupera el total anterior a una corrección." },
   { ruta: "tecnologia/", nombre: "DuckDB y DuckLake", icono: "datos", accion: "Ver cómo funcionan DuckDB y DuckLake",
-    objetivo: "Compara una suma total con una agrupada y averigua qué versión de los datos leyó el motor." },
+    objetivo: "Prueba DuckDB, descubre qué cambia en 2.0 y aprende a recuperar una versión con DuckLake." },
   { ruta: "caso/", nombre: "Caso DL752", icono: "vuelo", accion: "Investigar el DL752",
     objetivo: "Calcula los tres tramos con SQL y comprueba los 97 minutos con los horarios reales." },
   { ruta: "arquitectura/", nombre: "Arquitectura", icono: "mapa", accion: "Recorrer la arquitectura",
@@ -223,6 +227,8 @@ function montarIndice(main: HTMLElement, items: Capitulo[], ruta: string) {
       lista.scrollTop += enlace.top - panel.top - (panel.height - enlace.height) / 2;
     }
   }
+  // Al reabrir el índice con el teclado puede no haber un cambio de tamaño entre dos fotogramas.
+  desplegar.addEventListener("click", mostrarActual);
   new ResizeObserver(mostrarActual).observe(lista);
   function marcar(capitulo: typeof capitulos[number]) {
     if (capitulo === anterior) return;
