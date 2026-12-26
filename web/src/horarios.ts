@@ -29,6 +29,12 @@ export function montarHorarios() {
   const enlace = elemento<HTMLAnchorElement>("rastrear");
   let fase: number;
   const trayectos = elemento("trayectos");
+  botones.forEach((boton, i) => {
+    const [a, b] = vuelos.map(v => minutos(v.tiempos, i));
+    const delta = b - a;
+    const signo = delta > 0 ? "+" : delta < 0 ? "−" : "";
+    boton.append(nodo("strong", signo + Math.abs(delta) + " min"));
+  });
 
   function pintar() {
     // La escala cambia con el tramo. Pasar a UTC solo actualiza los relojes.
@@ -66,10 +72,10 @@ export function montarHorarios() {
     const [inicio, fin] = [fase, fase + 1].map(j => reloj(vuelos[1].tiempos[j], j, comun).hora);
     elemento("cuenta").replaceChildren(
       nodo("strong", b + " − " + a + " = " + (delta < 0 ? "−" : "") + Math.abs(delta) + " min"),
-      nodo("span", "Vuelo del 25 · " + fin + " − " + inicio + (comun ? " UTC" : "") + " = " + b + " min. " + [
-        "Aquí se acumularon 92 de los 97 minutos extra. Los relojes no explican la causa.",
-        "El tramo en el aire duró 7 minutos más que el viernes anterior.",
-        "El avión tardó 2 minutos menos en llegar a la puerta de LAX.",
+      nodo("span", "El día 25, " + fin + " − " + inicio + (comun ? " UTC" : "") + " = " + b + " min. " + [
+        "Aquí se acumularon 92 de los 97 minutos extra. Las horas por sí solas no explican la causa.",
+        "Usamos UTC porque JFK y LAX tienen horas locales distintas. El vuelo duró 7 minutos más en el aire.",
+        "El signo negativo indica que el avión recuperó 2 minutos de camino a la puerta de LAX.",
       ][fase]),
     );
     enlace.textContent = "Rastrear los " + b + " min en Arquitectura";
@@ -123,4 +129,5 @@ export function montarHorarios() {
   }
   window.addEventListener("popstate", restaurar);
   restaurar();
+  return restaurar;
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Compara vuelos reales de Nueva York a Los Ángeles y explora cómo DuckLake y DuckDB procesan sus datos.">
     <title>Caso DL752 · Anatomía de un vuelo</title>
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
+    <link rel="icon" type="image/svg+xml" href="/avion.svg">
     <script>
       let temaGuardado;
       try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -44,15 +44,15 @@
       <div class="frame contenido">
         <section id="horarios" data-capitulo="Horarios" data-solo-caso tabindex="-1" aria-labelledby="horarios-titulo">
           <div class="guia-intro">
-            <h1 id="horarios-titulo">Dos viernes a bordo del DL752</h1>
-            <p>¿En qué tramo de JFK a LAX tardó más el DL752 del 25 de septiembre de 2026 (B) que el del 18 (A)? Cada tramo empieza y termina en un momento del viaje, llamado hito. Elige un tramo, calcula su duración en cada viaje y resta A de B. Las tres diferencias deben sumar 97 minutos.</p>
+            <h1 id="horarios-titulo">Los 97 minutos del DL752</h1>
+            <p>Compara los vuelos del <strong class="dia-a">18 de septiembre de 2026 (A)</strong> y del <strong class="dia-b">25 (B)</strong>. Elige un tramo para ver los dos horarios que lo delimitan. Una diferencia positiva significa que B tardó más.</p>
           </div>
           <div class="horarios-panel">
-            <p class="fuente-horarios"><a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> · Extracto real en <code>dl752.csv</code>, una fila por vuelo.</p>
-            <div class="tramos" role="group" aria-label="Elige un tramo para ver la resta">
-              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-despegue"/></svg>Antes de despegar</button>
-              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-avion"/></svg>En el aire</button>
-              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-aterrizaje"/></svg>Tras aterrizar</button>
+            <p class="fuente-horarios"><span>JFK a LAX <strong> / </strong> Diferencia B − A</span> <span>Datos reales de <a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> en <code>dl752.csv</code></span></p>
+            <div class="tramos" role="group" aria-label="Diferencia B menos A por tramo. Elige uno para ver la resta">
+              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-despegue"/></svg><span>Antes de despegar</span></button>
+              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-avion"/></svg><span>En el aire</span></button>
+              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-aterrizaje"/></svg><span>Tras aterrizar</span></button>
             </div>
             <div class="horarios-barra">
               <h2 id="titulo-tramo"></h2>
@@ -90,8 +90,8 @@
         <section id="duckdb" data-capitulo="Taller SQL" class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1" data-solo-caso>
           <header class="lab-intro">
             <h2 id="duckdb-titulo">2. Calcula la diferencia con SQL</h2>
-            <p id="lab-contexto">En seis ejercicios vas a reconstruir los 97 minutos de diferencia. DuckDB lee una copia de <code>dl752.csv</code> con los dos vuelos reales y crea la tabla temporal <code>vuelos</code>. Se prepara de nuevo al ejecutar la consulta. La columna <code>dia</code> indica el día de salida en Nueva York y los cuatro relojes están en UTC.</p>
-            <p>La primera consulta está completa. Pulsa «Ejecutar SQL» y compara el resultado con la tabla de entrada. En los siguientes ejercicios editarás la consulta hasta obtener el «Resultado esperado». En móvil, «Datos y pistas» te lleva a la ayuda.</p>
+            <p id="lab-contexto">Reconstruye los 97 minutos en seis ejercicios. Al ejecutar SQL, DuckDB crea de nuevo la tabla temporal <code>vuelos</code> con los dos viajes de <code>dl752.csv</code>. El <code>dia</code> es local de Nueva York y las cuatro horas están en UTC.</p>
+            <p>Ejecuta la primera consulta tal cual. Después modifica el SQL y comprueba el «Resultado esperado». En móvil encontrarás la ayuda en «Datos y pistas».</p>
             <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias.
               <button id="lab-modo-retos" class="lab-enlace-control" type="button">Volver a los ejercicios del DL752</button>
             </p>
@@ -116,7 +116,7 @@
           </div>
           <p id="carga" role="status">Abriendo los datos del mes…</p>
           <button id="reintentar" type="button" class="secondary" hidden>Volver a cargar</button>
-          <p class="nota" id="hora-programada">Elige un viaje de referencia (A) y otro para comparar (B) por su hora programada en Nueva York. En el gráfico, <strong>B − A</strong> es positivo si B tardó más y negativo si tardó menos. Intercambia los viajes y comprueba cómo cambia el signo.</p>
+          <p id="hora-programada">Elige dos salidas por su hora prevista en Nueva York. Al intercambiarlas se invierte el signo de <strong>B − A</strong>. Selecciona un tramo para ver los horarios, el tiempo y las posiciones disponibles.</p>
           <div id="buscador-mes" class="buscador-vuelo" hidden>
             <label for="buscar-mes">Buscar por número de vuelo</label>
             <input id="buscar-mes" type="search" placeholder="Ej. AA171" autocomplete="off">

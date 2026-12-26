@@ -36,6 +36,7 @@ montarUniones();
 montarProyeccion();
 
 document.querySelectorAll<HTMLElement>(".esquema").forEach(montarEsquema);
+document.querySelectorAll<HTMLElement>(".consulta-esquema code").forEach(codigo => resaltarSql(codigo));
 
 elemento("guion-python").textContent = guion;
 elemento<HTMLAnchorElement>("descargar-guion").href = descarga;

@@ -191,6 +191,10 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
         return m.candidatos;
     })), [[8, 8], [2, 1], [5, 1]]);
     db.registerFileText("salidas.csv", practica.csv);
+    const contarSalidas = await sql("contar");
+    assert.deepEqual(comparar(contarSalidas), [[3, 2]]);
+    assert.deepEqual(comparar(contarSalidas.replace("'salidas.csv'",
+        "(SELECT CASE WHEN id = 3 THEN 'DL900' ELSE vuelo END AS vuelo FROM 'salidas.csv')")), [[3, 3]]);
     // Prácticas de sesión y entrada. La inferencia del CSV puede variar entre motores.
     for (const [orden, limite, ids] of [["ASC", "", [1, 2, 3]], ["ASC", " LIMIT 1", [1]], ["DESC", " LIMIT 1", [3]]]) {
         const pedido = "SELECT id, vuelo, minutos FROM 'salidas.csv' ORDER BY id " + orden + limite;
@@ -311,7 +315,7 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     assert.deepEqual(comparar("COMMIT;\n" + fases), [inicial[0], ["2026-09-25", "01:58", 85, 326, 8]]);
 }
 
-async function comprobar(ruta, mes) {
+async function comprobar(ruta, mes, variante) {
     const manifiesto = JSON.parse(await readFile(join(ruta, "manifest.json"), "utf8"));
     assert.equal(manifiesto.version, 3);
     assert.equal(manifiesto.unidad_temporal, "microsegundos UTC");
@@ -334,12 +338,20 @@ async function comprobar(ruta, mes) {
     };
     const archivos = Object.keys(manifiesto.archivos);
     assert(archivos.includes("vuelos.parquet") && archivos.includes("hitos.parquet"));
-    const mainModule = fileURLToPath(import.meta.resolve("@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm"));
-    const db = await createDuckDB({ mvp: { mainModule, mainWorker: null } }, new VoidLogger(), NODE_RUNTIME);
+    const paquete = nombre => ({
+        mainModule: fileURLToPath(import.meta.resolve(`@duckdb/duckdb-wasm/dist/duckdb-${nombre}.wasm`)),
+        mainWorker: null,
+    });
+    const modulos = { mvp: paquete("mvp") };
+    if (variante === "eh") modulos.eh = paquete("eh");
+    const db = await createDuckDB(modulos, new VoidLogger(), NODE_RUNTIME);
     await db.instantiate();
     const conexion = db.connect();
     const temporal = await mkdtemp(join(tmpdir(), "paridad-vuelos-"));
     try {
+        if (variante === "eh") {
+            assert.throws(() => conexion.query("SELECT columna_ausente"), /Binder Error.*columna_ausente/);
+        }
         const consultas = [];
         const wasm = [];
         const porArchivo = {};
@@ -407,7 +419,7 @@ async function comprobar(ruta, mes) {
         assert.equal(wasm.length, nativo.resultados.length);
         wasm.forEach((filas, i) => assert.deepEqual(filas, nativo.resultados[i], consultas[i][0]));
         const [motorWasm] = conexion.query("SELECT version() AS version").toArray();
-        console.log(`Paridad de ${archivos.length} Parquet y del SQL web. DuckDB ${nativo.version} y DuckDB-Wasm ${PACKAGE_VERSION} (motor ${motorWasm.version}).`);
+        console.log(`Paridad de ${archivos.length} Parquet y del SQL web. DuckDB ${nativo.version} y DuckDB-Wasm ${PACKAGE_VERSION} (motor ${motorWasm.version}, ${variante}).`);
     } finally {
         conexion.close();
         await rm(temporal, { recursive: true, force: true });
@@ -442,9 +454,13 @@ function leerNativo(ruta, consultas) {
     return JSON.parse(nativo.stdout);
 }
 
+async function comprobarModulos(ruta, mes) {
+    for (const variante of ["mvp", "eh"]) await comprobar(ruta, mes, variante);
+}
+
 const ruta = process.argv[2];
 if (ruta) {
-    await comprobar(resolve(ruta));
+    await comprobarModulos(resolve(ruta));
 } else {
     const { predeterminado, entregas } = JSON.parse(await readFile(new URL("../src/periodos.json", import.meta.url), "utf8"));
     const meses = new Set(entregas.map(({ mes }) => mes));
@@ -455,6 +471,6 @@ if (ruta) {
     for (const { mes, carpeta } of entregas) {
         assert.match(mes, /^\d{4}-(0[1-9]|1[0-2])$/);
         assert.equal(carpeta, mes === predeterminado ? "" : mes);
-        await comprobar(join(base, carpeta), mes);
+        await comprobarModulos(join(base, carpeta), mes);
     }
 }

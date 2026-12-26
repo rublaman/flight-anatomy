@@ -1,6 +1,5 @@
-import { AsyncDuckDB, VoidLogger, type AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
-import moduloWasm from "@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url";
-import moduloWorker from "@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url";
+import type { AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
+import { abrirMotor } from "./motor";
 import varianteViajes from "./sql/variante-viajes.sql?raw";
 import consultaVuelos from "./sql/vuelos.sql?raw";
 import consultaHitos from "./sql/hitos.sql?raw";
@@ -126,12 +125,8 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
   if (manifiesto.ventana.inicio_inclusivo !== inicio || manifiesto.ventana.fin_exclusivo !== fin.toISOString().slice(0, 10)) {
     throw new Error("La entrega no corresponde al mes seleccionado");
   }
-  const inicioMotor = performance.now();
-  const db = new AsyncDuckDB(new VoidLogger(), new Worker(moduloWorker));
+  const { motor: db, conexion, inicioWorkerMs } = await abrirMotor();
   try {
-    await db.instantiate(moduloWasm);
-    const inicioWorkerMs = performance.now() - inicioMotor;
-    const conexion = await db.connect();
     // Un tamaño indica que el archivo ya pasó SHA-256 y está registrado en el worker.
     const registrados = new Map<Archivo, number | Promise<number>>();
 

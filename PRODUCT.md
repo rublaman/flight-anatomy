@@ -9,7 +9,11 @@ Web estática con TypeScript, Vite, DuckDB-Wasm y Plotly. Python, SQL, DuckDB y 
 ## Recorrido
 Inicio, Desde cero, DuckDB y DuckLake, Caso DL752, Arquitectura, Laboratorio y Reto final. La portada, el menú y los enlaces entre páginas siguen ese orden. Las páginas interiores tienen un índice de capítulos. El caso reúne los seis pasos en una página continua. Su índice se genera a partir de las secciones y destaca la que se está leyendo. El laboratorio ofrece SQL libre y prácticas independientes.
 
-El reloj de Inicio abre en el minuto 80. La comparación de puerta y despegue identifica BTS y muestra la resta sin desplegables. En el caso se puede destacar la hora local o UTC y cambiar de tramo. A identifica al día 18 y B al 25 en el ejemplo. El mapa de Arquitectura conserva el tramo y enlaza al gráfico. Para otras parejas el comparador enlaza a su entrega mensual y permite recuperar la selección.
+La lupa y el atajo Ctrl o ⌘ + K permiten localizar capítulos, prácticas y conceptos desde cualquier página. El índice de búsqueda se construye en el navegador. El reto final muestra las cuatro partes y enlaza a la primera pendiente. Una edición invalida la respuesta afectada y retira la descarga hasta comprobarla de nuevo.
+
+El reloj de Inicio abre en el minuto 80. Se puede avanzar entre hitos o mover el reloj minuto a minuto. La comparación de puerta y despegue identifica BTS y muestra la resta sin desplegables. Las tres fuentes incluyen una pregunta sobre la muestra. Las cuatro consultas de septiembre conservan cada borrador mientras se cambia de pregunta en la página.
+
+En el caso se puede destacar la hora local o UTC y cambiar de tramo. A identifica al día 18 y B al 25 en el ejemplo. El mapa de Arquitectura permite recorrer las siete etapas manualmente o en secuencia. Conserva el tramo y enlaza al gráfico. Al cambiar los vuelos en el comparador, el enlace conserva el mes, el orden A/B y la fase elegida. Los enlaces del informe siguen identificando la pareja original.
 
 Inicio, Horarios y el mapa calculan las duraciones con el extracto real `dl752.csv`. El comparador consulta los Parquet del mes. El taller opera sobre una copia temporal. Desde cero parte de tres filas ficticias. La guía técnica explica cómo DuckDB ejecuta una consulta y cómo DuckLake publica y reconstruye versiones. Compara los formatos de tabla y, por separado, los motores de consulta. La tienda y los vuelos sirven para poner a prueba esos conceptos. El proyecto usa DuckDB local como catálogo. PostgreSQL y SQLite se presentan como alternativas.
 

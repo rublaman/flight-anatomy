@@ -43,6 +43,8 @@ const etapaInicial = 0;
 const anterior = elemento<HTMLAnchorElement>("etapa-anterior");
 const siguiente = elemento<HTMLAnchorElement>("etapa-siguiente");
 const detalleActivo = elemento<HTMLAnchorElement>("arquitectura-detalle-activo");
+const retroceder = elemento<HTMLButtonElement>("mapa-anterior");
+const avanzar = elemento<HTMLButtonElement>("mapa-siguiente");
 const progreso = elemento("arquitectura-progreso");
 const transferencia = elemento("arquitectura-transferencia");
 const reproducir = elemento<HTMLButtonElement>("arquitectura-reproducir");
@@ -53,7 +55,7 @@ const textoControl = {
   pausa: "Continuar recorrido",
   completo: "Volver a reproducir",
 };
-const duracionPaso = 2200;
+const duracionPaso = 5000;
 mapa.style.setProperty("--duracion-paso", duracionPaso + "ms");
 let estadoRecorrido: keyof typeof textoControl = "inicio";
 let etapaActual = 0;
@@ -73,6 +75,8 @@ function mostrarEtapa(indice: number) {
   }
   const actual = etapas[indice];
   progreso.textContent = (indice + 1) + " de " + etapas.length + " · " + actual.nombre;
+  retroceder.setAttribute("aria-disabled", String(indice === 0));
+  avanzar.setAttribute("aria-disabled", String(indice === etapas.length - 1));
   transferencia.textContent = actual.transferencia;
   detalleActivo.href = actual.enlace.hash;
   const previa = etapas[indice - 1];
@@ -90,7 +94,7 @@ function mostrarEtapa(indice: number) {
 function leerAncla(inicio = false) {
   const destino = etapas.findIndex(({ enlace }) => enlace.hash === location.hash);
   if (inicio || destino >= 0 || !location.hash) mostrarEtapa(destino >= 0 ? destino : etapaInicial);
-  if (location.hash === "#mapa") elemento("arquitectura").scrollIntoView();
+  if (location.hash === "#mapa") elemento("mapa").scrollIntoView();
   if (destino >= 0) {
     const panel = etapas[destino].panel;
     panel.focus({ preventScroll: true });
@@ -132,21 +136,30 @@ reproducir.addEventListener("click", () => {
   }
   const continuar = estadoRecorrido === "pausa";
   if (!continuar) mostrarEtapa(0);
+  const lectura = elemento("arquitectura-lectura");
+  if (lectura.getBoundingClientRect().bottom > innerHeight) reproducir.scrollIntoView({ block: "start" });
   cambiarReproduccion("reproduciendo");
   programarPaso(continuar ? restante : duracionPaso);
 });
 
 new IntersectionObserver(([entrada]) => {
   if (!entrada.isIntersecting) pausarRecorrido();
-}).observe(mapa);
+}).observe(elemento("arquitectura-lectura"));
 mapa.addEventListener("focusin", pausarRecorrido);
+elemento("arquitectura-lectura").addEventListener("focusin", pausarRecorrido);
+function seleccionarEtapa(indice: number) {
+  if (!etapas[indice]) return;
+  cambiarReproduccion("inicio");
+  mostrarEtapa(indice);
+  history.replaceState(history.state, "", etapas[indice].enlace.hash);
+}
+retroceder.onclick = () => seleccionarEtapa(etapaActual - 1);
+avanzar.onclick = () => seleccionarEtapa(etapaActual + 1);
 for (const [indice, { enlace }] of etapas.entries()) {
   enlace.addEventListener("click", (evento) => {
     if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
     evento.preventDefault();
-    cambiarReproduccion("inicio");
-    mostrarEtapa(indice);
-    history.replaceState(history.state, "", enlace.hash);
+    seleccionarEtapa(indice);
   });
 }
 document.querySelector(".arquitectura-inspector")?.addEventListener("focusin", pausarRecorrido);

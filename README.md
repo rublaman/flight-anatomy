@@ -28,6 +28,8 @@ La web trae los datos Parquet del piloto. Para abrirla basta con Node.js y npm. 
 
 3. Abre la dirección que aparece junto a `Local:` en la terminal. Normalmente es [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Si Vite elige otro puerto, usa ese puerto también en los enlaces de este README.
 
+Pulsa **Ctrl + K** o **⌘ + K** para buscar un concepto, una práctica o una página. Las flechas recorren los resultados, **Enter** abre la selección y **Esc** cierra el buscador. En el móvil, toca la lupa. Prueba con «UTC», «catálogo» o «Parquet».
+
 En Windows, `npm.cmd` ejecuta npm desde PowerShell sin depender de la política de ejecución de `npm.ps1`.
 
 ### Si aparece `EPERM: operation not permitted, unlink`
@@ -57,6 +59,10 @@ La guía técnica explica cómo [DuckDB](http://localhost:5173/flight-anatomy/te
 En [F3](http://localhost:5173/flight-anatomy/tecnologia/#f3) alterna «Solo vuelos», «Todos los hitos» y «Solo despegue». En [M3](http://localhost:5173/flight-anatomy/tecnologia/#m3) corrige la unión y pulsa «Probar ambas muestras». Comprueba que septiembre suma 118 min y que los dos vuelos ficticios suman 26 min con viento desconocido para Y.
 
 ## Comprobarlo con ejemplos
+
+En el [reloj de los dos viernes](http://localhost:5173/flight-anatomy/#dos-vuelos), salta al siguiente despegue y vuelve al minuto 80. En [la primera consulta](http://localhost:5173/flight-anatomy/#primera-consulta), ejecuta las cuatro preguntas en orden. La tercera permite comprobar por qué contar salidas previstas y contar duraciones medidas en JFK da resultados distintos.
+
+En [SQL libre](http://localhost:5173/flight-anatomy/laboratorio/#sql-libre), elige «Contar viajes y vuelos» y pulsa «Usar ejemplo». Con el CSV inicial obtendrás tres viajes y dos números de vuelo. Cambia solo el DL752 de la última fila por DL900 y ejecuta otra vez. Ahora hay tres números distintos.
 
 En la [práctica con ventas](http://localhost:5173/flight-anatomy/tecnologia/#tienda) cambia el orden de las filas, observa qué grupos de Parquet puede descartar DuckDB y comprueba la suma en el navegador. Después recorre tres snapshots de DuckLake. Corregir un pedido cambia el cierre de febrero de 40.960 a 40.965 €. Añadir una columna conserva el total y los archivos. Con la extensión DuckLake instalada puedes regenerar la captura desde la raíz con `uv run --locked --no-python-downloads python web/scripts/capturar-ventas.py`.
 

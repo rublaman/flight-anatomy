@@ -13,6 +13,7 @@ const trazos = {
   carpeta: "M2 5h8l2 3h10v12H2zM2 11h20",
   historial: "M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2",
   reloj: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2",
+  salto: "m9 6 6 6-6 6",
   capas: "m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5",
   comparar: "M4 8h16l-4-4M20 16H4l4 4",
   buscar: "M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M15 15l6 6",

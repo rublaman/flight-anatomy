@@ -1,9 +1,6 @@
 import varianteLargo from "./sql/variante-largo.sql?raw";
-import { AsyncDuckDB, VoidLogger, selectBundle, type AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
-import wasmMvp from "@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url";
-import workerMvp from "@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url";
-import wasmEh from "@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url";
-import workerEh from "@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url";
+import type { AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
+import { abrirMotor } from "./motor";
 import { elemento, nodo } from "./formato";
 import guia from "./retos-dl752.json";
 import consola from "./consola-sql.html?raw";
@@ -11,8 +8,9 @@ import { csv as salidas } from "./laboratorio-ducklake.json";
 import dl752 from "./dl752.csv?raw";
 import prepararTaller from "./sql/taller.sql?raw";
 import { leerCsv, retos as adicionales } from "./laboratorio-retos";
+import contarSalidas from "./sql/lab-contar.sql?raw";
 import { resaltarSql } from "./resaltado-sql";
-import { alTerminarConsulta, montarEditorSql } from "./editor-sql";
+import { alTerminarConsulta, mensajeSql, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
 import { esRegistro, guardarEstadoLocal, leerEstadoLocal } from "./laboratorio-estado";
 
@@ -22,9 +20,15 @@ export { tablaLaboratorio };
 const ejemplos = [
   {
     titulo: "Leer el CSV",
-    ayuda: "read_csv abre el archivo y header = true indica que la primera línea contiene los nombres de las columnas. Antes de ejecutar, cuenta los viajes del DL752 en el CSV.",
-    lectura: "Cada línea de datos se convierte en una fila. En el CSV inicial, los ID 1 y 3 comparten el número DL752. El asterisco conserva todas las columnas.",
+    ayuda: "Ejecuta el ejemplo. Después sustituye el asterisco por «vuelo, minutos» y comprueba qué columnas desaparecen.",
+    lectura: "read_csv lee el archivo y header = true toma los nombres de la primera línea. El asterisco devuelve todas las columnas. ¿Qué número de vuelo se repite en el CSV inicial?",
     sql: `SELECT *\nFROM ${leerCsv}\nORDER BY id;`,
+  },
+  {
+    titulo: "Contar viajes y vuelos",
+    ayuda: "Si el número DL752 aparece dos veces, ¿cuántos viajes hay? ¿Cuántos números de vuelo distintos?",
+    lectura: "En el CSV inicial, COUNT(*) cuenta las tres filas. COUNT(DISTINCT vuelo) cuenta dos números diferentes, DL752 y DL810. Prueba a cambiar solo el número del viaje 3 por DL900 y vuelve a ejecutar.",
+    sql: contarSalidas.trim().replaceAll("\r\n", "\n"),
   },
   {
     titulo: "Agrupar por vuelo",
@@ -64,22 +68,6 @@ const ejemplos = [
   },
 ];
 
-export async function abrirMotor() {
-  const { mainModule, mainWorker } = await selectBundle({
-    mvp: { mainModule: wasmMvp, mainWorker: workerMvp },
-    eh: { mainModule: wasmEh, mainWorker: workerEh },
-  });
-  if (!mainWorker) throw new Error("No se encontró un worker compatible con este navegador.");
-  const motor = new AsyncDuckDB(new VoidLogger(), new Worker(mainWorker));
-  try {
-    await motor.instantiate(mainModule);
-    return { motor, conexion: await motor.connect() };
-  } catch (error) {
-    await motor.terminate();
-    throw error;
-  }
-}
-
 type EntradaSql = { sql: string; csv: string };
 type BorradorSql = EntradaSql & { anterior?: EntradaSql };
 type ModoSql = "retos" | "libre";
@@ -96,24 +84,6 @@ function restaurarBorrador(valor: unknown, porDefecto: EntradaSql): BorradorSql 
   if (!esEntradaSql(valor)) return { ...porDefecto };
   const { sql, csv } = valor;
   return { sql, csv, anterior: esEntradaSql(anterior) ? anterior : undefined };
-}
-
-export function mensajeSql(error: unknown, motorIniciado: boolean) {
-  const detalle = error instanceof Error ? error.message : String(error);
-  if (!motorIniciado) return { mensaje: "DuckDB no pudo iniciarse. Pulsa «Ejecutar SQL» para reintentar.", detalle };
-  const numeroLinea = detalle.match(/\bLINE (\d+):/)?.[1];
-  const ubicacion = numeroLinea ? ` en la línea ${numeroLinea}` : "";
-  let mensaje = "DuckDB no pudo ejecutar esta consulta. Revisa las tablas y expresiones que usas o abre el diagnóstico.";
-  if (detalle.includes("Parser Error")) {
-    mensaje = `Hay un error de sintaxis${ubicacion}. Revisa la expresión, las comas y las comillas cerca del punto indicado.`;
-  } else if (detalle.includes("Catalog Error") || detalle.includes("IO Error")) {
-    mensaje = `DuckDB no encuentra una tabla, un archivo o una función${ubicacion}. Revisa el nombre. Si es una tabla temporal o un Parquet de esta sesión, ejecuta primero la sentencia que lo crea.`;
-  } else if (detalle.includes("Binder Error")) {
-    mensaje = `DuckDB no reconoce una columna o el tipo de una expresión${ubicacion}. Comprueba los nombres, alias y tipos de la consulta.`;
-  } else if (detalle.includes("Conversion Error") || detalle.includes("Invalid Input Error")) {
-    mensaje = `Hay un valor o un formato que DuckDB no puede leer${ubicacion}. Revisa el CSV y las conversiones de la consulta.`;
-  }
-  return { mensaje, detalle };
 }
 
 export function montarConsola(modoInicial: ModoSql) {
@@ -464,7 +434,7 @@ export function montarConsola(modoInicial: ModoSql) {
       }
     } catch (error) {
       if (mismoEjercicio()) {
-        const { mensaje, detalle } = mensajeSql(error, Boolean(sesion));
+        const { mensaje, detalle } = mensajeSql(error, sesion ? "consulta" : "arranque");
         estado.textContent = "";
         const diagnostico = elemento("lab-error-detalle");
         diagnostico.textContent = detalle;

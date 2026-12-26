@@ -2,6 +2,16 @@
 .tec-portada p, .tec-lead { max-width: var(--lectura); font-size: var(--texto-intro); }
 .tec-portada p { margin-top: 12px; color: var(--muted); line-height: 1.6; }
 .tec-portada a { font-weight: 620; }
+.atajos-tecnicos { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 12px; }
+.atajos-tecnicos a { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; }
+.atajos-tecnicos a::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; margin-bottom: 4px; }
+.consulta-esquema { margin: 20px 0 14px; padding: 16px 20px; font: .96rem/1.6 var(--mono); background: var(--code); color: var(--code-ink); border-radius: 8px; white-space: pre-wrap; }
+.consulta-esquema code { display: block; min-height: 3lh; }
+@media (max-width: 620px) {
+  .atajos-tecnicos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 6px; font-size: .9rem; }
+  .atajos-tecnicos a::after { display: none; }
+  .consulta-esquema { padding: 12px; font-size: .86rem; }
+}
 .tec-opciones { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 24px 0 var(--grupo); }
 .tec-cuerpo > section { padding-block: var(--capitulo); scroll-margin-block-start: 0; }
 .tec-cuerpo > #ejemplo { padding-top: 0; scroll-margin-block-start: 12px; }
@@ -73,6 +83,9 @@
   .tec-opciones label { margin-left: 0; }
 }
 #mini-total { color: var(--tinta); font-weight: 720; padding-block: 4px; margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+@media (width > 860px) {
+  #mini-total { display: none; }
+}
 @media (max-width: 720px) {
   #ejemplo .tec-opciones button, #mini-operacion { flex: 1; }
   #ejemplo .tec-opciones label, #mini-total { flex-basis: 100%; }
@@ -97,7 +110,7 @@
 #tecnologia .tec-cuerpo > section > h2 { font-size: clamp(1.65rem, 3vw, 2.25rem); }
 .tec-cuerpo code { font-family: var(--mono); }
 .tec-cuerpo :is(p, dd) code { font-size: .92em; color: var(--ink); }
-.tec-cuerpo .infografia :is(p, dd) code { color: inherit; }
+.tec-cuerpo .infografia :is(p, dd, li) code { color: #e4f2ff; background: #294967; }
 .tec-cuerpo :is(p,dd) { text-wrap: pretty; }
 .tec-cuerpo details > summary { cursor: pointer; color: var(--a); font-weight: 650; padding-block: 12px; }
 .lectura-tecnica { border-block: 1px solid var(--line); margin-block: 20px; }
@@ -126,6 +139,7 @@ article.lectura-tecnica { display: grid; gap: 12px var(--columnas); }
 }
 .principio > div p { font-size: 1.055rem; margin-block: 16px 0; }
 .principio > div strong { color: var(--ink); }
+.principio > div > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; }
 .esquema, .ventas { margin: 0; padding: clamp(18px, 2.2vw, 30px); }
 .esquema figcaption, .ventas figcaption { font-size: 1.4rem; }
 .esquema .tec-opciones, .ventas .tec-opciones { margin-block: 16px; }
@@ -133,7 +147,8 @@ article.lectura-tecnica { display: grid; gap: 12px var(--columnas); }
 .esquema li { color: var(--panel-texto); padding: 6px 0 8px 6px; }
 .esquema li::marker { color: var(--tinta); font: 650 1rem var(--mono); }
 .esquema strong { display: block; color: white; font-size: 1.05rem; }
-.esquema p { border-top: 1px solid #516275; color: var(--tinta); margin: 10px 0; padding-top: 14px; font-weight: 610; }
+.esquema p { border-top: 1px solid var(--panel-linea); color: var(--tinta); margin: 10px 0; padding-top: 14px; font-weight: 610; }
+.esquema > p { border: 0; color: var(--panel-texto); font-weight: 460; padding: 0; }
 .esquema small { display: block; color: #c1ccda; font-size: .9rem; }
 #tecnologia .fuentes { max-width: none; }
 .formatos { margin-block: 24px; font-size: 1rem; text-align: left; }
@@ -307,6 +322,34 @@ article.lectura-tecnica { display: grid; gap: 12px var(--columnas); }
   .tec-cuerpo .marca-motor { width: .95em; height: .95em; }
 }
 .tec-flujo .campo-sql { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
+#ejemplo .tec-flujo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 3.1vw, 48px); --columnas: clamp(32px, 3.1vw, 48px); }
+#ejemplo figcaption h2 { font-size: clamp(1.45rem, 2.5vw, 2rem); }
+#ejemplo .tec-opciones { margin-block: 18px 24px; }
+#ejemplo .tec-numero { font-size: clamp(1.8rem, 2.6vw, 2.65rem); line-height: 1.2; margin-bottom: 12px; }
+#mini-datos td:last-child { position: relative; width: 42%; }
+#mini-datos td:last-child::after {
+  content: "";
+  position: absolute;
+  left: 2rem;
+  top: calc(50% - 4px);
+  height: 8px;
+  width: calc((100% - 2.5rem) * var(--longitud));
+  background: currentColor;
+  border-radius: 2px;
+}
+#mini-datos tr:not(.incluida) { color: #b7c9dc; }
+.ensayo-media { display: grid; align-items: start; grid-template-columns: 1.25fr 1fr; gap: 12px var(--columnas); margin-top: var(--apertura); }
+.ensayo-media p { color: var(--muted); line-height: 1.6; margin-bottom: 0; }
+.ensayo-media a { display: inline-block; margin-top: 10px; }
+.opciones-media { display: flex; flex-wrap: wrap; gap: 8px; }
+.opciones-media [aria-pressed=true] { background: var(--seleccion-suave); color: var(--seleccion); border-color: var(--seleccion); }
+@media (max-width: 860px) {
+  #ejemplo .tec-flujo, .ensayo-media { grid-template-columns: minmax(0, 1fr); }
+  #ejemplo .tec-flujo { gap: 18px; }
+  #ejemplo .tec-opciones { margin-bottom: 12px; }
+  .opciones-media { gap: 5px; }
+  .opciones-media button { flex: auto; padding-inline: 8px; }
+}
 .grupos-sql { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .grupos-sql :is(td,th) { padding-inline: 4px; }
 @media (max-width: 1050px) {

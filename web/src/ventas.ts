@@ -160,7 +160,7 @@ async function verificarVentas() {
   boton.disabled = true;
   estado.textContent = "Creando los dos Parquet en memoria y consultando sus metadatos…";
   try {
-    const { abrirMotor } = await import("./laboratorio-duckdb");
+    const { abrirMotor } = await import("./motor");
     const { motor, conexion } = await abrirMotor();
     try {
       await conexion.query(captura.ventas);

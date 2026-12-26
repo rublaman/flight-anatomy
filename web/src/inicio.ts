@@ -19,12 +19,18 @@ const marcaTiempo = nodo("div", undefined, "marca-tiempo");
 marcaTiempo.append(iconoGuia("avion"));
 barras.append(marcaTiempo);
 elemento("ir-reloj").prepend(iconoGuia("reloj"));
+document.querySelector(".ruta-avion")!.append(iconoGuia("avion"));
+const anterior = elemento<HTMLButtonElement>("anterior-hito");
+const siguiente = elemento<HTMLButtonElement>("siguiente-hito");
+const volver80 = elemento<HTMLButtonElement>("volver-80");
+anterior.prepend(iconoGuia("salto"));
+siguiente.append(iconoGuia("salto"));
 const lectura = elemento("lectura");
 const estados = ["En JFK", "En el aire", "En LAX", "En puerta"];
 const filas = vuelos.map(({ dia, tiempos }, i) => {
   const [, despegue, aterrizaje, total] = tiempos.map(t => (t - tiempos[0]) / 60_000);
   const marca = i ? "marca-b" : "marca-a";
-  const nombre = (i ? "B · " : "A · ") + dia + " sept";
+  const nombre = (i ? "B · " : "A · ") + dia + " sep";
   const fila = nodo("div", undefined, "franja " + marca);
   const titulo = nodo("strong", nombre);
   const pista = nodo("div", undefined, "pista");
@@ -72,22 +78,33 @@ reloj.max = String(b.total);
 a.pista.style.width = 100 * a.total / b.total + "%";
 
 const momentos: [number, string][] = [
-  [0, "Los dos aviones están en tierra. El primer despegue llega en el minuto " + a.despegue + "."],
-  [a.despegue, "El día 18 ya está en el aire. El día 25 sigue en tierra en JFK. Al despegar habrá pasado 92 minutos más en tierra que el viernes anterior."],
-  [b.despegue, "Los dos están en el aire. Este tramo dura 299 minutos el primer viernes y 306 el segundo. La diferencia aumenta otros 7 minutos."],
-  [a.aterrizaje, "El vuelo del 18 ya ha aterrizado en Los Ángeles. Tardará 10 minutos en llegar a la puerta."],
-  [a.total, "El día 18 el avión ya está en la puerta de LAX. El vuelo del 25 sigue en el aire."],
-  [b.aterrizaje, "El vuelo del 25 ya ha aterrizado. En los últimos 8 minutos recupera 2 respecto al primer viernes."],
-  [b.total, "El segundo viaje duró 97 minutos más (92 + 7 − 2). Llegó 49 minutos tarde respecto al horario previsto."],
+  [0, "Los dos aviones han dejado la puerta. El del día 18 despega en el minuto " + a.despegue + "."],
+  [a.despegue, "El avión del 18 ya ha despegado. El del 25 sigue en JFK hasta el minuto " + b.despegue + "."],
+  [b.despegue, "Ambos están en el aire. El vuelo del 25 ha tardado " + (b.despegue - a.despegue) + " minutos más en despegar."],
+  [a.aterrizaje, "El avión del 18 ya ha aterrizado en Los Ángeles. Tarda " + a.tramos[2] + " minutos en llegar a la puerta."],
+  [a.total, "El avión del 18 ya está en la puerta de LAX. El del 25 sigue en el aire."],
+  [b.aterrizaje, "El avión del 25 ya ha aterrizado. Recupera " + (a.tramos[2] - b.tramos[2]) + " minutos de camino a la puerta."],
+  [b.total, "Los dos han llegado. De puerta a puerta, el 25 tardó " + (b.total - a.total) + " minutos más que el 18."],
 ];
+const marcas = document.querySelector(".marcas-reloj")!;
+for (const minuto of [0, 100, 200, 300, b.total]) {
+  const marca = nodo("span", String(minuto));
+  marca.style.left = 100 * minuto / b.total + "%";
+  marcas.append(marca);
+}
+const minutoInicial = Number(reloj.defaultValue);
+const lecturaInicial = `El avión del 18 lleva ${minutoInicial - a.despegue} minutos en el aire. Al del 25 aún le faltan ${b.despegue - minutoInicial} para despegar.`;
 // Reservar la altura del mensaje más largo evita que el control se mueva al arrastrar.
 const mensaje = nodo("span");
-lectura.append(mensaje, ...momentos.map(([, texto]) => nodo("span", texto)));
+lectura.append(mensaje, ...[lecturaInicial, ...momentos.map(([, texto]) => texto)].map(texto => nodo("span", texto)));
 let fotograma = 0;
 function pintar() {
   const minuto = reloj.valueAsNumber;
   const texto = minuto + " min";
   elemento("minuto").textContent = texto;
+  anterior.setAttribute("aria-disabled", String(minuto === 0));
+  siguiente.setAttribute("aria-disabled", String(minuto === b.total));
+  volver80.setAttribute("aria-disabled", String(minuto === minutoInicial));
   barras.style.setProperty("--instante", 100 * minuto / b.total + "%");
   const nombres = filas.map(({ estado, despegue, aterrizaje, total }) => {
     const fase = [despegue, aterrizaje, total].filter(t => t <= minuto).length;
@@ -95,7 +112,7 @@ function pintar() {
     return estados[fase];
   });
   reloj.setAttribute("aria-valuetext", texto + ". Día 18, " + nombres[0] + ". Día 25, " + nombres[1]);
-  const explicacion = momentos.filter(([desde]) => desde <= minuto).at(-1)![1];
+  const explicacion = minuto === minutoInicial ? lecturaInicial : momentos.filter(([desde]) => desde <= minuto).at(-1)![1];
   if (mensaje.textContent !== explicacion) mensaje.textContent = explicacion;
 }
 
@@ -125,10 +142,19 @@ mando.addEventListener("click", () => {
   fotograma = requestAnimationFrame(avanzar);
 });
 reloj.addEventListener("input", () => { pausar(); pintar(); });
-elemento("ir-reloj").addEventListener("click", () => {
-  reloj.value = reloj.defaultValue;
+function saltar(minuto: number) {
+  reloj.valueAsNumber = minuto;
   pausar();
   pintar();
+}
+anterior.addEventListener("click", () => {
+  const previo = momentos.filter(([min]) => min < reloj.valueAsNumber).at(-1);
+  if (previo) saltar(previo[0]);
 });
+siguiente.addEventListener("click", () => {
+  const proximo = momentos.find(([min]) => min > reloj.valueAsNumber);
+  if (proximo) saltar(proximo[0]);
+});
+for (const boton of [elemento("ir-reloj"), volver80]) boton.addEventListener("click", () => saltar(minutoInicial));
 document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(); });
 pintar();

@@ -174,6 +174,8 @@ Los valores temporales viajan en microsegundos enteros. Los instantes son UTC y 
 2. Cada Parquet se verifica contra su SHA-256 antes de registrar sus bytes en el worker. `vuelos.sql` carga el selector. Al abrir la comparación se solicitan los hitos y, si figura en el manifiesto, ADS-B. Ambos detalles se consultan con sentencias preparadas y dos IDs.
 3. El SQL proyecta los microsegundos como texto decimal al cruzar al cliente. TypeScript calcula los totales y B − A con `BigInt` y convierte a minutos para presentar la tabla y el gráfico. Las respuestas de una selección anterior se descartan.
 
+El lector de Parquet y los ejercicios abren sesiones independientes con [el mismo inicializador](../web/src/motor.ts). Para elegir el módulo Wasm y su worker locales se usa [`selectBundle` de DuckDB-Wasm 1.32.0](https://github.com/duckdb/duckdb-wasm/blob/v1.32.0/packages/duckdb-wasm/README.md). En navegadores compatibles, la variante EH permite mostrar el error de SQL que devuelve el motor. La variante de compatibilidad MVP puede ocultar ese diagnóstico tras un [error interno de gestión de excepciones](https://github.com/duckdb/duckdb-wasm/issues/2267). La medida de inicio va desde la creación del worker hasta la instanciación del módulo, antes de abrir la conexión.
+
 | Situación | Respuesta actual |
 | --- | --- |
 | Error del manifiesto, Wasm o Parquet de vuelos | El comparador muestra que no pudo abrir el piloto y ofrece volver a cargar. |

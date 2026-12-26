@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Cómo ejecuta SQL DuckDB, cómo versiona tablas DuckLake y qué lo diferencia de Apache Iceberg, Delta Lake y Apache Hudi. Incluye prácticas de ventas y vuelos.">
   <title>Cómo funcionan DuckDB y DuckLake · Anatomía de un vuelo</title>
-  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
+  <link rel="icon" type="image/svg+xml" href="/avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -34,8 +34,13 @@
     <header class="tec-portada">
       <div class="frame">
         <h1>DuckDB y DuckLake por dentro</h1>
-        <p>En «Desde cero» sumaste minutos y recuperaste un informe anterior. Aquí verás cómo lo hace DuckDB y qué información conserva DuckLake.</p>
-        <p>Para empezar, sigue los dos esquemas y luego <a href="#practicas">ejecuta las consultas de vuelos</a>. La <a href="#decisiones">comparativa de formatos</a>, las <a href="#tienda">prácticas con ventas</a> y la <a href="#local">instalación local</a> son opcionales.</p>
+        <p>DuckDB calcula una suma. Si mañana se corrige una fila, ¿cómo recuperarías el resultado de hoy con DuckLake?</p>
+        <nav class="atajos-tecnicos" aria-label="Recorridos de la guía técnica">
+          <a href="#practicas">Consultar vuelos</a>
+          <a href="#decisiones">Comparar formatos</a>
+          <a href="#tienda">Medir con ventas</a>
+          <a href="#local">Crear un lago local</a>
+        </nav>
       </div>
     </header>
     <div class="frame tec-cuerpo">
@@ -43,16 +48,16 @@
         <div class="principio">
           <div>
             <h2><span class="marca-motor marca-duckdb" aria-hidden="true"></span>El motor de DuckDB</h2>
-            <p>DuckDB es el <strong>motor</strong> que lee los datos y realiza los cálculos. Funciona dentro del programa que lo utiliza. En esta web trabaja en el navegador. También puedes usarlo en un programa de Python en tu equipo.</p>
-            <p>Para sumar los minutos necesitas una sola columna de muchos viajes. Esa es una consulta analítica. DuckDB almacena juntos los valores de cada columna y los procesa en bloques. Así puede sumar una columna sin leer las demás.</p>
-            <p>Para sumar todos los minutos, cada tarea mantiene una suma parcial. Si pides una suma por vuelo con <code>GROUP BY</code>, cada tarea guarda un subtotal para cada número de vuelo.</p>
+            <p>DuckDB es el <strong>motor</strong> que ejecuta SQL. Aquí se ejecuta en tu navegador. Para preparar los vuelos lo usamos desde Python.</p>
+            <p>Para sumar seis ventas basta con leer los importes. Para saber cuánto vendió cada tienda también necesitas su nombre. Prueba las dos consultas en el esquema.</p>
+            <a href="%BASE_URL%aprende/#vocabulario">Repasar GROUP BY con tres salidas</a>
           </div>
           <figure class="infografia esquema">
             <figcaption>Qué cambia al agrupar</figcaption>
-            <p>Imagina seis ventas de dos tiendas, A y B. Sigue las flechas de «Suma total» y cambia a «Suma por clave». Cada letra identifica una tienda. ¿Cuánto vendió cada una?</p>
+            <p>Las tiendas A y B suman 33 € en ventas. ¿Cuánto corresponde a cada una?</p>
             <div class="tec-opciones" role="group" aria-label="Tipo de agregación">
               <button type="button" aria-pressed="true" aria-controls="plan-total">Suma total</button>
-              <button type="button" aria-pressed="false" aria-controls="plan-grupos">Suma por clave</button>
+              <button type="button" aria-pressed="false" aria-controls="plan-grupos">Suma por tienda</button>
               <button type="button" class="ver-flujo" hidden>
                 <svg class="icono" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>
                 <span>Ver flujo</span>
@@ -60,6 +65,8 @@
             </div>
             <div aria-live="polite">
               <div id="plan-total">
+                <pre class="consulta-esquema"><code>SELECT sum(importe) AS total
+FROM ventas;</code></pre>
                 <div class="circuito" role="img" aria-label="Ejemplo de suma total. Los bloques 10, 6, 4 y 8, 2, 3 producen dos subtotales, 20 y 13. El resultado es 33.">
                   <div class="paso"><span>Bloques</span><b>10 + 6 + 4</b><b>8 + 2 + 3</b></div>
                   <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -81,6 +88,9 @@
                 <p>Una tarea suma 20 y la otra 13. Cada una solo necesita recordar su suma parcial mientras recorre las filas.</p>
               </div>
               <div id="plan-grupos" hidden>
+                <pre class="consulta-esquema"><code>SELECT tienda, sum(importe) AS total
+FROM ventas
+GROUP BY tienda;</code></pre>
                 <div class="circuito" role="img" aria-label="Ejemplo por clave. Un bloque suma 16 para A y 4 para B. El otro suma 8 para A y 5 para B. El resultado es 24 para A y 9 para B.">
                   <div class="paso"><span>Bloques</span><b>A 10 + 6</b><b class="grupo-b">B 4</b><b>A 8</b><b class="grupo-b">B 2 + 3</b></div>
                   <svg class="enlace-flujo" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -106,7 +116,7 @@
                 <p>Los subtotales de A y B dan el mismo total de antes, 24 + 9 = 33. Cuantas más claves distintas haya, más memoria ocuparán los subtotales. El motor puede volcar parte de ellos a disco.</p>
               </div>
             </div>
-            <small>Esquema ilustrativo. El plan es el conjunto de pasos que elige el motor para responder a la consulta.</small>
+            <small>Ejemplo ilustrativo con seis ventas ficticias. Los botones cambian el esquema y el SQL que representa, sin ejecutar la consulta.</small>
           </figure>
         </div>
 
@@ -151,9 +161,9 @@
         <div class="principio">
           <div>
             <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span>Cómo funciona DuckLake</h2>
-            <p>Un archivo Parquet describe sus propias filas. Cuando una tabla ocupa muchos archivos, ¿cómo se sabe cuáles forman la última versión confirmada y qué filas siguen vigentes?</p>
-            <p>DuckLake es un <strong>formato abierto de tablas</strong>. El conjunto de archivos y su catálogo forman el lago. Los archivos Parquet guardan los datos por columnas. El catálogo indica qué archivos pertenecen a cada versión y registra los nombres y tipos de las columnas. Esa definición se llama <strong>esquema</strong>.</p>
-            <p>Una <strong>transacción</strong> reúne cambios que se guardan o descartan juntos. Al confirmarlos queda registrada una versión del lago, el <strong>snapshot</strong>. La extensión DuckLake permite a DuckDB consultar el catálogo y localizar los datos de esa versión.</p>
+            <p>Imagina que corriges una venta después de cerrar el mes. La hoja de hoy debe incluir la corrección. El informe que entregaste ayer tiene que poder reproducirse.</p>
+            <p><strong>DuckLake</strong> es un formato abierto de tablas. En este proyecto los archivos <strong>Parquet</strong> guardan datos por columnas. El <strong>catálogo</strong> registra qué archivos corresponden a cada versión y cómo se llaman y de qué tipo son las columnas. Esa definición es el esquema.</p>
+            <p>Una <strong>transacción</strong> reúne cambios que se guardan o descartan juntos. Al confirmarlos queda registrada una versión del lago, el <strong>snapshot</strong>. Con la extensión DuckLake, DuckDB puede leer la versión que se usó ayer si aún se conserva.</p>
           </div>
           <figure class="infografia esquema historia-tec">
             <figcaption>Del catálogo a los archivos</figcaption>
@@ -232,7 +242,7 @@
         <dl class="tec-decision">
           <div><dt>Versión y esquema</dt><dd><code>ducklake_snapshot</code> distingue el identificador de la versión (<code>snapshot_id</code>) de la versión del esquema (<code>schema_version</code>). Una inserción puede cambiar el primero y conservar el segundo. El lector puede reutilizar la definición de las columnas.</dd></div>
           <div><dt>Identidad de las columnas</dt><dd>El <code>column_id</code> de <code>ducklake_column</code> se corresponde con el <code>field_id</code> del Parquet que escribe DuckLake. Así se puede renombrar una columna sin reescribir sus valores. Si se añade una columna, el lector usa su valor inicial por defecto en los archivos antiguos.</dd></div>
-          <div><dt>Archivos visibles</dt><dd>Para una versión <code>s</code>, una entrada de <code>ducklake_data_file</code> es válida si <code>begin_snapshot ≤ s</code> y su fin está abierto o <code>s &lt; end_snapshot</code>. Después, las estadísticas por columna permiten descartar archivos enteros antes de abrirlos.</dd></div>
+          <div><dt>Archivos visibles</dt><dd>Si un archivo empieza en la versión 2 y termina en la 5, lo leen las versiones 2, 3 y 4. La 5 ya lo excluye. La <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_data_file">regla del catálogo</a> para una versión <code>s</code> es <code>begin_snapshot ≤ s</code> y, además, <code>end_snapshot IS NULL</code> o <code>s &lt; end_snapshot</code>.</dd></div>
           <div><dt>Visibilidad de cada fila</dt><dd><code>ducklake_delete_file</code> relaciona el archivo de datos con las posiciones borradas. Una actualización puede conservar el original, ocultar solo la fila anterior y escribir la nueva en otro archivo. Sumar todos los Parquet con un comodín podría contar ambas filas.</dd></div>
         </dl>
         <p class="fuentes"><a href="https://ducklake.select/docs/stable/specification/introduction">Especificación 1.1</a> · <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_snapshot">Snapshots</a> · <a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/schema_evolution">Evolución del esquema</a></p>

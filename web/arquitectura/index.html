@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Explora cómo Anatomía de un vuelo prepara, versiona y publica registros reales de vuelo con DuckDB, DuckLake y DuckDB-Wasm.">
     <title>Arquitectura de datos · Anatomía de un vuelo</title>
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
+    <link rel="icon" type="image/svg+xml" href="/avion.svg">
     <script>
       let temaGuardado;
       try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -39,14 +39,17 @@
 
     <main>
       <div class="frame arquitectura-contenido">
-        <h1 id="arquitectura">Arquitectura del proyecto</h1>
-        <p class="arquitectura-objetivo">¿Cómo puedes comprobar los 105 minutos que tardó el DL752 del día 25 en despegar? Elige septiembre para seguir este ejemplo en el mapa. Pulsa «Reproducir recorrido» para ver los siete pasos o abre el primero y avanza con los enlaces al pie de cada etapa.</p>
-
-        <p>Un <strong>lote</strong> reúne los datos de una ruta y un mes. La <strong>entrega</strong> es la copia que se publica para la web. Incluye una lista de archivos, el <strong>manifiesto</strong>, y una huella digital de cada uno para comprobar que llega intacto.</p>
+        <h1 id="arquitectura">Del archivo original al gráfico</h1>
+        <p class="arquitectura-objetivo">¿De dónde salen los 105 minutos del DL752? En septiembre puedes seguirlos por siete etapas. Elige una en el mapa o recorre el proceso paso a paso.</p>
+        <details class="lectura-entrega">
+          <summary>Cómo verificar una entrega</summary>
+          <p>Un <strong>lote</strong> reúne los datos de una ruta y un mes. La <strong>entrega</strong> es la copia publicada para la web. El <strong>manifiesto</strong> enumera los archivos, sus huellas digitales y la versión de origen.</p>
+          <p><a href="#entrega">Identifica la versión y los archivos</a> y <a href="#cobertura">contrasta la cobertura</a> antes de interpretar el gráfico.</p>
+        </details>
         <section id="mapa" aria-labelledby="mapa-titulo" tabindex="-1">
           <div class="arquitectura-seccion-titulo">
             <div>
-              <h2 id="mapa-titulo">De los relojes de BTS al gráfico</h2>
+              <h2 id="mapa-titulo">Recorrido de los datos</h2>
               <p>JFK → LAX <span id="resumen-mes"></span></p>
             </div>
             <div id="entrega-controles" hidden>
@@ -62,8 +65,19 @@
             <div class="mapa-tramo" id="mapa-tramo" hidden>
               <label for="tramo-dl752">Seguir el DL752 del 25 sep.</label>
               <select id="tramo-dl752" aria-controls="arquitectura-mapa guia-resultado"></select>
-              <span>Ejemplo calculado con el extracto real <code>dl752.csv</code></span>
+              <span>Datos reales de <code>dl752.csv</code></span>
               <a id="mapa-horarios" href="%BASE_URL%caso/#horarios">Ver los dos vuelos</a>
+            </div>
+            <div id="arquitectura-lectura" class="arquitectura-lectura" hidden>
+              <p class="arquitectura-transferencia" role="status">
+                <strong id="arquitectura-progreso"></strong>
+                <span id="arquitectura-transferencia"></span>
+              </p>
+              <div class="arquitectura-lectura-enlaces">
+                <button type="button" id="mapa-anterior">Anterior</button>
+                <a id="arquitectura-detalle-activo" href="#fuentes">Ver detalle</a>
+                <button type="button" id="mapa-siguiente">Siguiente</button>
+              </div>
             </div>
             <nav id="arquitectura-mapa" class="arquitectura-mapa" aria-label="Etapas de la arquitectura">
               <ol class="arquitectura-nodos">
@@ -103,17 +117,10 @@
               <p id="mapa-estimaciones"><strong>Estimaciones por fase</strong> Las trazas ADS-B de adsb.lol permiten estimar subfases.</p>
               <p><strong>Si falla la validación</strong> El rollback deshace la carga. Sigue vigente la versión anterior.</p>
             </div>
-            <div id="arquitectura-lectura" class="arquitectura-lectura" hidden>
-              <p class="arquitectura-transferencia" role="status">
-                <strong id="arquitectura-progreso"></strong>
-                <span id="arquitectura-transferencia"></span>
-              </p>
-              <div class="arquitectura-lectura-enlaces">
-                <a href="#raw">Explorar data/raw y la transformación SQL</a>
-                <a id="arquitectura-detalle-activo" href="#fuentes">Ver detalle</a>
-                <a href="#entrega">Inspeccionar la entrega</a>
-              </div>
-            </div>
+          </div>
+          <div class="etapa-enlaces">
+            <a href="#raw">Explorar los originales y su transformación con SQL</a>
+            <a href="#entrega">Inspeccionar la entrega del mes</a>
           </div>
         </section>
 

@@ -1,7 +1,7 @@
 import { elemento, nodo } from "./formato";
 import { montarProgreso, type Marcar, type Sesion } from "./progreso";
 import { montarInvestigacion } from "./investigacion";
-import { alTerminarConsulta, montarEditorSql } from "./editor-sql";
+import { alTerminarConsulta, mensajeSql, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
 import casos from "./casos-filtro.json";
 import grabacion from "./laboratorio-ducklake.json";
@@ -46,6 +46,8 @@ export function montarPrueba() {
   const partes = new Map(Object.entries(sesion.estado.partes).filter(([id]) => id !== "vuelos"));
   const informe = elemento("informe-reto");
   const descarga = elemento<HTMLAnchorElement>("descargar-reto");
+  const progresoReto = elemento<HTMLProgressElement>("progreso-reto");
+  const continuar = elemento<HTMLAnchorElement>("continuar-reto");
   const pasos = etapas.map(({ id }) => {
     const avance = nodo("div", undefined, "paso-guia");
     const estado = nodo("span");
@@ -73,11 +75,16 @@ export function montarPrueba() {
     }
     const pendientes = etapas.filter(etapa => !partes.has(etapa.id));
     const progreso = `${etapas.length - pendientes.length} de ${etapas.length} partes resueltas.`;
+    progresoReto.value = etapas.length - pendientes.length;
+    elemento("cuenta-reto").textContent = progreso;
+    const destino = pendientes.length ? "#prueba-" + pendientes[0].id : "#prueba-fin";
+    continuar.href = destino;
+    continuar.textContent = pendientes[0]?.titulo ?? "Revisar y descargar el informe";
     for (const { id, avance, estado, enlace } of pasos) {
       avance.hidden = !partes.has(id);
       estado.textContent = progreso;
-      enlace.href = pendientes.length ? "#prueba-" + pendientes[0].id : "#prueba-fin";
-      enlace.textContent = pendientes[0]?.titulo ?? "Revisar y descargar el informe";
+      enlace.href = destino;
+      enlace.textContent = continuar.textContent;
     }
     informe.hidden = pendientes.length > 0;
     if (!informe.hidden) {
@@ -128,7 +135,7 @@ export function montarPrueba() {
     boton.disabled = sql.readOnly = true;
     respuesta.textContent = "Abriendo la muestra en DuckDB…";
     try {
-      const { abrirMotor, mensajeSql } = await import("./laboratorio-duckdb");
+      const { abrirMotor } = await import("./motor");
       const { motor, conexion } = await abrirMotor();
       try {
         await motor.registerFileText("dl752.csv", csv);
@@ -158,7 +165,7 @@ export function montarPrueba() {
           "Tu filtro selecciona las filas del día pedido aunque cambien el orden y la cantidad de viajes.");
         marcar("sql", true, sql.value.trim());
       } catch (error) {
-        mostrarVeredicto(respuesta, "error", "DuckDB no pudo ejecutar el SQL", mensajeSql(error, true).mensaje);
+        mostrarVeredicto(respuesta, "error", "DuckDB no pudo ejecutar el SQL", mensajeSql(error).mensaje);
       } finally {
         await motor.terminate();
       }

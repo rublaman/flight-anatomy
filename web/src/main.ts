@@ -4,7 +4,8 @@ import "./estilo.css";
 import "./plan.css";
 import "./laboratorio.css";
 import "./laboratorio-vuelo.css";
-import { abrirMotor, montarConsola } from "./laboratorio-duckdb";
+import { abrirMotor } from "./motor";
+import { montarConsola } from "./laboratorio-duckdb";
 import { montarVuelo } from "./laboratorio-vuelo";
 import { tramoInicial } from "./rastro";
 import { montarHorarios } from "./horarios";
@@ -39,6 +40,7 @@ const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const parametros = new URLSearchParams(location.search);
 const interpretando = parametros.get("reto") === "interpretar";
 const desdeReto = interpretando || parametros.get("reto") === "1";
+const restaurarHorarios = desdeReto ? null : montarHorarios();
 if (desdeReto) {
   const volver = elemento<HTMLAnchorElement>("volver-reto");
   volver.hidden = false;
@@ -51,7 +53,6 @@ if (desdeReto) {
     enlace.href = import.meta.env.BASE_URL + "caso/" + enlace.hash;
   }
 } else {
-  montarHorarios();
   montarConsola("retos");
   montarVuelo();
 }
@@ -254,9 +255,6 @@ function iniciar(datos: Datos) {
   manifiesto.textContent = "Ver el manifiesto del snapshot " + datos.manifiesto.snapshots.id;
   manifiesto.hidden = false;
   const estadoRecorrido = elemento("recorrido-estado");
-  const a = parametros.get("a"), b = parametros.get("b");
-  const [idA, idB] = a && b && a !== b && indice.has(a) && indice.has(b)
-    ? [a, b] : datos.manifiesto.par_inicial;
   const { vuelos_comparables, cancelados, desviados } = datos.manifiesto.recuentos;
   elemento("ruta-recuento").textContent = [
     vuelos_comparables + " vuelos comparables",
@@ -284,12 +282,7 @@ function iniciar(datos: Datos) {
       if (actual) selector.value = actual;
     }
   }
-  filtro.value = "";
-  filtrar();
   filtro.addEventListener("input", filtrar);
-  selectorA.value = indice.has(idA) ? idA : datos.vuelos[0].id_vuelo;
-  selectorB.value = indice.has(idB) && idB !== selectorA.value
-    ? idB : datos.vuelos.find(({ id_vuelo }) => id_vuelo !== selectorA.value)!.id_vuelo;
 
   let revisionGrafico = 0;
   let faseActiva: Fase;
@@ -391,7 +384,38 @@ function iniciar(datos: Datos) {
     }
   }
 
-  function comparar() {
+  function guardarSeleccion() {
+    // El enlace del informe identifica siempre la pareja que se investigó.
+    if (desdeReto || !periodo) return;
+    const url = new URL(location.href);
+    url.searchParams.set("mes", periodo.mes);
+    url.searchParams.set("a", seleccion.a.id_vuelo);
+    url.searchParams.set("b", seleccion.b.id_vuelo);
+    url.searchParams.set("tramo", String(fases.findIndex(f => f.fase === faseActiva)));
+    url.hash = "comparar";
+    history.replaceState(history.state, "", url);
+    restaurarHorarios?.();
+  }
+
+  function restaurarSeleccion() {
+    const busqueda = new URLSearchParams(location.search);
+    const a = busqueda.get("a"), b = busqueda.get("b");
+    const [idA, idB] = a && b && a !== b && indice.has(a) && indice.has(b)
+      ? [a, b] : datos.manifiesto.par_inicial;
+    const tramo = busqueda.has("tramo") && !desdeReto ? tramoInicial() : undefined;
+    if (seleccion && seleccion.a.id_vuelo === idA && seleccion.b.id_vuelo === idB) {
+      if (tramo !== undefined && fases[tramo].fase !== faseActiva) void verDetalle(fases[tramo].fase);
+      return;
+    }
+    filtro.value = "";
+    filtrar();
+    selectorA.value = indice.has(idA) ? idA : datos.vuelos[0].id_vuelo;
+    selectorB.value = indice.has(idB) && idB !== selectorA.value
+      ? idB : datos.vuelos.find(({ id_vuelo }) => id_vuelo !== selectorA.value)!.id_vuelo;
+    comparar(tramo);
+  }
+
+  function comparar(tramoElegido?: number) {
     const a = indice.get(selectorA.value);
     const b = indice.get(selectorB.value);
     if (!a || !b || a.id_vuelo === b.id_vuelo) return;
@@ -404,7 +428,6 @@ function iniciar(datos: Datos) {
       const tiempoB = microsegundos(b, fase.fase);
       return { ...fase, a: tiempoA, b: tiempoB, delta: tiempoA === null || tiempoB === null ? null : tiempoB - tiempoA };
     });
-    const primeraSeleccion = !seleccion;
     const mismoPar = seleccion && ((seleccion.a === a && seleccion.b === b) || (seleccion.a === b && seleccion.b === a));
     const recorrido = resumen(mediciones);
     if (desdeReto) {
@@ -431,20 +454,26 @@ function iniciar(datos: Datos) {
       nodo("span", "A · " + nombreVuelo(a), "marca-a"),
       nodo("span", "B · " + nombreVuelo(b), "marca-b"),
     );
-    const tramo = primeraSeleccion && new URLSearchParams(location.search).has("tramo") && !desdeReto
-      ? mediciones[tramoInicial()] : mismoPar ? mediciones.find(m => m.fase === faseActiva)! : recorrido;
+    const tramo = tramoElegido !== undefined
+      ? mediciones[tramoElegido] : mismoPar ? mediciones.find(m => m.fase === faseActiva)! : recorrido;
     void verDetalle(tramo.fase);
   }
 
-  selectorA.addEventListener("change", comparar);
-  selectorB.addEventListener("change", comparar);
+  function cambiarPareja() {
+    comparar();
+    guardarSeleccion();
+  }
+  selectorA.addEventListener("change", cambiarPareja);
+  selectorB.addEventListener("change", cambiarPareja);
   elemento("intercambiar").addEventListener("click", () => {
     [selectorA.value, selectorB.value] = [selectorB.value, selectorA.value];
-    comparar();
+    cambiarPareja();
   });
   mvp.addEventListener("click", (evento) => {
     const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-fase]");
-    if (boton) void verDetalle(boton.dataset.fase as Fase, true);
+    if (!boton) return;
+    void verDetalle(boton.dataset.fase as Fase, true);
+    guardarSeleccion();
   });
   document.querySelectorAll(".tramos button").forEach((boton, i) => {
     boton.addEventListener("click", () => {
@@ -475,7 +504,8 @@ function iniciar(datos: Datos) {
 
   elemento("selectores").hidden = false;
   mvp.hidden = false;
-  comparar();
+  restaurarSeleccion();
+  if (!desdeReto) window.addEventListener("popstate", restaurarSeleccion);
   botonTema.addEventListener("tema", actualizarGrafico);
 }
 

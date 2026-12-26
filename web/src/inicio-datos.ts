@@ -2,6 +2,7 @@ import { elemento, nodo } from "./formato";
 import { vuelos } from "./dl752";
 import { minutos, reloj } from "./rastro";
 import { tablaLaboratorio } from "./tabla";
+import { alTerminarConsulta, mensajeSql, montarEditorSql } from "./editor-sql";
 import par from "./sql/guia-par.sql?raw";
 import cobertura from "./sql/guia-cobertura.sql?raw";
 import contar from "./sql/inicio-contar.sql?raw";
@@ -14,8 +15,14 @@ const horarios = [
 const posiciones = [[2255.72, 40.639858, -73.782440, "ground"], [2257.18, 40.639848, -73.782447, "ground"]];
 const fuentes = [
   {
-    titulo: "Un viaje por fila · ZIP con CSV",
-    pregunta: "El BTS comprime el archivo mensual en un ZIP. Dentro, las comas separan los valores del CSV. Estas dos filas corresponden al DL752. ¿Qué hora representa 2033 en la columna DepTime?",
+    titulo: "Un viaje por fila",
+    pregunta: "BTS comprime el CSV mensual en un ZIP. Las comas separan los valores. ¿A qué hora salió el DL752 de la puerta el día 25? Busca DepTime.",
+    opciones: ["20:20", "20:33", "22:18"],
+    respuestas: [
+      "Fíjate en las dos últimas cifras de 2033. Indican los minutos.",
+      "Exacto. Salió a las 20:33 y despegó a las 22:18. Pasó 1 hora y 45 minutos en tierra.",
+      "22:18 es el despegue (WheelsOff). Para la salida de la puerta, busca DepTime.",
+    ],
     autor: "Bureau of Transportation Statistics · Descargar ZIP",
     url: "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_9.zip",
     columnas: ["FlightDate", "DepTime", "WheelsOff"],
@@ -23,8 +30,14 @@ const fuentes = [
     filas: horarios,
   },
   {
-    titulo: "Un parte por fila · CSV",
-    pregunta: "El parte de JFK de las 01:51 UTC se registró 27 minutos antes del despegue. ¿Qué rachas había? Busca gust. El parte describe el tiempo, pero por sí solo no explica la espera.",
+    titulo: "Un parte por fila",
+    pregunta: "Este CSV contiene el parte de JFK de las 01:51 UTC, 27 minutos antes del despegue. ¿Qué velocidad alcanzaron las rachas?",
+    opciones: ["26 nudos", "38 nudos", "Sin dato"],
+    respuestas: [
+      "26 es la velocidad del viento en sknt. Busca las rachas en gust.",
+      "Exacto. gust indica rachas de 38 nudos. El código −RA indica lluvia ligera.",
+      "El campo gust sí tiene un valor. Está entre sknt y wxcodes.",
+    ],
     autor: "Iowa Environmental Mesonet (IEM)",
     url: "https://mesonet.agron.iastate.edu/request/download.phtml",
     columnas: ["station", "valid", "sknt", "gust", "wxcodes"],
@@ -32,8 +45,14 @@ const fuentes = [
     filas: [["JFK", "2026-09-26 01:51", "26.00", "38.00", "-RA"]],
   },
   {
-    titulo: "Una lista de posiciones · JSON",
-    pregunta: "En JSON, cada nombre se asocia a un valor. Aquí trace contiene una lista de posiciones del día 25 en JFK. Compara las coordenadas. Dos puntos cercanos no bastan para reconstruir toda la espera.",
+    titulo: "Una lista de posiciones",
+    pregunta: "En este extracto JSON, trace contiene dos posiciones del avión en JFK. ¿Qué puedes afirmar a partir de esos dos registros?",
+    opciones: ["Estaba en tierra", "Estaba en el aire", "Esperó 105 min"],
+    respuestas: [
+      "Exacto. Ambos registros indican ground. Solo describen esos dos instantes.",
+      "El estado ground indica que el avión estaba en tierra en ambos instantes.",
+      "Las muestras están separadas por menos de dos segundos. Para medir los 105 minutos hacen falta los horarios de BTS.",
+    ],
     autor: "Archivo histórico de adsb.lol",
     url: "https://www.adsb.lol/docs/open-data/historical",
     columnas: ["Segundos", "Latitud", "Longitud", "Estado"],
@@ -59,6 +78,23 @@ function opciones(id: string, elegir: (indice: number) => void) {
 
 let fuente = 0;
 let vista = 0;
+const elecciones = new Map<number, number>();
+function preguntar() {
+  const f = fuentes[fuente];
+  const respuestas = elemento("respuestas-raw");
+  respuestas.replaceChildren(...f.opciones.map((texto, i) => {
+    const boton = nodo("button", texto);
+    boton.setAttribute("aria-pressed", String(elecciones.get(fuente) === i));
+    return boton;
+  }));
+  const aviso = elemento("respuesta-raw");
+  const elegida = elecciones.get(fuente);
+  aviso.textContent = elegida === undefined ? "" : f.respuestas[elegida];
+  opciones("respuestas-raw", i => {
+    elecciones.set(fuente, i);
+    aviso.textContent = f.respuestas[i];
+  });
+}
 function explorar() {
   const f = fuentes[fuente];
   elemento("archivo-raw").textContent = f.titulo;
@@ -66,7 +102,6 @@ function explorar() {
   const enlace = elemento<HTMLAnchorElement>("origen-raw");
   enlace.href = f.url;
   enlace.textContent = f.autor;
-  elemento("reto-raw").hidden = fuente !== 0;
   elemento("licencia-raw").hidden = !f.json;
   const contenido = elemento("contenido-raw");
   if (vista === 0) {
@@ -82,16 +117,10 @@ function explorar() {
     contenido.replaceChildren(campos);
   }
 }
-opciones("respuestas-raw", i => {
-  elemento("respuesta-raw").textContent = [
-    "Revisa las dos últimas cifras. 33 indica los minutos, no una fracción de hora.",
-    "Exacto. Salió a las 20:33 y despegó a las 22:18. Pasó 1 hora y 45 minutos en tierra.",
-    "22:18 es el despegue (WheelsOff). Busca la salida de la puerta en DepTime.",
-  ][i];
-});
-opciones("fuentes-raw", i => { fuente = i; explorar(); });
+opciones("fuentes-raw", i => { fuente = i; explorar(); preguntar(); });
 opciones("vistas-raw", i => { vista = i; explorar(); });
 explorar();
+preguntar();
 
 const duraciones = vuelos.map(v => minutos(v.tiempos, 0));
 function recorrido(i: number) {
@@ -130,10 +159,10 @@ opciones("dias-raw", recorrido);
 recorrido(1);
 
 const ejemplos = [
-  [contar, "SELECT indica qué quieres obtener. COUNT(*) cuenta todas las filas y FROM señala el archivo que debe leer DuckDB. AS da nombre al resultado. Pulsa «Ejecutar SQL»."],
-  [muestra, "Cada columna aporta una pista. ORDER BY ordena los viajes y LIMIT 5 muestra cinco filas. Cambia el 5 por un 3 y vuelve a ejecutar."],
-  [cobertura, "GROUP BY separa los vuelos por estado. COUNT(*) cuenta las filas y COUNT(tierra_salida_us) solo las que tienen una duración. ¿Qué grupos se quedan sin medida?"],
-  [par, "WHERE selecciona el DL752 de los dos viernes. Dividimos los microsegundos por 60 millones para obtener minutos. Compara el resultado con las barras."],
+  [contar, "Lee primero FROM para encontrar el archivo. SELECT pide un resultado, COUNT(*) cuenta las filas y AS llama operaciones a esa cifra.", "Ver cinco filas"],
+  [muestra, "ORDER BY ordena las salidas y LIMIT 5 muestra solo las cinco primeras. Cambia el 5 por un 3 y vuelve a ejecutar.", "Comparar los recuentos"],
+  [cobertura, "GROUP BY separa las operaciones por estado. COUNT(*) cuenta todas las filas y COUNT(tierra_salida_us) solo las que tienen duración en JFK.", "Medir los dos DL752"],
+  [par, "WHERE selecciona el DL752 de los dos viernes. Cada minuto contiene 60 millones de microsegundos. La división convierte los tiempos a minutos.", ""],
 ];
 const editor = elemento<HTMLTextAreaElement>("sql-inicio");
 const selector = elemento<HTMLSelectElement>("ejemplo-inicio");
@@ -141,20 +170,37 @@ const ejecutar = elemento<HTMLButtonElement>("ejecutar-inicio");
 const restaurar = elemento<HTMLButtonElement>("restaurar-inicio");
 const estado = elemento("estado-inicio");
 const resultado = elemento("resultado-inicio");
+const siguiente = elemento<HTMLButtonElement>("siguiente-inicio");
+const resaltar = montarEditorSql(editor, ejecutar);
+const borradores = new Map<number, string>();
 function limpiar() {
   estado.textContent = "";
   resultado.replaceChildren();
+  siguiente.hidden = true;
 }
 function cargar() {
   const [sql, ayuda] = ejemplos[selector.selectedIndex];
-  editor.value = sql.trim();
+  editor.value = borradores.get(selector.selectedIndex) ?? sql.trim();
   editor.rows = Math.max(4, editor.value.split("\n").length + 1);
+  resaltar();
   elemento("ayuda-inicio").textContent = ayuda;
   limpiar();
 }
 selector.onchange = cargar;
-editor.oninput = limpiar;
-restaurar.onclick = cargar;
+editor.oninput = () => {
+  borradores.set(selector.selectedIndex, editor.value);
+  limpiar();
+};
+restaurar.onclick = () => {
+  borradores.delete(selector.selectedIndex);
+  cargar();
+  editor.focus();
+};
+siguiente.onclick = () => {
+  selector.selectedIndex++;
+  cargar();
+  selector.focus();
+};
 cargar();
 
 let datos: Awaited<ReturnType<typeof import("./datos").abrirDatos>> | undefined;
@@ -165,7 +211,7 @@ ejecutar.onclick = async () => {
     estado.textContent = "Escribe una sola consulta SELECT o restaura el ejemplo.";
     return;
   }
-  const devolverFoco = document.activeElement === ejecutar;
+  const terminar = alTerminarConsulta(ejecutar, editor);
   ejecutar.disabled = selector.disabled = restaurar.disabled = editor.readOnly = true;
   estado.textContent = datos ? "Consultando septiembre…" : "Iniciando DuckDB y verificando el archivo de septiembre…";
   try {
@@ -175,16 +221,33 @@ ejecutar.onclick = async () => {
     const filas = tabla.toArray().map(f => columnas.map(c => f[c]));
     estado.textContent = filas.length > 10 ? "Mostramos las primeras 10 filas." : "Consulta ejecutada en tu navegador.";
     resultado.append(tablaLaboratorio({ columnas, filas: filas.slice(0, 10) }, "Resultado de DuckDB"));
-    if (sql === contar.trim().replace(/;$/, "")) {
-      estado.textContent = `DuckDB ha contado ${filas[0][0]} operaciones. ¿Cuántas tienen duración medida? Prueba esa pregunta en el menú.`;
+    const [original, , paso] = ejemplos[selector.selectedIndex];
+    // Los textarea normalizan los saltos de línea, también si Git descargó CRLF.
+    if (sql === original.trim().replaceAll("\r\n", "\n").replace(/;$/, "")) {
+      if (original === contar) estado.textContent = `Hay ${filas[0][0]} operaciones previstas. La única fila del resultado resume todo el mes.`;
+      if (original === muestra) estado.textContent = "Cada fila es una salida. LIMIT acorta el resultado y conserva el archivo completo.";
+      if (original === cobertura) {
+        const operaciones = filas.reduce((n, fila) => n + Number(fila[1]), 0);
+        const medidas = filas.reduce((n, fila) => n + Number(fila[2]), 0);
+        estado.textContent = `Hay ${medidas} duraciones en JFK para ${operaciones} operaciones. Las otras ${operaciones - medidas} filas siguen en el archivo. Una duración ausente no equivale a cero minutos.`;
+      }
+      if (original === par && filas.length === 2) {
+        const [a, b] = filas.map(fila => Number(fila[1]));
+        estado.textContent = `De la puerta al despegue, ${b} − ${a} = ${b - a} minutos más el día 25. El resultado coincide con el reloj.`;
+        const taller = nodo("a", "Calcular los tres tramos en el taller");
+        taller.href = import.meta.env.BASE_URL + "caso/#duckdb";
+        resultado.append(taller);
+      }
     }
+    siguiente.textContent = paso;
+    siguiente.hidden = !paso;
   } catch (error) {
-    estado.textContent = datos ? "Revisa los nombres y las comas o restaura la consulta para volver a probar." : "No se pudo abrir septiembre. Comprueba la conexión y vuelve a ejecutar.";
+    estado.textContent = datos ? mensajeSql(error, "vista-previa").mensaje : "No se pudo abrir septiembre. Comprueba la conexión y vuelve a ejecutar.";
     const detalle = nodo("details");
-    detalle.append(nodo("summary", "Ver el error"), nodo("pre", String(error)));
+    detalle.append(nodo("summary", "Ver el diagnóstico de DuckDB"), nodo("pre", String(error)));
     resultado.append(detalle);
   } finally {
     ejecutar.disabled = selector.disabled = restaurar.disabled = editor.readOnly = false;
-    if (devolverFoco && document.activeElement === document.body) ejecutar.focus({ preventScroll: true });
+    terminar(resultado);
   }
 };

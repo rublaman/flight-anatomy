@@ -1,5 +1,6 @@
 import { elemento, nodo } from "./formato";
 import { iconoGuia, type IconoGuia } from "./iconos-guia";
+import { montarBuscador } from "./buscador";
 import "./guia.css";
 
 type Capitulo = [id: string, titulo: string, icono: IconoGuia, grupo?: string];
@@ -41,13 +42,13 @@ const paginas: { ruta: string; nombre: string; icono: IconoGuia; accion?: string
   { ruta: "aprende/", nombre: "Desde cero", icono: "libro", accion: "Empezar desde cero",
     objetivo: "Filtra tres salidas, suma los minutos y recupera el total anterior a una corrección." },
   { ruta: "tecnologia/", nombre: "DuckDB y DuckLake", icono: "datos", accion: "Ver cómo funcionan DuckDB y DuckLake",
-    objetivo: "Sigue una suma, descubre cómo se guarda una corrección y lee los dos viajes reales." },
+    objetivo: "Compara una suma total con una agrupada y averigua qué versión de los datos leyó el motor." },
   { ruta: "caso/", nombre: "Caso DL752", icono: "vuelo", accion: "Investigar el DL752",
     objetivo: "Calcula los tres tramos con SQL y comprueba los 97 minutos con los horarios reales." },
   { ruta: "arquitectura/", nombre: "Arquitectura", icono: "mapa", accion: "Recorrer la arquitectura",
     objetivo: "Sigue los datos desde los archivos originales hasta el gráfico que ves en el navegador." },
   { ruta: "laboratorio/", nombre: "Laboratorio", icono: "laboratorio", accion: "Practicar en el laboratorio",
-    objetivo: "Practica con el archivo de tres salidas y aprende a detectar datos repetidos antes de sumarlos." },
+    objetivo: "Escribe SQL, pon a prueba la carga de un mes y resuelve dos cambios en conflicto." },
   { ruta: "otro-vuelo/", nombre: "Reto final", icono: "meta", accion: "Resolver el reto final",
     objetivo: "Elige otros dos viajes, contrasta sus horarios y descarga tu informe." },
 ];
@@ -81,7 +82,7 @@ function montarRecorrido(ruta: string, enlaces: HTMLAnchorElement[]) {
     reloj.href = "#dos-vuelos";
     pie.append(reloj);
   }
-  const siguiente = nodo("a", paginas[i + 1]?.accion ?? "Volver al inicio", "hero-accion");
+  const siguiente = nodo("a", paginas[i + 1]?.accion ?? "Volver al inicio", paginas[i + 1] ? "hero-accion" : undefined);
   if (paginas[i + 1]) siguiente.rel = "next";
   siguiente.href = (enlaces[i + 1] ?? enlaces[0]).href;
   pie.append(siguiente);
@@ -136,7 +137,9 @@ export function montarGuia() {
     location.replace(base + (hash === "resumen-guia" ? "caso/" : "otro-vuelo/") + location.hash);
     return;
   }
-  const abrir = nodo("button", "Páginas", "abrir-guia");
+  const abrir = nodo("button", undefined, "abrir-guia");
+  abrir.append(nodo("span", "Páginas"));
+  abrir.setAttribute("aria-label", "Páginas");
   const lista = nodo("div");
   lista.id = "paginas";
   plegable(nav, abrir, lista);
@@ -148,6 +151,11 @@ export function montarGuia() {
     lista.append(enlace);
     return enlace;
   });
+  montarBuscador(paginas.flatMap(({ ruta: pagina, nombre }) =>
+    (secciones[pagina] ?? []).map(([id, titulo, icono]) => ({
+      destino: pagina + "#" + id, pagina: nombre, titulo, icono,
+    }))
+  ), origenReto);
   if (origenReto) return;
   montarRecorrido(ruta, anclas);
 

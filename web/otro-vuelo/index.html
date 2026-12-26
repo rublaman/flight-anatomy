@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consulta los datos de JFK a LAX con DuckDB y justifica tus resultados con un informe reproducible.">
   <title>Investiga otro vuelo · Anatomía de un vuelo</title>
-  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
+  <link rel="icon" type="image/svg+xml" href="/avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -32,17 +32,22 @@
 
 <main class="frame arquitectura-contenido">
         <section id="prueba" aria-labelledby="prueba-titulo">
-          <h1 id="prueba-titulo">Investiga otro vuelo</h1>
-          <p>Para descargar tu informe completa cuatro partes. Primero filtrarás una tabla pequeña. Después compararás dos viajes reales de JFK a LAX, recuperarás una versión anterior con datos ficticios y elegirás qué herramienta usar en cada situación.</p>
-          <p>Los borradores se conservan en esta pestaña. Si necesitas practicar la resta de horas, usa el <a href="#practica-reloj">ejemplo opcional de medianoche</a>.</p>
+          <h1 id="prueba-titulo">Tu informe de JFK a LAX</h1>
+          <p>Elige dos viajes reales de septiembre y explica en qué tramo se separan sus tiempos. Al completar las cuatro partes podrás descargar el informe con tus cálculos, las consultas y las fuentes.</p>
+          <div class="avance-reto">
+            <label for="progreso-reto" id="cuenta-reto"></label>
+            <progress id="progreso-reto" max="4" value="0"></progress>
+            <a id="continuar-reto" href="#prueba-sql"></a>
+          </div>
+          <p class="nota">Tus respuestas se guardan en esta pestaña. <a href="#practica-reloj">Practicar con un vuelo que cruza la medianoche</a> es opcional.</p>
           <p id="aviso-reto" class="nota" role="status"></p>
           <form id="prueba-sql">
-            <h2>1. Escribe tu propia consulta</h2>
+            <h2>1. Filtra por día de salida</h2>
             <div class="reto-consulta">
               <div class="reto-muestra">
                 <div>
-                  <p id="objetivo-filtro">En la tabla <code>vuelos</code>, devuelve <code>vuelo</code> y <code>dia</code>, en ese orden, para todos los viajes del día 18. Escribe una sola consulta. Filtra por fecha para que también funcione si otro vuelo sale ese día.</p>
-                  <p class="nota">Probaremos tu filtro con filas desordenadas, días sin vuelos y varios viajes en la misma fecha. ¿Necesitas practicar? <a href="%BASE_URL%caso/#duckdb">Abrir el taller guiado</a>.</p>
+                  <p id="objetivo-filtro">Busca en <code>vuelos</code> todos los viajes del día 18. Devuelve solo <code>vuelo</code> y <code>dia</code>, en ese orden, con una única consulta.</p>
+                  <p class="nota">Probaremos la consulta en cuatro muestras. Si mañana se añade otro vuelo el día 18, también debe aparecer. <a href="%BASE_URL%caso/#duckdb">Repasar los filtros en el taller</a></p>
                 </div>
                 <table>
                   <caption>Tabla vuelos · Muestra inicial</caption>
@@ -219,7 +224,7 @@ ORDER BY dia;</code></pre>
           </form>
           <form id="prueba-historia">
             <h2>3. Recupera el informe anterior con DuckLake</h2>
-            <p>Deja a un lado los dos viajes reales. Ahora vuelve a las salidas ficticias de «Desde cero» para comprobar cómo repetir un informe después de corregir un dato. Cada versión guardada en esta grabación de DuckLake se llama snapshot. Cada ID identifica un viaje y los minutos miden el tiempo desde la puerta hasta el despegue.</p>
+            <p>Esta parte usa capturas de DuckLake con las salidas ficticias de «Desde cero». Cada versión guardada se llama <strong>snapshot</strong>. Sigue un mismo ID para ver qué cambió en sus minutos antes del despegue.</p>
             <div class="historia-reto"><span><strong>1 · Septiembre</strong>Tres salidas, dos del DL752 y una del DL810.</span><span><strong>2 · Añadimos agosto</strong>Dos salidas más. El informe de septiembre sigue igual.</span><span><strong>3 · Corrección</strong>Una fila cambia. ¿Qué decía antes?</span></div>
             <p>Empieza por el snapshot 2 (anterior) y anota los minutos de cada ID. Cambia al 3 (actual) y busca el ID que cambió y otro que siga igual. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a></p>
             <label for="version-reto">Versión de la tabla salidas</label>
@@ -265,13 +270,17 @@ ORDER BY dia;</code></pre>
           <p><a href="%BASE_URL%caso/#informe-m8" id="revisar-m8">Ensayar el informe con el DL752</a> (opcional). Las cuatro partes del reto se conservan.</p>
           <p id="prueba-fin" tabindex="-1" role="status">0 de 4 partes resueltas.</p>
           <div id="informe-reto" hidden>
-            <h2>Tu investigación de JFK a LAX</h2>
-            <p>Si mañana se corrige un despegue, ¿cómo repetirías este análisis? Guarda el identificador de catálogo, el snapshot y las consultas del informe. Necesitarás acceso a esa versión o a la misma exportación, verificable con sus huellas SHA-256.</p>
+            <h2>Tu informe de JFK a LAX</h2>
+            <dl id="informe-tiempos" aria-label="Duraciones de puerta a puerta"></dl>
+            <p id="informe-conclusion"></p>
+            <a class="hero-accion" id="descargar-reto" download="investigacion-jfk-lax.txt">Descargar informe (.txt)</a>
             <details><summary>Revisar el informe</summary><pre id="informe-texto"></pre></details>
-            <a id="descargar-reto" download="investigacion-jfk-lax.txt">Descargar mi informe (.txt)</a>
+            <details><summary>Cómo repetir el análisis</summary>
+              <p>El informe incluye tus consultas, el identificador del catálogo y la versión de los datos. Si mañana se corrige un despegue, usa esa versión o los mismos archivos Parquet. Comprueba sus huellas SHA-256 antes de ejecutar el SQL.</p>
+            </details>
           </div>
           <div class="acciones-reto">
-            <a class="hero-accion" id="ver-investigacion" hidden href="%BASE_URL%caso/#comparar">Ver mi pareja y sus evidencias →</a>
+            <a id="ver-investigacion" hidden href="%BASE_URL%caso/#comparar">Ver estos vuelos en el comparador</a>
             <a href="%BASE_URL%caso/#comparar" data-comparador>Investigar otros vuelos</a>
             <a href="%BASE_URL%aprende/#ejemplo">Volver a las tres filas</a>
           </div>

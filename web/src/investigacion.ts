@@ -340,6 +340,15 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     const resumen = "B duró " + b + " min y A duró " + a + " min. B − A = " + total + " min. " + tramos[indice] +
       " cambió " + (cambio > 0 ? "+" : "") + cambio + " min.";
     const { archivos, snapshots, id_catalogo } = datos.manifiesto;
+    const viajes = selectores.map((selector, i) => (i ? "B" : "A") + " · " + nombreVuelo(opciones[selector.selectedIndex]));
+    const etiquetas = [...viajes, "B − A"];
+    elemento("informe-tiempos").replaceChildren(...[a, b, total].map((valor, i) => {
+      const dato = nodo("div");
+      const signo = i === 2 && valor > 0 ? "+" : "";
+      dato.append(nodo("dt", etiquetas[i]), nodo("dd", signo + valor + " min"));
+      return dato;
+    }));
+    elemento("informe-conclusion").textContent = conclusion.value.trim();
     const sentencia = (texto: string) => texto.trim().replace(/;$/, "") + "\n;";
     const ruta = new URL(datos.baseDatos, location.origin);
     marcar("vuelos", true, [

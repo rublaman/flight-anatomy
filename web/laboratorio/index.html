@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Modifica una copia del vuelo DL752 con DuckDB-Wasm, consulta el plan de ejecución y explora los archivos y snapshots de DuckLake.">
   <title>Laboratorio de DuckDB y DuckLake · Anatomía de un vuelo</title>
-  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
+  <link rel="icon" type="image/svg+xml" href="/avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -131,16 +131,14 @@ WHERE id = 1;</code></pre>
       </section>
       <section id="sql-libre" hidden class="lab-seccion" aria-labelledby="libre-titulo" tabindex="-1">
         <header id="intro-sql-libre" class="lab-intro">
-          <h2 id="libre-titulo">SQL libre con salidas ficticias</h2>
-          <p>El Laboratorio permite practicar en cualquier orden. Si es tu primera vez, empieza por las tres salidas ficticias de «Desde cero», sigue con los ejercicios de filas y termina con el SQL guiado.</p>
-          <p>Elige «Leer el CSV», pulsa «Usar ejemplo» y después «Ejecutar SQL». El asterisco pide todas las columnas. Sustituye <code>*</code> por <code>vuelo, minutos</code> y ejecuta de nuevo. Con el CSV inicial deberías ver los mismos tres viajes con menos datos por fila.</p>
-          <p>Si prefieres que cada consulta tenga un objetivo y una solución, <a href="#practicar-sql">abre los nueve ejercicios guiados</a>.</p>
+          <h2 id="libre-titulo">SQL libre</h2>
+          <p>Prueba tu consulta con tres salidas ficticias. Puedes editar el archivo y el SQL. DuckDB ejecuta los cambios en tu navegador.</p>
+          <p>¿Prefieres una pista en cada paso? <a href="#practicar-sql">Abrir los nueve ejercicios guiados</a></p>
         </header>
         <header id="practicar-sql" class="lab-intro" hidden>
           <h2 id="practicar-sql-titulo">Ejercicios guiados de SQL</h2>
-          <p>Empieza por el ejercicio 1. Ejecuta la consulta inicial para ver qué falta. Compara las filas que obtengas con «Resultado esperado», modifica el SQL y vuelve a ejecutarlo. Si te atascas, abre «Ver pista» junto a los datos del ejercicio.</p>
-          <p>Usarás salidas ficticias. En el primer ejercicio, <code>minutos</code> mide el tiempo entre la puerta y el despegue. Filtra por el número de vuelo DL752 y usa el ID de cada salida para distinguir los dos viajes.</p>
-          <p>Al resolver un ejercicio aparecerá el enlace al siguiente. El selector te permite volver a cualquiera de los nueve sin perder tus consultas.</p>
+          <p>Ejecuta la consulta, compara las filas con «Resultado esperado» y ajusta el SQL. Los ejercicios usan salidas ficticias y cada uno conserva su borrador en esta pestaña.</p>
+          <p><a href="#sql-libre">Volver a SQL libre</a></p>
         </header>
         <div id="consola-sql"></div>
         <p class="nota" id="lab-guardado"></p>

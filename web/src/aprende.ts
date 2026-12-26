@@ -4,7 +4,7 @@ import "./tecnologia.css";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { elemento, nodo } from "./formato";
-import { abrirMotor } from "./laboratorio-duckdb";
+import { abrirMotor } from "./motor";
 import { resaltarSql } from "./resaltado-sql";
 import grupos from "./sql/guia-grupos.sql?raw";
 import sencillo from "./laboratorio-ducklake.json";
@@ -13,6 +13,7 @@ montarGuia();
 montarTema();
 
 const filas = sencillo.versiones[1].tabla.filas;
+const maximo = Math.max(...filas.map(fila => Number(fila[3])));
 const cuerpo = elemento("mini-datos");
 const flujo = document.querySelector<HTMLElement>(".tec-flujo")!;
 const botones = document.querySelectorAll<HTMLButtonElement>("[data-filtro]");
@@ -96,17 +97,19 @@ async function consultar(vuelo: string) {
       fila.className = "incluida";
       duraciones.push(Number(minutos));
     }
-    fila.append(nodo("td", (fila.className ? "✓ " : "") + id), nodo("td", String(numero)), nodo("td", String(minutos)));
+    const medida = nodo("td", String(minutos));
+    medida.style.setProperty("--longitud", Number(minutos) / maximo + "");
+    fila.append(nodo("td", (fila.className ? "✓ " : "") + id), nodo("td", String(numero)), medida);
     if (fila.className) {
       if (vuelo) fila.cells[1].className = "campo-sql";
       if (!contar) fila.cells[2].className = "campo-sql";
     }
     return fila;
   }));
-  elemento("mini-lectura").textContent = vuelo
-    ? "WHERE filtra las filas. Quedan las salidas de " + vuelo + (duraciones.length === 1 ? ". Se incluye el ID " : ". Se incluyen los ID ") +
-      filas.filter((f) => f[2] === vuelo).map((f) => f[0]).join(" y ") + "."
-    : "Sin WHERE entran las tres salidas, también la del DL810.";
+  elemento("mini-lectura").textContent = "FROM abre el archivo. " + (vuelo
+    ? "WHERE conserva las filas del " + vuelo + ". "
+    : "Sin WHERE entran las tres filas. ") + "SELECT pide " +
+    (contar ? "el número de viajes." : media ? "la media por viaje." : "la suma de los minutos.");
   resultado.textContent = "…";
   cuenta.textContent = "Consultando el CSV en este navegador…";
   try {
@@ -137,6 +140,21 @@ reintentar.addEventListener("click", () => { void consultar(filtro); void agrupa
 void consultar(filtro);
 void agrupar();
 
+const predicciones = document.querySelectorAll<HTMLButtonElement>(".opciones-media button");
+const probarMedia = elemento("probar-media");
+predicciones.forEach((boton, i) => boton.addEventListener("click", () => {
+  predicciones.forEach(opcion => opcion.setAttribute("aria-pressed", String(opcion === boton)));
+  elemento("explicacion-media").textContent = [
+    "La suma sí sube, de 16 a 20. Para la media también cambia el divisor. Ahora divides entre tres viajes.",
+    "Se mantendría si el DL810 hubiera tardado 8 minutos. Sus 4 minutos quedan por debajo de la media.",
+    "Exacto. El viaje más corto baja la media de 8 a 6,67 minutos, aunque la suma suba a 20.",
+  ][i];
+  probarMedia.hidden = false;
+}));
+probarMedia.addEventListener("click", () => {
+  operacion.value = "media";
+  void consultar("");
+});
 
 // Este selector reproduce la captura del catálogo ficticio, independiente del DL752 real.
 const opciones = document.querySelectorAll<HTMLButtonElement>("[data-informe]");

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Aprende a consultar un CSV y recuperar una versión anterior con tres filas ficticias.">
   <title>Aprende desde cero · Anatomía de un vuelo</title>
-  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
+  <link rel="icon" type="image/svg+xml" href="/avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -31,12 +31,12 @@
   </header>
 
   <main class="frame tec-cuerpo" id="aprende" tabindex="-1">
-    <h1>Tu primera consulta con DuckDB</h1>
+    <h1>Aprende SQL con tres salidas</h1>
       <section id="ejemplo" aria-labelledby="mini-titulo">
-        <p class="tec-lead">Imagina que trabajas en el aeropuerto JFK de Nueva York. Recibes un archivo con tres salidas. ¿Cuántos minutos pasó el DL752 en tierra antes de despegar, sumando todos sus viajes? Con <strong>SQL</strong> escribes la pregunta. <strong>DuckDB</strong> lee el archivo y calcula la respuesta en tu navegador.</p>
+        <p class="tec-lead">Cada fila es un viaje ficticio. Dos llevan el número DL752. ¿Cuántos minutos suman entre la salida de la puerta y el despegue?</p>
         <figure class="infografia" aria-labelledby="mini-titulo">
-          <figcaption><h2 id="mini-titulo">¿Qué salidas entran en el cálculo?</h2></figcaption>
-          <p>Ahora usamos tres viajes ficticios. Cada fila de la tabla es un viaje. Las columnas indican su identificador único (ID), el número de vuelo y los minutos desde que deja la puerta hasta que despega. En el <a href="%BASE_URL%#datos">caso real</a> calcularás ese tramo con dos horas. Suma los minutos de las dos filas marcadas con ✓ y comprueba el resultado. Elige «Todos». ¿Qué viaje se añade? Los botones cambian la consulta y la ejecutan por ti.</p>
+          <figcaption><h2 id="mini-titulo">¿Qué viajes entran en el cálculo?</h2></figcaption>
+          <p>Al elegir un vuelo cambias la pregunta escrita en SQL. DuckDB la ejecuta en tu navegador y marca las filas que usa.</p>
           <div class="tec-opciones" role="group" aria-label="Vuelo y operación">
             <button type="button" aria-pressed="true" data-filtro="DL752">DL752</button>
             <button type="button" aria-pressed="false" data-filtro="DL810">DL810</button>
@@ -48,36 +48,51 @@
                 <option value="cuenta">Número de viajes</option>
               </select>
             </label>
-            <output id="mini-total" aria-label="Resultado del filtro">Calculando…</output>
+            <span id="mini-total" aria-hidden="true">Calculando…</span>
           </div>
           <div class="tec-flujo">
             <div>
-              <h3>1. Leer el archivo</h3>
-              <table><caption>salidas.csv · datos ficticios</caption>
+              <h3>1. Filas del archivo</h3>
+              <table><caption class="sr-only">salidas.csv con datos ficticios</caption>
                 <thead><tr><th>ID</th><th>Vuelo</th><th>Minutos</th></tr></thead>
                 <tbody id="mini-datos"></tbody>
               </table>
-              <p>En el archivo CSV, una coma separa cada dato del siguiente. Aquí ocultamos el mes, igual para todos.</p>
+              <p>El ID identifica un viaje. En <code>salidas.csv</code> las comas separan los datos. Omitimos la columna del mes, igual en las tres filas.</p>
             </div>
             <div>
-              <h3>2. Filtrar y calcular</h3>
-              <p>Lee <code>FROM</code> para saber qué archivo se abre y <code>SELECT</code> para ver qué se calcula. Si aparece <code>WHERE</code>, solo entran las filas que cumplen esa condición.</p>
+              <h3>2. Consulta SQL</h3>
               <pre tabindex="0"><code id="mini-sql"></code></pre>
               <p id="mini-lectura"></p>
             </div>
             <div aria-live="polite">
-              <h3>3. Obtener una cifra</h3>
+              <h3>3. Resultado</h3>
               <strong class="tec-numero" id="mini-resultado">…</strong>
               <p id="mini-cuenta"></p>
               <button type="button" id="mini-reintentar" hidden>Volver a ejecutar</button>
             </div>
           </div>
-          <p class="tec-pie">DuckDB-Wasm es la versión de DuckDB que ejecuta esta consulta en tu navegador. Cambia a «Número de viajes». Comprueba qué cambia en <code>SELECT</code> y <a href="#vocabulario">aprende a leer la consulta completa</a>.</p>
+          <p class="tec-pie">En el <a href="%BASE_URL%#datos">caso real</a> calcularás los minutos a partir de dos horas. Aquí ya figuran en la última columna.</p>
         </figure>
+        <div class="ensayo-media">
+          <div>
+            <h3>¿Qué pasa con la media al incluir el DL810?</h3>
+            <p>Las dos salidas del DL752 promedian 8 minutos. La del DL810 duró 4. Antes de probar con «Todos», predice cómo cambia la media.</p>
+          </div>
+          <div>
+            <div class="opciones-media" role="group" aria-label="Cambio en la media por viaje">
+              <button type="button" class="secondary" aria-pressed="false">Sube</button>
+              <button type="button" class="secondary" aria-pressed="false">Se mantiene</button>
+              <button type="button" class="secondary" aria-pressed="false">Baja</button>
+            </div>
+            <p id="explicacion-media" role="status"></p>
+            <a href="#ejemplo" id="probar-media" hidden>Ver la media de los tres en DuckDB</a>
+          </div>
+        </div>
       </section>
       <section id="vocabulario">
         <h2>Cómo leer una tabla y hacerle preguntas</h2>
-        <p>Fíjate en los identificadores 1 y 3. Ambos llevan el número DL752. El número de vuelo se repite cada viernes. El <code>id</code> identifica una única fila. Por eso sirve como <strong>clave</strong> de la tabla. Una consulta es una pregunta escrita en SQL. El motor DuckDB la ejecuta y devuelve otra tabla, incluso si solo tiene una celda.</p>
+        <p>Los viajes 1 y 3 comparten el número DL752. Si alguien te pide corregir uno, ¿cómo sabrías cuál? La columna <code>id</code> identifica una sola fila. Por eso sirve como <strong>clave</strong>. El número de vuelo, en cambio, es útil para agrupar viajes.</p>
+        <p>Una consulta devuelve otra tabla, aunque solo tenga una celda. Para entender la primera suma, lee sus tres líneas en este orden.</p>
         <dl class="lectura-sql">
           <div><dt><code>FROM 'salidas.csv'</code></dt><dd><strong>¿De dónde salen los datos?</strong> DuckDB lee el archivo como una tabla, reconoce los nombres de las columnas e interpreta los minutos como números.</dd></div>
           <div><dt><code>WHERE vuelo = 'DL752'</code></dt><dd><strong>¿Qué filas me interesan?</strong> Conserva las que cumplen la condición. Las comillas simples delimitan un valor de texto. Sin este filtro también entran los 4 minutos del DL810.</dd></div>
@@ -92,9 +107,7 @@
           <div><h3>¿Y si falta un dato?</h3>
             <p>Imagina que desconoces la duración del viaje 3. En SQL se representa con <code>NULL</code>. El DL752 sigue teniendo dos viajes, pero solo uno tiene minutos registrados.</p>
             <p>La media sería 10 minutos. <code>avg(minutos)</code> toma solo el valor conocido, 10. Obtener 5 supondría asignar cero al viaje sin medir. Compara <code>count(*)</code> (dos filas) con <code>count(minutos)</code> (un valor conocido) para avisar de esa diferencia.</p>
-            <h3>Prueba otra pregunta</h3>
-            <p>Vuelve a <a href="#ejemplo">las tres salidas</a>, selecciona «Todos» y después «Media por viaje». ¿Por qué baja la media al incluir un viaje más?</p>
-            <details class="lectura-tecnica"><summary>Comprobar mi respuesta</summary><p>El DL810 añade 4 minutos, menos que los 8 de media del DL752. Al repartir los 20 minutos entre los tres viajes, la media baja a 6,67.</p></details>
+            <a href="https://duckdb.org/docs/2.0/sql/functions/aggregates">Cómo trata DuckDB los valores ausentes al agrupar</a>
           </div>
         </div>
         <figure class="infografia" aria-labelledby="grupos-titulo">
