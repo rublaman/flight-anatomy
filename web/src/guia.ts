@@ -1,69 +1,91 @@
 import { elemento, nodo } from "./formato";
+import { iconoGuia, type IconoGuia } from "./iconos-guia";
+import { montarBuscador } from "./buscador";
 import "./guia.css";
 
-type Capitulo = [id: string, titulo: string];
+type Capitulo = [id: string, titulo: string, icono: IconoGuia, grupo?: string];
 const secciones: Record<string, Capitulo[]> = {
   "aprende/": [
-    ["ejemplo", "Tu primera consulta"], ["vocabulario", "Leer una tabla"], ["historia", "Corregir un dato"],
+    ["ejemplo", "Tu primera consulta", "sql"], ["vocabulario", "Leer una tabla", "tabla"], ["sesion", "Archivos y sesión", "carpeta"], ["historia", "Corregir un dato", "historial"],
   ],
   "tecnologia/": [
-    ["duckdb", "DuckDB"], ["ducklake", "DuckLake"], ["decisiones", "Comparativa"],
-    ["tienda", "Práctica con ventas"], ["practicas", "Ejercicios con vuelos"], ["local", "Práctica local"],
+    ["duckdb", "Motor de consultas", "datos", "DuckDB"], ["indices", "Índices y archivos", "buscar"],
+    ["ducklake", "Tablas y versiones", "capas", "DuckLake"], ["concurrencia", "Escrituras simultáneas", "unir"],
+    ["decisiones", "Comparar formatos", "comparar"],
+    ["tienda", "Filtrar ventas", "filtro", "Prácticas con ventas"], ["m5", "Ordenar archivos", "orden"],
+    ["mantenimiento", "Volcar filas", "guardar"], ["m6", "Simular la retención", "reloj"],
+    ["practicas", "Medir una consulta", "barras", "Prácticas con vuelos"], ["f3", "Unir vuelos e hitos", "unir"],
+    ["m3", "Evitar duplicados", "validar"], ["parquet", "Medir columnas", "tabla"], ["almacenamiento", "Recuperar un despegue", "historial"],
+    ["local", "Crear un catálogo local", "datos"],
   ],
   "laboratorio/": [
-    ["sql-libre", "SQL libre"], ["practicar-sql", "Ejercicios de SQL"], ["conceptos", "Plan de ejecución"], ["conexion", "Conectar DuckLake"],
-    ["practicar-cargas", "Cargar un lote"], ["ducklake-nativo", "Historial de archivos"],
+    ["sql-libre", "Escribir SQL", "sql", "Consultas"], ["primeros", "Filas y tipos", "tabla"],
+    ["practicar-sql", "SQL guiado", "libro"], ["conceptos", "Leer el plan", "mapa"],
+    ["conexion", "Conectar el catálogo", "datos", "DuckLake"], ["practicar-cargas", "Validar un lote", "validar"],
+    ["historial-practicas", "Seguir una corrección", "historial"], ["m4", "Comparar versiones", "comparar"],
+    ["ducklake-nativo", "Rastrear archivos", "carpeta"],
+    ["f7", "Asignar puertas", "puerta", "Revisión de datos"], ["m7", "Resolver conflictos", "unir"],
   ],
   "arquitectura/": [
-    ["mapa", "Flujo de datos"], ["entrega", "Entrega del mes"], ["datos-del-vuelo", "Fuentes"],
-    ["modelo-del-vuelo", "Modelo"], ["del-dato-al-grafico", "Cálculo y web"],
+    ["mapa", "Flujo de datos", "mapa"], ["entrega", "Entrega del mes", "archivo"], ["raw", "De raw a DuckDB", "guardar"],
+    ["cobertura", "Medir la cobertura", "barras"], ["datos-del-vuelo", "Origen de los datos", "buscar"],
+    ["modelo-del-vuelo", "Tablas y relaciones", "tabla"], ["del-dato-al-grafico", "Cálculo y web", "sql"],
   ],
   "otro-vuelo/": [
-    ["prueba-sql", "1. Filtrar con SQL"], ["practica-reloj", "Practicar con horarios"], ["prueba-vuelos", "2. Investigar vuelos"],
-    ["prueba-historia", "3. Recuperar una versión"], ["prueba-conceptos", "4. Elegir herramienta"], ["prueba-fin", "Informe"],
+    ["prueba-sql", "1. Filtrar con SQL", "filtro"], ["practica-reloj", "Practicar con horarios", "reloj"], ["prueba-vuelos", "2. Investigar vuelos", "buscar"],
+    ["prueba-historia", "3. Recuperar una versión", "historial"], ["prueba-conceptos", "4. Elegir herramienta", "capas"], ["prueba-fin", "Informe", "archivo"],
   ],
 };
 // Un mismo orden para el menú, el recorrido de portada y el final de cada página.
-const paginas = [
-  { ruta: "", nombre: "Inicio" },
-  { ruta: "aprende/", nombre: "Desde cero", accion: "Empezar desde cero",
+const paginas: { ruta: string; nombre: string; icono: IconoGuia; accion?: string; objetivo?: string }[] = [
+  { ruta: "", nombre: "Inicio", icono: "inicio" },
+  { ruta: "aprende/", nombre: "Desde cero", icono: "libro", accion: "Empezar desde cero",
     objetivo: "Filtra tres salidas, suma los minutos y recupera el total anterior a una corrección." },
-  { ruta: "tecnologia/", nombre: "DuckDB y DuckLake", accion: "Ver cómo funcionan DuckDB y DuckLake",
-    objetivo: "Explora el motor de DuckDB y compara el catálogo de DuckLake con Iceberg, Delta Lake y Hudi." },
-  { ruta: "caso/", nombre: "Caso DL752", accion: "Investigar el DL752",
+  { ruta: "tecnologia/", nombre: "DuckDB y DuckLake", icono: "datos", accion: "Ver cómo funcionan DuckDB y DuckLake",
+    objetivo: "Compara una suma total con una agrupada y averigua qué versión de los datos leyó el motor." },
+  { ruta: "caso/", nombre: "Caso DL752", icono: "vuelo", accion: "Investigar el DL752",
     objetivo: "Calcula los tres tramos con SQL y comprueba los 97 minutos con los horarios reales." },
-  { ruta: "arquitectura/", nombre: "Arquitectura", accion: "Recorrer la arquitectura",
+  { ruta: "arquitectura/", nombre: "Arquitectura", icono: "mapa", accion: "Recorrer la arquitectura",
     objetivo: "Sigue los datos desde los archivos originales hasta el gráfico que ves en el navegador." },
-  { ruta: "laboratorio/", nombre: "Laboratorio", accion: "Practicar en el laboratorio",
-    objetivo: "Escribe SQL libremente y prueba qué pasa si una carga contiene un duplicado." },
-  { ruta: "otro-vuelo/", nombre: "Reto final", accion: "Resolver el reto final",
+  { ruta: "laboratorio/", nombre: "Laboratorio", icono: "laboratorio", accion: "Practicar en el laboratorio",
+    objetivo: "Escribe SQL, pon a prueba la carga de un mes y resuelve dos cambios en conflicto." },
+  { ruta: "otro-vuelo/", nombre: "Reto final", icono: "meta", accion: "Resolver el reto final",
     objetivo: "Elige otros dos viajes, contrasta sus horarios y descarga tu informe." },
 ];
 
 function montarRecorrido(ruta: string, enlaces: HTMLAnchorElement[]) {
   const portada = document.getElementById("etapas-portada");
   if (portada) {
-    paginas.forEach(({ nombre, objetivo }, i) => {
+    paginas.forEach(({ nombre, objetivo, icono }, i) => {
       if (!objetivo) return;
       const paso = nodo("li");
       const enlace = nodo("a");
       enlace.href = enlaces[i].href;
-      enlace.append(nodo("strong", nombre), nodo("span", objetivo));
+      const titulo = nodo("strong", nombre);
+      titulo.prepend(iconoGuia(icono));
+      enlace.append(titulo, nodo("span", objetivo));
       paso.append(enlace);
       portada.append(paso);
     });
   }
   const pie = document.querySelector(".continuacion");
   const i = paginas.findIndex(pagina => pagina.ruta === ruta);
-  if (!pie || i <= 0 || i === paginas.length - 1) return;
-  const anterior = nodo("a", paginas[i - 1].nombre);
-  anterior.rel = "prev";
-  anterior.prepend(nodo("span", "Página anterior, ", "sr-only"));
-  anterior.href = enlaces[i - 1].href;
-  const siguiente = nodo("a", paginas[i + 1].accion, "hero-accion");
-  siguiente.rel = "next";
-  siguiente.href = enlaces[i + 1].href;
-  pie.append(anterior, siguiente);
+  if (!pie || i < 0) return;
+  if (i > 0) {
+    const anterior = nodo("a", paginas[i - 1].nombre);
+    anterior.rel = "prev";
+    anterior.prepend(nodo("span", "Página anterior, ", "sr-only"));
+    anterior.href = enlaces[i - 1].href;
+    pie.append(anterior);
+  } else {
+    const reloj = nodo("a", "Volver al reloj del DL752");
+    reloj.href = "#dos-vuelos";
+    pie.append(reloj);
+  }
+  const siguiente = nodo("a", paginas[i + 1]?.accion ?? "Volver al inicio", paginas[i + 1] ? "hero-accion" : undefined);
+  if (paginas[i + 1]) siguiente.rel = "next";
+  siguiente.href = (enlaces[i + 1] ?? enlaces[0]).href;
+  pie.append(siguiente);
 }
 
 function plegable(nav: HTMLElement, boton: HTMLButtonElement, lista: HTMLElement) {
@@ -85,7 +107,7 @@ function plegable(nav: HTMLElement, boton: HTMLButtonElement, lista: HTMLElement
     if (e.key === "Escape" && boton.getAttribute("aria-expanded") === "true") {
       e.preventDefault();
       cerrar();
-      boton.focus();
+      boton.focus({ preventScroll: true });
     }
   });
   nav.append(boton, lista);
@@ -115,73 +137,122 @@ export function montarGuia() {
     location.replace(base + (hash === "resumen-guia" ? "caso/" : "otro-vuelo/") + location.hash);
     return;
   }
-  const abrir = nodo("button", "Páginas", "abrir-guia");
+  const abrir = nodo("button", undefined, "abrir-guia");
+  abrir.append(nodo("span", "Páginas"));
+  abrir.setAttribute("aria-label", "Páginas");
   const lista = nodo("div");
   lista.id = "paginas";
   plegable(nav, abrir, lista);
-  const anclas = paginas.map(({ ruta: pagina, nombre }) => {
+  const anclas = paginas.map(({ ruta: pagina, nombre, icono }) => {
     const enlace = nodo("a", nombre);
+    enlace.prepend(iconoGuia(icono));
     enlace.href = base + pagina + (pagina === "laboratorio/" ? "#sql-libre" : "");
     if (pagina === ruta) enlace.setAttribute("aria-current", "page");
     lista.append(enlace);
     return enlace;
   });
-  montarRecorrido(ruta, anclas);
+  montarBuscador(paginas.flatMap(({ ruta: pagina, nombre }) =>
+    (secciones[pagina] ?? []).map(([id, titulo, icono]) => ({
+      destino: pagina + "#" + id, pagina: nombre, titulo, icono,
+    }))
+  ), origenReto);
   if (origenReto) return;
+  montarRecorrido(ruta, anclas);
 
   const main = document.querySelector("main")!;
+  const iconosCaso: Record<string, IconoGuia> = {
+    horarios: "reloj", duckdb: "sql", comparar: "barras", experimento: "laboratorio",
+    versiones: "historial", "resumen-guia": "validar",
+  };
   const items: Capitulo[] = ruta === "caso/"
     ? Array.from(main.querySelectorAll<HTMLElement>("[data-capitulo]"),
-        (paso, i) => [paso.id, `${i + 1}. ${paso.dataset.capitulo}`])
+        (paso, i) => [paso.id, `${i + 1}. ${paso.dataset.capitulo}`, iconosCaso[paso.id] ?? "archivo"])
     : secciones[ruta] ?? [];
-  if (items.length) montarIndice(main, items, ruta === "laboratorio/");
+  if (ruta === "caso/") items.push(["ampliacion", "Datos y consola SQL", "datos"]);
+  if (items.length) montarIndice(main, items, ruta);
 }
 
-function montarIndice(main: HTMLElement, items: Capitulo[], laboratorio: boolean) {
-  const etiqueta = laboratorio ? "Actividades" : "En esta página";
-  const nombreIndice = laboratorio ? "Actividades del laboratorio" : etiqueta;
+function montarIndice(main: HTMLElement, items: Capitulo[], ruta: string) {
+  const laboratorio = ruta === "laboratorio/";
+  const etiqueta = laboratorio ? "Ejercicios" : "Índice";
+  const nombreIndice = paginas.find(p => p.ruta === ruta)!.nombre;
   const indice = nodo("nav", undefined, "capitulos");
   indice.setAttribute("aria-label", nombreIndice);
-  indice.append(nodo("p", nombreIndice, "capitulos-titulo"));
+  const titulo = nodo("p", nombreIndice, "capitulos-titulo");
+  const posicion = nodo("span", undefined, "capitulos-posicion");
+  const trayecto = nodo("span", undefined, "capitulos-trayecto");
+  trayecto.append(iconoGuia("avion"));
+  titulo.append(posicion);
+  indice.append(titulo, trayecto);
   const lista = nodo("div", undefined, "capitulos-lista");
   lista.id = "lista-capitulos";
   const desplegar = nodo("button", undefined, "capitulos-abrir");
   const actual = nodo("span", undefined, "capitulos-actual");
   actual.id = "capitulo-actual";
   desplegar.setAttribute("aria-label", etiqueta);
-  desplegar.setAttribute("aria-describedby", actual.id);
-  desplegar.append(nodo("span", etiqueta), actual);
+  const contador = nodo("span", undefined, "capitulos-posicion");
+  contador.id = "posicion-capitulo";
+  desplegar.setAttribute("aria-describedby", actual.id + " " + contador.id);
+  desplegar.append(iconoGuia("lista"), nodo("span", etiqueta), actual, contador);
   plegable(indice, desplegar, lista);
 
-  const marco = nodo("div", undefined, laboratorio ? undefined : "marco-lectura");
+  const marco = nodo("div", undefined, "marco-lectura");
   main.before(marco);
   marco.append(indice, main);
   const raiz = document.documentElement;
   raiz.classList.add(laboratorio ? "con-actividades" : "con-capitulos");
-  const capitulos = items.map(([id, nombre]) => {
+  const capitulos = items.map(([id, nombre, icono, grupo], i) => {
+    if (grupo) lista.append(nodo("span", grupo, "capitulos-grupo"));
     const destino = elemento(id);
     const enlace = nodo("a", nombre);
+    enlace.prepend(iconoGuia(icono));
     enlace.href = "#" + id;
     destino.tabIndex = -1;
     lista.append(enlace);
-    return { destino, enlace, nombre };
+    return { destino, enlace, nombre, i };
   });
+  // El índice incluye también prácticas opcionales y el informe final.
+  const numerados = capitulos.filter(c => /^\d+\. /.test(c.nombre));
   let anterior: typeof capitulos[number] | undefined;
+  // Al desplegar el índice o cambiar de tamaño, desplazar solo la lista.
+  function mostrarActual() {
+    if (!anterior || !lista.clientHeight) return;
+    const enlace = anterior.enlace.getBoundingClientRect();
+    const panel = lista.getBoundingClientRect();
+    if (enlace.bottom > panel.bottom || enlace.top < panel.top) {
+      lista.scrollTop += enlace.top - panel.top - (panel.height - enlace.height) / 2;
+    }
+  }
+  new ResizeObserver(mostrarActual).observe(lista);
   function marcar(capitulo: typeof capitulos[number]) {
     if (capitulo === anterior) return;
     anterior?.enlace.removeAttribute("aria-current");
     capitulo.enlace.setAttribute("aria-current", "location");
     anterior = capitulo;
-    actual.textContent = capitulo.nombre;
+    const numero = numerados.indexOf(capitulo) + 1;
+    actual.textContent = numero ? capitulo.nombre.replace(/^\d+\. /, "") : capitulo.nombre;
+    let referencia = `${capitulo.i + 1} / ${items.length}`;
+    if (numerados.length) {
+      referencia = capitulo.destino.id === "prueba-fin" ? "" : "Opcional";
+      if (numero) referencia = `${numero} / ${numerados.length}`;
+    }
+    posicion.textContent = contador.textContent = referencia;
+    indice.style.setProperty("--posicion", (capitulo.i + 1) / items.length * 100 + "%");
+    mostrarActual();
   }
 
   if (laboratorio) {
     const ejercicios = elemento("practicar-sql");
+    const historial = elemento("historial-practicas");
+    const comparacion = elemento("m4");
     function actualizar() {
       const visible = main.querySelector(".lab-seccion:not([hidden])");
-      const id = visible?.id === "sql-libre" && !ejercicios.hidden ? ejercicios.id : visible?.id;
+      let id = visible?.id === "sql-libre" && !ejercicios.hidden ? ejercicios.id : visible?.id;
+      if (visible === historial && comparacion.getBoundingClientRect().top <= innerHeight / 3) id = comparacion.id;
       marcar(capitulos.find(({ destino }) => destino.id === id) ?? capitulos[0]);
     }
+    window.addEventListener("scroll", () => { if (!historial.hidden) actualizar(); }, { passive: true });
+    window.addEventListener("resize", actualizar);
     const observador = new MutationObserver(actualizar);
     for (const { destino } of capitulos) {
       observador.observe(destino, { attributes: true, attributeFilter: ["hidden"] });

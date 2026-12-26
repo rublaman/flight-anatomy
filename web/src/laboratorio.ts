@@ -1,6 +1,10 @@
 import "@fontsource-variable/instrument-sans";
 import "./estilo.css";
 import "./laboratorio.css";
+import { montarPuertas } from "./puertas";
+import { mapaVersiones } from "./mapa-versiones";
+import { montarHistorial } from "./historial";
+import { abrirPractica } from "./primeros";
 import "./laboratorio-vuelo.css";
 import { montarMotor } from "./laboratorio-motor";
 import { elemento, nodo } from "./formato";
@@ -128,7 +132,9 @@ function mostrarRastro() {
         ficheroElegido = (visible ?? posiciones[0])?.datos ?? "";
         vista = ficheroElegido ? "parquet" : "tabla";
         mostrarVista();
-        elemento("lago-" + vista).focus();
+        const seleccion = panel.querySelector<HTMLElement>(".lago-elegido h3");
+        if (seleccion) seleccion.tabIndex = -1;
+        (seleccion ?? elemento("lago-" + vista)).focus();
       });
       fila.append(boton);
       lista.append(fila);
@@ -175,8 +181,9 @@ function mostrarVista() {
     return;
   }
   const ficheros = archivos.map(({ datos, borrados, contenido, posiciones }) => {
-    const detalle = nodo("details");
-    const resumen = nodo("summary", datos);
+    const detalle = nodo("div", undefined, "lago-fichero");
+    const resumen = nodo("h3", datos);
+    if (datos === ficheroElegido) detalle.classList.add("lago-elegido");
     if (borrados) resumen.append(nodo("span", ` · ${borrados}`, "nota"));
     const texto = posiciones.length
       ? `El archivo marca como borradas las posiciones ${posiciones.join(", ")}, numeradas desde 0. DuckLake excluye las filas tachadas al leer la tabla.`
@@ -191,10 +198,8 @@ function mostrarVista() {
     );
     return detalle;
   });
-  const abierto = archivos.findIndex(({ borrados, datos }) => ficheroElegido ? datos === ficheroElegido : borrados !== null);
+  panel.replaceChildren(nodo("p", "Cada posición se cuenta desde cero dentro de su Parquet. Las filas tachadas siguen en disco y quedan fuera de la lectura."), ...ficheros);
   ficheroElegido = "";
-  if (ficheros.length) ficheros[Math.max(0, abierto)].open = true;
-  panel.replaceChildren(nodo("p", "Estos son los valores físicos de los archivos visibles. Compáralos con la tabla que devuelve DuckLake."), ...ficheros);
 }
 
 function mostrarEstado() {
@@ -210,6 +215,11 @@ function mostrarEstado() {
   }));
   selector.value = String(version);
   estado.textContent = aplicada ? actual.resultado : `Estado antes de la operación. Snapshot ${version}.`;
+  const mapa = elemento("lago-cambios");
+  mapa.hidden = !aplicada || actual.antes === actual.despues || actual.antes === 0;
+  if (!mapa.hidden) mapaVersiones(mapa, actual.antes, actual.despues);
+  estado.classList.toggle("aviso", aplicada && actual.clave === "fallar");
+  estado.classList.toggle("aviso-riesgo", aplicada && actual.clave === "fallar");
   aplicar.hidden = aplicada;
   anterior.hidden = !aplicada;
   siguiente.className = aplicada ? "primary" : "lab-enlace-control";
@@ -273,9 +283,11 @@ if (periodo) {
     enlace.href = destino.href;
   }
 }
+montarHistorial();
 montarGuia();
 montarTema();
 montarMotor();
+montarPuertas(datos.versiones[6].tabla.filas);
 const cambiarModoSql = montarConsola("libre");
 montarPracticaCargas(datos.versiones[2].tabla.filas);
 elegirOperacion(0);
@@ -303,9 +315,12 @@ function mostrarSeccion(enfocar = false) {
     elegirOperacion(datos.operaciones.findIndex(({ clave }) => clave === "corregir"));
   }
   const actual = document.getElementById(id)?.closest(".lab-seccion") ?? elemento("sql-libre");
+  if (actual.id === "primeros") abrirPractica(id);
   if (actual.id === "sql-libre") {
     const practicar = id === "practicar-sql";
     elemento("intro-sql-libre").hidden = practicar;
+    elemento("paso-libre").hidden = practicar;
+    elemento("paso-retos").hidden = !practicar;
     elemento("practicar-sql").hidden = !practicar;
     actual.setAttribute("aria-labelledby", practicar ? "practicar-sql-titulo" : "libre-titulo");
     cambiarModoSql(practicar ? "retos" : "libre");
@@ -314,6 +329,10 @@ function mostrarSeccion(enfocar = false) {
     seccion.hidden = seccion !== actual;
   }
   if (destino === "prestaciones") elemento(destino).scrollIntoView();
+  else if (id === "f4" || id === "m4") {
+    elemento(id).scrollIntoView();
+    if (enfocar) elemento(id).focus({ preventScroll: true });
+  }
   else {
     window.scrollTo(0, 0);
     if (enfocar && actual instanceof HTMLElement) {

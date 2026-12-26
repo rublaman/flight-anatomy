@@ -4,14 +4,16 @@ import "./tecnologia.css";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { elemento, nodo } from "./formato";
-import { abrirMotor } from "./laboratorio-duckdb";
+import { abrirMotor } from "./motor";
 import { resaltarSql } from "./resaltado-sql";
+import grupos from "./sql/guia-grupos.sql?raw";
 import sencillo from "./laboratorio-ducklake.json";
 
 montarGuia();
 montarTema();
 
 const filas = sencillo.versiones[1].tabla.filas;
+const maximo = Math.max(...filas.map(fila => Number(fila[3])));
 const cuerpo = elemento("mini-datos");
 const flujo = document.querySelector<HTMLElement>(".tec-flujo")!;
 const botones = document.querySelectorAll<HTMLButtonElement>("[data-filtro]");
@@ -24,6 +26,55 @@ let revision = 0;
 const total = elemento("mini-total");
 
 const operacion = elemento<HTMLSelectElement>("mini-operacion");
+
+function obtenerMotor() {
+  motor ??= abrirMotor().then(async (sesion) => {
+    try {
+      await sesion.motor.registerFileText("salidas.csv", sencillo.csv);
+      return sesion;
+    } catch (error) {
+      await sesion.motor.terminate();
+      throw error;
+    }
+  });
+  return motor;
+}
+
+const sinMedida = elemento<HTMLInputElement>("sin-medida");
+let turnoGrupos = 0;
+async function agrupar() {
+  const turno = ++turnoGrupos;
+  const falta = sinMedida.checked;
+  const sql = falta ? grupos.replace("FROM 'salidas.csv'", `FROM (
+  SELECT vuelo, CASE WHEN id = 3
+    THEN NULL ELSE minutos END AS minutos
+  FROM 'salidas.csv'
+) AS muestra`) : grupos;
+  const lectura = elemento("lectura-grupos");
+  const cuerpoGrupos = elemento("filas-grupos");
+  resaltarSql(elemento("sql-grupos"), sql);
+  cuerpoGrupos.replaceChildren();
+  lectura.textContent = "Agrupando las salidas…";
+  try {
+    const sesion = await obtenerMotor();
+    const tabla = await sesion.conexion.query(sql);
+    if (turno !== turnoGrupos) return;
+    for (const grupo of tabla.toArray()) {
+      const fila = nodo("tr");
+      fila.append(...[grupo.vuelo, grupo.viajes, grupo.medidos, grupo.suma, grupo.media].map(v => nodo("td", String(v))));
+      if (falta && grupo.vuelo === "DL752") {
+        fila.className = "incluida";
+        fila.cells[2].className = "campo-sql";
+      }
+      cuerpoGrupos.append(fila);
+    }
+    lectura.textContent = falta ? "DL752 · El ID 3 sigue contando como viaje. La media usa solo los 10 minutos del ID 1." :
+      "DL752 · Los ID 1 y 3 aportan 10 y 6 minutos. La media es 16 ÷ 2 = 8.";
+  } catch {
+    if (turno === turnoGrupos) lectura.textContent = "No se pudo leer el CSV. Comprueba la conexión y recarga la página.";
+  }
+}
+sinMedida.addEventListener("change", agrupar);
 
 async function consultar(vuelo: string) {
   const media = operacion.value === "media";
@@ -46,26 +97,23 @@ async function consultar(vuelo: string) {
       fila.className = "incluida";
       duraciones.push(Number(minutos));
     }
-    fila.append(nodo("td", String(id)), nodo("td", String(numero)), nodo("td", String(minutos)));
+    const medida = nodo("td", String(minutos));
+    medida.style.setProperty("--longitud", Number(minutos) / maximo + "");
+    fila.append(nodo("td", (fila.className ? "✓ " : "") + id), nodo("td", String(numero)), medida);
+    if (fila.className) {
+      if (vuelo) fila.cells[1].className = "campo-sql";
+      if (!contar) fila.cells[2].className = "campo-sql";
+    }
     return fila;
   }));
-  elemento("mini-lectura").textContent = vuelo
-    ? "WHERE conserva las salidas de " + vuelo + (duraciones.length === 1 ? ". Se incluye el ID " : ". Se incluyen los ID ") +
-      filas.filter((f) => f[2] === vuelo).map((f) => f[0]).join(" y ") + "."
-    : "Sin WHERE se incluyen los tres registros, sea cual sea el vuelo.";
+  elemento("mini-lectura").textContent = "FROM abre el archivo. " + (vuelo
+    ? "WHERE conserva las filas del " + vuelo + ". "
+    : "Sin WHERE entran las tres filas. ") + "SELECT pide " +
+    (contar ? "el número de viajes." : media ? "la media por viaje." : "la suma de los minutos.");
   resultado.textContent = "…";
   cuenta.textContent = "Consultando el CSV en este navegador…";
   try {
-    motor ??= abrirMotor().then(async (sesion) => {
-      try {
-        await sesion.motor.registerFileText("salidas.csv", sencillo.csv);
-        return sesion;
-      } catch (error) {
-        await sesion.motor.terminate();
-        throw error;
-      }
-    });
-    const sesion = await motor;
+    const sesion = await obtenerMotor();
     const tabla = await sesion.conexion.query(sql);
     if (turno !== revision) return;
     const valor = Number(tabla.get(0)?.total).toLocaleString("es-ES");
@@ -74,9 +122,9 @@ async function consultar(vuelo: string) {
     if (turno > 1) flujo.setAttribute("data-resultado-listo", "");
     total.textContent = (vuelo || "Todos") + " · " + valor + unidad;
     cuenta.textContent = contar ? "count(*) cuenta cada fila elegida una vez, dure lo que dure el viaje."
-      : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + " minutos de media. round limita el resultado a dos decimales."
-      : duraciones.length === 1 ? "Una sola salida de " + valor + " minutos."
-      : duraciones.join(" + ") + " = " + valor + " minutos acumulados en " + duraciones.length + " viajes.";
+      : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + " minutos por salida. avg calcula la media y round la redondea a dos decimales."
+      : duraciones.length === 1 ? "SUM suma los minutos. Con una sola salida, el total coincide con sus " + valor + " minutos."
+      : "SUM suma los minutos de las filas elegidas. " + duraciones.join(" + ") + " = " + valor + " minutos acumulados en " + duraciones.length + " viajes.";
   } catch {
     if (turno !== revision) return;
     total.textContent = "Error al consultar";
@@ -88,18 +136,60 @@ async function consultar(vuelo: string) {
 }
 botones.forEach((boton) => boton.addEventListener("click", () => consultar(boton.dataset.filtro!)));
 operacion.addEventListener("change", () => consultar(filtro));
-reintentar.addEventListener("click", () => consultar(filtro));
+reintentar.addEventListener("click", () => { void consultar(filtro); void agrupar(); });
 void consultar(filtro);
+void agrupar();
 
+const predicciones = document.querySelectorAll<HTMLButtonElement>(".opciones-media button");
+const probarMedia = elemento("probar-media");
+predicciones.forEach((boton, i) => boton.addEventListener("click", () => {
+  predicciones.forEach(opcion => opcion.setAttribute("aria-pressed", String(opcion === boton)));
+  elemento("explicacion-media").textContent = [
+    "La suma sí sube, de 16 a 20. Para la media también cambia el divisor. Ahora divides entre tres viajes.",
+    "Se mantendría si el DL810 hubiera tardado 8 minutos. Sus 4 minutos quedan por debajo de la media.",
+    "Exacto. El viaje más corto baja la media de 8 a 6,67 minutos, aunque la suma suba a 20.",
+  ][i];
+  probarMedia.hidden = false;
+}));
+probarMedia.addEventListener("click", () => {
+  operacion.value = "media";
+  void consultar("");
+});
 
 // Este selector reproduce la captura del catálogo ficticio, independiente del DL752 real.
 const opciones = document.querySelectorAll<HTMLButtonElement>("[data-informe]");
-function consultarInforme(version: 2 | 3) {
+function minutosDL752(version: 2 | 3) {
   const filas = sencillo.versiones[version].tabla.filas;
-  const tiempos = filas.filter(f => f[1] === "2026-09" && f[2] === "DL752").map(f => Number(f[3]));
+  return filas.filter(f => f[1] === "2026-09" && f[2] === "DL752").map(f => Number(f[3]));
+}
+
+function consultarInforme(version: 2 | 3) {
+  const tiempos = minutosDL752(version);
   opciones.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.informe) === version)));
   elemento("suma-informe").textContent = tiempos.join(" + ") + " = " + tiempos.reduce((a,b) => a+b, 0) + " min";
   resaltarSql(elemento("sql-informe"), "SELECT sum(minutos) AS total\nFROM lago.salidas AT (VERSION => " + version + ")\nWHERE mes = '2026-09' AND vuelo = 'DL752';");
 }
 opciones.forEach(b => b.addEventListener("click", () => consultarInforme(b.dataset.informe === "2" ? 2 : 3)));
 consultarInforme(2);
+
+const momentos = document.querySelectorAll<HTMLButtonElement>(".pasos-copia button");
+function mostrarCopia(paso: number) {
+  momentos.forEach((boton, i) => boton.setAttribute("aria-pressed", String(i === paso)));
+  const series = [minutosDL752(paso ? 3 : 2), minutosDL752(paso === 2 ? 3 : 2)];
+  const escala = minutosDL752(3).reduce((a, b) => a + b, 0);
+  document.querySelectorAll(".suma-modelo").forEach((fila, i) => {
+    const tiempos = series[i];
+    fila.querySelectorAll("i").forEach((barra, j) => {
+      barra.style.width = (100 * tiempos[j] / escala) + "%";
+      barra.textContent = String(tiempos[j]);
+    });
+    fila.querySelector("b")!.textContent = tiempos.reduce((a, b) => a + b, 0) + " min";
+  });
+  elemento("estado-copia").textContent = [
+    "Ambas lecturas suman los mismos dos viajes. Prueba a corregir el primero.",
+    "El primer viaje pasa de 10 a 14 min. La vista suma 20 min y la copia todavía muestra 16.",
+    "Se vuelve a calcular la copia con el origen corregido. Ambas lecturas suman 20 min.",
+  ][paso];
+}
+momentos.forEach((boton, i) => boton.addEventListener("click", () => mostrarCopia(i)));
+mostrarCopia(0);

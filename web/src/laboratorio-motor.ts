@@ -1,6 +1,7 @@
 import { montarCatalogo } from "./catalogos";
 import { elemento, nodo } from "./formato";
-import { abrirMotor, tablaLaboratorio } from "./laboratorio-duckdb";
+import { abrirMotor } from "./motor";
+import { tablaLaboratorio } from "./tabla";
 import csv from "./dl752.csv?raw";
 import ingesta from "./sql/lab-ingesta.sql?raw";
 import { resaltarSql } from "./resaltado-sql";

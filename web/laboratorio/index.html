@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Modifica una copia del vuelo DL752 con DuckDB-Wasm, consulta el plan de ejecución y explora los archivos y snapshots de DuckLake.">
   <title>Laboratorio de DuckDB y DuckLake · Anatomía de un vuelo</title>
-  <link rel="icon" type="image/svg+xml" href="%BASE_URL%avion.svg">
+  <link rel="icon" type="image/svg+xml" href="/avion.svg">
   <script>
     let temaGuardado;
     try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
@@ -50,9 +50,10 @@
           <p>El analizador reconoce la sentencia y el enlazador resuelve las tablas, las columnas y sus tipos. El optimizador reordena el plan lógico. Después, el planificador elige operadores físicos para leer, filtrar, proyectar columnas o agrupar filas.</p>
           <label class="lab-filtro"><input type="checkbox" id="motor-filtro" checked> Filtrar el día 25</label>
           <pre class="lab-codigo" tabindex="0"><code id="motor-ejemplo"></code></pre>
+          <p class="lectura-ejemplo">Ejecuta el plan con la casilla marcada. Después desmárcala y vuelve a ejecutarlo. ¿Qué condición desaparece del lector de Parquet?</p>
           <button type="button" class="ejecutar-sql" id="motor-plan">Ejecutar EXPLAIN</button>
           <div id="motor-resultado" aria-live="polite"></div>
-          <p>Al ejecutar el ejemplo, DuckDB crea <code>muestra.parquet</code> con los dos vuelos originales. Lee el plan de abajo arriba. Busca <code>READ_PARQUET</code> y compara <code>Filters</code> y <code>Projections</code> al quitar el filtro. El lector puede omitir columnas que no necesita y descartar grupos de filas si sus estadísticas excluyen la fecha. Con dos filas puede tener que leer el grupo completo.</p>
+          <p>DuckDB crea <code>muestra.parquet</code> con los dos vuelos originales. Lee el plan de abajo arriba. En <code>READ_PARQUET</code>, busca los filtros en <code>Filters</code> y las columnas en <code>Projections</code>. El lector puede omitir columnas que no necesita y descartar grupos de filas si sus estadísticas excluyen la fecha. Con dos filas puede tener que leer el grupo completo.</p>
           <p><code>EXPLAIN</code> muestra el plan previsto. <code>EXPLAIN ANALYZE</code> también ejecuta la consulta y mide sus operadores. Puedes explorar un <a href="%BASE_URL%caso/#mesa" data-comparador>plan medido del comparador</a>.</p>
         </div>
         <h3>Qué significa «vectorizado»</h3>
@@ -68,9 +69,10 @@
           <pre class="lab-codigo" tabindex="0"><code data-sql id="motor-inventario">SELECT extension_name, installed, loaded
 FROM duckdb_extensions()
 ORDER BY extension_name;</code></pre>
+          <p class="lectura-ejemplo">Busca la fila de <code>parquet</code>. Compara las columnas <code>installed</code> y <code>loaded</code> para saber si la extensión está instalada y si esta sesión ya la ha cargado.</p>
           <button type="button" class="ejecutar-sql" id="motor-listar">Consultar extensiones del navegador</button>
           <div id="motor-extensiones" aria-live="polite"></div>
-          <div class="lab-acciones"><a href="https://duckdb.org/docs/stable/extensions/overview">Extensiones de DuckDB</a><a href="#conexion">Conectar DuckLake en local</a></div>
+          <div class="lab-acciones"><a href="https://duckdb.org/docs/stable/extensions/overview">Extensiones de DuckDB</a><a href="#conexion">Siguiente práctica · Conectar DuckLake</a></div>
         </div>
       </section>
 
@@ -87,9 +89,9 @@ ORDER BY extension_name;</code></pre>
           </select>
           <p id="catalogo-ayuda"></p>
           <pre class="lab-codigo" tabindex="0"><code id="catalogo-sql"></code></pre>
-          <p class="nota">Ejemplo para DuckDB nativo en una carpeta de pruebas. Esta página genera el SQL sin abrir conexiones externas.</p>
+          <p class="nota">Elige un catálogo y localiza en <code>ATTACH</code> dónde se guardará su historial. Compara esa ruta con <code>DATA_PATH</code>, el destino de los archivos. Este SQL se ejecuta en DuckDB nativo. La web solo lo muestra.</p>
         </div>
-        <h3>Qué acabas de vincular</h3>
+        <h3>Qué vincula ATTACH</h3>
         <div>
           <p><code>ATTACH</code> da el alias <code>lago</code> a esa combinación de catálogo y almacenamiento. El prefijo <code>ducklake:</code> elige la extensión y lo que sigue identifica el catálogo. <code>DATA_PATH</code> fija dónde escribir los datos. El ejemplo desactiva el almacenamiento de lotes pequeños dentro del catálogo para que puedas inspeccionar los Parquet.</p>
           <p>En este proyecto el catálogo está en <code>data/lake/catalog.duckdb</code> y los archivos en <code>data/lake/parquet/</code>. Para leer un lago existente se vuelve a adjuntar su catálogo. Para traer filas de una base operativa hay que leerlas e insertarlas explícitamente.</p>
@@ -97,6 +99,7 @@ ORDER BY extension_name;</code></pre>
 ATTACH 'origen.duckdb' AS origen (READ_ONLY);
 CREATE TABLE lago.vuelos AS
 SELECT * FROM origen.vuelos;</code></pre>
+          <p class="lectura-ejemplo">Sigue los dos nombres de tabla. Las filas se leen de <code>origen.vuelos</code> y se copian en <code>lago.vuelos</code>. El ejemplo requiere que <code>origen.duckdb</code> ya contenga esa tabla y que la de destino aún no exista. Si cambia el origen, la copia seguirá mostrando los datos antiguos hasta que la actualices.</p>
           <a href="https://ducklake.select/docs/stable/duckdb/usage/choosing_a_catalog_database">Qué catálogo elegir</a>
         </div>
         <h3>Qué cambia al confirmar</h3>
@@ -107,30 +110,52 @@ SELECT * FROM origen.vuelos;</code></pre>
 FROM lago.snapshots();
 SELECT * FROM lago.salidas AT (VERSION =&gt; 2)
 WHERE id = 1;</code></pre>
+          <p class="lectura-ejemplo">Este ejemplo usa el catálogo de la grabación de salidas. La primera consulta lista las versiones. La segunda busca el ID 1 en la versión 2. Abre la grabación y pasa a la 3 para ver qué valor sustituyó a los 10 minutos.</p>
           <a href="#ducklake-nativo">Explorar los archivos de la demostración de salidas</a>
+          <div class="paso-guia">
+            <span>Una vez identificado el destino de los datos, comprueba qué sucede al intentar guardar una salida repetida.</span>
+            <a href="#practicar-cargas">Validar un lote</a>
+          </div>
         </div>
       </section>
 
+      <section id="primeros" hidden class="lab-seccion primeros" aria-labelledby="pregunta">
+        <nav aria-label="Prácticas de filas y archivos">
+          <a id="f1" href="#f1">Contar filas</a>
+          <a id="m1" href="#m1">Vista y copia</a>
+          <a id="f2" href="#f2">Conservar códigos</a>
+          <a id="m2" href="#m2">Detectar conflictos</a>
+        </nav>
+        <div id="practica-filas"></div>
+        <p><a href="%BASE_URL%aprende/#sesion">Volver a Desde cero</a> · <a href="#sql-libre">Abrir SQL libre</a></p>
+      </section>
       <section id="sql-libre" hidden class="lab-seccion" aria-labelledby="libre-titulo" tabindex="-1">
         <header id="intro-sql-libre" class="lab-intro">
-          <h2 id="libre-titulo">SQL libre con salidas ficticias</h2>
-          <p>Ejecuta la consulta sobre tres viajes ficticios. Después cambia <code>*</code> por <code>vuelo, minutos</code> y comprueba qué columnas desaparecen. Puedes editar también el CSV.</p>
-          <p><a href="#practicar-sql">Abrir los ejercicios guiados de SQL</a></p>
+          <h2 id="libre-titulo">SQL libre</h2>
+          <p>Prueba tu consulta con tres salidas ficticias. Puedes editar el archivo y el SQL. DuckDB ejecuta los cambios en tu navegador.</p>
+          <p>¿Prefieres una pista en cada paso? <a href="#practicar-sql">Abrir los nueve ejercicios guiados</a></p>
         </header>
         <header id="practicar-sql" class="lab-intro" hidden>
           <h2 id="practicar-sql-titulo">Ejercicios guiados de SQL</h2>
-          <p>Empieza filtrando salidas. Después puedes comparar totales y medias, comprobar qué duraciones faltan o buscar IDs duplicados. Cada ejercicio usa datos ficticios y ofrece una pista, el resultado esperado y la solución.</p>
-          <p><a href="#sql-libre">Volver a SQL libre</a> · <a href="%BASE_URL%otro-vuelo/#practica-reloj">Practicar con horarios antes del reto final</a></p>
+          <p>Ejecuta la consulta, compara las filas con «Resultado esperado» y ajusta el SQL. Los ejercicios usan salidas ficticias y cada uno conserva su borrador en esta pestaña.</p>
+          <p><a href="#sql-libre">Volver a SQL libre</a></p>
         </header>
         <div id="consola-sql"></div>
         <p class="nota" id="lab-guardado"></p>
-        <p class="lab-salidas">Después puedes <a href="#conceptos">inspeccionar el plan</a> o <a href="#practicar-cargas">simular una carga con duplicados</a>. Para practicar con vuelos reales, abre el <a href="%BASE_URL%caso/#duckdb">taller del DL752</a>.</p>
+        <div class="paso-guia" id="paso-libre">
+          <span>¿Has recuperado los tres viajes? Comprueba ahora si mostrar una sola fila cambia el recuento.</span>
+          <a href="#f1">Contar filas</a>
+        </div>
+        <div class="paso-guia" id="paso-retos" hidden>
+          <span>Para ampliar la práctica, puedes examinar cómo DuckDB lee y filtra los datos.</span>
+          <a href="#conceptos">Leer el plan de una consulta</a>
+        </div>
       </section>
 
       <section id="practicar-cargas" hidden class="lab-seccion" aria-labelledby="practica-titulo" tabindex="-1">
         <header class="lab-intro">
           <h2 id="practica-titulo">Simulador de cargas por lotes</h2>
-          <p>Un lote es un grupo de filas que cargamos juntas. Corrige las salidas de septiembre y comprueba que las de agosto siguen igual. Puedes cambiar los datos y la estrategia durante la práctica.</p>
+          <p>Un lote es un grupo de filas que cargamos juntas. Elige un caso y pulsa «Preparar la carga» y «Comprobar el lote». Compara el borrador con la última versión confirmada. Si falla una regla, busca el ID afectado antes de descartar el borrador.</p>
           <p class="nota">Usamos minutos ficticios antes de despegar para DL752 y DL810. Este simulador guarda sus versiones solo en tu navegador. Después puedes inspeccionar los <a href="#ducklake-nativo">archivos de una ejecución real de DuckLake</a>.</p>
         </header>
         <p class="lab-referencias"><a href="%BASE_URL%aprende/#ejemplo">Entender el ejemplo de las tres salidas</a> · <a href="%BASE_URL%caso/#versiones">Repasar las versiones</a></p>
@@ -149,8 +174,7 @@ WHERE id = 1;</code></pre>
             <form id="carga-form" class="lab-taller-panel">
               <h3>Datos de entrada</h3>
               <p id="carga-config-resumen"></p>
-              <details id="carga-ajustes" class="lab-ampliar" open>
-                <summary>Ajustar y ver las filas del lote</summary>
+              <div id="carga-ajustes" class="lab-ampliar">
                 <fieldset id="carga-config">
                 <legend class="sr-only">Configurar lote</legend>
                 <div class="lab-campos">
@@ -180,7 +204,7 @@ WHERE id = 1;</code></pre>
                 <p id="carga-modo-ayuda" class="nota"></p>
                 </fieldset>
                 <div id="carga-entrada"></div>
-              </details>
+              </div>
               <div class="lab-acciones">
                 <button id="carga-preparar" class="primary" type="submit">Preparar la carga</button>
                 <button id="carga-reiniciar" class="secondary" type="button">Reiniciar este caso</button>
@@ -213,6 +237,7 @@ WHERE id = 1;</code></pre>
               <details id="carga-sql-detalle" class="lab-ampliar" hidden>
                 <summary>Ver el SQL equivalente</summary>
                 <pre class="lab-codigo" tabindex="0"><code id="carga-sql"></code></pre>
+                <p class="lectura-ejemplo">Busca qué filas entran con <code>INSERT</code>. Si elegiste sustituir, comprueba qué mes se retira primero con <code>DELETE</code>. La tabla confirmada solo cambia al guardar.</p>
               </details>
             </section>
           </div>
@@ -227,18 +252,103 @@ WHERE id = 1;</code></pre>
               </label>
             </div>
             <div id="carga-tabla-version"></div>
-            <details id="carga-diferencias" class="lab-ampliar" hidden>
-              <summary id="carga-diferencias-titulo">Comparar versiones</summary>
+            <div id="carga-diferencias" class="lab-ampliar" hidden>
+              <h3 id="carga-diferencias-titulo">Comparar versiones</h3>
               <div id="carga-tabla-diferencias"></div>
-            </details>
+            </div>
           </section>
+        </div>
+        <div class="paso-guia">
+          <span>El simulador muestra qué versión se guarda. En la grabación verás qué pasa con la fila anterior cuando corriges sus minutos.</span>
+          <a href="#f4">Seguir una corrección</a>
         </div>
       </section>
 
+      <section id="f7" hidden class="lab-seccion puertas" aria-labelledby="titulo-f7">
+        <div class="lab-intro">
+          <p>Fácil · 4 min · Simulación con puertas ficticias</p>
+          <h2 id="titulo-f7">¿Qué cambia al completar el borrador?</h2>
+          <p>Cada fila es una salida ficticia. Cuenta las salidas que tienen una puerta asignada, como A12. Predice cuántas verá quien abra el informe. Pulsa «Completar borrador» y compara las columnas del borrador y del informe para comprobar si se actualizan juntas.</p>
+          <p>Copiamos septiembre de <a href="#ducklake-nativo">salidas, versión 6</a>. La referencia de planificación sugiere A12 para el id 1 y B04 para el 6. El informe salió antes de recibir esas sugerencias.</p>
+        </div>
+        <div class="lab-acciones">
+          <label>¿Cuántas puertas mostrará el informe?
+            <select id="prever-f7"><option value="">Elige una cifra</option><option>0</option><option>1</option><option>2</option></select>
+          </label>
+          <button class="primary" id="aplicar-f7">Completar borrador</button>
+          <button class="secondary" id="descartar-f7">Descartar propuesta</button>
+        </div>
+        <div id="barras-f7"></div>
+        <p class="nota">Cada tramo representa una salida. La base viene del snapshot 6, el borrador usa una copia editable y el informe conserva la exportación inicial.</p>
+        <label><input id="pendientes-f7" type="checkbox"> Resaltar «Sin puerta»</label>
+        <div id="tabla-f7"></div>
+        <p role="status" id="respuesta-f7"></p>
+        <details><summary>Pista y solución · ¿Basta con cubrir el 100 %?</summary>
+          <p>El id 1 pasa de vacío a A12 solo en la copia. Con B04 se completan 2 de 2, pero el informe conserva 0 de 2. Para saber si B04 es correcta, comprueba el aviso de Operaciones en el ejercicio siguiente.</p>
+        </details>
+        <div class="paso-guia">
+          <span>Completar dos puertas no garantiza que ambas sean correctas. Contrasta las propuestas con el aviso del aeropuerto.</span>
+          <a href="#m7">Resolver el conflicto</a>
+        </div>
+      </section>
+
+      <section id="m7" hidden class="lab-seccion puertas" aria-labelledby="titulo-m7">
+        <div class="lab-intro">
+          <p>Nivel medio · 9 min · Simulación conceptual inspirada en <a href="https://docs.starlake.ai/qod/operating/branching">QoD</a></p>
+          <h2 id="titulo-m7">¿Qué puerta debe ver el equipo?</h2>
+          <p>Empieza con «Priorizar Operaciones». Selecciona cada ID, compara las dos fuentes y justifica qué puerta conservas. Pulsa «Revisar decisiones» y simula la publicación. Compara «Consulta actual» con «Informe anterior». ¿Qué necesitas hacer para que las puertas aparezcan en una nueva exportación?</p>
+          <p>Partimos del <a href="#f7">borrador de puertas</a> en una copia independiente. Las dos salidas son ficticias. Planificación usa una referencia antigua y Operaciones recibe un aviso verificado mientras se prepara la propuesta. Si ambas fuentes cambian la misma puerta y discrepan, aplica la política elegida.</p>
+        </div>
+        <div id="lineas-m7"></div>
+        <div class="lab-acciones">
+          <label>Escenario
+            <select id="caso-m7"><option value="conflicto">Priorizar Operaciones</option><option value="igual">Ambos proponen C09</option><option value="libre">Sin política de resolución</option></select>
+          </label>
+          <button class="secondary" id="orden-m7">Invertir filas</button>
+          <button class="secondary" id="aviso-m7">Simular otro aviso</button>
+        </div>
+        <div id="tabla-m7"></div>
+        <p id="detalle-m7" role="status"></p>
+        <form id="revision-m7">
+          <label>¿Por qué eliges esas puertas?
+            <textarea required maxlength="300" id="motivo-m7" rows="2" placeholder="Indica qué fuente respalda cada decisión"></textarea>
+          </label>
+          <div class="lab-acciones">
+            <button class="primary" id="revisar-m7">Revisar decisiones</button>
+            <button class="secondary" type="button" id="publicar-m7" disabled>Simular aprobación y publicación</button>
+            <button class="secondary" type="button" id="reiniciar-m7">Reiniciar revisión</button>
+          </div>
+        </form>
+        <p role="status" id="respuesta-m7"></p>
+        <h3>¿Qué ve quien abre el informe?</h3>
+        <div class="lab-acciones">
+          <label>Lectura
+            <select id="lectura-m7"><option>Consulta actual</option><option>Informe anterior</option><option hidden>Exportación nueva</option></select>
+          </label>
+          <button class="secondary" id="exportar-m7" disabled>Simular nueva exportación</button>
+        </div>
+        <div id="salida-m7" aria-live="polite"></div>
+        <details><summary>Pista y solución · Cómo decidir por celda</summary>
+          <p>Si solo cambia una parte, conserva su cambio. Si ambas eligen lo mismo, coinciden. En el caso inicial acepta A12 y conserva C09 por el aviso verificado. B04 también completa la fila, pero contradice el aviso. Prueba otro aviso después de revisar y antes de publicar.</p>
+        </details>
+        <h3>De la copia al informe</h3>
+        <p>El <strong>snapshot</strong> fija una versión de lectura. Una <strong>rama de datos</strong> permite escribir por separado a partir de esa base. La <strong>propuesta</strong> reúne los cambios. La <strong>revisión</strong> compara cada celda con la base y el estado vigente.</p>
+        <p>Una <strong>transacción</strong> confirma todos los cambios juntos o los deshace. Aquí simulamos la <strong>publicación</strong> al hacer visible el resultado aprobado en la consulta. La <strong>exportación</strong> crea una copia fija. En el piloto se confirma una ventana local y se publica la entrega web por separado.</p>
+        <p>El navegador guarda el borrador y el motivo localmente si puede. Al recargar debes revisar otra vez. La aprobación y las exportaciones simuladas se pierden. En la demo de QoD el servidor controla permisos, ramas y aprobaciones. Estas funciones quedan fuera de DuckDB-Wasm y de la <a href="%BASE_URL%tecnologia/#concurrencia">resolución de conflictos de DuckLake</a>.</p>
+        <div class="paso-guia">
+          <span>Ya puedes comprobar las cifras y explicar qué evidencia las respalda. En el reto elegirás dos viajes y redactarás tu propio informe.</span>
+          <a href="%BASE_URL%otro-vuelo/">Investigar otro vuelo</a>
+        </div>
+      </section>
+
+      <section id="historial-practicas" hidden class="lab-seccion" aria-label="Comparar versiones de salidas ficticias"></section>
       <section id="ducklake-nativo" hidden class="lab-seccion" aria-labelledby="nativo-titulo">
         <div class="lab-intro">
           <h2 id="nativo-titulo">Versiones de salidas ficticias</h2>
-          <p>Esta grabación usa minutos ficticios antes de despegar. Sigue la salida del DL752 con ID 1 y comprueba cómo cambia de archivo al corregir el registro o compactar la tabla. Para intervenir en una carga en vivo, abre el <a href="%BASE_URL%caso/#experimento">flujo del DL752</a>.</p>
+          <p>Esta grabación usa minutos ficticios antes de despegar. Empieza por la primera operación y sigue con «Siguiente operación» después de cada cambio. Compara la tabla con «Ver estado anterior». Sigue el ID 1 para distinguir una corrección de sus minutos de un cambio de archivo.</p>
+          <p>Ampliación opcional · Después de compactar, investiga <a href="%BASE_URL%tecnologia/#mantenimiento">dónde se guardan las filas</a> y <a href="%BASE_URL%tecnologia/#m6">qué archivos necesita un informe histórico</a>.</p>
+          <p><a href="#f4">Seguir una corrección</a> o <a href="#m4">Comparar dos versiones</a> con estos mismos datos.</p>
+          <p>Para intervenir en una carga en vivo, abre el <a href="%BASE_URL%caso/#experimento">flujo del DL752</a>.</p>
         </div>
         <p class="lab-referencias">¿Primera visita? <a href="%BASE_URL%caso/#horarios">Empieza por los horarios del DL752</a> o <a href="%BASE_URL%caso/#versiones">repasa qué es un snapshot</a>.</p>
         <div class="lab-captura">
@@ -257,15 +367,17 @@ WHERE id = 1;</code></pre>
               <button id="lago-siguiente" class="secondary" type="button">Siguiente operación</button>
             </div>
             <p id="lago-estado" class="lab-estado" role="status"></p>
+            <div id="lago-cambios" hidden></div>
             <div>
               <details id="lago-sql-detalle">
                 <summary>Leer la consulta y sus comandos</summary>
                 <pre class="lab-codigo" tabindex="0"><code id="lago-sql"></code></pre>
+                <p class="lectura-ejemplo">Este SQL corresponde a la operación grabada. Compara el estado anterior con el posterior y revisa si cambian las filas visibles, los archivos o ambos.</p>
               </details>
-              <details id="lago-csv-detalle">
-                <summary>Ver CSV de entrada</summary>
+              <div id="lago-csv-detalle">
+                <h3>CSV de entrada</h3>
                 <pre class="lab-codigo" tabindex="0"><code id="lago-csv"></code></pre>
-              </details>
+              </div>
             </div>
             <div class="lab-tiempo">
               <div>
@@ -307,37 +419,36 @@ WHERE id = 1;</code></pre>
             <p>El catálogo y los archivos tienen ciclos de vida distintos. Puedes empezar con un catálogo DuckDB y Parquet locales, como en este proyecto. DuckLake también permite usar un catálogo PostgreSQL y guardar los Parquet en almacenamiento de objetos.</p>
           </header>
           <div class="lab-prestaciones">
-            <details open>
-              <summary>Cargar y volver a procesar un lote</summary>
+            <div>
+              <h3>Cargar y volver a procesar un lote</h3>
               <p>El patrón habitual es leer el origen en una tabla temporal, fijar los tipos, depurar las filas y escribir el lote con <code>INSERT … SELECT</code>. Una carga por anexado vuelve a añadir filas si repites el mismo lote. Para una ventana que puedas recalcular, agrupa el borrado, la inserción y las validaciones dentro de una transacción. Si falla una validación, ejecuta <code>ROLLBACK</code>. DuckLake también permite incorporar Parquet existentes mediante <code>ducklake_add_data_files</code>. Los registra sin copiarlos y pasa a gestionar su ciclo de vida.</p>
               <p><a href="https://ducklake.select/docs/stable/duckdb/metadata/adding_files">Registro de archivos</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/transactions">Transacciones</a></p>
-            </details>
-            <details>
-              <summary>Leer una versión o averiguar qué cambió</summary>
+            </div>
+            <div>
+              <h3>Leer una versión o averiguar qué cambió</h3>
               <p><code>lago.snapshots()</code> enumera las versiones. Con <code>AT (VERSION =&gt; …)</code> puedes repetir una consulta en una versión anterior. El registro de cambios de tabla permite extraer inserciones, borrados y los valores anteriores y posteriores a una actualización entre snapshots.</p>
               <p><a href="https://ducklake.select/docs/stable/duckdb/usage/time_travel">Lectura histórica</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_change_feed">Cambios por fila</a></p>
-            </details>
-            <details>
-              <summary>Cambiar el esquema y organizar las lecturas</summary>
+            </div>
+            <div>
+              <h3>Cambiar el esquema y organizar las lecturas</h3>
               <p>Puedes añadir columnas mediante SQL. En el laboratorio, los datos de las salidas antiguas siguen en los mismos archivos y <code>puerta</code> aparece como <code>NULL</code>. Puedes declarar particiones u ordenar las escrituras para favorecer filtros frecuentes. El catálogo también usa estadísticas de archivo. DuckLake admite validaciones en SQL durante la carga. La unicidad y las referencias entre tablas se comprueban explícitamente cuando las requiere el modelo.</p>
               <p><a href="https://ducklake.select/docs/stable/duckdb/introduction">Operaciones y restricciones</a> · <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/partitioning">Particionado</a></p>
-            </details>
-            <details>
-              <summary>Controlar archivos pequeños y retención</summary>
+            </div>
+            <div>
+              <h3>Controlar archivos pequeños y retención</h3>
               <p>Muchos lotes pequeños pueden generar muchos archivos. DuckLake puede guardar pequeñas escrituras inicialmente dentro del catálogo mediante <em>data inlining</em>. El laboratorio lo desactiva para que sea fácil observar los Parquet. Compactar agrupa archivos y conserva la lectura histórica. Expirar snapshots reduce las versiones consultables y la limpieza posterior puede retirar archivos que ya no necesita ninguna versión retenida.</p>
               <p><a href="https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining">Data inlining</a> · <a href="https://ducklake.select/docs/stable/duckdb/maintenance/recommended_maintenance">Mantenimiento</a></p>
-            </details>
+            </div>
           </div>
         </section>
+        <div class="paso-guia">
+          <span>En la versión 6 apareció la columna de puerta de embarque. Practica cómo rellenarla en un borrador sin alterar el informe anterior.</span>
+          <a href="#f7">Asignar puertas</a>
+        </div>
       </section>
-      <nav class="continuacion" aria-label="Recorrido de aprendizaje"></nav>
     </div>
   </main>
-  <footer class="frame lab-pie">
-    <a href="https://duckdb.org/docs/stable/">Documentación de DuckDB</a>
-    <a href="https://ducklake.select/docs/stable/">Documentación de DuckLake</a>
-    <p class="nota">DuckDB es una marca de DuckDB Foundation. <a href="https://duckdb.org/design/">Identidad visual de DuckDB y DuckLake</a>.</p>
-  </footer>
+  <footer><!-- pie --></footer>
   <script type="module" src="/src/laboratorio.ts"></script>
 </body>
 </html>

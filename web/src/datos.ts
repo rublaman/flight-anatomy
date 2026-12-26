@@ -1,6 +1,5 @@
-import { AsyncDuckDB, VoidLogger, type AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
-import moduloWasm from "@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url";
-import moduloWorker from "@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url";
+import type { AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
+import { abrirMotor } from "./motor";
 import varianteViajes from "./sql/variante-viajes.sql?raw";
 import consultaVuelos from "./sql/vuelos.sql?raw";
 import consultaHitos from "./sql/hitos.sql?raw";
@@ -73,7 +72,7 @@ export type Subfase = {
   fin_utc_us: string | null;
 };
 
-export type Detalle = { hitos: Hito[]; adsb: Subfase[] };
+export type Detalle = { hitos: Hito[] };
 type Archivo = "vuelos.parquet" | "hitos.parquet" | "adsb.parquet";
 type Manifiesto = {
   version: number;
@@ -82,7 +81,7 @@ type Manifiesto = {
   id_catalogo: string;
   snapshots: { id: number };
   par_inicial: string[];
-  recuentos: { vuelos_comparables: number; cancelados: number; desviados: number };
+  recuentos: { vuelos: number; operados: number; hitos: number; hitos_con_meteo: number; vuelos_comparables: number; cancelados: number; desviados: number };
   archivos: Record<string, { sha256: string; filas: number } | undefined>;
 };
 
@@ -126,12 +125,8 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
   if (manifiesto.ventana.inicio_inclusivo !== inicio || manifiesto.ventana.fin_exclusivo !== fin.toISOString().slice(0, 10)) {
     throw new Error("La entrega no corresponde al mes seleccionado");
   }
-  const inicioMotor = performance.now();
-  const db = new AsyncDuckDB(new VoidLogger(), new Worker(moduloWorker));
+  const { motor: db, conexion, inicioWorkerMs } = await abrirMotor();
   try {
-    await db.instantiate(moduloWasm);
-    const inicioWorkerMs = performance.now() - inicioMotor;
-    const conexion = await db.connect();
     // Un tamaño indica que el archivo ya pasó SHA-256 y está registrado en el worker.
     const registrados = new Map<Archivo, number | Promise<number>>();
 
@@ -174,12 +169,12 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
     async function detalle(a: string, b: string): Promise<Detalle> {
       await registrar("hitos.parquet");
       const hitos = filas<Hito>(await consultarTabla(consultasTecnicas.hitos.sql, [a, b]));
-      let adsb: Subfase[] = [];
-      if (manifiesto.archivos["adsb.parquet"]) {
-        await registrar("adsb.parquet");
-        adsb = filas<Subfase>(await consultarTabla(consultasTecnicas.adsb.sql, [a, b]));
-      }
-      return { hitos, adsb };
+      return { hitos };
+    }
+
+    async function trazas(a: string, b: string) {
+      await registrar("adsb.parquet");
+      return filas<Subfase>(await consultarTabla(consultasTecnicas.adsb.sql, [a, b]));
     }
 
     async function ejecutarConsulta(
@@ -230,7 +225,12 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
       };
     }
 
-    return { manifiesto, vuelos, detalle, baseDatos, ejecutarConsulta, inicioWorkerMs, ejemplo, prepararInvestigacion };
+    function lectura(sql: string) {
+      // Una fila adicional permite avisar de que la vista previa se ha recortado.
+      return conexion.query("SELECT * FROM (\n" + sql + "\n) AS resultado LIMIT 11");
+    }
+
+    return { cerrar: () => db.terminate(), manifiesto, vuelos, detalle, trazas, baseDatos, ejecutarConsulta, inicioWorkerMs, ejemplo, prepararInvestigacion, lectura };
   } catch (error) {
     await db.terminate();
     throw error;

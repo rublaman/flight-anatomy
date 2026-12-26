@@ -9,4 +9,22 @@ Web estática con TypeScript, Vite, DuckDB-Wasm y Plotly. Python, SQL, DuckDB y 
 ## Recorrido
 Inicio, Desde cero, DuckDB y DuckLake, Caso DL752, Arquitectura, Laboratorio y Reto final. La portada, el menú y los enlaces entre páginas siguen ese orden. Las páginas interiores tienen un índice de capítulos. El caso reúne los seis pasos en una página continua. Su índice se genera a partir de las secciones y destaca la que se está leyendo. El laboratorio ofrece SQL libre y prácticas independientes.
 
-La portada sincroniza las salidas del DL752 y permite ir directamente al caso. Desde cero parte de tres filas ficticias. La guía técnica explica cómo DuckDB ejecuta una consulta y cómo DuckLake publica y reconstruye versiones. Compara los formatos de tabla y, por separado, los motores de consulta. La tienda y los vuelos sirven para poner a prueba esos conceptos. El proyecto usa DuckDB local como catálogo. PostgreSQL y SQLite se presentan como alternativas.
+La lupa y el atajo Ctrl o ⌘ + K permiten localizar capítulos, prácticas y conceptos desde cualquier página. El índice de búsqueda se construye en el navegador. El reto final muestra las cuatro partes y enlaza a la primera pendiente. Una edición invalida la respuesta afectada y retira la descarga hasta comprobarla de nuevo.
+
+El reloj de Inicio abre en el minuto 80. Se puede avanzar entre hitos o mover el reloj minuto a minuto. La comparación de puerta y despegue identifica BTS y muestra la resta sin desplegables. Las tres fuentes incluyen una pregunta sobre la muestra. Las cuatro consultas de septiembre conservan cada borrador mientras se cambia de pregunta en la página.
+
+En el caso se puede destacar la hora local o UTC y cambiar de tramo. A identifica al día 18 y B al 25 en el ejemplo. El mapa de Arquitectura permite recorrer las siete etapas manualmente o en secuencia. Conserva el tramo y enlaza al gráfico. Al cambiar los vuelos en el comparador, el enlace conserva el mes, el orden A/B y la fase elegida. Los enlaces del informe siguen identificando la pareja original.
+
+Inicio, Horarios y el mapa calculan las duraciones con el extracto real `dl752.csv`. El comparador consulta los Parquet del mes. El taller opera sobre una copia temporal. Desde cero parte de tres filas ficticias. La guía técnica explica cómo DuckDB ejecuta una consulta y cómo DuckLake publica y reconstruye versiones. Compara los formatos de tabla y, por separado, los motores de consulta. La tienda y los vuelos sirven para poner a prueba esos conceptos. El proyecto usa DuckDB local como catálogo. PostgreSQL y SQLite se presentan como alternativas.
+
+Desde cero distingue el recuento de viajes del de duraciones medidas. En Laboratorio, Filas y archivos agrupa F1, M1, F2 y M2. El lector predice el resultado, ejecuta SQL en el navegador y puede restaurar una práctica sin borrar el trabajo de SQL libre. M2 simula la decisión de publicación con envíos ficticios.
+
+La guía técnica incluye F3 y M3 junto a las consultas de vuelos. Desde el taller del caso se pueden explorar los ocho hitos del DL752 y corregir una unión en SQL. El editor guarda el borrador en la pestaña y contrasta septiembre con dos vuelos ficticios de igual duración.
+
+Desde el historial del Laboratorio se llega al ensayo de volcado (F6). La guía muestra el inventario de catálogo y Parquet junto a una única lectura lógica. Desde la entrega de Arquitectura se accede a la previsión de retención (M6). La dependencia del informe bloquea el plan de siete días en la simulación. El piloto conserva sus snapshots. Ambas prácticas recuperan la selección local y se pueden restablecer por separado.
+
+La tabla y las barras de contribuciones del comparador actualizan las horas BTS, el parte METAR y las estimaciones ADS-B. El retraso se mide respecto al horario de cada operación. Arquitectura incluye F8 para comparar cobertura por operación o por hito. M8 usa la pareja seleccionada y conserva la conclusión en la pestaña. Se puede acceder desde el caso o desde el reto sin añadir una quinta parte obligatoria.
+
+El Laboratorio permite seguir una salida ficticia y comparar dos versiones con capturas nativas (F4 y M4). En DuckDB y DuckLake, F5 contrasta predicciones con una consulta en el navegador y M5 aplica un filtro común a dos disposiciones de las mismas ventas. El modelo, el ensayo nativo y el perfil del lago se identifican por separado. Estas prácticas admiten acceso directo, restauración y progreso local.
+
+Desde Cargar un lote se puede abrir F7 o ir directamente a M7 desde el índice. La simulación opcional usa puertas ficticias. El lector compara la propuesta con Operaciones, revisa por celda y distingue la consulta del informe anterior. El borrador se recupera localmente y cada nuevo aviso obliga a revisar de nuevo.

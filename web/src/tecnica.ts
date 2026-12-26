@@ -17,9 +17,9 @@ const columnasMuestra = {
   adsb: ["fase", "subfase", "estado", "duracion_us", "id_vuelo"],
 };
 const explicacionConsulta = {
-  vuelos: "Devuelve una fila por operación del mes, con su estado y las duraciones de las tres fases. Las columnas con sufijo _us están en microsegundos.",
-  hitos: "Filtra por los dos vuelos seleccionados. Cada fila contiene un hito BTS, su reloj local y, si está disponible, los datos METAR asociados.",
-  adsb: "Devuelve las subfases estimadas para los vuelos seleccionados. Los intervalos UTC y las duraciones con sufijo _us están en microsegundos.",
+  vuelos: "Compara el total de operaciones del mes con las filas que se muestran. Busca el estado de cada operación antes de interpretar su duración en tierra (tierra_salida_us).",
+  hitos: "Cada signo ? se sustituye por el identificador de un viaje. Si cada avión deja la puerta, despega, aterriza y llega a la puerta, ¿cuántas filas esperas para A y B?",
+  adsb: "Busca qué partes del recorrido se pueden estimar con la señal ADS-B. Compara fase y subfase para entender por qué un mismo viaje ocupa varias filas.",
 } satisfies Record<ConsultaTecnica, string>;
 
 type Parquet = (typeof perfil.archivos)[number];
@@ -31,9 +31,9 @@ export function montarLago(mesInicial?: string) {
   const botonAgosto = control<HTMLButtonElement>("lago-agosto");
   if (agosto) {
     control("lago-ejemplo").replaceChildren(
-      "Al filtrar agosto, DuckLake leyó ",
+      "Compara «Todos los meses» con agosto. En la medición de agosto se leyeron ",
       nodo("strong", numero.format(agosto.archivos.length) + " de los " + numero.format(perfil.archivos.length) + " Parquet"),
-      " internos de ", nodo("code", "lago.vuelos"), ".",
+      " internos de ", nodo("code", "lago.vuelos"), ". Selecciona un archivo omitido y comprueba sus fechas.",
     );
     botonAgosto.hidden = false;
     botonAgosto.addEventListener("click", () => {
@@ -287,6 +287,11 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
         titulo.textContent = resultado.totalFilas > resultado.muestra.length
           ? "Primeras " + resultado.muestra.length + " filas" : "Filas devueltas";
         muestra.replaceChildren(tablaMuestra(consulta, resultado.muestra));
+        mensaje.textContent = {
+          vuelos: "Cada fila representa una operación. Divide tierra_salida_us entre 60 millones para obtener minutos. NULL indica que falta una duración válida.",
+          hitos: "Busca las cuatro filas de cada id_vuelo. reloj_local usa la hora del aeropuerto indicado. estado_meteo informa de la disponibilidad del parte para ese momento.",
+          adsb: "Divide duracion_us entre 60 millones para obtener minutos. Si un intervalo queda sin clasificar, la traza no basta para decidir qué hizo el avión en ese tiempo.",
+        }[consulta];
         control("sql-json-texto").textContent = JSON.stringify(resultado.muestra, (_, valor: unknown) =>
           typeof valor === "bigint" ? valor.toString() : valor, 2);
         vistas.hidden = false;

@@ -1,7 +1,7 @@
 [
   {
     "titulo": "Leer la tabla",
-    "objetivo": "Cada fila es un viaje y cada columna es un dato. `SELECT` elige columnas y `FROM` indica la tabla. Antes de ejecutar, ¿cuántas filas y columnas devolverá esta consulta?",
+    "objetivo": "Cada fila es un viaje y cada columna es un dato. `SELECT` elige columnas y `FROM` indica la tabla. Lee los nombres separados por la coma. Ejecuta la consulta y busca qué columna distingue los dos viajes del DL752.",
     "pista": "El punto y coma termina la consulta. Prueba a quitar `vuelo,` para ver una sola columna.",
     "inicio": "SELECT vuelo, dia\nFROM vuelos;",
     "solucion": "SELECT vuelo, dia\nFROM vuelos;",
@@ -41,7 +41,7 @@
   },
   {
     "titulo": "Medir la espera",
-    "objetivo": "`date_diff` cuenta minutos entre el inicio y el fin. `AS` da nombre al resultado. Ahora estás midiendo el viaje entero. Modifica la hora final para calcular solo los minutos antes de despegar.",
+    "objetivo": "`date_diff` cuenta minutos entre el inicio y el fin. `AS` da nombre al resultado. Aunque la columna se llama `tierra`, la consulta mide desde que el avión deja la puerta en JFK hasta que llega a la puerta en LAX. Modifica la hora final para calcular solo los minutos antes de despegar.",
     "pista": "Sustituye `llegada` por `despegue`. Los tres argumentos son la unidad, la hora inicial y la final.",
     "inicio": "SELECT dia,\n  date_diff('minute', salida, llegada) AS tierra\nFROM vuelos;",
     "solucion": "SELECT dia,\n  date_diff('minute', salida, despegue) AS tierra\nFROM vuelos;",
@@ -59,11 +59,11 @@
         105
       ]
     ],
-    "explicacion": "105 − 13 = 92 minutos extra antes de despegar. ¿Qué pasó con los otros cinco?"
+    "explicacion": "105 − 13 = 92 minutos extra antes de despegar. Para explicar los 97 minutos de diferencia entre viajes, aún quedan 5 por localizar en las otras dos fases."
   },
   {
     "titulo": "Completar las tres fases",
-    "objetivo": "Ya tienes los minutos en tierra al salir y en el aire. Añade una tercera resta entre `aterrizaje` y `llegada`, en ese orden.",
+    "objetivo": "Ya tienes los minutos en tierra al salir y en el aire. Copia el cálculo de `aire` en una tercera expresión. Usa `aterrizaje` como inicio y `llegada` a la puerta como final para medir el recorrido en tierra en LAX.",
     "pista": "Separa las columnas con comas. Después de `AS aire` añade una coma y la nueva expresión con `AS final`.",
     "inicio": "SELECT dia,\n  date_diff('minute', salida, despegue) AS tierra,\n  date_diff('minute', despegue, aterrizaje) AS aire\nFROM vuelos;",
     "solucion": "SELECT dia,\n  date_diff('minute', salida, despegue) AS tierra,\n  date_diff('minute', despegue, aterrizaje) AS aire,\n  date_diff('minute', aterrizaje, llegada) AS final\nFROM vuelos;",
@@ -105,11 +105,11 @@
         419
       ]
     ],
-    "explicacion": "De los dos vuelos, el del día 25 duró más. Estos 419 minutos se cuentan de puerta a puerta."
+    "explicacion": "De los dos vuelos, el del día 25 duró más. Los 419 minutos miden el viaje de puerta a puerta. Para saber si llegó tarde tendrías que comparar la llegada real con la programada."
   },
   {
     "titulo": "Comprobar los 97 minutos",
-    "objetivo": "`WITH` da el nombre `tiempos` al resultado de la primera consulta mientras se ejecuta esta instrucción. La segunda lee esos dos totales. ¿Qué devolverá ahora? Modifícala para restar el menor (`min`) al mayor (`max`).",
+    "objetivo": "`WITH` da el nombre `tiempos` al resultado de la primera consulta mientras se ejecuta esta instrucción. La segunda consulta lee esos dos totales. Ejecútala y comprueba por qué `diferencia` todavía muestra el viaje más largo. Modifícala para restar el menor (`min`) al mayor (`max`).",
     "pista": "Sustituye `max(total)` por `max(total) - min(total)`. `WITH` da a la tabla de resultados el nombre `tiempos`.",
     "inicio": "WITH tiempos AS (\n  SELECT dia, date_diff('minute', salida, llegada) AS total\n  FROM vuelos\n)\nSELECT max(total) AS diferencia\nFROM tiempos;",
     "solucion": "WITH tiempos AS (\n  SELECT dia, date_diff('minute', salida, llegada) AS total\n  FROM vuelos\n)\nSELECT max(total) - min(total) AS diferencia\nFROM tiempos;",

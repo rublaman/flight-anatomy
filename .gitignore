@@ -5,3 +5,9 @@ node_modules/
 /web/dist/
 /output/
 /.playwright-cli/
+
+# Material interno de revisión y planificación
+/docs/analisis-fuentes-duckdb-ducklake.md
+/docs/plan-aprendizaje-duckdb-ducklake.md
+/docs/practicas-duckdb-ducklake.md
+/docs/prompt-rediseno-web.md

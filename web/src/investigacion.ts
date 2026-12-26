@@ -52,6 +52,12 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   const evidenciaReto = elemento<HTMLSelectElement>("evidencia-reto");
   const conclusion = elemento<HTMLTextAreaElement>("conclusion-reto");
   const ver = elemento<HTMLAnchorElement>("ver-investigacion");
+  const enlaceM8 = elemento<HTMLAnchorElement>("revisar-m8");
+  const ejemploM8 = enlaceM8.href;
+  function restablecerRevision() {
+    enlaceM8.href = ejemploM8;
+    enlaceM8.textContent = "Ensayar el informe con el DL752";
+  }
   const ejercicio = elemento("ejercicio-par");
   const elegir = elemento("elegir-par");
   const filtro = elemento<HTMLInputElement>("buscar-numero");
@@ -81,6 +87,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     invalidar();
   }
   function invalidarFechas() {
+    restablecerRevision();
     revision++;
     if (vuelos.length) estado.textContent = "BTS · Septiembre de 2026 · " + vuelos.length + " viajes comparables.";
     memoria.numeros = undefined;
@@ -101,13 +108,14 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   function aceptarCalculo(filas: string[][]) {
     mostrarFilas(filas);
     mostrarVeredicto(resultado, "correcto", "Tres fases comprobadas",
-      "Las duraciones coinciden con BTS. Tu consulta también recalcula los minutos cuando cambian las horas de prueba.");
+      "Tu consulta calcula las tres duraciones incluso si cambian las horas. Usa las dos filas de la tabla en el apartado C para explicar la diferencia.");
     elemento("interpretar").hidden = false;
     memoria.calculado = true;
     guardar();
   }
 
   async function cargarPar(restaurar = false) {
+    restablecerRevision();
     const turno = ++revision;
     solucion = undefined;
     ejercicio.hidden = true;
@@ -156,6 +164,8 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       elemento("solucion-diferencia").textContent = `B duró ${totales[1]} min y A duró ${totales[0]} min. B − A = ${total} min. ${sentidoTotal}`;
       elemento("solucion-tramo").textContent = "Mayor cambio en valor absoluto · " + tramosMayores.join(" y ") + ".";
       ver.href = import.meta.env.BASE_URL + "caso/?" + new URLSearchParams({ mes: periodo.mes, a, b, reto: "1" }) + "#comparar";
+      enlaceM8.href = ver.href.replace("#comparar", "#informe-m8");
+      enlaceM8.textContent = "Defender esta pareja con dos filas";
       const evidencias = new URL(ver.href);
       evidencias.searchParams.set("reto", "interpretar");
       elemento<HTMLAnchorElement>("consultar-evidencias").href = evidencias.href;
@@ -186,7 +196,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     if (opciones.length < 2) throw new Error("Elige otro vuelo con al menos dos viajes.");
     memoria.numeros = numeros;
     mostrarVeredicto(mensaje, "correcto", "Fechas comprobadas",
-      numeros.join(" y ") + " · " + opciones.length + " viajes. Elige dos fechas para continuar.");
+      numeros.join(" y ") + " · " + opciones.length + " viajes. Comprueba qué fechas están seleccionadas en A y B. Puedes cambiarlas antes de calcular los tramos en el apartado B.");
     for (const [i, selector] of selectores.entries()) {
       selector.replaceChildren(...opciones.map((v) => new Option(nombreVuelo(v) + " · " + reloj(v.programada), v.id_vuelo)));
       const indice = restaurar ? opciones.findIndex(v => v.id_vuelo === campos[selector.id]) : -1;
@@ -330,6 +340,15 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     const resumen = "B duró " + b + " min y A duró " + a + " min. B − A = " + total + " min. " + tramos[indice] +
       " cambió " + (cambio > 0 ? "+" : "") + cambio + " min.";
     const { archivos, snapshots, id_catalogo } = datos.manifiesto;
+    const viajes = selectores.map((selector, i) => (i ? "B" : "A") + " · " + nombreVuelo(opciones[selector.selectedIndex]));
+    const etiquetas = [...viajes, "B − A"];
+    elemento("informe-tiempos").replaceChildren(...[a, b, total].map((valor, i) => {
+      const dato = nodo("div");
+      const signo = i === 2 && valor > 0 ? "+" : "";
+      dato.append(nodo("dt", etiquetas[i]), nodo("dd", signo + valor + " min"));
+      return dato;
+    }));
+    elemento("informe-conclusion").textContent = conclusion.value.trim();
     const sentencia = (texto: string) => texto.trim().replace(/;$/, "") + "\n;";
     const ruta = new URL(datos.baseDatos, location.origin);
     marcar("vuelos", true, [

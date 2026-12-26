@@ -1,7 +1,7 @@
 import { elemento, nodo } from "./formato";
 import { montarProgreso, type Marcar, type Sesion } from "./progreso";
 import { montarInvestigacion } from "./investigacion";
-import { alTerminarConsulta, montarEditorSql } from "./editor-sql";
+import { alTerminarConsulta, mensajeSql, montarEditorSql } from "./editor-sql";
 import { mostrarVeredicto } from "./veredicto";
 import casos from "./casos-filtro.json";
 import grabacion from "./laboratorio-ducklake.json";
@@ -12,18 +12,25 @@ const preguntas = [
   {
     texto: "¿Qué ejecuta el SQL para calcular las duraciones de cientos de vuelos?",
     opciones: ["Parquet", "DuckDB", "DuckLake"], correcta: 1,
-    explicacion: "SQL expresa la pregunta y DuckDB ejecuta los cálculos.",
+    explicacion: "DuckDB ejecuta la pregunta escrita en SQL. Parquet organiza los datos en archivos y DuckLake registra qué datos pertenecen a cada versión de la tabla.",
   },
   {
-    texto: "Vuelve al DL752 del paso 5. ¿Cómo recuperarías el despegue de las 02:18 sin perder la corrección de las 01:58?",
+    texto: "En la grabación del DL752 real, la versión 1 muestra el despegue a las 02:18 UTC y la versión 2 lo adelanta a las 01:58. ¿Cómo repetirías el primer informe conservando la corrección?",
     opciones: ["Consultar el snapshot 1 de DuckLake", "Intercambiar A y B", "Borrar el archivo corregido"], correcta: 0,
-    explicacion: "El catálogo identifica las filas que corresponden a cada versión conservada.",
+    explicacion: "El catálogo conserva ambas versiones. Leer el snapshot 1 recupera las 02:18 UTC. La versión 2 sigue disponible con la hora corregida.",
   },
   {
-    texto: "Adelantas el despegue 15 minutos en el paso 4, confirmas y recargas. ¿Qué ocurre?",
+    texto: "El comparador marca 105 minutos en tierra en JFK. En una tabla temporal del navegador adelantas el despegue 15 minutos, confirmas y recargas la página. ¿Qué ocurre?",
     opciones: ["El comparador pasa a 90 min", "La grabación cambia a 90 min", "La copia se pierde y el comparador sigue en 105 min"], correcta: 2,
     explicacion: "La tabla de la simulación vive en memoria. En la pestaña puede quedar un resumen. La grabación mantiene su adelanto de 20 minutos y los archivos publicados siguen intactos.",
   },
+];
+
+const etapas = [
+  { id: "sql", titulo: "1. Filtrar por día" },
+  { id: "vuelos", titulo: "2. Investigar dos viajes" },
+  { id: "historia", titulo: "3. Recuperar una versión" },
+  { id: "conceptos", titulo: "4. Elegir la herramienta" },
 ];
 
 export function montarPrueba() {
@@ -39,6 +46,17 @@ export function montarPrueba() {
   const partes = new Map(Object.entries(sesion.estado.partes).filter(([id]) => id !== "vuelos"));
   const informe = elemento("informe-reto");
   const descarga = elemento<HTMLAnchorElement>("descargar-reto");
+  const progresoReto = elemento<HTMLProgressElement>("progreso-reto");
+  const continuar = elemento<HTMLAnchorElement>("continuar-reto");
+  const pasos = etapas.map(({ id }) => {
+    const avance = nodo("div", undefined, "paso-guia");
+    const estado = nodo("span");
+    const enlace = nodo("a");
+    avance.hidden = true;
+    avance.append(estado, enlace);
+    elemento("prueba-" + id).append(avance);
+    return { id, avance, estado, enlace };
+  });
   function marcar(parte: string, acierto: boolean, contenido = "") {
     if (acierto) {
       partes.set(parte, contenido);
@@ -55,7 +73,20 @@ export function montarPrueba() {
       URL.revokeObjectURL(descarga.href);
       descarga.removeAttribute("href");
     }
-    informe.hidden = partes.size !== 4;
+    const pendientes = etapas.filter(etapa => !partes.has(etapa.id));
+    const progreso = `${etapas.length - pendientes.length} de ${etapas.length} partes resueltas.`;
+    progresoReto.value = etapas.length - pendientes.length;
+    elemento("cuenta-reto").textContent = progreso;
+    const destino = pendientes.length ? "#prueba-" + pendientes[0].id : "#prueba-fin";
+    continuar.href = destino;
+    continuar.textContent = pendientes[0]?.titulo ?? "Revisar y descargar el informe";
+    for (const { id, avance, estado, enlace } of pasos) {
+      avance.hidden = !partes.has(id);
+      estado.textContent = progreso;
+      enlace.href = destino;
+      enlace.textContent = continuar.textContent;
+    }
+    informe.hidden = pendientes.length > 0;
     if (!informe.hidden) {
       const texto = [
         "Anatomía de un vuelo · Investigación de JFK a LAX · Septiembre de 2026",
@@ -67,9 +98,13 @@ export function montarPrueba() {
       elemento("informe-texto").textContent = texto;
       descarga.href = URL.createObjectURL(new Blob([texto], { type: "text/plain;charset=utf-8" }));
     }
-    elemento("prueba-fin").textContent = partes.size === 4
-      ? "Has resuelto las cuatro partes. Has filtrado datos, comparado vuelos y reconstruido un cambio de versión. Abre tu pareja y contrasta los tiempos con las observaciones disponibles."
-      : partes.size + " de 4 partes resueltas.";
+    const fin = elemento("prueba-fin");
+    fin.textContent = informe.hidden ? progreso : "Has resuelto las cuatro partes. Revisa tu interpretación y descarga el informe.";
+    if (pendientes.length) {
+      const enlace = nodo("a", pendientes[0].titulo);
+      enlace.href = "#prueba-" + pendientes[0].id;
+      fin.append(" ", enlace);
+    }
   }
 
   const sql = elemento<HTMLTextAreaElement>("consulta-final");
@@ -100,7 +135,7 @@ export function montarPrueba() {
     boton.disabled = sql.readOnly = true;
     respuesta.textContent = "Abriendo la muestra en DuckDB…";
     try {
-      const { abrirMotor, mensajeSql } = await import("./laboratorio-duckdb");
+      const { abrirMotor } = await import("./motor");
       const { motor, conexion } = await abrirMotor();
       try {
         await motor.registerFileText("dl752.csv", csv);
@@ -130,7 +165,7 @@ export function montarPrueba() {
           "Tu filtro selecciona las filas del día pedido aunque cambien el orden y la cantidad de viajes.");
         marcar("sql", true, sql.value.trim());
       } catch (error) {
-        mostrarVeredicto(respuesta, "error", "DuckDB no pudo ejecutar el SQL", mensajeSql(error, true).mensaje);
+        mostrarVeredicto(respuesta, "error", "DuckDB no pudo ejecutar el SQL", mensajeSql(error).mensaje);
       } finally {
         await motor.terminate();
       }
@@ -154,7 +189,7 @@ export function montarPrueba() {
       : resta.valueAsNumber !== -5 ? "Las duraciones están bien. Resta A a B y conserva el signo del resultado." : "";
     mostrarVeredicto(respuestaReloj, pista ? "revisar" : "correcto",
       pista ? "Revisa el cálculo" : "Minutos comprobados",
-      pista || "B tardó 5 minutos menos que A desde la salida de la puerta hasta el despegue.");
+      pista || "B tardó 5 minutos menos que A desde la salida de la puerta hasta el despegue. Usa el mismo orden, B − A, para comparar los viajes reales de la parte 2.");
   });
 
   const conceptos = elemento<HTMLFormElement>("prueba-conceptos");

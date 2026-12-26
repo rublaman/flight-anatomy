@@ -1,0 +1,217 @@
+{
+  "duckdb": "2.0.1",
+  "ducklake": "1.1",
+  "extension": "08089b16dc",
+  "casos": [
+    {
+      "id": "tres",
+      "limite": 0,
+      "compactacion": true,
+      "inserciones": [
+        3
+      ],
+      "confirmado": {
+        "catalogo": 0,
+        "parquet": 3,
+        "archivos": 1,
+        "filas": [
+          1,
+          2,
+          3
+        ]
+      },
+      "volcado": {
+        "catalogo": 0,
+        "parquet": 3,
+        "archivos": 1,
+        "filas": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "diez",
+      "limite": 10,
+      "compactacion": true,
+      "inserciones": [
+        10
+      ],
+      "confirmado": {
+        "catalogo": 10,
+        "parquet": 0,
+        "archivos": 0,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "volcado": {
+        "catalogo": 0,
+        "parquet": 10,
+        "archivos": 1,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "once",
+      "limite": 10,
+      "compactacion": true,
+      "inserciones": [
+        11
+      ],
+      "confirmado": {
+        "catalogo": 0,
+        "parquet": 11,
+        "archivos": 1,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "volcado": {
+        "catalogo": 0,
+        "parquet": 11,
+        "archivos": 1,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "id": "partida",
+      "limite": 10,
+      "compactacion": true,
+      "inserciones": [
+        5,
+        6
+      ],
+      "confirmado": {
+        "catalogo": 11,
+        "parquet": 0,
+        "archivos": 0,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "volcado": {
+        "catalogo": 0,
+        "parquet": 11,
+        "archivos": 1,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "id": "mixta",
+      "limite": 10,
+      "compactacion": true,
+      "inserciones": [
+        11,
+        3
+      ],
+      "confirmado": {
+        "catalogo": 3,
+        "parquet": 11,
+        "archivos": 1,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "volcado": {
+        "catalogo": 0,
+        "parquet": 14,
+        "archivos": 2,
+        "filas": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    }
+  ]
+}

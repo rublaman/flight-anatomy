@@ -2,7 +2,11 @@
   position: relative;
   min-width: 0;
   background: var(--code);
-  border-radius: 6px;
+  border-radius: 10px;
+}
+.edicion-sql:focus-within { box-shadow: var(--sombra-panel); }
+@media (prefers-reduced-motion: no-preference) {
+  .edicion-sql { transition: box-shadow 180ms ease-out; }
 }
 .edicion-sql :is(pre, textarea) {
   margin: 0;

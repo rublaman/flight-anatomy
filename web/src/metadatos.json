@@ -1,0 +1,226 @@
+{
+  "duckdb": "2.0.1",
+  "ducklake": "1.1",
+  "extension": "08089b16dc",
+  "sqlCambios": "SELECT change_type, rowid, id, minutos\nFROM lago.table_changes('salidas', 3, 3)\nORDER BY change_type DESC;",
+  "sqlColumnas": "SELECT v, t.table_id, c.column_id, c.column_name, c.column_type\nFROM range(1, 8) AS versiones(v)\nCROSS JOIN __ducklake_metadata_lago.ducklake_schema s\nJOIN __ducklake_metadata_lago.ducklake_table t USING (schema_id)\nJOIN __ducklake_metadata_lago.ducklake_column c USING (table_id)\nWHERE s.schema_name = 'main' AND t.table_name = 'salidas'\n  AND s.begin_snapshot <= v AND (s.end_snapshot IS NULL OR v < s.end_snapshot)\n  AND t.begin_snapshot <= v AND (t.end_snapshot IS NULL OR v < t.end_snapshot)\n  AND c.begin_snapshot <= v AND (c.end_snapshot IS NULL OR v < c.end_snapshot)\nORDER BY v, c.column_order;",
+  "versiones": [
+    {
+      "version": 1,
+      "tabla": 1,
+      "columnas": [
+        {
+          "id": 1,
+          "nombre": "id",
+          "tipo": "int32"
+        },
+        {
+          "id": 2,
+          "nombre": "mes",
+          "tipo": "varchar"
+        },
+        {
+          "id": 3,
+          "nombre": "vuelo",
+          "tipo": "varchar"
+        },
+        {
+          "id": 4,
+          "nombre": "minutos",
+          "tipo": "int32"
+        }
+      ],
+      "archivosTrasCompactar": 1
+    },
+    {
+      "version": 2,
+      "tabla": 1,
+      "columnas": [
+        {
+          "id": 1,
+          "nombre": "id",
+          "tipo": "int32"
+        },
+        {
+          "id": 2,
+          "nombre": "mes",
+          "tipo": "varchar"
+        },
+        {
+          "id": 3,
+          "nombre": "vuelo",
+          "tipo": "varchar"
+        },
+        {
+          "id": 4,
+          "nombre": "minutos",
+          "tipo": "int32"
+        }
+      ],
+      "archivosTrasCompactar": 2
+    },
+    {
+      "version": 3,
+      "tabla": 1,
+      "columnas": [
+        {
+          "id": 1,
+          "nombre": "id",
+          "tipo": "int32"
+        },
+        {
+          "id": 2,
+          "nombre": "mes",
+          "tipo": "varchar"
+        },
+        {
+          "id": 3,
+          "nombre": "vuelo",
+          "tipo": "varchar"
+        },
+        {
+          "id": 4,
+          "nombre": "minutos",
+          "tipo": "int32"
+        }
+      ],
+      "archivosTrasCompactar": 3
+    },
+    {
+      "version": 4,
+      "tabla": 1,
+      "columnas": [
+        {
+          "id": 1,
+          "nombre": "id",
+          "tipo": "int32"
+        },
+        {
+          "id": 2,
+          "nombre": "mes",
+          "tipo": "varchar"
+        },
+        {
+          "id": 3,
+          "nombre": "vuelo",
+          "tipo": "varchar"
+        },
+        {
+          "id": 4,
+          "nombre": "minutos",
+          "tipo": "int32"
+        }
+      ],
+      "archivosTrasCompactar": 3
+    },
+    {
+      "version": 5,
+      "tabla": 1,
+      "columnas": [
+        {
+          "id": 1,
+          "nombre": "id",
+          "tipo": "int32"
+        },
+        {
+          "id": 2,
+          "nombre": "mes",
+          "tipo": "varchar"
+        },
+        {
+          "id": 3,
+          "nombre": "vuelo",
+          "tipo": "varchar"
+        },
+        {
+          "id": 4,
+          "nombre": "minutos",
+          "tipo": "int32"
+        }
+      ],
+      "archivosTrasCompactar": 1
+    },
+    {
+      "version": 6,
+      "tabla": 1,
+      "columnas": [
+        {
+          "id": 1,
+          "nombre": "id",
+          "tipo": "int32"
+        },
+        {
+          "id": 2,
+          "nombre": "mes",
+          "tipo": "varchar"
+        },
+        {
+          "id": 3,
+          "nombre": "vuelo",
+          "tipo": "varchar"
+        },
+        {
+          "id": 4,
+          "nombre": "minutos",
+          "tipo": "int32"
+        },
+        {
+          "id": 5,
+          "nombre": "puerta",
+          "tipo": "varchar"
+        }
+      ],
+      "archivosTrasCompactar": 1
+    },
+    {
+      "version": 7,
+      "tabla": 1,
+      "columnas": [
+        {
+          "id": 1,
+          "nombre": "id",
+          "tipo": "int32"
+        },
+        {
+          "id": 2,
+          "nombre": "mes",
+          "tipo": "varchar"
+        },
+        {
+          "id": 3,
+          "nombre": "vuelo",
+          "tipo": "varchar"
+        },
+        {
+          "id": 4,
+          "nombre": "minutos",
+          "tipo": "int32"
+        },
+        {
+          "id": 5,
+          "nombre": "puerta",
+          "tipo": "varchar"
+        }
+      ],
+      "archivosTrasCompactar": 1
+    }
+  ],
+  "cambios": [
+    {
+      "tipo": "update_preimage",
+      "row_id": 0,
+      "id": 1,
+      "minutos": 10
+    },
+    {
+      "tipo": "update_postimage",
+      "row_id": 0,
+      "id": 1,
+      "minutos": 14
+    }
+  ],
+  "internas": [
+    "_ducklake_internal_row_id",
+    "_ducklake_internal_snapshot_id"
+  ]
+}

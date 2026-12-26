@@ -4,11 +4,14 @@ import "./estilo.css";
 import "./plan.css";
 import "./laboratorio.css";
 import "./laboratorio-vuelo.css";
-import { abrirMotor, montarConsola } from "./laboratorio-duckdb";
+import { abrirMotor } from "./motor";
+import { montarConsola } from "./laboratorio-duckdb";
 import { montarVuelo } from "./laboratorio-vuelo";
+import { tramoInicial } from "./rastro";
 import { montarHorarios } from "./horarios";
 import { abrirDatos, fases, nombresHitos, type Detalle, type Fase, type Vuelo } from "./datos";
-import { ficha } from "./evidencia";
+import { aportes, cronologia, montarInforme, type Medicion } from "./informe";
+import { estimaciones, ficha } from "./evidencia";
 import { montarFlujo } from "./flujo";
 import { diferencia, duracion, elemento, estadoMedicion, fechaUtc, minutos, nodo, nombreVuelo, reloj } from "./formato";
 import { icono, iconosFase } from "./iconos";
@@ -18,7 +21,6 @@ import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 
 type Datos = Awaited<ReturnType<typeof abrirDatos>>;
-type Medicion = (typeof fases)[number] & { a: bigint | null; b: bigint | null; delta: bigint | null };
 
 const mvp = elemento("mvp");
 const carga = elemento("carga");
@@ -38,6 +40,7 @@ const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const parametros = new URLSearchParams(location.search);
 const interpretando = parametros.get("reto") === "interpretar";
 const desdeReto = interpretando || parametros.get("reto") === "1";
+const restaurarHorarios = desdeReto ? null : montarHorarios();
 if (desdeReto) {
   const volver = elemento<HTMLAnchorElement>("volver-reto");
   volver.hidden = false;
@@ -50,18 +53,9 @@ if (desdeReto) {
     enlace.href = import.meta.env.BASE_URL + "caso/" + enlace.hash;
   }
 } else {
-  montarHorarios();
   montarConsola("retos");
   montarVuelo();
 }
-
-function marcarSeccion() {
-  const destino = document.getElementById(location.hash.slice(1));
-  if (destino?.closest("#ampliacion")) elemento<HTMLDetailsElement>("ampliacion").open = true;
-}
-
-marcarSeccion();
-window.addEventListener("hashchange", marcarSeccion);
 
 const mesSolicitado = parametros.get("mes");
 const periodo = periodos.entregas.find(({ mes }) => mes === mesSolicitado)
@@ -135,9 +129,9 @@ function resumen(mediciones: Medicion[]): Medicion {
   elemento("balance").textContent = totalDiferencia === null ? titulo :
     mediciones.map(({ delta }, i) => {
       const valor = minutos(delta ?? 0n);
-      const signo = valor < 0 ? "− " : i === 0 ? "" : "+ ";
+      const signo = valor < 0 ? "− " : i === 0 ? "+" : "+ ";
       return signo + Math.abs(valor);
-    }).join(" ") + " = " + duracion(totalDiferencia);
+    }).join(" ") + " = " + diferencia(totalDiferencia);
   elemento("conclusion").textContent = totalDiferencia === null
     ? "Faltan tiempos para sumar las tres fases. Puedes seguir practicando con el ejemplo completo de septiembre."
     : "Esta suma explica la diferencia total. Comprueba los dos hitos del tramo seleccionado y cuánta evidencia hay entre ellos.";
@@ -193,7 +187,7 @@ function dibujarRelojes(a: Vuelo, b: Vuelo, medicion: Medicion, hitos?: Detalle[
   elemento("recorrido-relojes").replaceChildren(...filas);
 }
 
-async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
+async function dibujarGrafico(mediciones: Medicion[], activa: Fase, vigente: () => boolean) {
   const { default: Plotly } = await import("plotly.js-basic-dist-min");
   if (!vigente()) return;
   const hayMediciones = mediciones.some(({ a, b }) => a !== null || b !== null);
@@ -206,8 +200,8 @@ async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
   const estilos = getComputedStyle(raiz);
   const color = (variable: string) => estilos.getPropertyValue(variable).trim();
   const fasesGrafico = mediciones.map(({ fase }) => fase);
-  const etiquetas = mediciones.map(({ etiqueta, delta }) =>
-    "<b>" + etiqueta + "</b>" + (delta === null ? "" : "<br>" + diferencia(delta)));
+  const etiquetas = mediciones.map(({ fase, etiqueta, delta }) =>
+    "<b>" + (fase === activa ? "▸ " : "") + etiqueta + "</b>" + (delta === null ? "" : "<br>" + diferencia(delta)));
   const disposicion = {
     barmode: "group",
     barcornerradius: 4,
@@ -248,6 +242,12 @@ async function dibujarGrafico(mediciones: Medicion[], vigente: () => boolean) {
 }
 
 function iniciar(datos: Datos) {
+  const informe = montarInforme(datos);
+  if (desdeReto) {
+    const volver = elemento<HTMLAnchorElement>("m8-siguiente");
+    volver.href = elemento<HTMLAnchorElement>("volver-reto").href;
+    volver.textContent = "Volver al reto final";
+  }
   const indice = new Map(datos.vuelos.map((vuelo) => [vuelo.id_vuelo, vuelo]));
   const actualizarTecnica = montarTecnica(datos);
   const manifiesto = elemento<HTMLAnchorElement>("recorrido-manifiesto");
@@ -255,9 +255,6 @@ function iniciar(datos: Datos) {
   manifiesto.textContent = "Ver el manifiesto del snapshot " + datos.manifiesto.snapshots.id;
   manifiesto.hidden = false;
   const estadoRecorrido = elemento("recorrido-estado");
-  const a = parametros.get("a"), b = parametros.get("b");
-  const [idA, idB] = a && b && a !== b && indice.has(a) && indice.has(b)
-    ? [a, b] : datos.manifiesto.par_inicial;
   const { vuelos_comparables, cancelados, desviados } = datos.manifiesto.recuentos;
   elemento("ruta-recuento").textContent = [
     vuelos_comparables + " vuelos comparables",
@@ -285,21 +282,16 @@ function iniciar(datos: Datos) {
       if (actual) selector.value = actual;
     }
   }
-  filtro.value = "";
-  filtrar();
   filtro.addEventListener("input", filtrar);
-  selectorA.value = indice.has(idA) ? idA : datos.vuelos[0].id_vuelo;
-  selectorB.value = indice.has(idB) && idB !== selectorA.value
-    ? idB : datos.vuelos.find(({ id_vuelo }) => id_vuelo !== selectorA.value)!.id_vuelo;
 
   let revisionGrafico = 0;
   let faseActiva: Fase;
-  let seleccion: { a: Vuelo; b: Vuelo; mediciones: Medicion[]; recorrido: Medicion; detalle: Promise<Detalle> };
+  let seleccion: { a: Vuelo; b: Vuelo; mediciones: Medicion[]; detalle: Promise<Detalle>; trazas?: ReturnType<Datos["trazas"]> };
 
   function actualizarGrafico() {
     const actual = ++revisionGrafico;
     estadoGrafico.hidden = true;
-    void dibujarGrafico(seleccion.mediciones, () => actual === revisionGrafico).catch((error: unknown) => {
+    void dibujarGrafico(seleccion.mediciones, faseActiva, () => actual === revisionGrafico).catch((error: unknown) => {
       if (actual !== revisionGrafico) return;
       console.error(error);
       grafico.hidden = true;
@@ -308,14 +300,60 @@ function iniciar(datos: Datos) {
     });
   }
 
+  function esParDl752({ a, b }: typeof seleccion) {
+    return periodo?.mes === "2026-09" && a.id_vuelo === datos.manifiesto.par_inicial[0]
+      && b.id_vuelo === datos.manifiesto.par_inicial[1];
+  }
+
+  async function verTrazas(actual: typeof seleccion, m: Medicion) {
+    const disponible = Boolean(datos.manifiesto.archivos["adsb.parquet"]);
+    estado.textContent = disponible ? "Consultando ADS-B…" : "Este mes no incluye trazas ADS-B.";
+    reintentarDetalle.hidden = true;
+    const consulta = disponible ? actual.trazas ??= datos.trazas(actual.a.id_vuelo, actual.b.id_vuelo) : undefined;
+    const filas = consulta ? await consulta.catch(() => null) : [];
+    if (seleccion !== actual || faseActiva !== m.fase || consulta !== actual.trazas) return;
+    if (!filas) {
+      estado.textContent = "No se pudo verificar ADS-B. Se conservan BTS y METAR.";
+      reintentarDetalle.textContent = "Reintentar ADS-B";
+      reintentarDetalle.hidden = false;
+    } else if (disponible) estado.textContent = "";
+    detalleVuelos.querySelectorAll(".estimaciones").forEach((bloque, i) => {
+      const vuelo = i ? actual.b : actual.a;
+      const registros = filas?.filter(r => r.id_vuelo === vuelo.id_vuelo && r.fase === m.fase);
+      bloque.replaceWith(estimaciones(registros ?? [], i ? m.b : m.a, filas ? undefined : "Traza no verificada."));
+    });
+  }
+
   async function verDetalle(fase: Fase, enfocar = false) {
     faseActiva = fase;
+    actualizarGrafico();
     const actual = seleccion;
     const medicion = actual.mediciones.find((m) => m.fase === fase);
     if (!medicion) return;
-    for (const boton of tabla.querySelectorAll<HTMLButtonElement>("button[data-fase]")) {
+    for (const boton of mvp.querySelectorAll<HTMLButtonElement>("button[data-fase]")) {
       boton.setAttribute("aria-pressed", String(boton.dataset.fase === fase));
     }
+    const mapa = elemento<HTMLAnchorElement>("recorrido-mapa");
+    const destino = new URL(mapa.href);
+    const ejemplo = esParDl752(actual);
+    destino.searchParams.set("tramo", String(actual.mediciones.indexOf(medicion)));
+    destino.searchParams.set("a", actual.a.id_vuelo);
+    destino.searchParams.set("b", actual.b.id_vuelo);
+    destino.hash = ejemplo ? "mapa" : "entrega";
+    mapa.href = destino.href;
+    mapa.textContent = ejemplo ? "Rastrear el tramo en Arquitectura" : "Ver la entrega del mes en Arquitectura";
+    elemento("seguir-dato").textContent = medicion.delta === null ? "" : "Cómo salen los " + duracion(medicion.delta < 0n ? -medicion.delta : medicion.delta);
+    elemento("seguir-dato").hidden = medicion.delta === null;
+    elemento("recorrido-fase").textContent = medicion.etiqueta + (medicion.delta === null
+      ? " · Comparación incompleta" : " · " + minutos(medicion.b!) + " − " + minutos(medicion.a!) + " = " + diferencia(medicion.delta) + " (B − A)");
+    elemento("recorrido-inicio").textContent = nombresHitos[medicion.inicio];
+    elemento("recorrido-fin").textContent = nombresHitos[medicion.fin];
+    elemento("cronologia").replaceChildren();
+    informe([actual.a, actual.b], medicion);
+    dibujarRelojes(actual.a, actual.b, medicion);
+    estadoRecorrido.textContent = "Abriendo los relojes BTS…";
+    estadoRecorrido.hidden = false;
+    elemento("recorrido-ejemplo").hidden = false;
     const titulo = elemento("detalle-titulo");
     titulo.replaceChildren(icono(iconosFase[fase]), "Hitos · " + medicion.etiqueta);
     elemento("detalle-intervalo").textContent = nombresHitos[medicion.inicio] + " → " + nombresHitos[medicion.fin];
@@ -326,24 +364,58 @@ function iniciar(datos: Datos) {
     try {
       const detalle = await actual.detalle;
       if (seleccion !== actual || faseActiva !== fase) return;
-      dibujarRelojes(actual.a, actual.b, actual.recorrido, detalle.hitos);
+      dibujarRelojes(actual.a, actual.b, medicion, detalle.hitos);
+      cronologia([actual.a, actual.b], medicion, detalle);
+      informe([actual.a, actual.b], medicion, detalle);
       estadoRecorrido.hidden = true;
       detalleVuelos.replaceChildren(
         ficha(actual.a, "A", medicion, medicion.a, detalle),
         ficha(actual.b, "B", medicion, medicion.b, detalle),
       );
-      estado.textContent = "";
+      void verTrazas(actual, medicion);
     } catch (error) {
       if (seleccion !== actual || faseActiva !== fase) return;
       console.error(error);
       estadoRecorrido.textContent = "No se pudieron abrir los relojes de estos vuelos.";
       estadoRecorrido.hidden = false;
-      estado.textContent = "No se pudo abrir la evidencia de esta fase.";
+      estado.textContent = elemento("m8-estado").textContent = "No se pudo abrir la evidencia de esta fase. Reintenta el detalle.";
+      reintentarDetalle.textContent = "Reintentar detalle";
       reintentarDetalle.hidden = false;
     }
   }
 
-  function comparar() {
+  function guardarSeleccion() {
+    // El enlace del informe identifica siempre la pareja que se investigó.
+    if (desdeReto || !periodo) return;
+    const url = new URL(location.href);
+    url.searchParams.set("mes", periodo.mes);
+    url.searchParams.set("a", seleccion.a.id_vuelo);
+    url.searchParams.set("b", seleccion.b.id_vuelo);
+    url.searchParams.set("tramo", String(fases.findIndex(f => f.fase === faseActiva)));
+    url.hash = "comparar";
+    history.replaceState(history.state, "", url);
+    restaurarHorarios?.();
+  }
+
+  function restaurarSeleccion() {
+    const busqueda = new URLSearchParams(location.search);
+    const a = busqueda.get("a"), b = busqueda.get("b");
+    const [idA, idB] = a && b && a !== b && indice.has(a) && indice.has(b)
+      ? [a, b] : datos.manifiesto.par_inicial;
+    const tramo = busqueda.has("tramo") && !desdeReto ? tramoInicial() : undefined;
+    if (seleccion && seleccion.a.id_vuelo === idA && seleccion.b.id_vuelo === idB) {
+      if (tramo !== undefined && fases[tramo].fase !== faseActiva) void verDetalle(fases[tramo].fase);
+      return;
+    }
+    filtro.value = "";
+    filtrar();
+    selectorA.value = indice.has(idA) ? idA : datos.vuelos[0].id_vuelo;
+    selectorB.value = indice.has(idB) && idB !== selectorA.value
+      ? idB : datos.vuelos.find(({ id_vuelo }) => id_vuelo !== selectorA.value)!.id_vuelo;
+    comparar(tramo);
+  }
+
+  function comparar(tramoElegido?: number) {
     const a = indice.get(selectorA.value);
     const b = indice.get(selectorB.value);
     if (!a || !b || a.id_vuelo === b.id_vuelo) return;
@@ -372,37 +444,48 @@ function iniciar(datos: Datos) {
         ? "Comprueba los dos relojes del tramo destacado y fíjate en qué observaciones hay para explicar la diferencia."
         : "Has cambiado la selección del gráfico. Tu investigación conserva la pareja original.";
     }
-    seleccion = { a, b, mediciones, recorrido, detalle: mismoPar ? seleccion.detalle : datos.detalle(a.id_vuelo, b.id_vuelo) };
-    elemento("seguir-dato").textContent = recorrido.delta === null ? "" : "Cómo salen los " + duracion(recorrido.delta < 0n ? -recorrido.delta : recorrido.delta);
-    elemento("seguir-dato").hidden = recorrido.delta === null;
-    elemento("recorrido-fase").textContent = recorrido.etiqueta + (recorrido.delta === null
-      ? " · Comparación incompleta" : " · " + minutos(recorrido.b!) + " − " + minutos(recorrido.a!) + " = " + diferencia(recorrido.delta) + " (B − A)");
-    elemento("recorrido-inicio").textContent = nombresHitos[recorrido.inicio];
-    elemento("recorrido-fin").textContent = nombresHitos[recorrido.fin];
-    dibujarRelojes(a, b, recorrido);
-    estadoRecorrido.textContent = "Abriendo los relojes BTS…";
-    estadoRecorrido.hidden = false;
-    elemento("recorrido-ejemplo").hidden = false;
+    seleccion = {
+      a, b, mediciones, trazas: mismoPar ? seleccion.trazas : undefined,
+      detalle: mismoPar ? seleccion.detalle : datos.detalle(a.id_vuelo, b.id_vuelo),
+    };
     dibujarTabla(mediciones, a, b);
+    aportes(mediciones, a, b);
     elemento("leyenda").replaceChildren(
       nodo("span", "A · " + nombreVuelo(a), "marca-a"),
       nodo("span", "B · " + nombreVuelo(b), "marca-b"),
     );
-    actualizarGrafico();
-    void verDetalle(recorrido.fase);
+    const tramo = tramoElegido !== undefined
+      ? mediciones[tramoElegido] : mismoPar ? mediciones.find(m => m.fase === faseActiva)! : recorrido;
+    void verDetalle(tramo.fase);
   }
 
-  selectorA.addEventListener("change", comparar);
-  selectorB.addEventListener("change", comparar);
+  function cambiarPareja() {
+    comparar();
+    guardarSeleccion();
+  }
+  selectorA.addEventListener("change", cambiarPareja);
+  selectorB.addEventListener("change", cambiarPareja);
   elemento("intercambiar").addEventListener("click", () => {
     [selectorA.value, selectorB.value] = [selectorB.value, selectorA.value];
-    comparar();
+    cambiarPareja();
   });
-  tabla.addEventListener("click", (evento) => {
+  mvp.addEventListener("click", (evento) => {
     const boton = (evento.target as HTMLElement).closest<HTMLButtonElement>("button[data-fase]");
-    if (boton) void verDetalle(boton.dataset.fase as Fase, true);
+    if (!boton) return;
+    void verDetalle(boton.dataset.fase as Fase, true);
+    guardarSeleccion();
+  });
+  document.querySelectorAll(".tramos button").forEach((boton, i) => {
+    boton.addEventListener("click", () => {
+      if (esParDl752(seleccion)) void verDetalle(fases[i].fase);
+    });
   });
   reintentarDetalle.addEventListener("click", () => {
+    if (seleccion.trazas) {
+      seleccion.trazas = undefined;
+      void verTrazas(seleccion, seleccion.mediciones.find(m => m.fase === faseActiva)!);
+      return;
+    }
     seleccion.detalle = datos.detalle(seleccion.a.id_vuelo, seleccion.b.id_vuelo);
     estadoRecorrido.textContent = "Abriendo los relojes BTS…";
     void verDetalle(faseActiva);
@@ -421,7 +504,8 @@ function iniciar(datos: Datos) {
 
   elemento("selectores").hidden = false;
   mvp.hidden = false;
-  comparar();
+  restaurarSeleccion();
+  if (!desdeReto) window.addEventListener("popstate", restaurarSeleccion);
   botonTema.addEventListener("tema", actualizarGrafico);
 }
 

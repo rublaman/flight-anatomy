@@ -1,0 +1,23 @@
+.orden-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 18px; }
+#m5 .orden-controles label { margin: 0; display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 600; }
+.orden-controles input[type=number] { width: 5em; padding: 8px; min-height: 44px; background: var(--surface); color: var(--ink); border: 1px solid var(--control); border-radius: 6px; }
+.orden-controles input[type=checkbox] { width: 20px; height: 20px; flex: none; }
+#orden-mapas:not([hidden]), #orden-medida dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 340px),1fr)); gap: 20px; }
+#orden-mapas, #orden-medida dl { font-variant-numeric: tabular-nums; margin-block: 22px; }
+#orden-mapas h3 { font-size: 1.15rem; }
+#orden-mapas button { display: grid; width: 100%; text-align: left; padding: 12px 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--control); border-radius: 8px; margin-bottom: 10px; }
+#orden-mapas button:hover, #orden-mapas button[aria-pressed=true] { border-color: var(--a); background: var(--a-light); box-shadow: inset 3px 0 var(--a); }
+.orden-eje, .orden-pista { display: block; position: relative; }
+.orden-eje { height: 26px; margin: 12px 26px 0; font-size: .88rem; color: var(--muted); }
+.orden-eje span, .orden-punto, .orden-banda, .orden-pista::after { position: absolute; transform: translateX(-50%); }
+.orden-pista { margin: 16px 9px; background: var(--line); height: 2px; }
+.orden-pista::after { content: ""; left: var(--filtro); height: 30px; top: -14px; width: 2px; background: var(--b); }
+.orden-banda { height: 8px; top: -3px; transform: none; background: var(--a-bar); }
+.orden-banda.posible { background: var(--exito); }
+.orden-banda.fuera { background: var(--control); }
+.orden-punto { width: 8px; height: 8px; top: -3px; background: var(--ink); border-radius: 50%; }
+.orden-punto.coincide { z-index: 1; background: var(--b); outline: 2px solid var(--surface); }
+#orden-form, #orden-medida dl > div { border-top: 1px solid var(--line); padding-top: 16px; }
+#orden-medida dt { font-weight: 700; }
+#orden-medida dd { margin: 6px 0; }
+#orden-resultado:not(:empty) { padding: 12px; color: var(--ink); background: var(--a-light); }

@@ -5,6 +5,10 @@ import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { montarCatalogo } from "./catalogos";
 import { montarVentas } from "./ventas";
+import { iniciarVolcado } from "./mantenimiento";
+import { iniciarRetencion } from "./retencion";
+import { montarConcurrencia } from "./concurrencia";
+import { montarOrden } from "./orden";
 import { montarEsquema } from "./esquemas";
 import { elemento, nodo } from "./formato";
 import { resaltarSql } from "./resaltado-sql";
@@ -12,6 +16,7 @@ import escritura from "./sql/catalogo-practica.sql?raw";
 import historia from "./sql/catalogo-historia.sql?raw";
 
 import "./plan.css";
+import { montarUniones } from "./uniones";
 import { montarConsultas, montarProyeccion } from "./consultas-guia";
 import { salida25, minutosHastaDespegue } from "./dl752";
 import capturas from "./dl752-ducklake.json";
@@ -21,11 +26,17 @@ import descarga from "../ejemplos/primer_lago.py?url&no-inline";
 montarGuia();
 montarTema();
 montarVentas();
+montarOrden();
+iniciarVolcado();
+iniciarRetencion();
+montarConcurrencia();
 montarCatalogo();
 montarConsultas();
+montarUniones();
 montarProyeccion();
 
 document.querySelectorAll<HTMLElement>(".esquema").forEach(montarEsquema);
+document.querySelectorAll<HTMLElement>(".consulta-esquema code").forEach(codigo => resaltarSql(codigo));
 
 elemento("guion-python").textContent = guion;
 elemento<HTMLAnchorElement>("descargar-guion").href = descarga;
@@ -97,3 +108,41 @@ for (const boton of document.querySelectorAll<HTMLButtonElement>("[data-copiar]"
     setTimeout(() => { boton.textContent = "Copiar SQL"; }, 2000);
   });
 }
+
+// Ejemplo conceptual independiente de las dos versiones reales del comparador.
+function montarVigencia() {
+  const eje = document.querySelector<HTMLElement>(".vigencia")!;
+  const botones = eje.querySelectorAll("button");
+  const archivos = [
+    { nombre: "A", inicio: 1, fin: 5 },
+    { nombre: "B", inicio: 2, fin: 5 },
+    { nombre: "C", inicio: 5, fin: null },
+  ].map(({ nombre, inicio, fin }, i) => {
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = nombre + ".parquet";
+    etiqueta.style.gridArea = (i + 2) + " / 1";
+    const banda = document.createElement("span");
+    banda.className = "banda";
+    banda.style.gridArea = (i + 2) + " / " + (inicio + 1) + " / auto / " + (fin ? fin + 1 : -1);
+    banda.textContent = fin ? inicio + " – " + (fin - 1) : inicio + " →";
+    eje.append(etiqueta, banda);
+    return { nombre, inicio, fin, banda };
+  });
+  function seleccionar(version: number) {
+    botones.forEach((b, i) => b.setAttribute("aria-pressed", String(version === i + 1)));
+    eje.style.setProperty("--version", String(version + 1));
+    const activos = archivos.filter(({ inicio, fin, banda }) => {
+      const visible = version >= inicio && (fin === null || version < fin);
+      banda.classList.toggle("vigente", visible);
+      return visible;
+    });
+    const razon = version === 1 ? "B todavía no existe." : version < 5
+      ? "B comienza en la versión 2 y termina justo antes de la 5."
+      : "C sustituye a A y B desde la versión 5. Los archivos antiguos quedan fuera de esta lectura.";
+    elemento("archivos-activos").textContent = "Versión " + version + " · Lectura de " +
+      activos.map(a => a.nombre).join(" y ") + ". " + razon;
+  }
+  botones.forEach((b, i) => b.addEventListener("click", () => seleccionar(i + 1)));
+  seleccionar(4);
+}
+montarVigencia();

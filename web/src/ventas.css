@@ -1,0 +1,30 @@
+#f5 { margin-top: var(--grupo); }
+#f5 h3 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
+.f5-muestra { margin-block: 20px; border-block: 1px solid var(--line); padding-bottom: 12px; }
+#f5 .tec-opciones { margin: 14px 0; gap: 8px; }
+#f5 button[aria-pressed=true] { border-color: var(--seleccion); background: var(--seleccion); color: var(--sobre-seleccion); }
+#f5 pre { margin: 12px 0; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code); color: var(--code-ink); font: .9rem/1.5 var(--mono); }
+#f5 label, #f5 caption { font-weight: 650; display: block; margin: 12px 0 6px; text-align: left; }
+#f5 table { width: 100%; text-align: left; border-collapse: collapse; }
+#f5 caption { display: table-caption; }
+#f5 :is(th,td) { padding: 6px; border-bottom: 1px solid var(--line); }
+#f5 select { min-height: 44px; padding: 6px; max-width: 100%; }
+#ventas-motivo { width: min(100%, 24rem); }
+#ventas-lectura:not(:empty) { margin-top: 12px; border-left: 4px solid var(--a); padding-left: 12px; }
+#ventas-lectura p { font-size: 1.24rem; font-weight: 660; color: var(--a); }
+#ventas-mapa { margin: 20px 0 0; }
+#ventas-mapa figcaption { font-weight: 650; }
+#ventas-mapa #ventas-grupos { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-block: 10px; }
+#ventas-grupos section { display: grid; grid-template-columns: 5rem minmax(14rem,1fr) 1fr; gap: 12px; align-items: center; font-size: .94rem; }
+.f5-eje { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; background: var(--inset); }
+.f5-eje span { padding-block: 6px; }
+.f5-eje .f5-rango { color: var(--sobre-seleccion); background: var(--seleccion); }
+.f5-eje span:nth-child(2) { box-shadow: inset 0 -4px var(--accent); font-weight: 700; }
+@media (max-width: 800px) {
+  #ventas-grupos section { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (max-width: 520px) {
+  #f5 :is(th,td) { font-size: .85rem; padding: 5px 2px; }
+  #f5 td select { width: 100%; min-width: 0; padding-inline: 1px; }
+  #f5 td:last-child { width: 48%; }
+}

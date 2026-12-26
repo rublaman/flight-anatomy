@@ -11,6 +11,8 @@
   justify-content: space-between;
 }
 .lab-portada { grid-column: 1/-1; }
+.lab-portada h1 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+.lab-contenido:has(.lab-portada) { gap: var(--grupo); padding-top: var(--grupo); }
 .lab-contenido:has(#sql-libre:not([hidden])) .lab-portada { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 #sql-libre #libre-titulo { font-size: var(--titulo-pagina); line-height: 1.08; letter-spacing: -.033em; }
 #libre-titulo + p { margin-top: 12px; }
@@ -90,7 +92,12 @@
 .lab-guia > div > * { max-width: 100%; }
 .lab-guia > div > p { max-width: 73ch; }
 .lab-guia > div > div:empty { display: none; }
-.lab-guia h3, .lab-guia > div:not(:first-of-type) { border-top: 1px solid var(--line); padding-top: 30px; margin-top: 30px; }
+.lab-guia > h3, .lab-guia > div:not(:first-of-type) { padding-top: var(--apertura); margin-top: var(--grupo); }
+@media (min-width: 801px) {
+  .lab-guia > div:not(:first-of-type) {
+    background: linear-gradient(var(--line) 0 0) 0 10px / 100% 2px no-repeat;
+  }
+}
 .lab-guia label { font-weight: 640; }
 .lab-guia pre { font-size: .9rem; }
 #prestaciones { margin-top: 36px; }

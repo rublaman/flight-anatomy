@@ -37,6 +37,52 @@ def resultado(conexion, sql, parametros=None):
     }
 
 
+def metadatos(con, versiones):
+    cambios = """SELECT change_type, rowid, id, minutos
+FROM lago.table_changes('salidas', 3, 3)
+ORDER BY change_type DESC;"""
+    imagenes = con.execute(cambios).fetchall()
+    if imagenes != [("update_preimage", 0, 1, 10), ("update_postimage", 0, 1, 14)]:
+        raise ValueError("El cambio 3 no conserva la identidad de la fila corregida")
+
+    columnas = """SELECT v, t.table_id, c.column_id, c.column_name, c.column_type
+FROM range(1, 8) AS versiones(v)
+CROSS JOIN __ducklake_metadata_lago.ducklake_schema s
+JOIN __ducklake_metadata_lago.ducklake_table t USING (schema_id)
+JOIN __ducklake_metadata_lago.ducklake_column c USING (table_id)
+WHERE s.schema_name = 'main' AND t.table_name = 'salidas'
+  AND s.begin_snapshot <= v AND (s.end_snapshot IS NULL OR v < s.end_snapshot)
+  AND t.begin_snapshot <= v AND (t.end_snapshot IS NULL OR v < t.end_snapshot)
+  AND c.begin_snapshot <= v AND (c.end_snapshot IS NULL OR v < c.end_snapshot)
+ORDER BY v, c.column_order;"""
+    registros = con.execute(columnas).fetchall()
+    esquemas = []
+    for version, total in enumerate([20, 40, 44, 40, 37, 37, 37], 1):
+        if sum(fila[3] for fila in versiones[version]["tabla"]["filas"]) != total:
+            raise ValueError(f"Suma de minutos inesperada en la versión {version}")
+        vigentes = [r for r in registros if r[0] == version]
+        campos = [dict(id=i, nombre=n, tipo=t) for _, _, i, n, t in vigentes]
+        if [c["nombre"] for c in campos] != versiones[version]["tabla"]["columnas"]:
+            raise ValueError(f"El esquema no coincide con la lectura de la versión {version}")
+        archivos, = con.execute("""
+            SELECT count(*) FROM ducklake_list_files('lago', 'salidas', snapshot_version => ?)
+        """, [version]).fetchone()
+        esquemas.append(dict(version=version, tabla=vigentes[0][1], columnas=campos,
+                             archivosTrasCompactar=archivos))
+    final = versiones[7]
+    internas = [c for c in final["archivos"][0]["contenido"]["columnas"]
+                if c not in final["tabla"]["columnas"]]
+    extension, = con.execute("""
+        SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'ducklake'
+    """).fetchone()
+    return {
+        "duckdb": duckdb.__version__, "ducklake": "1.1", "extension": extension,
+        "sqlCambios": cambios, "sqlColumnas": columnas, "versiones": esquemas,
+        "cambios": [dict(tipo=t, row_id=r, id=i, minutos=m) for t, r, i, m in imagenes],
+        "internas": internas,
+    }
+
+
 def grabar():
     Path("salidas.csv").write_text(CSV, encoding="utf-8")
     with duckdb.connect() as con:
@@ -167,7 +213,7 @@ def grabar():
             "duckdb": duckdb.__version__, "ducklake": "1.1", "csv": CSV,
             "preparacion": "INSTALL ducklake;\nLOAD ducklake;\n" + ADJUNTAR,
             "versiones": versiones, "operaciones": operaciones,
-        }
+        }, metadatos(con, versiones)
 
 
 if __name__ == "__main__":
@@ -175,7 +221,8 @@ if __name__ == "__main__":
     with TemporaryDirectory(prefix="laboratorio-ducklake-") as temporal:
         try:
             os.chdir(temporal)
-            captura = grabar()
+            captura, catalogo = grabar()
         finally:
             os.chdir(directorio)
-    SALIDA.write_text(json.dumps(captura, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for ruta, datos in [(SALIDA, captura), (SALIDA.with_name("metadatos.json"), catalogo)]:
+        ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
