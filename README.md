@@ -12,6 +12,15 @@ Learn DuckDB and DuckLake by working through SQL exercises with real flight reco
 
 [![An airliner rises above a city skyline on the home page, which asks where the DL752’s 97 extra minutes went. Open the two-flight timeline.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
 
+**Contents**
+
+- [The DL752 comparison](#where-the-97-minutes-came-from)
+- [SQL workshop and exercises](#work-through-the-exercises)
+- [Data pipeline and sources](#how-the-data-reaches-the-browser)
+- [Local setup](#run-locally)
+- [Data checks and exports](#verify-or-regenerate-the-data)
+- [Technical references](#technical-references)
+
 ## Where the 97 minutes came from
 
 On September 25, 2026, Delta flight DL752 from New York–JFK to Los Angeles–LAX took 97 minutes longer gate to gate than it did on September 18. Most of the difference came before takeoff at JFK, where the September 25 flight spent 105 minutes between leaving the gate and taking off. The September 18 flight took 13 minutes.
@@ -27,7 +36,11 @@ The pilot covers JFK → LAX in August and September 2026. Once you've compared 
 
 ## Work through the exercises
 
-- Put both flights on the same timeline and check the four timestamps in local time or UTC. Use the guided SQL workshop to calculate the time spent in each phase. [DL752 case study](https://rublaman.github.io/flight-anatomy/caso/)
+[![A query in DuckDB-Wasm uses date_diff to calculate the three phases of the DL752 flights. The result shows one row per flight and confirms the exercise.](docs/readme/dl752-sql-workshop.webp)](https://rublaman.github.io/flight-anatomy/caso/#duckdb)
+
+Choose **4. Completar las tres fases** to calculate the time before takeoff, in the air, and after landing with `date_diff`. [Open the SQL workshop](https://rublaman.github.io/flight-anatomy/caso/#duckdb)
+
+- Put both flights on the same timeline and check the four timestamps in local time or UTC. [DL752 case study](https://rublaman.github.io/flight-anatomy/caso/)
 - Try a few small SQL examples, then query the flight data in your browser. The guide and lab mark which exercises run SQL live, which use recorded DuckLake snapshots, and which simulate an operation. [SQL for beginners](https://rublaman.github.io/flight-anatomy/aprende/) · [DuckDB and DuckLake guide](https://rublaman.github.io/flight-anatomy/tecnologia/) · [SQL lab](https://rublaman.github.io/flight-anatomy/laboratorio/#sql-libre)
 - Follow a batch of data from the original records to the published files. When you're ready to investigate another pair of flights, the final exercise lets you download your report. [Interactive architecture](https://rublaman.github.io/flight-anatomy/arquitectura/) · [Final challenge](https://rublaman.github.io/flight-anatomy/otro-vuelo/)
 
@@ -112,6 +125,15 @@ Aprende a usar DuckDB y DuckLake con ejercicios de SQL sobre vuelos reales. Empi
 
 [![Un avión despega sobre la ciudad en la portada, que pregunta dónde se fueron los 97 minutos del DL752. Abrir el reloj de los dos vuelos.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
 
+**Contenido**
+
+- [Comparación de los dos DL752](#de-dónde-salen-los-97-minutos)
+- [Taller de SQL y ejercicios](#practica-con-los-datos)
+- [Recorrido y fuentes de los datos](#cómo-llegan-los-datos-al-navegador)
+- [Puesta en marcha en local](#ejecuta-la-web-en-local)
+- [Comprobación y exportación de datos](#comprueba-o-regenera-los-datos)
+- [Referencias técnicas](#referencias-técnicas)
+
 ## De dónde salen los 97 minutos
 
 El 25 de septiembre de 2026, el vuelo DL752 de Delta, de Nueva York–JFK a Los Ángeles–LAX, tardó 97 minutos más de puerta a puerta que el 18 de septiembre. La mayor parte de la diferencia se acumuló en JFK antes de despegar. El día 25 pasaron 105 minutos desde la salida de puerta hasta el despegue. El día 18 pasaron 13.
@@ -127,7 +149,11 @@ El piloto cubre la ruta JFK → LAX en agosto y septiembre de 2026. Después de 
 
 ## Practica con los datos
 
-- Sincroniza los dos vuelos en el reloj y comprueba los cuatro horarios en hora local o en UTC. En el taller guiado de SQL puedes calcular cuánto duró cada tramo. [Caso DL752](https://rublaman.github.io/flight-anatomy/caso/)
+[![Una consulta en DuckDB-Wasm usa date_diff para calcular los tres tramos de los vuelos DL752. El resultado muestra una fila por vuelo y confirma el ejercicio.](docs/readme/dl752-sql-workshop.webp)](https://rublaman.github.io/flight-anatomy/caso/#duckdb)
+
+Elige **4. Completar las tres fases** para calcular con `date_diff` los minutos antes de despegar, en el aire y después de aterrizar. [Abrir el taller de SQL](https://rublaman.github.io/flight-anatomy/caso/#duckdb)
+
+- Sincroniza los dos vuelos en el reloj y comprueba los cuatro horarios en hora local o en UTC. [Caso DL752](https://rublaman.github.io/flight-anatomy/caso/)
 - Prueba consultas SQL con ejemplos pequeños y luego consulta los datos de vuelo en el navegador. La guía y el laboratorio indican qué ejercicios ejecutan SQL en vivo, cuáles usan capturas de snapshots de DuckLake y cuáles simulan una operación. [Desde cero](https://rublaman.github.io/flight-anatomy/aprende/) · [Guía de DuckDB y DuckLake](https://rublaman.github.io/flight-anatomy/tecnologia/) · [Laboratorio SQL](https://rublaman.github.io/flight-anatomy/laboratorio/#sql-libre)
 - Sigue un lote desde los registros originales hasta los archivos publicados. En el reto final puedes investigar otra pareja de vuelos y descargar tu informe. [Arquitectura interactiva](https://rublaman.github.io/flight-anatomy/arquitectura/) · [Reto final](https://rublaman.github.io/flight-anatomy/otro-vuelo/)
 
