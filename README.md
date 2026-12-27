@@ -1,15 +1,9 @@
 # Anatomy of a Flight
 
 <p>
-  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/duckdb-dark.svg">
-    <img src="web/src/marcas/duckdb-light.svg" alt="DuckDB" width="36" height="36">
-  </picture></a>
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/duckdb-dark.svg"><img src="web/src/marcas/duckdb-light.svg" alt="DuckDB" width="36" height="36"></picture></a>
   &nbsp;
-  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/ducklake-dark.svg">
-    <img src="web/src/marcas/ducklake-light.svg" alt="DuckLake" width="36" height="36">
-  </picture></a>
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/ducklake-dark.svg"><img src="web/src/marcas/ducklake-light.svg" alt="DuckLake" width="36" height="36"></picture></a>
 </p>
 
 Learn DuckDB and DuckLake by working through SQL exercises with real flight records. Start with four timestamps from each flight and work out where the time went. Then follow the data from the source records to the Parquet files you query in your browser.
@@ -107,15 +101,9 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 # Spanish version
 
 <p>
-  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/duckdb-dark.svg">
-    <img src="web/src/marcas/duckdb-light.svg" alt="DuckDB" width="36" height="36">
-  </picture></a>
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/duckdb-dark.svg"><img src="web/src/marcas/duckdb-light.svg" alt="DuckDB" width="36" height="36"></picture></a>
   &nbsp;
-  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/ducklake-dark.svg">
-    <img src="web/src/marcas/ducklake-light.svg" alt="DuckLake" width="36" height="36">
-  </picture></a>
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/ducklake-dark.svg"><img src="web/src/marcas/ducklake-light.svg" alt="DuckLake" width="36" height="36"></picture></a>
 </p>
 
 Aprende a usar DuckDB y DuckLake con ejercicios de SQL sobre vuelos reales. Empieza con los cuatro horarios de cada vuelo y calcula cuánto duró cada tramo. Después puedes seguir los datos desde los registros originales hasta los archivos Parquet que consultas en el navegador.
