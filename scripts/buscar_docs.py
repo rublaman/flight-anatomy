@@ -1,4 +1,4 @@
-"""Consulta los índices de duckdb-docs desde PowerShell con el DuckDB del proyecto."""
+"""Consulta los índices de duckdb-docs con el DuckDB del proyecto."""
 
 import argparse
 import time

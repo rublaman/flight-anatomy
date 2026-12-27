@@ -448,7 +448,7 @@ function leerNativo(ruta, consultas) {
         "print(json.dumps({'version': version, 'resultados': resultados}))",
     ].join("\n");
     const nativo = spawnSync(
-        "uv", ["run", "--locked", "--no-python-downloads", "python", "-c", codigo, ruta],
+        "uv", ["run", "--locked", "--no-python-downloads", "python", "-X", "utf8", "-c", codigo, ruta],
         { cwd: raiz, input: JSON.stringify(consultas), encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
     );
     if (nativo.error || nativo.status !== 0) {

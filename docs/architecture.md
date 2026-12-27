@@ -260,34 +260,28 @@ $perfil | Set-Content -LiteralPath 'web/src/perfil-lago.json' -Encoding utf8
 
 ## 6. Operación, publicación y verificación
 
-Ejecuta estos comandos desde la raíz con Python 3.13 y `uv`.
+Ejecuta estos comandos desde la raíz con Python 3.13 y `uv`. Sustituye `SNAPSHOT_ID` por el número `snapshot` que devuelve la carga.
 
-~~~powershell
+~~~sh
 uv sync --locked --no-python-downloads
-$carga = uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09 |
-    ConvertFrom-Json
-$entrega = uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot $carga.snapshot --ruta JFK-LAX --mes 2026-09
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot SNAPSHOT_ID --ruta JFK-LAX --mes 2026-09
 uv run --locked --no-python-downloads python -m unittest discover -s tests -v
 ~~~
 
 `cargar` consulta BTS e IEM si falta el original local. Admite `--bts <zip>` y uno o varios `--metar <csv>` para importar archivos existentes, o `--sin-metar` para cargar solo los tiempos operativos. Si las dos trazas de referencia ya están archivadas en `data/raw/adsb`, las reutiliza tras comprobar sus huellas. Para importarlas por primera vez, pasa los miembros nativos con `--traza` y su fecha UTC. Usa `--sin-adsb` para omitirlas.
 
-~~~powershell
-$trazas = @(
-    '--traza', '2026-09-19=C:/ruta/traza-nativa-19.json',
-    '--traza', '2026-09-26=C:/ruta/traza-nativa-26.json'
-)
-$carga = uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09 @trazas |
-    ConvertFrom-Json
-$entrega = uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot $carga.snapshot --ruta JFK-LAX --mes 2026-09
+~~~sh
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09 --traza "2026-09-19=ruta/traza-nativa-19.json" --traza "2026-09-26=ruta/traza-nativa-26.json"
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot SNAPSHOT_ID --ruta JFK-LAX --mes 2026-09
 ~~~
 
-Con la instalación independiente de Node.js, verifica la entrega incluida y cualquier nueva exportación antes de incorporarla a `web/public/datos`.
+Con la instalación independiente de Node.js, verifica la entrega incluida y cualquier nueva exportación antes de incorporarla a `web/public/datos`. Sustituye `RUTA_ENTREGA` por la ruta que imprimió `exportar`.
 
-~~~powershell
+~~~sh
 npm --prefix web ci
 npm --prefix web run check:data
-npm --prefix web run check:data -- (Resolve-Path -LiteralPath $entrega).Path
+npm --prefix web run check:data -- "RUTA_ENTREGA"
 npm --prefix web run build
 ~~~
 

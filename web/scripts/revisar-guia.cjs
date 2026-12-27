@@ -1,7 +1,7 @@
-// Con Vite activo y Playwright disponible en NODE_PATH.
+// Con Vite activo y las dependencias de web instaladas.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
-const base = "http://localhost:5173/flight-anatomy/";
+const base = process.env.BASE_URL || "http://localhost:5173/flight-anatomy/";
 
 async function probar(browser, width, height, colorScheme) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: "reduce" });
@@ -51,7 +51,7 @@ async function probar(browser, width, height, colorScheme) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: "msedge" });
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   try {
     await probar(browser, 1366, 768, "dark");
     await probar(browser, 1200, 620, "light");

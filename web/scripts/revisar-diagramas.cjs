@@ -1,4 +1,4 @@
-// Con Vite activo y Playwright en NODE_PATH, igual que revisar-recorrido.cjs.
+// Con Vite activo y las dependencias de web instaladas.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const base = process.env.BASE_URL || "http://localhost:5173/flight-anatomy/";
@@ -230,7 +230,7 @@ async function probar(browser, width, colorScheme) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: "msedge" });
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   try {
     await probar(browser, 1366, "light");
     await probar(browser, 320, "dark");

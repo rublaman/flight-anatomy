@@ -134,27 +134,25 @@ La captura registra DuckDB 2.0.1 y la revisión de la extensión. Cada consulta 
 
 Ejecuta una carga a la vez por catálogo. Si quieres reproducir exactamente el inventario de una entrega, conserva los originales en sus rutas archivadas y verifica sus huellas contra el manifiesto. Importar un CSV METAR explícito recalcula su intervalo de cobertura a partir de las filas y puede cambiar la identidad del lote aunque el CSV tenga los mismos bytes.
 
-## 4. Operación desde PowerShell
+## 4. Operación desde la terminal
 
 ### Cargar y exportar el piloto habitual
 
-~~~powershell
-uv sync --locked --no-python-downloads
-$cargaJson = uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot cargar --datos data --ruta JFK-LAX --mes 2026-09
-if ($LASTEXITCODE -ne 0) { throw 'Falló la carga del piloto' }
-$carga = $cargaJson | ConvertFrom-Json
+Ejecuta los comandos desde la raíz en Windows, Linux o macOS. Sustituye `SNAPSHOT_ID` por el número `snapshot` que devuelve la carga.
 
-$entrega = uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot exportar --datos data --snapshot $carga.snapshot --ruta JFK-LAX --mes 2026-09
-if ($LASTEXITCODE -ne 0) { throw 'Falló la exportación del snapshot' }
-$entrega
+~~~sh
+uv sync --locked --no-python-downloads
+uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot cargar --datos data --ruta JFK-LAX --mes 2026-09
+uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot exportar --datos data --snapshot SNAPSHOT_ID --ruta JFK-LAX --mes 2026-09
 ~~~
 
 La carga devuelve `id_lote`, `snapshot`, `reutilizado` y los recuentos. La entrega generada queda en la ruta mostrada. La publicación toma el conjunto que se incorpora a `web/public/datos`. [Verificación y publicación](architecture.md#6-operación-publicación-y-verificación)
 
 ### Inspeccionar un snapshot en solo lectura
 
-~~~powershell
-@'
+Guarda este ejemplo como `output/inspeccionar_snapshot.py` y ejecuta `uv run --locked --no-python-downloads python -B -m output.inspeccionar_snapshot` desde la raíz.
+
+~~~python
 from pathlib import Path
 import duckdb
 from flight_anatomy.lago import conectar
@@ -184,23 +182,16 @@ with duckdb.connect() as con:
         WHERE v.id_vuelo = ?
         ORDER BY h1.instante_utc_us
     """, ["bts/2026-09-25/19790/752/JFK/LAX/2035"]).fetchall())
-'@ | uv run --locked --no-python-downloads python -B -
 ~~~
 
 ### Ensayar una revisión en otro catálogo
 
-Este ejemplo conserva la estructura de los originales y usa una raíz nueva dentro de `data`. Ejecuta los comandos de carga y exportación con la misma raíz.
+Este ejemplo conserva la estructura de los originales y usa `data/ensayo-septiembre` como raíz nueva. Si ya existe, elige otro nombre en los tres comandos. Usa en la exportación el número de snapshot devuelto por la carga de ensayo.
 
-~~~powershell
-$raizEnsayo = Join-Path data ("ensayo-" + [guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $raizEnsayo -ErrorAction Stop | Out-Null
-Copy-Item -LiteralPath 'data/raw' -Destination (Join-Path $raizEnsayo 'raw') -Recurse -ErrorAction Stop
-
-$revisionJson = uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot cargar --datos $raizEnsayo --ruta JFK-LAX --mes 2026-09 --sin-metar
-if ($LASTEXITCODE -ne 0) { throw 'Falló la carga de ensayo' }
-$revision = $revisionJson | ConvertFrom-Json
-uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot exportar --datos $raizEnsayo --snapshot $revision.snapshot --ruta JFK-LAX --mes 2026-09
-if ($LASTEXITCODE -ne 0) { throw 'Falló la exportación de ensayo' }
+~~~sh
+uv run --locked --no-python-downloads python -c "from shutil import copytree; copytree('data/raw', 'data/ensayo-septiembre/raw')"
+uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot cargar --datos data/ensayo-septiembre --ruta JFK-LAX --mes 2026-09 --sin-metar
+uv run --locked --no-python-downloads python -B -m flight_anatomy.pilot exportar --datos data/ensayo-septiembre --snapshot SNAPSHOT_ID --ruta JFK-LAX --mes 2026-09
 ~~~
 
 Las pruebas confirman que al sustituir JFK–LAX en septiembre se conservan JFK–LAX de octubre y LAX–JFK de septiembre. En el catálogo real, repetir el mes completo de JFK–LAX reutilizó el snapshot 7. El snapshot 1 se puede seguir exportando con `exportar --snapshot 1`. Los campos BTS añadidos después quedan nulos en esa exportación.

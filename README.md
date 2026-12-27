@@ -65,14 +65,14 @@ Follow the 105 minutes before takeoff through each stage of the pipeline. [Open 
 
 ## Run locally
 
-Open PowerShell in the repository root. The web app only needs Node.js and npm because the pilot Parquet files are already in the repository. CI uses Node.js 24 LTS. Check the supported range in [web/package.json](web/package.json).
+Open a terminal in the repository root on Windows, Linux, or macOS. The web app only needs Node.js and npm because the pilot Parquet files are already in the repository. CI uses Node.js 24 LTS. Check the supported range in [web/package.json](web/package.json).
 
-~~~powershell
-npm.cmd --prefix web ci
-npm.cmd --prefix web run dev
+~~~sh
+npm --prefix web ci
+npm --prefix web run dev
 ~~~
 
-Open the URL Vite prints, usually [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Press `Ctrl+C` to stop Vite. In PowerShell, `npm.cmd` also works when the execution policy blocks `npm.ps1`.
+Open the URL Vite prints, usually [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Press `Ctrl+C` to stop Vite. In PowerShell, use `npm.cmd` in place of `npm` if the execution policy blocks `npm.ps1`.
 
 If `npm ci` reports `EPERM` while replacing `rolldown-binding.win32-x64-msvc.node`, stop this repository’s Vite process. Run `npm ci` again before restarting Vite.
 
@@ -80,20 +80,27 @@ If `npm ci` reports `EPERM` while replacing `rolldown-binding.win32-x64-msvc.nod
 
 Install the web dependencies before running these checks. The Python pipeline and the data parity check use Python 3.13 and `uv`.
 
-~~~powershell
+~~~sh
 uv sync --locked --no-python-downloads
 uv run --locked --no-python-downloads python -m unittest discover -s tests -v
-npm.cmd --prefix web run check:data
-npm.cmd --prefix web run build
+npm --prefix web run check:data
+npm --prefix web run build
 ~~~
 
-`check:data` runs the same queries on the same Parquet files in native DuckDB and DuckDB-Wasm. The build writes to `web/dist`. GitHub Actions runs the checks on pushes and pull requests. A manual run from `main` deploys the site to GitHub Pages. [Pages workflow](.github/workflows/pages.yml)
+`check:data` runs the same queries on the same Parquet files in native DuckDB and DuckDB-Wasm. The build writes to `web/dist`. GitHub Actions runs these checks on Linux, macOS, and Windows. A manual run from `main` deploys the Linux build to GitHub Pages. [Pages workflow](.github/workflows/pages.yml)
 
-Run these commands from the repository root to load another route and month, then export the snapshot returned by the load.
+For a browser check, keep Vite running and run these commands from the repository root in another terminal. If Chromium needs system libraries on Linux, add `--with-deps` to the install command. Set `PLAYWRIGHT_CHANNEL` to `msedge` or `chrome` to use an existing installation of those browsers.
 
-~~~powershell
-$load = uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta ATL-ORD --mes 2026-09 | ConvertFrom-Json
-uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot $load.snapshot --ruta ATL-ORD --mes 2026-09
+~~~sh
+npm --prefix web exec -- playwright install chromium
+node web/scripts/revisar-recorrido.cjs
+~~~
+
+Run these commands from the repository root to load another route and month. Replace `SNAPSHOT_ID` with the `snapshot` number returned by the first command.
+
+~~~sh
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta ATL-ORD --mes 2026-09
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot SNAPSHOT_ID --ruta ATL-ORD --mes 2026-09
 ~~~
 
 ## Technical references
@@ -102,9 +109,9 @@ uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --
 - See how the catalog is organized, how to load a month or inspect a snapshot, and what the retention policy keeps. [Data lake operations](docs/datalake.md)
 - Recreate the examples used in the recorded lessons or try DuckLake locally. [Capture scripts](web/scripts/) · [Local DuckLake exercise](web/ejemplos/primer_lago.py)
 
-On Windows you can search the docs with the project's DuckDB installation. Enter search terms in English. The first run downloads the official `httpfs` and `fts` extensions and the index for the docs you chose. [Search script](scripts/buscar_docs.py) · [Bundled DuckDB documentation skill](.agents/skills/duckdb-docs/SKILL.md) · [MIT license for the skill](.agents/skills/LICENSE.duckdb-docs)
+You can search the docs with the project's DuckDB installation. Enter search terms in English. The first run downloads the official `httpfs` and `fts` extensions and the index for the docs you chose. [Search script](scripts/buscar_docs.py) · [Bundled DuckDB documentation skill](.agents/skills/duckdb-docs/SKILL.md) · [MIT license for the skill](.agents/skills/LICENSE.duckdb-docs)
 
-~~~powershell
+~~~sh
 uv run --locked --no-python-downloads python scripts/buscar_docs.py duckdb "zonemaps"
 uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "snapshot isolation"
 ~~~
@@ -178,14 +185,14 @@ Sigue los 105 minutos antes de despegar por cada etapa del proceso. [Abrir el re
 
 ## Ejecuta la web en local
 
-Abre PowerShell en la raíz del repositorio. La web solo necesita Node.js y npm porque los Parquet del piloto ya están en el repositorio. La integración continua usa Node.js 24 LTS. Consulta el rango admitido en [web/package.json](web/package.json).
+Abre una terminal en la raíz del repositorio en Windows, Linux o macOS. La web solo necesita Node.js y npm porque los Parquet del piloto ya están en el repositorio. La integración continua usa Node.js 24 LTS. Consulta el rango admitido en [web/package.json](web/package.json).
 
-~~~powershell
-npm.cmd --prefix web ci
-npm.cmd --prefix web run dev
+~~~sh
+npm --prefix web ci
+npm --prefix web run dev
 ~~~
 
-Abre la dirección que muestra Vite, normalmente [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Pulsa `Ctrl+C` para detener Vite. En PowerShell, `npm.cmd` también funciona cuando la política de ejecución bloquea `npm.ps1`.
+Abre la dirección que muestra Vite, normalmente [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Pulsa `Ctrl+C` para detener Vite. En PowerShell, usa `npm.cmd` en lugar de `npm` si la política de ejecución bloquea `npm.ps1`.
 
 Si `npm ci` devuelve `EPERM` al reemplazar `rolldown-binding.win32-x64-msvc.node`, detén el proceso de Vite de este repositorio. Vuelve a ejecutar `npm ci` antes de arrancar Vite.
 
@@ -193,20 +200,27 @@ Si `npm ci` devuelve `EPERM` al reemplazar `rolldown-binding.win32-x64-msvc.node
 
 Instala las dependencias de la web antes de ejecutar estas comprobaciones. La carga de datos y la prueba de paridad usan Python 3.13 y `uv`.
 
-~~~powershell
+~~~sh
 uv sync --locked --no-python-downloads
 uv run --locked --no-python-downloads python -m unittest discover -s tests -v
-npm.cmd --prefix web run check:data
-npm.cmd --prefix web run build
+npm --prefix web run check:data
+npm --prefix web run build
 ~~~
 
-`check:data` ejecuta las mismas consultas sobre los mismos Parquet en DuckDB nativo y DuckDB-Wasm. La compilación queda en `web/dist`. GitHub Actions valida los envíos y las solicitudes de cambios. La web se publica en GitHub Pages al ejecutar el workflow manualmente desde `main`. [Workflow de Pages](.github/workflows/pages.yml)
+`check:data` ejecuta las mismas consultas sobre los mismos Parquet en DuckDB nativo y DuckDB-Wasm. La compilación queda en `web/dist`. GitHub Actions ejecuta estas comprobaciones en Linux, macOS y Windows. Al ejecutar el workflow manualmente desde `main`, se publica la compilación de Linux en GitHub Pages. [Workflow de Pages](.github/workflows/pages.yml)
 
-Desde la raíz del repositorio, carga otra ruta y otro mes con el primer comando y exporta el snapshot que devuelve la carga con el segundo.
+Para probar la web en el navegador, deja Vite en marcha y ejecuta estos comandos desde la raíz en otra terminal. Si en Linux faltan bibliotecas del sistema, añade `--with-deps` al comando de instalación. Para usar Edge o Chrome ya instalados, define `PLAYWRIGHT_CHANNEL` con el valor `msedge` o `chrome`.
 
-~~~powershell
-$load = uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta ATL-ORD --mes 2026-09 | ConvertFrom-Json
-uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot $load.snapshot --ruta ATL-ORD --mes 2026-09
+~~~sh
+npm --prefix web exec -- playwright install chromium
+node web/scripts/revisar-recorrido.cjs
+~~~
+
+Desde la raíz del repositorio, carga otra ruta y otro mes. Sustituye `SNAPSHOT_ID` por el número `snapshot` que devuelve el primer comando.
+
+~~~sh
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --ruta ATL-ORD --mes 2026-09
+uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot SNAPSHOT_ID --ruta ATL-ORD --mes 2026-09
 ~~~
 
 ## Referencias técnicas
@@ -215,9 +229,9 @@ uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --
 - Revisa cómo se organiza el catálogo, cómo cargar un mes o inspeccionar un snapshot y qué conserva la política de retención. [Operación del lago de datos](docs/datalake.md)
 - Regenera los ejemplos de las lecciones grabadas o practica con DuckLake en tu equipo. [Scripts de captura](web/scripts/) · [Ejercicio local de DuckLake](web/ejemplos/primer_lago.py)
 
-En Windows puedes buscar en la documentación con el DuckDB del proyecto. Introduce los términos en inglés. La primera consulta descarga las extensiones oficiales `httpfs` y `fts` y el índice de la documentación elegida. [Buscador](scripts/buscar_docs.py) · [Skill de documentación de DuckDB incluida en el repositorio](.agents/skills/duckdb-docs/SKILL.md) · [Licencia MIT de la skill](.agents/skills/LICENSE.duckdb-docs)
+Puedes buscar en la documentación con el DuckDB del proyecto. Introduce los términos en inglés. La primera consulta descarga las extensiones oficiales `httpfs` y `fts` y el índice de la documentación elegida. [Buscador](scripts/buscar_docs.py) · [Skill de documentación de DuckDB incluida en el repositorio](.agents/skills/duckdb-docs/SKILL.md) · [Licencia MIT de la skill](.agents/skills/LICENSE.duckdb-docs)
 
-~~~powershell
+~~~sh
 uv run --locked --no-python-downloads python scripts/buscar_docs.py duckdb "zonemaps"
 uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "snapshot isolation"
 ~~~

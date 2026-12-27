@@ -11,7 +11,7 @@ const opciones = {
   },
   postgres: {
     sql: postgres,
-    ayuda: "Para varios clientes. En PostgreSQL prepara la base ducklake_catalog y el esquema aviacion_meta. Sustituye host, puerto, usuario y Z:/compartido/aviacion/ por los de tu entorno. Todos los clientes deben resolver la misma ruta. La autenticación se configura fuera del SQL.",
+    ayuda: "Para varios clientes. En PostgreSQL prepara la base ducklake_catalog y el esquema aviacion_meta. Sustituye host, puerto, usuario y RUTA_ABSOLUTA_COMPARTIDA por los de tu entorno. Todos los clientes deben resolver la misma ruta. La autenticación se configura fuera del SQL.",
   },
   sqlite: {
     sql: sqlite,

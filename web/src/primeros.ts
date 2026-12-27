@@ -265,8 +265,8 @@ export function abrirPractica(destino: string, reiniciar = false) {
     </form>
     <details><summary>Pista</summary><p>${ficha.pista}</p></details>
     <details><summary>Solución razonada</summary><p>${ficha.solucion}</p></details>
-    ${id === "f1" ? `<details><summary>En local · PowerShell y CLI</summary>
-      <p>En PowerShell, comprueba la instalación con <code>Get-Command duckdb</code>. Si está disponible, ejecuta <code>duckdb --version</code> y abre <code>duckdb prueba.duckdb</code> para trabajar en disco.</p>
+    ${id === "f1" ? `<details><summary>En local con la CLI</summary>
+      <p>En tu terminal, ejecuta <code>duckdb --version</code> para comprobar la instalación. Abre <code>duckdb prueba.duckdb</code> para trabajar en disco.</p>
       <p>Dentro de la CLI, <code>.tables</code> lista tablas y <code>.maxrows</code> controla la presentación en modos compatibles. En el editor web usa SQL, por ejemplo <code>SHOW TABLES;</code>. Puedes consultar un CSV sin crear una tabla.</p>
       <a href="https://duckdb.org/docs/stable/clients/cli/dot_commands">Comandos de la CLI</a></details>` : ""}
     <p class="nota">Cada ejecución empieza con la muestra original y cierra su conexión al terminar. El borrador de SQL libre se guarda aparte. <a href="https://duckdb.org/docs/stable/${ficha.fuente}">Referencia de DuckDB</a></p>
