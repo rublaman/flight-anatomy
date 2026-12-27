@@ -164,9 +164,8 @@
                 <h3 id="cargar-titulo">Ingesta de septiembre</h3>
                 <p>Desde la raíz del proyecto, este comando carga JFK → LAX. La salida JSON identifica el lote, el snapshot en el que queda visible, los recuentos por fase y si la carga reutilizó el lote activo.</p>
                 <figure class="arquitectura-codigo">
-                  <figcaption><span>PowerShell · raíz del repositorio</span><button type="button" class="arquitectura-copiar" data-copiar="cargar-comando" aria-label="Copiar comando de ingesta" hidden>Copiar</button></figcaption>
-                  <pre class="bloque-sql" tabindex="0"><code id="cargar-comando">uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar `
-  --datos data --ruta JFK-LAX --mes 2026-09</code></pre>
+                  <figcaption><span>Terminal · raíz del repositorio</span><button type="button" class="arquitectura-copiar" data-copiar="cargar-comando" aria-label="Copiar comando de ingesta" hidden>Copiar</button></figcaption>
+                  <pre class="bloque-sql" tabindex="0"><code id="cargar-comando">uv run --locked --no-python-downloads python -m flight_anatomy.pilot cargar --datos data --ruta JFK-LAX --mes 2026-09</code></pre>
                 </figure>
                 <dl class="etapa-fuentes">
                   <div><dt><code>bts_preparar.sql</code></dt><dd><code>read_csv</code> lee los campos como texto para conservar relojes como <code>0033</code>. Aplica el filtro exacto de ruta y fechas antes de convertir columnas y construir la clave de la operación.</dd></div>
@@ -323,9 +322,8 @@ ORDER BY v.dof;</code></pre>
               <article class="etapa-detalle">
                 <h3>Cómo se reconstruye la entrega de septiembre</h3>
                 <figure class="arquitectura-codigo">
-                  <figcaption><span>PowerShell · raíz del repositorio</span><button type="button" class="arquitectura-copiar" data-copiar="exportar-comando" aria-label="Copiar comando de exportación" hidden>Copiar</button></figcaption>
-                  <pre class="bloque-sql" tabindex="0"><code id="exportar-comando">uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar `
-  --snapshot 7 --ruta JFK-LAX --mes 2026-09</code></pre>
+                  <figcaption><span>Terminal · raíz del repositorio</span><button type="button" class="arquitectura-copiar" data-copiar="exportar-comando" aria-label="Copiar comando de exportación" hidden>Copiar</button></figcaption>
+                  <pre class="bloque-sql" tabindex="0"><code id="exportar-comando">uv run --locked --no-python-downloads python -m flight_anatomy.pilot exportar --snapshot 7 --ruta JFK-LAX --mes 2026-09</code></pre>
                 </figure>
                 <p>El exportador escribe en un directorio temporal, contrasta recuentos y contenido con el snapshot y calcula las huellas SHA-256. Solo entonces pone la entrega terminada en su ruta definitiva. La revisión del 8 de diciembre de 2026 reprodujo los cuatro archivos de septiembre byte a byte a partir del snapshot 7.</p>
               </article>

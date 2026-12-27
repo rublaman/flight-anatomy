@@ -1,4 +1,4 @@
-// Con Vite activo y Playwright en NODE_PATH. BASE_URL permite probar también la compilación.
+// Con Vite activo y las dependencias de web instaladas.
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const base = process.env.BASE_URL || "http://localhost:5173/flight-anatomy/";
@@ -145,7 +145,7 @@ async function probar(browser, width, height, colorScheme) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: "msedge" });
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   try {
     await probar(browser, 1440, 900, "light");
     await probar(browser, 390, 844, "dark");
