@@ -10,18 +10,12 @@ permissions:
 
 jobs:
   validar:
-    name: ${{ matrix.comprobacion }}
+    name: ${{ matrix.sistema == 'ubuntu-latest' && 'validar' || matrix.sistema == 'macos-latest' && 'validar (macOS)' || 'validar (Windows)' }}
     runs-on: ${{ matrix.sistema }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - sistema: ubuntu-latest
-            comprobacion: validar
-          - sistema: macos-latest
-            comprobacion: validar (macOS)
-          - sistema: windows-latest
-            comprobacion: validar (Windows)
+        sistema: ${{ fromJSON(github.ref == 'refs/heads/main' && '["ubuntu-latest","macos-latest","windows-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

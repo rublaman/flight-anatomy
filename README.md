@@ -179,7 +179,7 @@ npm --prefix web run check:data
 npm --prefix web run build
 ~~~
 
-`check:data` runs the same queries on the same Parquet files in native DuckDB and DuckDB-Wasm. The build writes to `web/dist`. The [Pages workflow](.github/workflows/pages.yml) checks Linux, macOS and Windows. A manual run from `main` deploys the Linux build.
+`check:data` runs the same queries on the same Parquet files in native DuckDB and DuckDB-Wasm. The build writes to `web/dist`. On pull requests and work branches, the [Pages workflow](.github/workflows/pages.yml) checks Linux and Windows. Runs on `main` also check macOS. A manual run from `main` deploys the Linux build.
 
 With Vite running, open a second terminal at the repository root. Add `--with-deps` to the install command if Chromium needs system libraries on Linux. To use an installed Edge or Chrome, set `PLAYWRIGHT_CHANNEL` to `msedge` or `chrome`.
 
@@ -397,7 +397,7 @@ npm --prefix web run check:data
 npm --prefix web run build
 ~~~
 
-`check:data` ejecuta las mismas consultas sobre los mismos Parquet en DuckDB nativo y DuckDB-Wasm. La compilación queda en `web/dist`. El [workflow de Pages](.github/workflows/pages.yml) comprueba Linux, macOS y Windows. Una ejecución manual desde `main` publica la compilación de Linux.
+`check:data` ejecuta las mismas consultas sobre los mismos Parquet en DuckDB nativo y DuckDB-Wasm. La compilación queda en `web/dist`. En las PR y ramas de trabajo, el [workflow de Pages](.github/workflows/pages.yml) comprueba Linux y Windows. Las ejecuciones en `main` también comprueban macOS. Una ejecución manual desde `main` publica la compilación de Linux.
 
 Con Vite en marcha, abre otra terminal en la raíz del repositorio. Si en Linux faltan bibliotecas del sistema para Chromium, añade `--with-deps` al comando de instalación. Para usar Edge o Chrome ya instalados, define `PLAYWRIGHT_CHANNEL` con el valor `msedge` o `chrome`.
 
