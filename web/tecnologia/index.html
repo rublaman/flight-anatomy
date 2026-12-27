@@ -37,6 +37,7 @@
         <p><strong>DuckDB</strong> calcula con SQL cuánto tardó en despegar el DL752. <a href="#ducklake">DuckLake</a> permite recuperar los datos que usó el informe antes de una corrección.</p>
         <nav class="atajos-tecnicos" aria-label="Recorridos de la guía técnica">
           <a href="#duckdb-2">DuckDB 2.0</a>
+          <a href="#filtros-lago">DuckLake 1.1</a>
           <a href="#entornos">Dónde ejecutarlo</a>
           <a href="#practicas">Consultar vuelos</a>
           <a href="#local">Crear un lago local</a>
@@ -62,7 +63,7 @@
           </figure>
           <div>
             <p>Para comparar la espera de los dos DL752 en JFK, DuckDB puede <a href="https://duckdb.org/docs/2.0/data/parquet/overview#partial-reading">consultar el Parquet directamente</a>. Solo necesita <a href="#parquet">4 de sus 25 columnas</a>. Filtra por fecha, aerolínea y número de vuelo y devuelve los minutos desde la puerta hasta el despegue.</p>
-            <p>Puedes probar el SQL en tu portátil, repetirlo cada mes desde Python y compartir el análisis con una web estática como esta. <a href="#entornos">Elige dónde ejecutarlo</a> según el tamaño de los datos y quién los vaya a consultar.</p>
+            <p>Puedes probar el SQL en tu portátil, repetirlo cada mes desde Python y compartir el análisis con una web estática como esta. <a href="#motores">Compara el recorrido de la consulta con otros motores</a> o <a href="#entornos">elige dónde ejecutarla</a>.</p>
           </div>
         </div>
         <div class="paso-guia">
@@ -85,15 +86,16 @@
           <h3>Qué cambia en DuckDB 2.0</h3>
           <p>DuckDB publicó la <a href="https://duckdb.org/2026/10/21/announcing-duckdb-200">versión 2.0 con soporte prolongado (LTS)</a> el 21 de octubre de 2026. ¿Por qué el ejercicio muestra otra versión?</p>
           <dl class="versiones-motor">
-            <div><dt>En Python</dt><dd><strong>DuckDB 2.0.1</strong> prepara los datos del proyecto.</dd></div>
+            <div><dt>En Python</dt><dd><strong>DuckDB 2.0.1</strong> prepara los datos del proyecto. <a href="https://duckdb.org/2026/11/20/announcing-duckdb-201">Cambios de este parche</a></dd></div>
             <div><dt>En esta web</dt><dd><strong>DuckDB 1.4.3</strong> viene incluido en DuckDB-Wasm 1.32.0.</dd></div>
           </dl>
           <p>Ambos motores cuentan las mismas 874 filas. ¿Qué aporta 2.0 cuando trabajas con archivos remotos o recibes datos que cambian de estructura?</p>
           <dl class="tec-decision">
-            <div><dt>Leer mientras llegan los datos</dt><dd>Con la <a href="https://duckdb.org/docs/2.0/data/io#asynchronous-io">lectura asíncrona</a>, DuckDB puede pedir los siguientes bloques de Parquet a Amazon S3 mientras procesa los que ya recibió. <a href="#benchmark">Compara el ahorro de tiempo en S3 y en disco</a>.</dd></div>
+            <div><dt>Leer mientras llegan los datos</dt><dd>Con la <a href="#lectura-asincrona">lectura asíncrona</a>, DuckDB puede pedir los siguientes bloques de Parquet a Amazon S3 mientras procesa los que ya recibió. <a href="#benchmark">Compara el ahorro de tiempo en S3 y en disco</a>.</dd></div>
             <div><dt>Datos con campos variables</dt><dd>Si un aviso de vuelo trae una puerta y otro trae un motivo de cancelación, el tipo <code>VARIANT</code> admite ambas estructuras desde 1.5. En 2.0, DuckDB puede <a href="https://duckdb.org/2026/10/21/announcing-duckdb-200#the-variant-type-becomes-a-first-class-citizen">separar los campos comunes en columnas</a> al leer y escribir Parquet.</dd></div>
             <div><dt>Consultas remotas</dt><dd>El protocolo Quack ya permitía conectarse a un servidor DuckDB desde 1.5.3. Con la nueva sentencia <a href="https://duckdb.org/docs/2.0/sql/statements/connect"><code>CONNECT</code></a> también puedes enviar SQL a PostgreSQL o MySQL. Para contar los vuelos, el servidor puede devolverte solo el total y ahorrarte la transferencia de la tabla.</dd></div>
             <div><dt>Errores de sintaxis</dt><dd>Si olvidas cerrar un paréntesis en una consulta larga, el <a href="https://duckdb.org/2026/10/21/announcing-duckdb-200#a-brand-new-sql-parser">nuevo analizador de SQL</a> señala con más precisión dónde detectó el error. En 1.5 era opcional y en 2.0 viene activado por defecto.</dd></div>
+            <div><dt>Ver el SQL optimizado</dt><dd>En DuckDB 2.0, <a href="https://duckdb.org/docs/2.0/sql/statements/profiling#explain-sql"><code>EXPLAIN (SQL)</code></a> muestra el plan lógico optimizado como otra consulta. Prueba en local <code>EXPLAIN (SQL) SELECT 105 - 13 AS diferencia_min;</code> y busca el 92. El optimizador ya ha resuelto la resta de constantes. Para medir una ejecución usa <a href="#diagnostico"><code>EXPLAIN ANALYZE</code></a> por separado.</dd></div>
             <div><dt>Registro de correcciones</dt><dd>En una tabla nativa de DuckDB, <a href="https://duckdb.org/docs/2.0/sql/statements/create_trigger"><code>CREATE TRIGGER</code></a> permite ejecutar SQL automáticamente tras un cambio. Por ejemplo, al corregir un horario con <code>UPDATE</code>, puedes guardar en otra tabla la hora anterior y la nueva para auditarlas.</dd></div>
           </dl>
           <p class="aviso"><strong>Antes de compartir un archivo .duckdb</strong>Las versiones anteriores a 2.0 no pueden abrir el nuevo formato nativo que 2.0 usa por defecto al crear una base. Una base existente conserva su formato al abrirla. Esta restricción no afecta a los Parquet del ejercicio. <a href="https://duckdb.org/docs/2.0/operations_manual/migration">Guía de migración</a></p>
@@ -109,6 +111,46 @@
             </div>
             <a href="https://duckdb.org/docs/2.0/operations_manual/migration#lambda-syntax">Cambio de sintaxis en DuckDB 2.0</a>
           </details>
+        </article>
+
+        <article id="lectura-asincrona">
+          <h3>¿Cuándo espera la CPU y cuándo calcula?</h3>
+          <p>Un hilo de trabajo procesa cuatro grupos de filas de Parquet, de A a D. Cada uno necesita dos pasos de cálculo. Cambia lo que tarda en llegar cada grupo y mueve el reloj para comparar los dos métodos en el mismo instante.</p>
+          <figure class="infografia reloj-io">
+            <div class="cabecera-io">
+              <figcaption>Lectura síncrona y asíncrona</figcaption>
+              <label>Duración de cada lectura
+                <select id="latencia-io">
+                  <option value="1">1 paso</option>
+                  <option value="3" selected>3 pasos</option>
+                  <option value="5">5 pasos</option>
+                </select>
+              </label>
+            </div>
+            <p>Simulación de una consulta. Los pasos son unidades de tiempo ficticias.</p>
+            <div class="leyenda-io">
+              <span class="espera">Sin datos para calcular</span>
+              <span class="calculo">Cálculo</span>
+              <span class="lectura">Lectura en curso</span>
+            </div>
+            <div id="pistas-io"></div>
+            <div class="mandos-io">
+              <button type="button" id="reproducir-io">Reproducir</button>
+              <button type="button" id="inicio-io">Inicio</button>
+              <label for="tiempo-io" id="paso-io"></label>
+              <input type="range" id="tiempo-io" min="0" max="20" value="5" aria-label="Reloj de las dos lecturas">
+            </div>
+            <div id="estado-io" role="status" aria-atomic="true"></div>
+          </figure>
+          <p><strong>Síncrona.</strong> El hilo que pide un grupo se bloquea hasta que llega. Después lo procesa y pide el siguiente. Otros hilos de la máquina pueden seguir trabajando.</p>
+          <p><strong>Asíncrona en DuckDB 2.0.</strong> Dos hilos de entrada y salida (E/S) adelantan las lecturas en este ejemplo. Si faltan datos, la tarea de lectura se suspende y el hilo de trabajo queda libre para otras tareas. La franja rayada mide la espera de esta consulta, no la inactividad de toda la máquina.</p>
+          <details class="lectura-tecnica">
+            <summary>Qué simplifica la simulación</summary>
+            <p>Suponemos cuatro grupos iguales, memoria suficiente y dos lecturas que pueden avanzar a la vez sin competir por el ancho de banda. Cada hilo de E/S pide otro grupo en cuanto termina el anterior. El hilo de trabajo procesa los grupos en orden. Prueba con cinco pasos de lectura y fíjate en el hueco entre B y C.</p>
+            <p>En DuckDB, <code>threads</code> controla los hilos de trabajo y <code>async_threads</code> los dedicados a E/S. Los primeros también pueden ayudar con la lectura. Adelantar peticiones consume memoria y <code>read_ahead_depth</code> regula cuánto se anticipa el motor.</p>
+            <p><a href="https://duckdb.org/docs/2.0/data/io#thread-pools">Grupos de hilos en DuckDB 2.0</a> · <a href="https://duckdb.org/2026/07/31/asynchronous-io#asynchronous-io">Diseño de la lectura asíncrona</a></p>
+          </details>
+          <a href="#benchmark">Ver los tiempos medidos en S3 y en disco</a>
         </article>
 
         <article id="benchmark">
@@ -129,17 +171,39 @@
               </dl>
             </figure>
             <div>
-              <p>La consulta tardó 5,386 segundos menos en S3 y 0,438 segundos menos en el SSD local. Adelantar las lecturas ayuda más cuando el motor pasa tiempo esperando a la red. Con los datos en memoria, la diferencia fue mínima.</p>
+              <p>La consulta tardó 5,386 segundos menos en S3 y 0,438 segundos menos en el SSD local. Adelantar las lecturas ayuda más cuando el motor pasa tiempo esperando a la red.</p>
               <p><a href="https://duckdb.org/2026/07/31/asynchronous-io#benchmarks">Benchmark oficial de DuckDB</a> · 31 de julio de 2026</p>
             </div>
           </div>
           <details class="lectura-tecnica">
-            <summary>Cómo se midieron los tiempos</summary>
+            <summary id="medicion-lecturas">Cómo se midieron los tiempos</summary>
             <p>La consulta 6 de TPC-H (escala 100) filtra líneas de pedido por fecha, descuento y cantidad, y suma el precio de cada línea multiplicado por su descuento. Los porcentajes indican cuánto se redujo el tiempo respecto a 1.5.5 en cada equipo.</p>
             <p><strong>Amazon S3.</strong> Media de cinco ejecuciones en una instancia EC2 <code>r7i.16xlarge</code> con 64 CPU virtuales y 512 GB de RAM, en la misma región que S3 y con la caché de archivos externos desactivada.</p>
             <p><strong>SSD local.</strong> MacBook Pro con M4 Max de 14 núcleos y 36 GB de RAM. El equipo vació la caché del sistema operativo entre ejecuciones.</p>
           </details>
-          <p>Son resultados publicados por DuckDB. Aquí el navegador descarga el Parquet completo antes de ejecutar SQL. Puedes <a href="#motor">medir una consulta sobre los vuelos</a> en tu dispositivo.</p>
+          <p>Como muestra el <a href="#lectura-asincrona">reloj de los hilos</a>, la lectura anticipada permite aprovechar parte de la espera. Si la consulta ya tiene los datos en memoria, queda poca espera que ahorrar.</p>
+          <div class="comparacion-lecturas" id="grupos-parquet">
+            <p><strong>¿Un archivo más pequeño se lee antes?</strong> En otra prueba sobre S3, el equipo escribió los mismos datos en seis archivos alternativos. Cada ejecución de la consulta 6 de TPC-H leyó uno de ellos. Cambia de tamaño a tiempo y sigue la última barra.</p>
+            <figure class="tiempos-lectura">
+              <figcaption>Grupos de filas por archivo <span>DuckDB 2.0.0-dev</span></figcaption>
+              <fieldset>
+                <legend class="sr-only">Medida de las barras</legend>
+                <label><input type="radio" name="medida-grupos" value="mb" checked> Tamaño</label>
+                <label><input id="grupos-tiempo" type="radio" name="medida-grupos" value="ms"> Tiempo</label>
+              </fieldset>
+              <dl id="barras-grupos"></dl>
+              <p id="lectura-grupos" role="status"></p>
+            </figure>
+            <div>
+              <p>DuckDB <a href="https://duckdb.org/docs/2.0/guides/performance/file_formats">reparte la lectura de Parquet por grupos de filas</a>. Con un solo grupo queda poco trabajo que repartir entre las 64 CPU virtuales. En este equipo, el mejor tiempo se obtuvo con 306 grupos. El resultado depende del equipo y de la consulta.</p>
+              <p><a href="https://duckdb.org/2026/07/31/asynchronous-io#large-row-groups">Seis configuraciones de Parquet en S3</a> · TPC-H SF100, EC2 <code>r7i.16xlarge</code>, sin caché de archivos externos. Los tamaños son aproximados.</p>
+            </div>
+          </div>
+          <p>En el lago hay una decisión previa. <a href="#filtros-lago">¿Qué archivos puede descartar DuckLake antes de leerlos?</a> Aquí el navegador descarga el Parquet publicado completo antes de ejecutar SQL. Puedes <a href="#motor">medir una consulta sobre los vuelos</a> en tu dispositivo.</p>
+          <details class="lectura-tecnica">
+            <summary>Ver cómo se solapan la lectura y el cálculo</summary>
+            <p>Alex Monahan ilustra la espera de la CPU en <a href="https://motherduck.com/blog/even-faster-ducks-duckdb-2-0-on-motherduck/">el blog de MotherDuck</a>. En la <a href="https://motherduck.com/videos/duckdb-2-0-speed-up-workloads/">charla sobre DuckDB 2.0</a> explica cómo se reparte el trabajo entre los dos grupos de hilos a partir del minuto 6:24. Ambos recursos están en inglés.</p>
+          </details>
         </article>
 
         <article id="entornos">
@@ -147,7 +211,9 @@
           <p>Para elegir, piensa dónde están los archivos, quién necesita el resultado y cuánto dura el trabajo.</p>
           <dl class="tec-decision">
             <div><dt>En tu equipo</dt><dd>Abre un CSV o Parquet desde la consola para explorar una entrega. Con <a href="https://duckdb.org/docs/2.0/clients/python/overview">Python</a> puedes automatizar las comprobaciones y guardar el resultado en disco. Si necesitas el historial, añade un <a href="#local">catálogo local de DuckLake</a>.</dd></div>
-            <div><dt>En el navegador</dt><dd>Para compartir un informe interactivo basta con publicar la página y sus archivos. Aquí <a href="https://duckdb.org/docs/2.0/clients/wasm/overview">DuckDB-Wasm</a> ejecuta SQL en segundo plano, en un <em>worker</em>. Cada visitante descarga el Parquet completo y aporta la memoria y la CPU de su dispositivo.</dd></div>
+            <div><dt>En el navegador</dt><dd>Aquí <a href="https://duckdb.org/docs/2.0/clients/wasm/overview">DuckDB-Wasm</a> ejecuta SQL en segundo plano, en un <em>worker</em>. Cada visitante descarga los Parquet de la entrega elegida. El catálogo del piloto permanece en el equipo que prepara los datos.
+              <p>¿Y si quisieras consultar muchas rutas desde la misma tabla? Con <a href="https://ducklake.select/2025/10/24/frozen-ducklake/">Frozen DuckLake</a> puedes publicar un catálogo de solo lectura y los archivos a los que apunta. <a href="https://duckdb.org/2026/12/15/accessmrf-browser-healthcare-prices">AccessMRF</a> usa este diseño con DuckDB-Wasm. Para actualizar los datos publica una nueva versión del catálogo.</p>
+            </dd></div>
             <div>
               <dt>En AWS Lambda</dt>
               <dd>Para un lote pequeño y ocasional, <a href="https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html">la llegada de un Parquet a S3</a> podría activar una <a href="https://aws.amazon.com/blogs/database/run-duckdb-analytics-on-your-amazon-dynamodb-data-with-zero-etl/">función con DuckDB</a>. La función contaría las salidas por ruta y guardaría el resumen en otro depósito de S3. Así evitas mantener un servidor a la espera.
@@ -338,6 +404,53 @@ GROUP BY tienda;</code></pre>
         </dl>
         <p class="fuentes"><a href="https://ducklake.select/docs/stable/specification/introduction">Especificación 1.1</a> · <a href="https://ducklake.select/docs/stable/specification/tables/ducklake_snapshot">Snapshots</a> · <a href="https://ducklake.select/docs/stable/specification/queries">Consultas internas</a> · <a href="https://duckdb.org/docs/2.0/sql/statements/transactions">COMMIT y ROLLBACK</a> · <a href="https://ducklake.select/docs/stable/duckdb/usage/schema_evolution">Evolución del esquema</a></p>
 
+        <article id="filtros-lago">
+          <h3>¿Qué archivos lee DuckLake con AND y con OR?</h3>
+          <p>Elige las salidas previstas de JFK, las del 25 de septiembre o combina ambos filtros. Se usa la fecha local de BTS (<code>dof</code>). La tabla incluye seis rutas de agosto y septiembre de 2026.</p>
+          <figure class="infografia historia-tec matriz-lago">
+            <figcaption>Un Parquet por ruta y mes</figcaption>
+            <p id="origen-filtros"></p>
+            <div class="tec-opciones" role="group" aria-label="Condiciones del filtro">
+              <button type="button" data-filtro-lago="origen">Desde JFK</button>
+              <button type="button" data-filtro-lago="fecha">25 de sept.</button>
+              <button type="button" data-filtro-lago="ambos">AND · Ambas</button>
+              <button type="button" data-filtro-lago="alguno">OR · Al menos una</button>
+            </div>
+            <div class="detalle-filtros">
+              <div role="status" aria-atomic="true">
+                <strong id="resultado-filtros"></strong>
+                <p id="explicacion-filtros"></p>
+              </div>
+              <div class="tabla-filtros">
+                <table>
+                  <caption>Filas que coinciden sobre el total de cada archivo</caption>
+                  <thead><tr><th scope="col">Ruta</th><th scope="col">Agosto</th><th scope="col">Septiembre</th></tr></thead>
+                  <tbody id="matriz-archivos"></tbody>
+                </table>
+              </div>
+              <div>
+                <pre class="bloque-sql" tabindex="0"><code id="sql-filtros"></code></pre>
+                <button type="button" data-copiar="sql-filtros">Copiar SQL</button>
+              </div>
+            </div>
+            <p class="tec-pie" id="plan-filtros"></p>
+          </figure>
+          <p>El catálogo guarda <a href="https://ducklake.select/docs/stable/duckdb/advanced_features/partitioning">mínimos y máximos por columna y archivo</a>. Con <code>AND</code> basta descartar una condición para omitir el archivo. Con <code>OR</code> hay que descartar las dos. Aquí los lotes separan las rutas y los meses aunque la tabla <a href="%BASE_URL%arquitectura/#catalogo">no tiene particiones declaradas</a>.</p>
+          <details class="lectura-tecnica">
+            <summary>Qué cambia con DuckLake 1.1 y qué exige migrar el catálogo</summary>
+            <p>La <a href="https://ducklake.select/2026/10/21/ducklake-11/#smarter-file-pruning">extensión DuckLake para DuckDB 2.0</a> aprovecha las estadísticas con más filtros, entre ellos <code>OR</code> entre columnas e <code>IS NULL</code>. Puede hacerlo también con un catálogo 1.0.</p>
+            <p>El <strong>formato 1.1</strong> permite registrar cuántos <a href="#grupos-parquet">grupos de filas</a> contiene cada Parquet nuevo. El lector puede usar ese dato para repartir el trabajo antes de abrir el archivo. La migración deja ese recuento sin completar para los archivos anteriores.</p>
+            <p>Actualizar la extensión mantiene los catálogos 1.0 en su versión. Antes de <a href="https://ducklake.select/docs/stable/duckdb/migrations/upgrading_to_ducklake_1_1">migrar a 1.1</a>, comprueba la compatibilidad de los clientes y respalda el catálogo y sus archivos. La migración es irreversible. Para consultar la versión del catálogo adjunto como <code>lago</code>, usa <code>SELECT value FROM lago.options() WHERE option_name = 'version';</code></p>
+          </details>
+          <details class="lectura-tecnica">
+            <summary>Cómo se comprobaron las lecturas y los recuentos</summary>
+            <p id="entorno-filtros"></p>
+            <p>El SQL de la figura necesita el lago local del piloto. <code>count(*)</code> cuenta las operaciones, incluidas las canceladas. Al anteponer <a href="https://duckdb.org/docs/2.0/sql/statements/profiling#explain-analyze"><code>EXPLAIN ANALYZE</code></a>, el campo <code>Total Files Read</code> indica cuántos archivos leyó el motor.</p>
+            <p>Otra consulta agrupa las coincidencias por <code>filename</code>. En las cuatro pruebas hay tantos archivos con coincidencias como archivos leídos. En general, el motor puede abrir un archivo y no encontrar ninguna fila que pase el filtro.</p>
+            <p>Para profundizar en inglés, Hoyt Emerson <a href="https://thefulldatastack.substack.com/p/exploring-ducklake-1-1">prueba DuckLake 1.1 en dos catálogos</a>. La <a href="https://motherduck.com/videos/ducklake-performance-optimization/">demostración de MotherDuck</a> distingue el descarte de archivos del de <a href="#f5">grupos de filas</a> a partir del minuto 26:11.</p>
+          </details>
+        </article>
+
         <article id="concurrencia">
           <h3>¿Qué pasa cuando dos personas escriben a la vez?</h3>
           <p>En la versión 8 hay cuatro salidas repartidas entre dos archivos, norte.parquet y sur.parquet. Ana y Bruno abren transacciones desde esa misma versión. Una tercera persona mantiene abierta la lectura de su informe.</p>
@@ -424,13 +537,36 @@ GROUP BY tienda;</code></pre>
         <h3 id="retencion">Qué conservar para repetir el informe</h3>
         <p>Guarda la consulta y el identificador de versión. Conserva sus metadatos, el esquema y los datos que permiten reconstruirla. En <a href="#m6">el simulador de retención</a>, el archivo compartido B sigue disponible en S3. Si pierdes S2 y su archivo C, B por sí solo no basta para repetir el informe.</p>
         <p>Antes de elegir, prueba la corrección y la lectura histórica con las versiones de los clientes que usarás. Comprueba que interpretan los borrados y los cambios de esquema del formato. Evalúa por separado el <a href="#motores">motor de consulta</a> y la <a href="#elegir-catalogo">base del catálogo de DuckLake</a>.</p>
-        <h3 id="motores">Cuándo elegir DuckDB y cuándo usar otro motor</h3>
-        <p>DuckDB por sí solo sirve para explorar archivos o mantener tablas analíticas locales. Aquí usamos DuckLake para confirmar juntos los vuelos, los hitos y las duraciones de cada lote y poder exportarlos desde el mismo snapshot. En el navegador basta con DuckDB-Wasm y los Parquet publicados.</p>
-        <dl class="tec-decision">
-          <div><dt>SQL o DataFrames</dt><dd>DuckDB permite describir una consulta completa con SQL. <a href="https://docs.pola.rs/user-guide/lazy/using/">Polars</a> encaja cuando el equipo expresa las transformaciones mediante DataFrames. Su API diferida también optimiza el plan y puede acercar filtros y proyecciones a la lectura.</dd></div>
-          <div><dt>Estado de una aplicación</dt><dd>Para guardar ajustes o consultar registros individuales en un dispositivo, <a href="https://www.sqlite.org/whentouse.html">SQLite</a> es una alternativa integrada. Si predominan los barridos de columnas, los cruces y las agregaciones, empieza evaluando DuckDB.</dd></div>
-          <div><dt>Analítica compartida</dt><dd>Para dar servicio continuo a varios clientes, compara DuckDB integrado con un servidor analítico columnar como <a href="https://clickhouse.com/docs/get-started/about/intro">ClickHouse</a>. Mide la latencia con consultas simultáneas y considera el coste de operar el servicio.</dd></div>
-        </dl>
+      </section>
+
+      <section id="motores">
+        <h2>¿Por qué gana terreno DuckDB?</h2>
+        <p>En agosto de 2026, DuckDB comunicó que las descargas mensuales de su paquete de Python habían pasado <a href="https://duckdb.org/2026/08/05/github-40k-stars">de 20 millones a más de 50 millones</a> en un año. Las descargas indican interés, aunque una misma persona puede descargarlo muchas veces.</p>
+        <p>Una razón para elegirlo es poder <a href="https://duckdb.org/why_duckdb">ejecutar SQL dentro de tu aplicación</a>. Si ya tienes el Parquet en el portátil, puedes consultarlo sin importar una tabla ni mantener un servidor. DuckDB lee las columnas necesarias y procesa sus valores en bloques.</p>
+        <figure class="infografia esquema comparativa-motores">
+          <figcaption>Dos caminos hasta los minutos en JFK</figcaption>
+          <div class="tec-opciones" role="group" aria-label="Comparar DuckDB con">
+            <button type="button" data-rival="clickhouse">ClickHouse</button>
+            <button type="button" data-rival="polars">Polars</button>
+            <button type="button" data-rival="sqlite">SQLite</button>
+          </div>
+          <p>¿Cuánto tardó en despegar el DL752 los días 18 y 25 de septiembre? Elige otro motor y sigue la misma pregunta en ambos recorridos.</p>
+          <div id="pasos-motores" class="secuencia-breve">
+            <div class="rutas-motores" id="rutas-motores"></div>
+          </div>
+          <div class="pie-esquema">
+            <small>Esquema didáctico con horarios reales. No se han cronometrado estos motores.</small>
+            <a href="#motor">Probar el SQL en DuckDB-Wasm</a>
+          </div>
+        </figure>
+        <p><strong>Qué puede ahorrar tiempo.</strong> Para los dos viernes bastan <a href="#parquet">4 de las 25 columnas</a>. El motor filtra por fecha, aerolínea y número de vuelo y convierte la duración a minutos. Con el archivo local se evita además el viaje de la consulta por la red. En esta web hay una descarga inicial del Parquet completo.</p>
+        <details class="lectura-tecnica">
+          <summary>Qué configuraciones se comparan</summary>
+          <p>Comparamos DuckDB integrado con <a href="https://clickhouse.com/docs/get-started/about/intro">ClickHouse como servidor analítico</a> que recibe <a href="https://clickhouse.com/docs/interfaces/http">consultas por red</a>. Ambos admiten otros usos. <a href="https://clickhouse.com/docs/concepts/features/tools-and-utilities/clickhouse-local">clickhouse-local</a> consulta archivos sin servidor y <a href="#duckdb-2">Quack</a> permite usar DuckDB en remoto.</p>
+          <p>La opción de <a href="https://docs.pola.rs/user-guide/lazy/optimizations/">Polars</a> usa un DataFrame con evaluación diferida. Su optimizador también puede aplicar filtros y seleccionar columnas al leer. Para <a href="https://www.sqlite.org/whentouse.html">SQLite</a> suponemos que la aplicación ya ha cargado los vuelos y creado un <a href="https://www.sqlite.org/queryplanner.html">índice</a> para buscarlos.</p>
+          <p>Si necesitas elegir por rendimiento, mide la misma pregunta con los mismos datos, equipo y estado de caché. Separa el tiempo de preparación del de consulta y repite la prueba con el número de usuarios previsto.</p>
+        </details>
+        <p>En el piloto, <a href="#ducklake">DuckLake</a> permite confirmar juntos los vuelos, hitos y duraciones y exportarlos desde el mismo snapshot. El navegador consulta la entrega con DuckDB-Wasm.</p>
       </section>
 
       <section id="tienda">
@@ -729,7 +865,8 @@ GROUP BY tienda;</code></pre>
           </div>
           <details><summary>Pista · ¿Dónde se repiten los minutos?</summary><p>Busca cuántas filas devuelve cada clave. El lado derecho debe tener como máximo un despegue por operación. Prueba a añadir la condición de tipo a <code>ON</code>.</p></details>
           <details><summary>Solución razonada y contraste</summary><pre class="bloque-sql"><code id="solucion-m3"></code></pre>
-            <p>La condición en <code>ON</code> elige el despegue antes de conservar los vuelos sin pareja. X e Y suman 26 min y el viento de Y queda desconocido. <code>SUM(DISTINCT minutos)</code> elimina valores iguales y daría 13 aunque sean dos vuelos distintos.</p></details>
+            <p>La condición en <code>ON</code> elige el despegue antes de conservar los vuelos sin pareja. X e Y suman 26 min y el viento de Y queda desconocido. <code>SUM(DISTINCT minutos)</code> elimina valores iguales y daría 13 aunque sean dos vuelos distintos.</p>
+            <p>Esta comprobación también importa al escribir datos. En <a href="https://duckdb.org/2026/11/20/announcing-duckdb-201">DuckDB 2.0.1 nativo</a>, si varias filas de origen coinciden con la misma fila de destino en <code>UPDATE ... FROM</code> o <code>MERGE</code> y proponen valores distintos, el resultado puede variar. Antes de actualizar, comprueba que cada vuelo tenga un único despegue.</p></details>
           <p>¿Necesitas los cuatro hitos? Resúmelos primero con <code>GROUP BY id_vuelo</code>, por ejemplo para contar sus relojes. Si quieres cada fila de detalle, calcula la suma de vuelos por separado.</p>
           <p><a href="https://duckdb.org/docs/lts/sql/query_syntax/from#joins">Uniones en DuckDB</a> · <a href="https://duckdb.org/docs/lts/sql/functions/aggregates#distinct-clause-in-aggregate-functions">Agregados</a> · <a id="plan-m3" href="#motor">Inspeccionar el plan del viento</a> · <a href="%BASE_URL%caso/#duckdb">Volver al taller del caso</a> · <a href="%BASE_URL%laboratorio/#f4">Seguir una corrección en DuckLake</a></p>
         </article>

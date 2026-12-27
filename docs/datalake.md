@@ -96,6 +96,23 @@ FROM lago.vuelos
 WHERE dof >= DATE '2026-08-01' AND dof < DATE '2026-09-01';
 ~~~
 
+### Filtros de origen y fecha
+
+La [matriz de la guía](http://localhost:5173/flight-anatomy/tecnologia/#filtros-lago) usa las 8.546 operaciones de las seis rutas del snapshot 13. El catálogo local tiene formato DuckLake 1.1. La [extensión de DuckLake para DuckDB 2.0](https://ducklake.select/2026/10/21/ducklake-11/#smarter-file-pruning) también puede descartar archivos con condiciones `OR` entre columnas en catálogos 1.0.
+
+| Filtro sobre `lago.vuelos` | Parquet leídos de 12 | Filas que entrega el lector | Operaciones que cuenta `count(*)` |
+| --- | ---: | ---: | ---: |
+| Origen JFK | 4 | 3.015 | 3.015 |
+| Fecha local BTS del 25 de septiembre de 2026 | 6 | 150 | 150 |
+| Ambas condiciones (`AND`) | 2 | 54 | 54 |
+| Al menos una condición (`OR`) | 8 | 5.758 | 3.111 |
+
+En el plan de `OR`, el operador `FILTER` recibe 5.758 filas de `DUCKLAKE_SCAN` y entrega 3.111 a la agregación. Las 54 salidas de JFK del día 25 están en los dos recuentos individuales. Para calcular la unión se restan una vez, de modo que 3.015 + 150 − 54 = 3.111. El cambio de filtro cambia la pregunta. Estas cifras miden archivos y filas, sin comparar velocidades.
+
+Para regenerar [la captura](../web/src/filtros-lago.json) necesitas el catálogo original del piloto, sus Parquet y la extensión DuckLake instalada. Desde la raíz ejecuta `uv run --locked --no-python-downloads python web/scripts/capturar-filtros.py`. El [script](../web/scripts/capturar-filtros.py) abre el snapshot en modo de solo lectura y contrasta la identidad, los nombres de archivo y los recuentos con [el inventario de Arquitectura](../web/src/perfil-lago.json).
+
+La captura registra DuckDB 2.0.1 y la revisión de la extensión. Cada consulta se comprueba con [`EXPLAIN ANALYZE`](https://duckdb.org/docs/2.0/sql/statements/profiling#explain-analyze) en JSON. Para identificar los archivos se agrupan las coincidencias por `filename` y se exige que el número de grupos coincida con `Total Files Read`. Si se lee algún archivo sin coincidencias, el script detiene la generación porque el agrupamiento no permite identificarlo.
+
 ## 3. Cargas y reejecución
 
 1. **Seleccionar entradas.** El mes identifica el ZIP de BTS y se comparte entre rutas. El CSV METAR se archiva por pareja de estaciones y mes y se reutiliza en ambos sentidos. Si falta el original de BTS o IEM, `cargar` lo descarga. Para el par DL752 usa las fechas UTC de las trazas archivadas que encuentre. Cada original se copia o descarga a un temporal, se calcula su SHA-256 y se incorpora al archivo local por huella.

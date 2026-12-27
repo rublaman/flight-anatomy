@@ -183,12 +183,25 @@
 /* Las dos parejas comparten escala y parten de cero. */
 .tiempos-lectura dd::before {
   content: "";
-  width: calc(100% * var(--ms) / var(--max-ms));
+  width: var(--barra, calc(100% * var(--ms) / var(--max-ms)));
   height: 12px;
   border-radius: 0 3px 3px 0;
   background: var(--muted);
 }
 .tiempos-lectura dl > div + div dd::before { background: var(--a-bar); }
+#grupos-parquet { margin-block: var(--grupo); }
+#grupos-parquet fieldset { display: flex; flex-wrap: wrap; gap: 0 18px; border: 0; padding: 0; margin: 6px 0; }
+#grupos-parquet label { display: flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+#grupos-parquet input { width: 1.05rem; height: 1.05rem; margin: 0; }
+#grupos-parquet label:has(:checked) { color: var(--seleccion); font-weight: 680; }
+#barras-grupos > div { grid-template-columns: 3rem 1fr; }
+#barras-grupos dd { grid-template-columns: 1fr 5.2rem; }
+#barras-grupos dd::before { background: var(--a-bar); }
+#barras-grupos > div:last-child dd::before { background: var(--b-bar); }
+#grupos-parquet #lectura-grupos { font-size: .94rem; margin-top: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  #barras-grupos dd::before { transition: width .3s ease; }
+}
 @media (min-width: 54rem) {
   .comparacion-lecturas { grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); }
   .comparacion-lecturas > p { align-self: end; }
@@ -228,10 +241,40 @@
 .lectura-tecnica + .lectura-tecnica { border-top: 0; margin-top: -20px; }
 .tec-cuerpo summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .tec-cuerpo .practica { padding-top: 28px; }
-#practicas > article + article, #indices, #concurrencia { padding-top: var(--apertura); margin-top: var(--capitulo); }
+#practicas > article + article, #indices, #filtros-lago, #concurrencia { padding-top: var(--apertura); margin-top: var(--capitulo); }
 #indices { border: 0; padding-bottom: 0; }
 #tecnologia #practicas > article > h3:first-child,
-#tecnologia :is(#indices, #concurrencia) > h3 { margin-top: 0; }
+#tecnologia :is(#indices, #filtros-lago, #concurrencia) > h3 { margin-top: 0; }
+.matriz-lago .tec-opciones { margin-block: 18px 24px; }
+.detalle-filtros { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--grupo); }
+.tabla-filtros { grid-area: 1 / 1 / 3; }
+.detalle-filtros table { table-layout: fixed; border-collapse: separate; border-spacing: 5px; font-size: .96rem; }
+.detalle-filtros caption { text-align: left; color: var(--panel-texto); font-size: .94rem; margin-bottom: 6px; }
+.detalle-filtros th, .detalle-filtros td { padding: 9px 2px; border: 0; text-align: center; }
+.detalle-filtros th { color: inherit; font-size: .92rem; }
+.detalle-filtros th:first-child { text-align: left; white-space: nowrap; }
+.detalle-filtros td { background: var(--panel-control); border-radius: 4px; font-weight: 660; }
+.detalle-filtros td:not(.omitido)::after {
+  content: "";
+  display: block;
+  margin: 4px 6px -4px;
+  height: 4px;
+  background: linear-gradient(to right, var(--tinta) var(--proporcion), var(--panel-linea) var(--proporcion));
+}
+.detalle-filtros .omitido { border: 1px dashed var(--panel-linea); background: transparent; color: var(--panel-texto); font-weight: 480; }
+#resultado-filtros { color: var(--tinta); font-size: 1.18rem; font-variant-numeric: tabular-nums; }
+.detalle-filtros .bloque-sql { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; margin-block: 16px 10px; }
+@media (max-width: 860px) {
+  .detalle-filtros { grid-template-columns: minmax(0, 1fr); }
+  .tabla-filtros { grid-area: auto; margin-top: 8px; }
+}
+@media (max-width: 560px) {
+  .matriz-lago { padding: 16px 12px; }
+  .matriz-lago .tec-opciones { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6px; }
+  .matriz-lago .tec-opciones button { padding-inline: 3px; font-size: .86rem; }
+  .detalle-filtros table { border-spacing: 3px; }
+  .detalle-filtros table, .detalle-filtros th, .detalle-filtros .bloque-sql { font-size: clamp(.76rem, 3.5vw, .92rem); }
+}
 .tec-cuerpo .practica > h3:first-child { font-size: 1.45rem; margin: 0 0 16px; }
 article.lectura-tecnica { padding-block: 22px; }
 article.lectura-tecnica > :is(h3, h4) { font-size: 1.16rem; line-height: 1.4; margin: 0; }

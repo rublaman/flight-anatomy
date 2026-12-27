@@ -8,6 +8,9 @@ import { montarVentas } from "./ventas";
 import { iniciarVolcado } from "./mantenimiento";
 import { iniciarRetencion } from "./retencion";
 import { montarConcurrencia } from "./concurrencia";
+import { montarFiltrosLago } from "./filtros-lago";
+import { montarLecturaAsincrona } from "./lectura-asincrona";
+import { montarComparacionMotores } from "./comparacion-motores";
 import { montarOrden } from "./orden";
 import { montarEsquemas } from "./esquemas";
 import { elemento, nodo } from "./formato";
@@ -30,6 +33,10 @@ montarOrden();
 iniciarVolcado();
 iniciarRetencion();
 montarConcurrencia();
+montarFiltrosLago();
+montarLecturaAsincrona();
+montarComparacionMotores();
+montarGruposParquet();
 montarCatalogo();
 montarVersion();
 montarConsultas();
@@ -77,6 +84,43 @@ versiones.forEach((b, i) => b.addEventListener("click", () => {
   for (const animacion of traza.getAnimations({ subtree: true })) animacion.currentTime = 0;
 }));
 mostrarVersion(0);
+
+// Ensayo de grupos de filas en S3, https://duckdb.org/2026/07/31/asynchronous-io#large-row-groups
+function montarGruposParquet() {
+  const muestras = [
+    { grupos: 4886, mb: 21600, ms: 2740 },
+    { grupos: 306, mb: 21400, ms: 2110 },
+    { grupos: 64, mb: 20500, ms: 2270 },
+    { grupos: 10, mb: 14700, ms: 3690 },
+    { grupos: 4, mb: 12800, ms: 8010 },
+    { grupos: 1, mb: 12300, ms: 25260 },
+  ];
+  const entero = new Intl.NumberFormat("es-ES", { useGrouping: true }).format;
+  const segundos = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2 }).format;
+  const barras = muestras.map(muestra => {
+    const fila = nodo("div");
+    const etiqueta = nodo("dt", entero(muestra.grupos));
+    etiqueta.append(nodo("span", muestra.grupos === 1 ? " grupo" : " grupos", "sr-only"));
+    const barra = nodo("dd");
+    fila.append(etiqueta, barra);
+    elemento("barras-grupos").append(fila);
+    return { muestra, barra };
+  });
+  const tiempo = elemento<HTMLInputElement>("grupos-tiempo");
+  function actualizar() {
+    const medida = tiempo.checked ? "ms" : "mb";
+    const maximo = Math.max(...muestras.map(muestra => muestra[medida]));
+    for (const { muestra, barra } of barras) {
+      barra.style.setProperty("--barra", 100 * muestra[medida] / maximo + "%");
+      barra.textContent = tiempo.checked ? segundos(muestra.ms / 1000) + " s" : entero(muestra.mb) + " MB";
+    }
+    elemento("lectura-grupos").textContent = tiempo.checked
+      ? "Con un solo grupo la consulta tardó 25,26 s. Con 306 grupos tardó 2,11 s."
+      : "El archivo con un solo grupo ocupó unos 12.300 MB, el menor tamaño de los seis.";
+  }
+  tiempo.closest("fieldset")!.addEventListener("change", actualizar);
+  actualizar();
+}
 
 // Los enlaces pueden apuntar a la explicación o a un control dentro de un desplegable.
 function abrirPractica() {

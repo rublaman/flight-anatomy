@@ -2,7 +2,7 @@ import { nodo } from "./formato";
 import { iconoGuia } from "./iconos-guia";
 
 const capitulosSeparados = `
-  .tec-cuerpo > section + section, #indices, #concurrencia, #practicas > article + article,
+  .tec-cuerpo > section + section, #indices, #filtros-lago, #concurrencia, #practicas > article + article,
   .contenido > #duckdb, .contenido > .seleccion, #experimento, #versiones, .cierre-caso, #ampliacion,
   #raw, #cobertura, .guia-arquitectura, #prueba > form, #m4, .lab-guia > h3,
   .datos-portada, .ingenieria .frame, .autor
