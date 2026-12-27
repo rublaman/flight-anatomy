@@ -2,9 +2,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: var(--marino);
-  background: #d6ecfe;
-  --focus: #04255a;
+  color: var(--ink);
+  background: var(--canvas);
 }
 .portada::before {
   content: "";
@@ -19,20 +18,16 @@
 }
 .portada-texto { padding-block: clamp(46px, 4.2vw, 76px); }
 .ruta-portada { display: flex; align-items: center; gap: .6em; margin-block: 26px 16px; font-weight: 680; font-size: clamp(.85rem, 3.75vw, 1.025rem); }
-.ruta-portada strong { padding-right: .9em; margin-right: .2em; border-right: 1px solid #6c8dae; color: #11478f; }
-.ruta-avion { display: flex; align-items: center; gap: 4px; color: #315581; }
+.ruta-portada strong { padding-right: .9em; margin-right: .2em; border-right: 1px solid var(--control); color: var(--seleccion); }
+.ruta-portada span { color: var(--muted); }
+.ruta-avion { display: flex; align-items: center; gap: 4px; color: var(--muted); }
 .ruta-avion::before, .ruta-avion::after { content: ""; height: 1px; width: clamp(8px, 1.4vw, 24px); background: currentColor; }
 .ruta-avion .icono { rotate: 90deg; fill: currentColor; stroke-width: 1; }
 .portada h1 { font-size: clamp(3rem, 5.45vw, 5.65rem); font-weight: 680; line-height: 1; letter-spacing: -.04em; }
-.entradilla { max-width: min(39%, 42ch); font-size: clamp(1.05rem, 1.42vw, 1.25rem); line-height: 1.52; color: #1d385a; }
+.entradilla { max-width: min(39%, 42ch); font-size: clamp(1.05rem, 1.42vw, 1.25rem); line-height: 1.52; color: var(--muted); }
 .portada-acciones { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: var(--grupo); }
 .portada-acciones a { font-weight: 670; }
-.portada-acciones a:not(.hero-accion) { display: inline-flex; align-items: center; min-height: 44px; color: #0b3165; text-underline-offset: .27em; }
-[data-tema="oscuro"] .portada {
-  background: var(--canvas);
-  color: var(--ink);
-  --focus: #ffda98;
-}
+.portada-acciones a:not(.hero-accion) { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-underline-offset: .27em; }
 [data-tema="oscuro"] .portada::before {
   background-image: url("./despegue-nocturno.jpg");
   mask-image: linear-gradient(90deg, transparent, #0004 27%, #000 52%);
@@ -44,10 +39,6 @@
   z-index: -1;
   background: linear-gradient(0deg, var(--canvas), transparent 16%);
 }
-[data-tema="oscuro"] .ruta-portada strong { color: var(--accent); }
-[data-tema="oscuro"] .ruta-portada span { color: var(--muted); }
-[data-tema="oscuro"] .portada-acciones a:not(.hero-accion) { color: var(--ink); }
-[data-tema="oscuro"] .entradilla { color: #d3d5d9; }
 [data-tema="oscuro"] .portada .hero-accion:hover { background: var(--accent-hover); }
 .cronica, .ingenieria .frame {
   display: grid;

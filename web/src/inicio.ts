@@ -8,6 +8,7 @@ import { elemento, nodo } from "./formato";
 import { vuelos } from "./dl752";
 import { reloj as horaHito, tramos as nombresTramos } from "./rastro";
 import { iconoGuia } from "./iconos-guia";
+import "./tema-motherduck.css";
 
 montarGuia();
 montarTema();

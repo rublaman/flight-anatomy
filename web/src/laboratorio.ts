@@ -15,6 +15,7 @@ import periodos from "./periodos.json";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
 import { bloqueSql, resaltarSql } from "./resaltado-sql";
+import "./tema-motherduck.css";
 
 const operaciones = {
   cargar: {
