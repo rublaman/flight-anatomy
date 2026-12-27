@@ -1,8 +1,16 @@
 # Anatomy of a Flight
 
+<p>
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/duckdb-dark.svg"><img src="web/src/marcas/duckdb-light.svg" alt="DuckDB" width="36" height="36"></picture></a>
+  &nbsp;
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/ducklake-dark.svg"><img src="web/src/marcas/ducklake-light.svg" alt="DuckLake" width="36" height="36"></picture></a>
+</p>
+
 Learn DuckDB and DuckLake by working through SQL exercises with real flight records. Start with four timestamps from each flight and work out where the time went. Then follow the data from the source records to the Parquet files you query in your browser.
 
 [Open the site in Spanish](https://rublaman.github.io/flight-anatomy/) · [Spanish version of this README](#spanish-version)
+
+[![An airliner rises above a city skyline on the home page, which asks where the DL752’s 97 extra minutes went. Open the two-flight timeline.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
 
 ## Where the 97 minutes came from
 
@@ -24,6 +32,10 @@ The pilot covers JFK → LAX in August and September 2026. Once you've compared 
 - Follow a batch of data from the original records to the published files. When you're ready to investigate another pair of flights, the final exercise lets you download your report. [Interactive architecture](https://rublaman.github.io/flight-anatomy/arquitectura/) · [Final challenge](https://rublaman.github.io/flight-anatomy/otro-vuelo/)
 
 ## How the data reaches the browser
+
+[![Seven stages from the original flight timestamps to the browser comparison, with DuckLake snapshot 7 highlighted.](docs/readme/ducklake-flight-data-flow.webp)](https://rublaman.github.io/flight-anatomy/arquitectura/?tramo=0#mapa)
+
+Follow the 105 minutes before takeoff through each stage of the pipeline. [Open the interactive data flow](https://rublaman.github.io/flight-anatomy/arquitectura/?tramo=0#mapa)
 
 | Component | What it does |
 | --- | --- |
@@ -88,9 +100,17 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 
 # Spanish version
 
+<p>
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/duckdb-dark.svg"><img src="web/src/marcas/duckdb-light.svg" alt="DuckDB" width="36" height="36"></picture></a>
+  &nbsp;
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake"><picture><source media="(prefers-color-scheme: dark)" srcset="web/src/marcas/ducklake-dark.svg"><img src="web/src/marcas/ducklake-light.svg" alt="DuckLake" width="36" height="36"></picture></a>
+</p>
+
 Aprende a usar DuckDB y DuckLake con ejercicios de SQL sobre vuelos reales. Empieza con los cuatro horarios de cada vuelo y calcula cuánto duró cada tramo. Después puedes seguir los datos desde los registros originales hasta los archivos Parquet que consultas en el navegador.
 
 [Abrir Anatomía de un vuelo](https://rublaman.github.io/flight-anatomy/)
+
+[![Un avión despega sobre la ciudad en la portada, que pregunta dónde se fueron los 97 minutos del DL752. Abrir el reloj de los dos vuelos.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
 
 ## De dónde salen los 97 minutos
 
@@ -112,6 +132,10 @@ El piloto cubre la ruta JFK → LAX en agosto y septiembre de 2026. Después de 
 - Sigue un lote desde los registros originales hasta los archivos publicados. En el reto final puedes investigar otra pareja de vuelos y descargar tu informe. [Arquitectura interactiva](https://rublaman.github.io/flight-anatomy/arquitectura/) · [Reto final](https://rublaman.github.io/flight-anatomy/otro-vuelo/)
 
 ## Cómo llegan los datos al navegador
+
+[![Siete etapas desde los horarios originales hasta el comparador, con el snapshot 7 de DuckLake resaltado.](docs/readme/ducklake-flight-data-flow.webp)](https://rublaman.github.io/flight-anatomy/arquitectura/?tramo=0#mapa)
+
+Sigue los 105 minutos antes de despegar por cada etapa del proceso. [Abrir el recorrido interactivo](https://rublaman.github.io/flight-anatomy/arquitectura/?tramo=0#mapa)
 
 | Componente | Qué hace |
 | --- | --- |
