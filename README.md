@@ -1,21 +1,32 @@
 <p align="center"><a name="anatomy-of-a-flight"></a><strong>English</strong> · <a href="#spanish-version">Español</a></p>
 
-<h1 align="center">Anatomy of a Flight</h1>
+<h1 align="center">Learn DuckDB and DuckLake</h1>
 
 <p align="center">
-  <strong>Learn <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb-2">DuckDB 2.0</a> and <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake">DuckLake 1.1</a> with hands-on SQL exercises.</strong><br>
-  Two real flights from JFK to LAX, one week apart. Where did the extra 97 minutes go?
+  <strong>Query Parquet files with DuckDB. Version your tables with DuckLake.</strong><br>
+  <em>Anatomy of a Flight</em> is a hands-on SQL tutorial in Spanish that uses real flight data.
 </p>
 
 <p align="center">
-  <a href="https://rublaman.github.io/flight-anatomy/"><strong>Open the site in Spanish</strong></a> ·
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/"><strong>Start the tutorial in Spanish</strong></a> ·
+  <a href="#what-youll-learn">What you'll learn</a> ·
   <a href="#work-through-the-exercises">Exercises</a> ·
   <a href="#local-exercises">Local labs</a> ·
   <a href="#how-the-data-reaches-the-browser">Data pipeline</a> ·
   <a href="#run-locally">Setup</a>
 </p>
 
-[![DL752 takes off from New York. Open the timeline to see where both aircraft were 80 minutes after leaving the gate.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
+## What you'll learn
+
+### DuckDB · Query files and read execution plans
+
+- Run SQL directly on CSV and Parquet files. Filter rows with `WHERE`, group them with `GROUP BY` and [combine two tables with `JOIN`](https://rublaman.github.io/flight-anatomy/tecnologia/#f3).
+- [Read a query plan](https://rublaman.github.io/flight-anatomy/tecnologia/#motor) to see which columns DuckDB reads, which filters it applies and how many rows each step returns.
+
+### DuckLake · Version tables and reproduce results
+
+- [Create a local catalog](https://rublaman.github.io/flight-anatomy/tecnologia/#local) with the DuckLake extension for DuckDB. See how the catalog tracks the Parquet files that make up each version of a table.
+- Correct a row, [compare snapshots](https://rublaman.github.io/flight-anatomy/laboratorio/#m4) and [rerun a report against an earlier version](#ducklake-lab) to recover the original result.
 
 ## Work through the exercises
 
@@ -25,18 +36,20 @@
 | --- | --- | --- |
 | [9 SQL exercises](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-sql) | Filter rows, group flights and spot duplicate IDs. | Live SQL |
 | [6 DL752 exercises](https://rublaman.github.io/flight-anatomy/caso/#duckdb) | Measure three flight phases with `date_diff`. | Live SQL |
-| [DuckDB and Parquet](https://rublaman.github.io/flight-anatomy/tecnologia/#practicas) | Why are only 869 of September’s 874 flights comparable? | Live SQL |
+| [DuckDB and Parquet](https://rublaman.github.io/flight-anatomy/tecnologia/#practicas) | Compare `COUNT(*)` with `COUNT(tierra_salida_us)` by flight status. | Live SQL |
 | [DuckLake snapshots](https://rublaman.github.io/flight-anatomy/laboratorio/#f4) | Find the old and corrected values on disk. | Saved results |
 | [DuckLake filters](https://rublaman.github.io/flight-anatomy/tecnologia/#filtros-lago) | Compare files read with `AND` and `OR`. | Saved results |
 | [Batch validation](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-cargas) | Find a bad row and decide whether to roll back. | Simulation |
 | [**DuckDB 2.0**](#local-exercises) | Inspect optimized SQL with `EXPLAIN (SQL)`. | Local |
 | [**DuckLake 1.1**](#ducklake-lab) | Recover a previous total with `AT (VERSION => 1)`. | Local |
 
-The browser runs **DuckDB 1.4.3** inside DuckDB-Wasm 1.32.0. [Check the engine version](https://rublaman.github.io/flight-anatomy/tecnologia/#por-que-duckdb) or [run DuckDB 2.0.1 and DuckLake locally](#local-exercises).
+The browser runs **DuckDB 1.4.3** inside DuckDB-Wasm 1.32.0. [Check the engine version](https://rublaman.github.io/flight-anatomy/tecnologia/#por-que-duckdb). The local labs use [DuckDB 2.0.1](https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb-2) and [DuckLake 1.1](https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake).
 
 ### Where the 97 minutes came from
 
 On September 25, 2026, Delta flight DL752 took 97 minutes longer gate to gate than on September 18. **How much of that difference was in the air?**
+
+[![DL752 takes off from New York. Open the timeline to see where both aircraft were 80 minutes after leaving the gate.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
 
 Open the [DL752 workshop](https://rublaman.github.io/flight-anatomy/caso/#duckdb) and select **4. Completar las tres fases**. Each flight has [four UTC timestamps](web/src/dl752.csv). The starter query measures time before takeoff and in the air. Add a third duration, `final`, from landing (`aterrizaje`) to gate arrival (`llegada`). Press **Ejecutar SQL**.
 
@@ -218,22 +231,33 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 
 <p align="center"><a name="spanish-version"></a><a href="#anatomy-of-a-flight">English</a> · <strong>Español</strong></p>
 
-<h1 align="center">Anatomía de un vuelo</h1>
+<h1 align="center"><a name="anatomía-de-un-vuelo"></a>Aprende a usar DuckDB y DuckLake</h1>
 
 <p align="center">
-  <strong>Aprende <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb-2">DuckDB 2.0</a> y <a href="https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake">DuckLake 1.1</a> con ejercicios prácticos de SQL.</strong><br>
-  Dos vuelos reales de JFK a LAX con una semana de diferencia. ¿Dónde se fueron los 97 minutos de más?
+  <strong>Consulta archivos Parquet con DuckDB y gestiona las versiones de tus tablas con DuckLake.</strong><br>
+  <em>Anatomía de un vuelo</em> es una guía práctica de SQL en español con datos de vuelos reales.
 </p>
 
 <p align="center">
-  <a href="https://rublaman.github.io/flight-anatomy/"><strong>Abrir la web</strong></a> ·
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/"><strong>Empezar la guía</strong></a> ·
+  <a href="#qué-vas-a-aprender">Qué vas a aprender</a> ·
   <a href="#practica-con-los-datos">Ejercicios</a> ·
   <a href="#prácticas-en-local">Prácticas en local</a> ·
   <a href="#cómo-llegan-los-datos-al-navegador">Recorrido de los datos</a> ·
   <a href="#ejecuta-la-web-en-local">Instalación</a>
 </p>
 
-[![El DL752 despega de Nueva York. Abre el reloj para ver dónde estaba cada avión 80 minutos después de salir de la puerta.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
+## Qué vas a aprender
+
+### DuckDB · Consultar archivos e interpretar planes de ejecución
+
+- Ejecutarás SQL directamente sobre archivos CSV y Parquet. Filtrarás filas con `WHERE`, las agruparás con `GROUP BY` y [combinarás dos tablas con `JOIN`](https://rublaman.github.io/flight-anatomy/tecnologia/#f3).
+- [Interpretarás el plan de una consulta](https://rublaman.github.io/flight-anatomy/tecnologia/#motor) para saber qué columnas lee DuckDB, qué filtros aplica y cuántas filas devuelve cada paso.
+
+### DuckLake · Versionar tablas y reproducir resultados
+
+- [Crearás un catálogo local](https://rublaman.github.io/flight-anatomy/tecnologia/#local) con la extensión DuckLake para DuckDB. Verás cómo el catálogo registra qué archivos Parquet forman parte de cada versión de una tabla.
+- Corregirás una fila, [compararás versiones](https://rublaman.github.io/flight-anatomy/laboratorio/#m4) y [volverás a ejecutar un informe con los datos anteriores](#practica-ducklake) para recuperar el resultado original.
 
 ## Practica con los datos
 
@@ -243,18 +267,20 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 | --- | --- | --- |
 | [9 ejercicios de SQL](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-sql) | Filtra filas, agrupa vuelos y detecta ID repetidos. | SQL en vivo |
 | [6 ejercicios del DL752](https://rublaman.github.io/flight-anatomy/caso/#duckdb) | Mide las tres fases del vuelo con `date_diff`. | SQL en vivo |
-| [DuckDB y Parquet](https://rublaman.github.io/flight-anatomy/tecnologia/#practicas) | ¿Por qué solo son comparables 869 de los 874 vuelos de septiembre? | SQL en vivo |
+| [DuckDB y Parquet](https://rublaman.github.io/flight-anatomy/tecnologia/#practicas) | Compara `COUNT(*)` con `COUNT(tierra_salida_us)` por estado del vuelo. | SQL en vivo |
 | [Snapshots de DuckLake](https://rublaman.github.io/flight-anatomy/laboratorio/#f4) | Localiza en disco el valor original y el corregido. | Captura |
 | [Filtros de DuckLake](https://rublaman.github.io/flight-anatomy/tecnologia/#filtros-lago) | Compara los archivos leídos con `AND` y `OR`. | Captura |
 | [Validación de lotes](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-cargas) | Busca una fila errónea y decide si revertir la carga. | Simulación |
 | [**DuckDB 2.0**](#prácticas-en-local) | Examina el SQL optimizado con `EXPLAIN (SQL)`. | Local |
 | [**DuckLake 1.1**](#practica-ducklake) | Recupera un total anterior con `AT (VERSION => 1)`. | Local |
 
-El navegador ejecuta **DuckDB 1.4.3** dentro de DuckDB-Wasm 1.32.0. [Comprueba la versión del motor](https://rublaman.github.io/flight-anatomy/tecnologia/#por-que-duckdb) o [practica con DuckDB 2.0.1 y DuckLake en local](#prácticas-en-local).
+El navegador ejecuta **DuckDB 1.4.3** dentro de DuckDB-Wasm 1.32.0. [Comprueba la versión del motor](https://rublaman.github.io/flight-anatomy/tecnologia/#por-que-duckdb). Las prácticas en local usan [DuckDB 2.0.1](https://rublaman.github.io/flight-anatomy/tecnologia/#duckdb-2) y [DuckLake 1.1](https://rublaman.github.io/flight-anatomy/tecnologia/#ducklake).
 
 ### De dónde salen los 97 minutos
 
 El 25 de septiembre de 2026, el vuelo DL752 de Delta tardó 97 minutos más de puerta a puerta que el día 18. **¿Cuántos de esos minutos de más pasó en el aire?**
+
+[![El DL752 despega de Nueva York. Abre el reloj para ver dónde estaba cada avión 80 minutos después de salir de la puerta.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
 
 Abre el [taller del DL752](https://rublaman.github.io/flight-anatomy/caso/#duckdb) y elige **4. Completar las tres fases**. Cada vuelo tiene [cuatro horarios en UTC](web/src/dl752.csv). La consulta inicial mide el tiempo antes del despegue y en el aire. Añade una tercera duración, `final`, desde el `aterrizaje` hasta la `llegada` a la puerta. Pulsa **Ejecutar SQL**.
 
