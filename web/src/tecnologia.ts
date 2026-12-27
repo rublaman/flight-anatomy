@@ -25,6 +25,7 @@ import { salida25, minutosHastaDespegue } from "./dl752";
 import capturas from "./dl752-ducklake.json";
 import guion from "../ejemplos/primer_lago.py?raw";
 import descarga from "../ejemplos/primer_lago.py?url&no-inline";
+import "./tema-motherduck.css";
 
 montarGuia();
 montarTema();

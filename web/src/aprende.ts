@@ -8,6 +8,7 @@ import { abrirMotor } from "./motor";
 import { resaltarSql } from "./resaltado-sql";
 import grupos from "./sql/guia-grupos.sql?raw";
 import sencillo from "./laboratorio-ducklake.json";
+import "./tema-motherduck.css";
 
 montarGuia();
 montarTema();

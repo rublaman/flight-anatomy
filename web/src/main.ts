@@ -19,6 +19,7 @@ import periodos from "./periodos.json";
 import { montarLago, montarTecnica } from "./tecnica";
 import { montarGuia } from "./guia";
 import { montarTema } from "./tema";
+import "./tema-motherduck.css";
 
 type Datos = Awaited<ReturnType<typeof abrirDatos>>;
 

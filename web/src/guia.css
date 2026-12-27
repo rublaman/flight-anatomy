@@ -9,7 +9,7 @@
 .masthead-inner { min-height: calc(var(--alto-masthead) - 1px); display: flex; align-items: center; gap: 4px; }
 #guia { margin-inline: 8px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; font-size: 1.12rem; font-weight: 720; line-height: 1.12; letter-spacing: -.025em; color: inherit; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 50%; color: var(--sobre-seleccion); background: var(--seleccion); }
+.brand-mark { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 50%; color: var(--on-accent); background: var(--accent); }
 .brand-mark .icono { transform: rotate(38deg); fill: currentColor; stroke-width: .8; }
 .tema, .abrir-guia { flex: none; font: 650 .94rem var(--font); min-height: 44px; border: 0; color: var(--ink); background: transparent; }
 .tema { display: grid; place-items: center; width: 44px; border-radius: 50%; }

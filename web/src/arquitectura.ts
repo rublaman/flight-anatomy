@@ -13,6 +13,7 @@ import { resaltarSql } from "./resaltado-sql";
 import { montarSecuencia } from "./secuencia";
 import { vuelos } from "./dl752";
 import { campos, minutos, reloj, tramoInicial, tramos } from "./rastro";
+import "./tema-motherduck.css";
 
 type Manifiesto = {
   version: number;

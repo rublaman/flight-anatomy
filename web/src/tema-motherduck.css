@@ -1,0 +1,476 @@
+/* Colores y estados comunes de MotherDuck amarillo. */
+:root[data-tema="oscuro"] .portada .hero-accion:hover { color: var(--on-accent); }
+:root[data-tema] :is(pre, .sql-copiar, .bloque-sql, .arquitectura-copiar):focus-visible { outline-color: var(--code-focus); }
+:root[data-tema] .edicion-sql textarea { caret-color: var(--code-ink); }
+:root[data-tema] .edicion-sql textarea::placeholder { color: var(--code-muted); }
+:root[data-tema] .edicion-sql textarea::selection { color: var(--code-ink); background: var(--sql-seleccion); }
+:root[data-tema] #mapa-columnas .necesaria { color: var(--sobre-seleccion); }
+:root[data-tema] :is(.infografia button:not([aria-pressed=true]), .sim-plano [data-punto], .arquitectura-lectura-enlaces button) { border-color: var(--panel-borde); }
+:root[data-tema] .busqueda::backdrop { background-color: color-mix(in srgb, var(--code) 66%, transparent); }
+:root[data-tema] :is(.sim-detalle, .carrera-lecturas div) { border-color: var(--panel-linea); }
+:root[data-tema] :is(.sim-plano [data-punto], .sim-detalle) { background-color: var(--panel-control); }
+:root[data-tema] .sim-plano [data-punto]:hover { background-color: color-mix(in srgb, var(--panel-control) 76%, var(--panel-texto)); }
+:root[data-tema] .sim-plano [data-punto][aria-pressed=true] { background-color: var(--accent); }
+:root[data-tema] :is(.arquitectura-nodos [aria-current] :is(.nodo-signo, small), .sim-plano [aria-pressed=true] :is(.icono, small), #vectores button[aria-pressed=true]) { color: var(--on-accent); }
+:root[data-tema] :is(.sim-plano small, .sim-detalle, .perfil figcaption, .perfil-origen, .perfil-destino, .perfil-fases dt) { color: var(--panel-texto); }
+:root[data-tema] .sim-grafo { --cable: var(--panel-linea); }
+:root[data-tema] #guia-sql .linea-activa { background-color: var(--sql-seleccion); outline-color: var(--sql-seleccion); }
+
+:root[data-tema] :is(.arquitectura-tablero, .infografia, .sim-grafo) :focus-visible { outline-color: var(--panel-focus); }
+:root[data-tema] :is(.mapa-tramo a, .mapa-destino, .arquitectura-lectura-enlaces a, .sim-detalle button) { color: var(--panel-enlace); }
+:root[data-tema] :is(.sim-grafo, .perfil) { background-color: var(--panel); color: var(--panel-texto); }
+:root[data-tema] :is(#cuenta strong, .cadena-datos strong, .arquitectura-transferencia strong, .perfil-fases dd, #vector-dias .conservar b, [data-estado=pendiente] #filas-lago div + div) { color: var(--panel-accent); }
+:root[data-tema] .arquitectura-lectura-enlaces button:hover:not([aria-disabled=true]) { color: var(--panel-accent); border-color: var(--panel-accent); }
+:root[data-tema="oscuro"] .infografia:not(.historia-tec) { --tinta: var(--panel-accent); }
+:root[data-tema] .ruta-motor:first-child { --color-ruta: var(--panel-accent); }
+:root[data-tema] .tec-flujo pre { color: var(--code-ink); }
+:root[data-tema] .ventas pre { color: var(--code-ink); background-color: var(--code); }
+:root[data-tema] .infografia pre:focus-visible { outline-color: var(--code-focus); }
+:root[data-tema] :is(#ventas-grupos .candidato, .circuito .paso:last-child b) { color: #0d1117; }
+:root[data-tema] .lab-vistas button[aria-pressed=true] { background-color: var(--seleccion-suave); }
+:root[data-tema] :is(.arquitectura-nodos a[aria-current], .sim-plano button[aria-pressed=true]) { color: var(--on-accent); }
+:root[data-tema] .sim-plano [data-punto=motor] { --color: var(--panel-accent); }
+:root[data-tema] .tema[aria-pressed=true] .sol { color: var(--panel-accent); }
+:root[data-tema="claro"] .edicion-sql textarea { color-scheme: light; }
+:root[data-tema="claro"] .raw-columnas { color: var(--a); }
+:root[data-tema="oscuro"] .arquitectura-copiar:hover { color: var(--panel-accent); }
+
+:root[data-tema] :is(.ejecutar-sql, .lab-acciones .primary):enabled { border-color: var(--accion-borde); }
+:root[data-tema] :is(.hero-accion, button.primary, .ejecutar-sql):not(:disabled) {
+  background-color: var(--accent);
+  border-color: var(--accion-borde);
+  color: var(--on-accent);
+}
+:root[data-tema] :is(.hero-accion, button.primary, .ejecutar-sql):hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+:root[data-tema] :is(.hero-accion, button.primary, .ejecutar-sql):active:not(:disabled) {
+  background-color: var(--accent-active);
+}
+
+/* Radios y separaciones de los índices, el código y los ejercicios. */
+:root[data-tema] {
+  --radio-panel: 12px;
+  --radio-codigo: 8px;
+  --espacio-ejercicio: clamp(14px, 2vw, 22px);
+  --espacio-codigo: .875rem;
+  --fuente-codigo: .875rem/1.55 var(--mono);
+  --fuente-editor: 1rem/1.55 var(--mono);
+  --borde-codigo: color-mix(in srgb, var(--code-line) 54%, var(--code));
+  --fondo-ejercicio: color-mix(in srgb, var(--a-light) 52%, var(--surface));
+  --borde-ejercicio: color-mix(in srgb, var(--a) 22%, var(--line));
+}
+
+:root[data-tema] .capitulos {
+  background-color: var(--surface);
+}
+:root[data-tema] .capitulos-lista {
+  border: 1px solid var(--line);
+  border-radius: 0 0 var(--radio-panel) var(--radio-panel);
+  box-shadow: none;
+  scrollbar-color: var(--control) var(--surface);
+}
+:root[data-tema] .capitulos-lista a {
+  gap: 8px;
+  padding-inline: 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-weight: 560;
+}
+:root[data-tema] .capitulos-lista .icono {
+  width: 16px;
+  height: 16px;
+}
+:root[data-tema] .capitulos-lista a[aria-current="location"] {
+  border-color: var(--seleccion);
+  background-color: var(--seleccion-suave);
+  color: var(--seleccion);
+  font-weight: 690;
+}
+:root[data-tema] :is(.capitulos-lista a, .capitulos-abrir):focus-visible {
+  outline-color: var(--focus);
+  outline-offset: -3px;
+}
+:root[data-tema] :is(.capitulos-abrir, .capitulos-lista a) {
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--seleccion) 16%, transparent);
+}
+:root[data-tema] .capitulos-abrir[aria-expanded=true] {
+  background-color: var(--seleccion-suave);
+}
+:root[data-tema] .capitulos-grupo {
+  color: var(--muted);
+}
+
+@media (min-width: 75rem) and (min-height: 36rem) {
+  :root[data-tema] .marco-lectura .capitulos {
+    padding: 12px 8px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radio-panel);
+  }
+  :root[data-tema] .capitulos :is(.capitulos-titulo, .capitulos-grupo) {
+    padding-inline: 10px;
+  }
+  :root[data-tema] .capitulos-lista {
+    border: 0;
+    border-radius: 6px;
+  }
+}
+
+:root[data-tema] :is(
+  pre.bloque-sql, pre.lab-codigo, pre.consulta-esquema, pre.ensayo-sql, pre.tec-filtro,
+  .tec-flujo pre, .consulta-viva pre, .ventas pre
+),
+:root[data-tema] .descubrimiento pre:not(.edicion-sql pre),
+:root[data-tema] :is(#tecnologia, #aprende) pre.tec-filtro,
+:root[data-tema] #f5 pre,
+:root[data-tema] #prueba :is(#sql-historia, .sql-solucion) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: var(--espacio-codigo);
+  overflow: auto;
+  border: 1px solid var(--borde-codigo);
+  border-radius: var(--radio-codigo);
+  background-color: var(--code);
+  color: var(--code-ink);
+  font: var(--fuente-codigo);
+  tab-size: 4;
+  scrollbar-color: var(--code-line) var(--code);
+}
+:root[data-tema] pre > code {
+  font: inherit;
+}
+:root[data-tema] :is(.sql-editor, .arquitectura-codigo) {
+  border-color: var(--borde-codigo);
+  border-radius: var(--radio-codigo);
+}
+:root[data-tema] :is(.sql-editor-cabecera, .arquitectura-codigo figcaption) {
+  min-height: 44px;
+  padding: 4px var(--espacio-codigo);
+  border-color: var(--borde-codigo);
+  font-size: .82rem;
+}
+:root[data-tema] :is(.sql-editor, .arquitectura-codigo) > pre.bloque-sql {
+  border: 0;
+  border-radius: 0 0 calc(var(--radio-codigo) - 1px) calc(var(--radio-codigo) - 1px);
+}
+:root[data-tema] :is(.sql-copiar, .arquitectura-copiar) {
+  min-height: 36px;
+  padding-inline: 10px;
+  border: 1px solid var(--code-line);
+  border-radius: 6px;
+  font-size: .82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+:root[data-tema] :is(.sql-copiar, .arquitectura-copiar):hover {
+  background: var(--accent);
+  border-color: var(--accion-borde);
+  color: var(--on-accent);
+}
+
+:root[data-tema] :is(.edicion-sql, #lab-csv, .par-union #editor-m3:disabled) {
+  border-radius: var(--radio-codigo);
+}
+:root[data-tema] .edicion-sql :is(pre, textarea),
+:root[data-tema] :is(#lab-csv, .par-union #editor-m3:disabled) {
+  padding: var(--espacio-codigo);
+  font: var(--fuente-editor);
+}
+:root[data-tema] #lab-csv {
+  background: var(--code);
+  color: var(--code-ink);
+  border-color: var(--code-line);
+  scrollbar-color: var(--code-line) var(--code);
+}
+:root[data-tema] :is(.edicion-sql textarea, #lab-csv):focus-visible {
+  outline-color: var(--focus);
+  outline-offset: 2px;
+}
+
+:root[data-tema] :is(.ejercicio-sql, .mesa-sql, .prueba-tecnica, .practica-ocho) {
+  min-width: 0;
+  padding: var(--espacio-ejercicio);
+  border: 1px solid var(--borde-ejercicio);
+  border-radius: var(--radio-panel);
+  background-color: var(--fondo-ejercicio);
+}
+:root[data-tema] :is(.ejercicio-sql, .mesa-sql, .prueba-tecnica, .practica-ocho):focus-within {
+  border-color: var(--focus);
+}
+:root[data-tema] .prueba-motor figcaption,
+:root[data-tema] .lector figcaption {
+  font-size: 1.2rem;
+  font-weight: 690;
+}
+:root[data-tema] .prueba-motor .bloque-sql {
+  margin-block: 12px;
+}
+:root[data-tema] .cuaderno {
+  padding: 0;
+}
+:root[data-tema] .cuaderno :is(.preguntas, .consulta-viva) {
+  padding: var(--espacio-ejercicio);
+}
+:root[data-tema] .cuaderno .consulta-viva {
+  border-radius: 0 calc(var(--radio-panel) - 1px) calc(var(--radio-panel) - 1px) 0;
+}
+:root[data-tema] .cuaderno .acciones-sql {
+  margin-block: 14px;
+}
+:root[data-tema] .lab-consola > .lab-entrada {
+  padding: var(--espacio-ejercicio);
+  border: 1px solid var(--line);
+  border-radius: var(--radio-panel);
+  background-color: var(--surface);
+}
+:root[data-tema] :is(.ejercicio-sql, .mesa-sql, .prueba-tecnica, .practica-ocho) :is(.lab-acciones, .acciones-sql, .controles-ocho) {
+  gap: 8px 12px;
+}
+:root[data-tema] :is(.ejercicio-sql, .mesa-sql, .prueba-tecnica, .practica-ocho) :is(.ejecutar-sql, button.primary, .secondary, select) {
+  min-height: 44px;
+  border-radius: 6px;
+}
+:root[data-tema] .mesa-sql .sql-salida {
+  background-color: var(--surface);
+}
+
+@media (max-width: 860px) {
+  :root[data-tema] .cuaderno .consulta-viva {
+    border-radius: 0 0 calc(var(--radio-panel) - 1px) calc(var(--radio-panel) - 1px);
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  :root[data-tema] :is(.sql-copiar, .arquitectura-copiar) {
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-tema] .capitulos-lista a[aria-current] {
+    border-color: Highlight;
+  }
+  :root[data-tema] :is(.capitulos-lista a, .capitulos-abrir, .edicion-sql textarea, #lab-csv):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* Tema claro de MotherDuck amarillo: los esquemas comparten el papel y la tinta de Inicio. */
+:root[data-tema="claro"] :is(.infografia, .arquitectura-tablero, .sim-grafo, .perfil, #vectores, #cuenta, .cadena-datos) {
+  background-color: var(--panel);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:root[data-tema="claro"] .infografia {
+  --tinta: var(--a);
+  --focus: var(--panel-focus);
+}
+:root[data-tema="claro"] .infografia button:not([aria-pressed=true]) {
+  color: var(--ink);
+}
+:root[data-tema="claro"] .infografia button[aria-pressed=true] {
+  background-color: var(--accent);
+  border-color: var(--accion-borde);
+  color: var(--on-accent);
+}
+:root[data-tema="claro"] .infografia button:hover:not([aria-pressed=true]):enabled {
+  background-color: var(--a-light);
+  border-color: var(--a);
+}
+:root[data-tema="claro"] .tec-cuerpo .infografia :is(p, dd, li) code {
+  background-color: var(--a-light);
+  color: var(--a);
+}
+:root[data-tema="claro"] :is(.tec-flujo table, .tec-flujo .incluida, #mini-operacion, #filas-lago b, .cabecera-io select, #estado-io strong, .comparativa-motores .secuencia-detalle [role=status] strong) {
+  color: var(--ink);
+}
+:root[data-tema="claro"] #mini-datos tr:not(.incluida) {
+  color: var(--muted);
+}
+
+/* Fragmentos SQL alojados en consolas y esquemas personalizados. */
+:root[data-tema="claro"] :is(.infografia, .prueba-tecnica, .arquitectura-codigo, #raw, #tienda) pre:not(.edicion-sql pre) {
+  background-color: var(--code);
+  color: var(--code-ink);
+}
+:root[data-tema="claro"] .arquitectura-copiar:hover {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+:root[data-tema="claro"] .raw-columnas {
+  color: var(--a);
+}
+
+:root[data-tema="claro"] .esquema .secuencia {
+  --estacion: var(--surface);
+  --pista: var(--panel-linea);
+  --activo: var(--accent);
+  --sobre: var(--on-accent);
+}
+:root[data-tema="claro"] .esquema .secuencia-pasos [aria-current] .icono {
+  border-color: var(--accion-borde);
+}
+:root[data-tema="claro"] .circuito b {
+  background-color: var(--panel-control);
+  color: var(--ink);
+}
+:root[data-tema="claro"] .circuito .paso:last-child b {
+  background-color: var(--seleccion-suave);
+  color: var(--a);
+}
+:root[data-tema="claro"] #plan-grupos .paso:not(:last-child) b:not(.grupo-b) {
+  color: var(--panel-accent);
+}
+:root[data-tema="claro"] #plan-grupos .paso .grupo-b {
+  background-color: var(--a-light);
+  color: var(--a);
+}
+:root[data-tema="claro"] .enlace-flujo path {
+  stroke: var(--panel-linea);
+}
+:root[data-tema="claro"] #pasos-motor .circuito .enlace-flujo path.grupo-b {
+  stroke: var(--a-bar);
+}
+:root[data-tema="claro"] #filas-lago :is(del, del + small),
+:root[data-tema="claro"] [data-estado=descartado] #filas-lago div + div {
+  color: var(--error);
+}
+:root[data-tema="claro"] [data-estado=pendiente] #filas-lago div + div {
+  color: var(--panel-accent);
+}
+
+:root[data-tema="claro"] .ruta-motor + .ruta-motor {
+  --color-ruta: var(--a);
+}
+:root[data-tema="claro"] :is(#ventas-grupos > div, .cierre-datos div, #vector-dias b) {
+  border-color: var(--panel-linea);
+}
+:root[data-tema="claro"] :is(#ventas-grupos > div, .cierre-datos dt, #vectores p, #vector-dias small, #vector-dias .descartar) {
+  color: var(--panel-texto);
+}
+:root[data-tema="claro"] #ventas-grupos .candidato {
+  background-color: var(--seleccion-suave);
+  border-color: var(--a);
+  color: var(--a);
+}
+:root[data-tema="claro"] #vectores button:not([aria-pressed=true]) {
+  color: var(--ink);
+  border-color: var(--panel-borde);
+}
+:root[data-tema="claro"] #vector-dias :is(strong, span, b) {
+  background-color: var(--panel-control);
+}
+:root[data-tema="claro"] #vector-dias .conservar :is(strong, span) {
+  background-color: var(--seleccion-suave);
+  color: var(--a);
+}
+
+:root[data-tema="claro"] .reloj-io {
+  --cursor-io: var(--a);
+}
+:root[data-tema="claro"] .banda-io::after {
+  box-shadow: 0 0 0 1px var(--surface);
+}
+:root[data-tema="claro"] .banda-io > span,
+:root[data-tema="claro"] .leyenda-io span::before {
+  box-shadow: inset 0 0 0 1px var(--panel-borde);
+}
+
+:root[data-tema="claro"] .carrera-grafico :is(b, span) {
+  background-color: var(--surface);
+}
+:root[data-tema="claro"] :is(.carrera-grafico b, .carrera-lecturas div + div strong) {
+  color: var(--exito);
+}
+:root[data-tema="claro"] :is(.carrera-grafico .via-confirmada, .carrera-grafico .via-final) {
+  stroke: var(--exito);
+}
+:root[data-tema="claro"] .carrera-grafico .via-bruno {
+  stroke: var(--b-bar);
+}
+:root[data-tema="claro"] .carrera-grafico .trabajo-bruno {
+  color: var(--b);
+}
+:root[data-tema="claro"] :is(.carrera[data-paso="0"] #version-ana, .carrera:not([data-paso="2"]) #version-bruno, .carrera-lecturas div) {
+  color: var(--panel-texto);
+}
+:root[data-tema="claro"] .carrera.conflicto #version-bruno {
+  color: var(--error);
+}
+:root[data-tema="claro"] .carrera.conflicto .via-bruno {
+  stroke: var(--error);
+}
+:root[data-tema="claro"] .carrera-lecturas div:first-child strong {
+  color: var(--ink);
+}
+
+:root[data-tema="claro"] :is(.arquitectura-mapa, .sim-plano) {
+  background-image: radial-gradient(circle, var(--line) 1px, transparent 1.15px);
+}
+:root[data-tema="claro"] :is(.mapa-tramo label, .mapa-ramas strong) {
+  color: var(--ink);
+}
+:root[data-tema="claro"] .arquitectura-nodos li {
+  --tono: var(--a);
+  --trazo: var(--panel-linea);
+}
+:root[data-tema="claro"] .arquitectura-nodos li:nth-child(2) {
+  --tono: var(--panel-accent);
+}
+:root[data-tema="claro"] .arquitectura-nodos li:nth-child(n+5) {
+  --tono: #6639ba;
+}
+:root[data-tema="claro"] :is(.arquitectura-nodos li:nth-child(4), .arquitectura-nodos li:nth-child(7)) {
+  --tono: var(--exito);
+}
+:root[data-tema="claro"] .arquitectura-nodos [data-conexion-recorrida] {
+  --trazo: var(--exito);
+}
+:root[data-tema="claro"] :is(.arquitectura-nodos a[aria-current], .sim-plano button[aria-pressed=true]) {
+  border-color: var(--accion-borde);
+  box-shadow: none;
+}
+:root[data-tema="claro"] .sim-grafo {
+  --activo: var(--exito);
+  --fallo: var(--error);
+}
+:root[data-tema="claro"] .sim-plano [data-punto] {
+  --color: var(--a);
+}
+:root[data-tema="claro"] .sim-plano [data-punto=cambio] { --color: #6639ba; }
+:root[data-tema="claro"] .sim-plano [data-punto=motor] { --color: var(--panel-accent); }
+:root[data-tema="claro"] .sim-plano :is([data-punto=guardar], [data-punto=parquet]) { --color: var(--exito); }
+:root[data-tema="claro"] .sim-plano [data-punto=revertir] { --color: var(--fallo); }
+:root[data-tema="claro"] .sim-plano [data-punto]:hover:not([aria-pressed=true]) {
+  background-color: var(--a-light);
+}
+:root[data-tema="claro"] .sim-plano [data-punto]::before,
+:root[data-tema="claro"] .sim-plano [data-punto]::after {
+  background-color: var(--panel);
+}
+:root[data-tema="claro"] #sim-tiempo {
+  color: var(--panel-texto);
+}
+:root[data-tema="claro"] #sim-tiempo strong {
+  color: var(--ink);
+}
+:root[data-tema="claro"] .sim-escala {
+  background-image: linear-gradient(to right, var(--panel-accent) var(--salida), var(--a-bar) var(--salida), var(--a-bar) var(--hasta), var(--panel-accent) var(--hasta));
+}
+
+:root[data-tema="claro"] .perfil :is(figcaption, .perfil-dibujo) strong {
+  color: var(--ink);
+}
+:root[data-tema="claro"] .perfil-fases div:nth-child(2) dd {
+  color: var(--a);
+}
+:root[data-tema="claro"] .perfil #perfil-base { stroke: var(--control); }
+:root[data-tema="claro"] .perfil #perfil-aire { stroke: var(--a-bar); }
+:root[data-tema="claro"] .perfil #perfil-tierra { stroke: var(--panel-accent); }
+:root[data-tema="claro"] .perfil #perfil-avion { fill: var(--a); }
+:root[data-tema="claro"] .perfil #perfil-avion path { stroke: var(--surface); }
+:root[data-tema="claro"] .perfil g[stroke="#ffda47"] {
+  fill: var(--surface);
+  stroke: var(--panel-accent);
+}
