@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
-SALIDA = Path(__file__).resolve().parents[1] / "src" / "ventas.json"
+SALIDA = Path(__file__).resolve().parents[1] / "src" / "datos/capturas/ventas.json"
 VENTAS = """CREATE TEMP TABLE ventas AS
 SELECT i + 1 AS id, i % 3 + 1 AS mes, 10 AS importe, 'papel' AS producto
 FROM range(12288) AS serie(i);"""

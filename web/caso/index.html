@@ -600,7 +600,7 @@
               <h4>Consultar Parquet sin servidor de datos</h4>
               <div class="flujo-pasos">
                 <div><strong>Exportación desde un snapshot</strong><p><code>flight_anatomy/exportar.py</code> selecciona una ruta y un mes. Publica vuelos y duraciones en <code>vuelos.parquet</code>, eventos en <code>hitos.parquet</code> y, si hay subfases, <code>adsb.parquet</code>.</p></div>
-                <div><strong>SQL en el navegador</strong><p><code>web/src/datos.ts</code> comprueba la huella SHA‑256 de cada archivo con <code>manifest.json</code> y lo registra en DuckDB-Wasm. El motor ejecuta las consultas de <code>web/src/sql/</code> en un worker en segundo plano.</p></div>
+                <div><strong>SQL en el navegador</strong><p><code>web/src/vuelos/datos.ts</code> comprueba la huella SHA‑256 de cada archivo con <code>manifest.json</code> y lo registra en DuckDB-Wasm. El motor ejecuta las consultas de <code>web/src/sql/</code> en un worker en segundo plano.</p></div>
               </div>
               <p>GitHub Pages sirve los archivos estáticos. Vite compila la interfaz TypeScript y Plotly dibuja las duraciones que devuelve DuckDB-Wasm.</p>
               <a class="flujo-link" href="#mesa">Probar el SQL en DuckDB-Wasm</a>
@@ -749,6 +749,6 @@
       </div>
     </main>
     <footer id="fuentes"><!-- pie --></footer>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/paginas/caso/caso.ts"></script>
   </body>
 </html>

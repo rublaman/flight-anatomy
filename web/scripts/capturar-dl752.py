@@ -8,7 +8,7 @@ import duckdb
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 CARGA = "CREATE TABLE lago.vuelos AS SELECT * FROM vuelos ORDER BY dia;"
-CAMBIO = (SRC / "sql/lab-corregir.sql").read_text(encoding="utf-8").strip()
+CAMBIO = (SRC / "sql/laboratorio/lab-corregir.sql").read_text(encoding="utf-8").strip()
 CAMBIO = CAMBIO.replace("UPDATE vuelos", "UPDATE lago.vuelos").replace("$minutos", "85")
 
 
@@ -45,8 +45,8 @@ def grabar(carpeta):
         con.execute(f"""ATTACH 'ducklake:{carpeta}/catalogo.duckdb' AS lago
                         (DATA_PATH '{carpeta}/parquet/', DUCKLAKE_VERSION '1.1',
                          DATA_INLINING_ROW_LIMIT 0)""")
-        ingesta = (SRC / "sql/lab-ingesta.sql").read_text(encoding="utf-8")
-        con.execute(ingesta.replace("dl752.csv", (SRC / "dl752.csv").as_posix().replace("'", "''")))
+        ingesta = (SRC / "sql/laboratorio/lab-ingesta.sql").read_text(encoding="utf-8")
+        con.execute(ingesta.replace("dl752.csv", (SRC / "datos/piloto/dl752.csv").as_posix().replace("'", "''")))
         con.execute(CARGA)
         con.execute(CAMBIO)
         alias = {}
@@ -66,4 +66,4 @@ def grabar(carpeta):
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="dl752-") as carpeta:
         captura = grabar(Path(carpeta).as_posix().replace("'", "''"))
-    (SRC / "dl752-ducklake.json").write_text(json.dumps(captura, indent=2) + "\n", encoding="utf-8")
+    (SRC / "datos/capturas/dl752-ducklake.json").write_text(json.dumps(captura, indent=2) + "\n", encoding="utf-8")

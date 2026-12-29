@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 
-SALIDA = Path(__file__).resolve().parents[1] / "src" / "mantenimiento.json"
+SALIDA = Path(__file__).resolve().parents[1] / "src" / "datos/capturas/mantenimiento.json"
 CASOS = [
     ("tres", 0, [3]),
     ("diez", 10, [10]),
