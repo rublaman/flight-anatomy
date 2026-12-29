@@ -1,3 +1,4 @@
+import { trad } from "../idioma";
 import { montarCatalogo } from "./catalogos";
 import { elemento, nodo } from "../ui/formato";
 import { abrirMotor } from "../duckdb/motor";
@@ -47,7 +48,7 @@ export function montarMotor() {
     const boton = esPlan ? explicar : listar;
     boton.disabled = true;
     if (esPlan) filtro.disabled = true;
-    salida.textContent = "Consultando DuckDB-Wasm…";
+    salida.textContent = trad("Querying DuckDB-Wasm…", "Consultando DuckDB-Wasm…");
     try {
       // Una conexión independiente evita interferir con el borrador del vuelo.
       const conexion = await (await motorVuelo()).motor.connect();
@@ -63,17 +64,17 @@ export function montarMotor() {
           salida.replaceChildren(pre);
         } else {
           const tabla = await conexion.query(elemento("motor-inventario").textContent!);
-          const si = (valor: boolean) => valor ? "Sí" : "No";
+          const si = (valor: boolean) => valor ? trad("Yes", "Sí") : "No";
           salida.replaceChildren(tablaLaboratorio({
-            columnas: ["Extensión", "Instalada", "Cargada"],
+            columnas: [trad("Extension", "Extensión"), trad("Installed", "Instalada"), trad("Loaded", "Cargada")],
             filas: tabla.toArray().map((fila) => [fila.extension_name, si(fila.installed), si(fila.loaded)]),
-          }, "Extensiones del worker"));
+          }, trad("Worker extensions", "Extensiones del worker")));
         }
       } finally {
         await conexion.close();
       }
     } catch (error) {
-      salida.textContent = "No se pudo completar la consulta. Vuelve a intentarlo. " + String(error);
+      salida.textContent = trad("Query could not be completed. Try again. ", "No se pudo completar la consulta. Vuelve a intentarlo. ") + String(error);
     } finally {
       boton.disabled = false;
       if (esPlan) filtro.disabled = false;

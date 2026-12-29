@@ -1,0 +1,20 @@
+<script>
+  {
+    const raiz = document.documentElement;
+    let tema, idioma;
+    try {
+      tema = localStorage.getItem("flight-anatomy-tema");
+      idioma = localStorage.getItem("flight-anatomy-idioma");
+    } catch {}
+    const sistema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+    raiz.dataset.tema = ["claro", "oscuro"].includes(tema) ? tema : sistema;
+    const pedido = new URLSearchParams(location.search).get("lang");
+    if ((["en", "es"].includes(pedido) ? pedido : idioma) === "es") {
+      raiz.lang = "es";
+      raiz.style.visibility = "hidden";
+      document.title = document.querySelector("title").dataset.es;
+      const meta = document.querySelector('meta[name="description"]');
+      meta.content = meta.dataset.es;
+    }
+  }
+</script>

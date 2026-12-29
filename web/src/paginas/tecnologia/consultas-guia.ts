@@ -1,3 +1,4 @@
+import { trad, ingles, regionIdioma } from "../../idioma";
 import { elemento, nodo } from "../../ui/formato";
 import { mostrarPlan } from "../../duckdb/plan";
 import { resaltarSql } from "../../duckdb/resaltado-sql";
@@ -15,43 +16,43 @@ import version from "../../sql/guia/guia-version.sql?raw";
 const preguntas = {
   par: {
     sql: par,
-    operacion: "Filtrar",
-    objetivo: "¿Cuántas filas esperas tras elegir la aerolínea, el número y las dos fechas?",
-    pista: "FROM abre el archivo y WHERE elige el vuelo. AND exige que se cumplan todas las condiciones. IN acepta cualquiera de las dos fechas de la lista (dof). La columna tierra_salida_us mide la espera en microsegundos. Divide entre 60 millones para leer minutos y resta el resultado del 18 al del 25.",
-    lectura: "El día 18 pasaron 13 minutos y el 25, 105. La diferencia es de 92 minutos antes de despegar. El 25, los 6.300.000.000 microsegundos de la tabla equivalen a esos 105 minutos.",
-    plan: "Abre la lectura de Parquet. Busca las columnas que necesita y los filtros que aplica. Una columna puede intervenir en un filtro aunque no aparezca en la tabla de resultados.",
+    operacion: trad("Filter", "Filtrar"),
+    objetivo: trad("How many rows do you expect after selecting the carrier, flight number, and the two dates?", "¿Cuántas filas esperas tras elegir la aerolínea, el número y las dos fechas?"),
+    pista: trad("FROM opens the file and WHERE selects the flight. AND requires every condition to hold. IN accepts either date in the list (dof). The tierra_salida_us column stores the time from gate departure to takeoff in microseconds. Divide by 60 million to get minutes and subtract the value for September 18 from the value for September 25.", "FROM abre el archivo y WHERE elige el vuelo. AND exige que se cumplan todas las condiciones. IN acepta cualquiera de las dos fechas de la lista (dof). La columna tierra_salida_us mide la espera en microsegundos. Divide entre 60 millones para leer minutos y resta el resultado del 18 al del 25."),
+    lectura: trad("DL752 spent 13 minutes on the ground at JFK on September 18 and 105 minutes on September 25. That’s 92 extra minutes before takeoff. The 6,300,000,000 microseconds in the second row equal 105 minutes.", "El día 18 pasaron 13 minutos y el 25, 105. La diferencia es de 92 minutos antes de despegar. El 25, los 6.300.000.000 microsegundos de la tabla equivalen a esos 105 minutos."),
+    plan: trad("Open the Parquet scan. Which columns and filters does it use? A column can appear in a filter without appearing in the result.", "Abre la lectura de Parquet. Busca las columnas que necesita y los filtros que aplica. Una columna puede intervenir en un filtro aunque no aparezca en la tabla de resultados."),
   },
   fases: {
     sql: fases,
-    operacion: "Calcular",
-    objetivo: "Compara las tres fases del viaje con el total y el retraso respecto al horario.",
-    pista: "Suma salida, aire y llegada en cada fila y comprueba el total. Resta el total del día 18 al del 25. Compara la diferencia con retraso, que mide cuántos minutos antes o después de lo previsto llegó cada viaje.",
-    lectura: "419 − 322 = 97 minutos más de viaje. La llegada del 25 fue 49 minutos más tarde de lo previsto. El −5 del día 18 significa que llegó cinco minutos antes. Cada cifra usa una referencia distinta.",
-    plan: "Busca las proyecciones, los pasos que eligen o calculan columnas. Al pedir más columnas aparecen nuevas expresiones, aunque se seleccionen las mismas dos fechas.",
+    operacion: trad("Calculate", "Calcular"),
+    objetivo: trad("Compare the three phase durations with the gate-to-gate total and the arrival delay.", "Compara las tres fases del viaje con el total y el retraso respecto al horario."),
+    pista: trad("For each flight, add the times at JFK, in the air and at LAX. Check the total. Subtract the September 18 total from the September 25 total. How does that difference compare with each flight’s arrival delay?", "Suma salida, aire y llegada en cada fila y comprueba el total. Resta el total del día 18 al del 25. Compara la diferencia con retraso, que mide cuántos minutos antes o después de lo previsto llegó cada viaje."),
+    lectura: trad("419 − 322 = 97 extra minutes from gate to gate. On September 25, DL752 arrived 49 minutes late. The −5 for September 18 means the flight arrived five minutes early. Arrival delays use each flight’s own schedule.", "419 − 322 = 97 minutos más de viaje. La llegada del 25 fue 49 minutos más tarde de lo previsto. El −5 del día 18 significa que llegó cinco minutos antes. Cada cifra usa una referencia distinta."),
+    plan: trad("Look for projections, the steps that choose or calculate columns. When asking for more columns, new expressions appear, even if the same two dates are selected.", "Busca las proyecciones, los pasos que eligen o calculan columnas. Al pedir más columnas aparecen nuevas expresiones, aunque se seleccionen las mismas dos fechas."),
   },
   cobertura: {
     sql: cobertura,
-    operacion: "Agrupar",
-    objetivo: "Predice qué estados tendrán menos duraciones que vuelos. Comprueba los dos recuentos.",
-    pista: "GROUP BY reúne los viajes por estado. Compara las dos columnas. «vuelos» cuenta todas las filas con count(*). «con_duracion» usa count(tierra_salida_us) para contar solo las que tienen una duración de salida. ¿En qué estados difieren?",
-    lectura: "Hay 4 cancelaciones y 1 desvío sin duración de salida válida. En esta entrega las 869 operaciones completadas tienen las tres fases válidas. Para comparar, el proyecto comprueba las tres por separado. Sustituir NULL por cero rebajaría la media.",
-    plan: "Localiza la agrupación. Entra el mes entero y sale una fila por estado. Compara estas tres filas con las que emite el lector de Parquet.",
+    operacion: trad("Group by", "Agrupar"),
+    objetivo: trad("For which flight statuses will the number of known durations be smaller than the number of flights? Check both counts.", "Predice qué estados tendrán menos duraciones que vuelos. Comprueba los dos recuentos."),
+    pista: trad("GROUP BY groups flights by status. Compare the two columns. “vuelos” counts every row with count(*). “con_duracion” uses count(tierra_salida_us) to count only rows with a recorded ground time at JFK. Which statuses have different counts?", "GROUP BY reúne los viajes por estado. Compara las dos columnas. «vuelos» cuenta todas las filas con count(*). «con_duracion» usa count(tierra_salida_us) para contar solo las que tienen una duración de salida. ¿En qué estados difieren?"),
+    lectura: trad("The 4 canceled flights and 1 diverted flight have no valid ground time at JFK. All 869 completed flights in this export have valid durations for all three phases. The project checks each phase separately. Replacing NULL with zero would lower the average.", "Hay 4 cancelaciones y 1 desvío sin duración de salida válida. En esta entrega las 869 operaciones completadas tienen las tres fases válidas. Para comparar, el proyecto comprueba las tres por separado. Sustituir NULL por cero rebajaría la media."),
+    plan: trad("Find the grouping operator. It takes the whole month as input and returns one row per status. Compare those three rows with the number returned by the Parquet scan.", "Localiza la agrupación. Entra el mes entero y sale una fila por estado. Compara estas tres filas con las que emite el lector de Parquet."),
   },
   vector: {
     sql: vector,
-    operacion: "Filtrar",
-    objetivo: "Busca los viernes y prueba después una selección de posiciones sobre las filas obtenidas.",
-    pista: "En DuckDB, dayofweek devuelve 5 para el viernes. La consulta recupera los cuatro viernes de septiembre. Ejecútala y elige qué posiciones conservar en el diagrama.",
-    lectura: "Las posiciones empiezan en 0. Al pulsar «Desde el 18» quedan las posiciones 2 y 3, los dos últimos viernes. Los botones filtran las cuatro filas ya devueltas por DuckDB. El orden en memoria durante la ejecución puede ser distinto.",
-    plan: "Localiza el filtro de día de la semana y la ordenación final. Los vectores internos del motor no aparecen en el plan. Ejecútalo como consulta para ver la ilustración.",
+    operacion: trad("Filter", "Filtrar"),
+    objetivo: trad("Find the Friday flights, then select which positions to keep in the result.", "Busca los viernes y prueba después una selección de posiciones sobre las filas obtenidas."),
+    pista: trad("In DuckDB, dayofweek returns 5 for Friday. The query retrieves the four Fridays in September. Run it and choose which positions to keep in the diagram.", "En DuckDB, dayofweek devuelve 5 para el viernes. La consulta recupera los cuatro viernes de septiembre. Ejecútala y elige qué posiciones conservar en el diagrama."),
+    lectura: trad("Positions start at 0. Select “September 18 onward” to keep positions 2 and 3, the last two Fridays. The buttons filter the four rows DuckDB already returned. Their order in memory during execution may differ.", "Las posiciones empiezan en 0. Al pulsar «Desde el 18» quedan las posiciones 2 y 3, los dos últimos viernes. Los botones filtran las cuatro filas ya devueltas por DuckDB. El orden en memoria durante la ejecución puede ser distinto."),
+    plan: trad("Locate the weekday filter and the final sorting. Internal vectors from the engine do not appear in the plan. Execute it as a query to see the illustration.", "Localiza el filtro de día de la semana y la ordenación final. Los vectores internos del motor no aparecen en el plan. Ejecútalo como consulta para ver la ilustración."),
   },
   metar: {
     sql: metar,
-    operacion: "Unir",
-    objetivo: "Busca un despegue por viaje y comprueba si hay rachas registradas en ambos días.",
-    pista: "JOIN usa id_vuelo para conectar cada viaje con sus cuatro momentos clave. El filtro ya elige el despegue. Compara el viento y las rachas en los dos partes meteorológicos (METAR). La velocidad se expresa en nudos.",
-    lectura: "JFK registró 7 nudos el día 18 y 26 con rachas de 38 el 25. El reloj 2218 significa 22:18 en Nueva York. Un NULL indica que no consta la racha. Estos partes describen el entorno, pero no permiten atribuir los 92 minutos al viento.",
-    plan: "Hay dos lecturas. Sigue las ramas desde vuelos.parquet e hitos.parquet hasta la unión. Comprueba en qué rama se aplica el filtro de despegue.",
+    operacion: trad("Join", "Unir"),
+    objetivo: trad("Find each flight’s takeoff and check whether both weather reports include gust speeds.", "Busca un despegue por viaje y comprueba si hay rachas registradas en ambos días."),
+    pista: trad("JOIN uses id_vuelo to connect each trip with its four key moments. The filter already selects the takeoff. Compare the wind and gusts in the two meteorological reports (METAR). Speed is expressed in knots.", "JOIN usa id_vuelo para conectar cada viaje con sus cuatro momentos clave. El filtro ya elige el despegue. Compara el viento y las rachas en los dos partes meteorológicos (METAR). La velocidad se expresa en nudos."),
+    lectura: trad("JFK reported winds of 7 knots on September 18 and 26 knots on September 25, with gusts up to 38 knots on the 25th. The BTS value 2218 means 22:18 in New York. A NULL gust speed means no gust speed was recorded. These reports alone can’t tell us whether wind caused the 92-minute difference.", "JFK registró 7 nudos el día 18 y 26 con rachas de 38 el 25. El reloj 2218 significa 22:18 en Nueva York. Un NULL indica que no consta la racha. Estos partes describen el entorno, pero no permiten atribuir los 92 minutos al viento."),
+    plan: trad("Find the two scans. Follow the branches from vuelos.parquet and hitos.parquet to the join. Check which branch applies the takeoff filter.", "Hay dos lecturas. Sigue las ramas desde vuelos.parquet e hitos.parquet hasta la unión. Comprueba en qué rama se aplica el filtro de despegue."),
   },
 };
 type Pregunta = keyof typeof preguntas;
@@ -89,18 +90,18 @@ function dibujarVectores(filas: Fila[], desde: number) {
     const conservar = Number(dia) >= desde;
     const columna = nodo("div", undefined, conservar ? "conservar" : "descartar");
     const us = Number(microsegundos);
-    columna.append(nodo("small", "Posición " + i), nodo("strong", dia + " sept"),
-      nodo("span", us.toLocaleString("es-ES") + " µs"));
+    columna.append(nodo("small", trad("Position ", "Posición ") + i), nodo("strong", dia + trad(" Sep", " sept")),
+      nodo("span", us.toLocaleString(regionIdioma) + " µs"));
     if (conservar) {
       posiciones.push(i);
       minutos.push(us / 60_000_000);
     }
-    columna.append(nodo("b", conservar ? us / 60_000_000 + " min" : "Fuera"));
+    columna.append(nodo("b", conservar ? us / 60_000_000 + " min" : trad("Out of range", "Fuera")));
     contenedor.append(columna);
   });
-  elemento("vector-seleccion").textContent = "El filtro dia ≥ " + desde + " conserva "
-    + (posiciones.length === 1 ? "la posición " : "las posiciones ") + "[" + posiciones.join(", ")
-    + "]. Al dividir por 60.000.000 obtenemos [" + minutos.join(", ") + "] minutos.";
+  elemento("vector-seleccion").textContent = trad("The filter dia ≥ ", "El filtro dia ≥ ") + desde + trad(" keeps ", " conserva ")
+    + (posiciones.length === 1 ? trad("position ", "la posición ") : trad("positions ", "las posiciones ")) + "[" + posiciones.join(", ")
+    + trad("]. Dividing by 60,000,000 gives [", "]. Al dividir por 60.000.000 obtenemos [") + minutos.join(", ") + trad("] minutes.", "] minutos.");
 }
 
 export function montarVersion() {
@@ -110,16 +111,16 @@ export function montarVersion() {
   ejecutar.addEventListener("click", async () => {
     const mostrarResultado = alTerminarConsulta(ejecutar);
     ejecutar.disabled = true;
-    estado.textContent = "Preparando DuckDB-Wasm y verificando el Parquet de septiembre…";
+    estado.textContent = trad("Preparing DuckDB-Wasm and verifying the September Parquet…", "Preparando DuckDB-Wasm y verificando el Parquet de septiembre…");
     try {
       const sesion = await datos();
       const resultado = await sesion.ejemplo(version, false, false);
-      if (resultado.tipo !== "resultado" || !resultado.muestra.length) throw new Error("Falta el recuento.");
+      if (resultado.tipo !== "resultado" || !resultado.muestra.length) throw new Error(trad("The query returned no count.", "Falta el recuento."));
       const { motor, salidas } = resultado.muestra[0];
-      estado.replaceChildren(nodo("strong", `DuckDB ${motor} · ${salidas} salidas previstas`),
-        "El motor del navegador contó todas las filas, incluidas las canceladas.");
+      estado.replaceChildren(nodo("strong", (ingles ? `DuckDB ${motor} · ${salidas} scheduled departures` : `DuckDB ${motor} · ${salidas} salidas previstas`)),
+        trad("The browser counted all scheduled flights, including cancellations.", "El motor del navegador contó todas las filas, incluidas las canceladas."));
     } catch {
-      estado.textContent = "No se pudo leer el archivo. Revisa la conexión y vuelve a pulsar «Ejecutar SQL».";
+      estado.textContent = trad("Couldn’t read the file. Check your connection and select “Run SQL” again.", "No se pudo leer el archivo. Revisa la conexión y vuelve a pulsar «Ejecutar SQL».");
     } finally {
       ejecutar.disabled = false;
       mostrarResultado(estado);
@@ -160,13 +161,13 @@ export function montarConsultas() {
     const hitos = clave === "metar";
     flujo.preparar({
       icono: "archivo", nombre: hitos ? "2 Parquet" : "Parquet",
-      titulo: "Septiembre de 2026 · snapshot 7",
+      titulo: trad("September 2026 · snapshot 7", "Septiembre de 2026 · snapshot 7"),
       texto: hitos
-        ? "La web verifica vuelos.parquet e hitos.parquet. DuckDB-Wasm lee las dos copias en el worker del navegador."
-        : "DuckDB-Wasm lee vuelos.parquet en el navegador. El archivo publicado contiene las 874 operaciones de JFK a LAX. La consulta no abre el catálogo local.",
+        ? trad("The website verifies vuelos.parquet and hitos.parquet. DuckDB-Wasm reads the two copies in the browser worker.", "La web verifica vuelos.parquet e hitos.parquet. DuckDB-Wasm lee las dos copias en el worker del navegador.")
+        : trad("DuckDB-Wasm reads vuelos.parquet in the browser. The published file contains the 874 JFK to LAX operations. The query does not open the local catalog.", "DuckDB-Wasm lee vuelos.parquet en el navegador. El archivo publicado contiene las 874 operaciones de JFK a LAX. La consulta no abre el catálogo local."),
     }, {
       icono: hitos ? "unir" : clave === "cobertura" ? "capas" : "sql",
-      nombre: operacion, titulo: operacion + " en DuckDB-Wasm", texto: pista,
+      nombre: operacion, titulo: operacion + trad(" in DuckDB-Wasm", " en DuckDB-Wasm"), texto: pista,
     }, objetivo, paso => {
       for (const linea of lineas) {
         const origen = linea.textContent.includes("read_parquet");
@@ -178,7 +179,7 @@ export function montarConsultas() {
     });
     vectores.hidden = panel.hidden = lectura.hidden = true;
     salida.replaceChildren();
-    estado.textContent = "La consulta usa los datos reales de septiembre de 2026.";
+    estado.textContent = trad("The query uses real data from September 2026.", "La consulta usa los datos reales de septiembre de 2026.");
   }
   async function consultar(plan: boolean) {
     const pregunta = preguntas[seleccion];
@@ -188,7 +189,7 @@ export function montarConsultas() {
     vectores.hidden = panel.hidden = lectura.hidden = true;
     salida.replaceChildren();
     flujo.limpiar();
-    estado.textContent = "Preparando los archivos y ejecutando la consulta en DuckDB-Wasm…";
+    estado.textContent = trad("Preparing files and running the query in DuckDB-Wasm…", "Preparando los archivos y ejecutando la consulta en DuckDB-Wasm…");
     try {
       const motor = await datos();
       const resultado = await motor.ejemplo(pregunta.sql, plan, seleccion === "metar");
@@ -196,7 +197,7 @@ export function montarConsultas() {
         panel.hidden = false;
         mostrarPlan(resultado.plan);
         flujo.plan();
-        estado.textContent = "Plan medido con EXPLAIN ANALYZE. Puedes inspeccionarlo debajo.";
+        estado.textContent = trad("Plan measured with EXPLAIN ANALYZE. You can inspect it below.", "Plan medido con EXPLAIN ANALYZE. Puedes inspeccionarlo debajo.");
         lectura.textContent = pregunta.plan;
       } else {
         if (seleccion === "vector") {
@@ -204,9 +205,9 @@ export function montarConsultas() {
           dibujarVectores(viernes, 18);
           vectores.hidden = false;
         } else {
-          salida.append(tabla(resultado.muestra, "Resultado de la consulta"));
+          salida.append(tabla(resultado.muestra, trad("Query result", "Resultado de la consulta")));
         }
-        estado.textContent = resultado.totalFilas + " filas devueltas por DuckDB-Wasm.";
+        estado.textContent = resultado.totalFilas + trad(" Rows returned by DuckDB-Wasm.", " filas devueltas por DuckDB-Wasm.");
         flujo.filas(resultado.totalFilas, Object.keys(resultado.muestra[0] ?? {}));
         lectura.textContent = pregunta.lectura;
       }
@@ -214,7 +215,7 @@ export function montarConsultas() {
     } catch (error) {
       flujo.error();
       panel.hidden = true;
-      estado.textContent = "No se pudo consultar la entrega. Revisa la conexión y vuelve a intentarlo. " + String(error);
+      estado.textContent = trad("Couldn’t query the published files. Check your connection and try again. ", "No se pudo consultar la entrega. Revisa la conexión y vuelve a intentarlo. ") + String(error);
     } finally {
       for (const boton of [...opciones, ejecutar, medir]) boton.disabled = false;
       if (conFoco && document.activeElement === document.body) accion.focus({ preventScroll: true });
@@ -261,15 +262,15 @@ export function montarProyeccion() {
     mapa.replaceChildren(...Array.from({ length: 25 }, (_, i) =>
       nodo("span", String(i + 1), i < cantidad ? "necesaria" : "")));
     elemento("columnas-uso").textContent = todas
-      ? "SELECT * devuelve las 25 columnas del archivo."
-      : cantidad + " de 25 columnas necesarias, agrupadas a la izquierda. Se usan " + nombres.join(", ") + ".";
+      ? trad("SELECT * returns all 25 columns in the file.", "SELECT * devuelve las 25 columnas del archivo.")
+      : cantidad + trad(" of 25 columns needed, grouped on the left. The query uses ", " de 25 columnas necesarias, agrupadas a la izquierda. Se usan ") + nombres.join(", ") + ".";
     if (!medidas.length) return;
     const sumar = (filas: Fila[]) => filas.reduce((suma, f) => suma + Number(f.bytes), 0);
     const usadas = medidas.filter(f => todas || nombres.includes(String(f.columna)));
-    const formato = new Intl.NumberFormat("es-ES");
-    estado.textContent = "Los bloques comprimidos de estas columnas ocupan " + formato.format(sumar(usadas))
-      + " de " + formato.format(sumar(medidas)) + " bytes. Es el tamaño de los datos de columna según los metadatos. La descarga incluye también la estructura del archivo.";
-    elemento("columnas-tabla").replaceChildren(tabla(usadas, "Grupos y bytes por columna seleccionada"));
+    const formato = new Intl.NumberFormat(regionIdioma);
+    estado.textContent = trad("The compressed blocks of these columns occupy ", "Los bloques comprimidos de estas columnas ocupan ") + formato.format(sumar(usadas))
+      + trad(" of ", " de ") + formato.format(sumar(medidas)) + trad(" bytes. This is the column data size based on metadata. The download also includes the file structure.", " bytes. Es el tamaño de los datos de columna según los metadatos. La descarga incluye también la estructura del archivo.");
+    elemento("columnas-tabla").replaceChildren(tabla(usadas, trad("Row groups and bytes per selected column", "Grupos y bytes por columna seleccionada")));
   }
   opciones.forEach(b => b.addEventListener("click", () => {
     activa = b.dataset.proyeccion as keyof typeof grupos;
@@ -278,15 +279,15 @@ export function montarProyeccion() {
   resaltarSql(elemento("columnas-sql"), columnas.trim());
   medir.addEventListener("click", async () => {
     medir.disabled = true;
-    estado.textContent = "Consultando los metadatos del Parquet…";
+    estado.textContent = trad("Querying Parquet metadata…", "Consultando los metadatos del Parquet…");
     try {
       const resultado = await (await datos()).ejemplo(columnas, false, false);
-      if (resultado.tipo !== "resultado" || resultado.totalFilas !== 25) throw new Error("Esquema inesperado.");
+      if (resultado.tipo !== "resultado" || resultado.totalFilas !== 25) throw new Error(trad("Unexpected schema.", "Esquema inesperado."));
       medidas = resultado.muestra;
       pintar();
       medir.hidden = true;
     } catch (error) {
-      estado.textContent = "No se pudieron leer los tamaños. Vuelve a intentarlo. " + String(error);
+      estado.textContent = trad("Could not read the sizes. Try again. ", "No se pudieron leer los tamaños. Vuelve a intentarlo. ") + String(error);
     } finally {
       medir.disabled = false;
     }

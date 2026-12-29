@@ -1,194 +1,176 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Aprende a consultar un CSV y recuperar una versión anterior con tres filas ficticias.">
-  <title>Aprende desde cero · Anatomía de un vuelo</title>
+  <meta name="description" content="Learn to query a CSV file and retrieve an earlier version of the data using three fictional departures." data-es="Aprende a consultar un CSV y recuperar una versión anterior con tres filas ficticias.">
+  <title data-es="Aprende desde cero · Anatomía de un vuelo">SQL basics · Anatomy of a Flight</title>
   <link rel="icon" type="image/svg+xml" href="/avion.svg">
-  <script>
-    let temaGuardado;
-    try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
-    const temaSistema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
-    document.documentElement.dataset.tema = ["claro", "oscuro"].includes(temaGuardado) ? temaGuardado : temaSistema;
-  </script>
+  <!-- preferencias -->
 </head>
 <body>
-  <a class="skip" href="#aprende">Ir al contenido</a>
-  <header class="masthead">
-    <div class="frame masthead-inner">
-      <a class="brand" href="%BASE_URL%">
-        <span class="brand-mark" aria-hidden="true">
-          <svg class="icono" viewBox="0 0 24 24"><path d="M12 2c1 0 2 1 2 3v5l7 4v2l-7-2v4l2 2v2l-4-1-4 1v-2l2-2v-4l-7 2v-2l7-4V5c0-2 1-3 2-3Z"/></svg>
-        </span>
-        Anatomía de un vuelo
-      </a>
-      <nav id="guia" aria-label="Páginas"></nav>
-      <button id="tema" class="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Cambiar tema">
-        <span class="tema-icono" aria-hidden="true"></span><span class="tema-texto">Oscuro</span>
-      </button>
-    </div>
-  </header>
+  <a class="skip" href="#aprende">{{Skip to content||Ir al contenido}}</a>
+  <!-- cabecera -->
 
   <main class="frame tec-cuerpo" id="aprende" tabindex="-1">
-    <h1>Aprende SQL con tres salidas</h1>
+    <h1>{{Learn SQL with three departures||Aprende SQL con tres salidas}}</h1>
       <section id="ejemplo" aria-labelledby="mini-titulo">
-        <p class="tec-lead">Cada fila es un viaje ficticio. Dos llevan el número DL752. ¿Cuántos minutos suman entre la salida de la puerta y el despegue?</p>
+        <p class="tec-lead">{{Each row represents a fictional departure. Two flights share the number DL752. How many minutes in total did those two planes spend on the ground between leaving the gate and taking off?||Cada fila es un viaje ficticio. Dos llevan el número DL752. ¿Cuántos minutos suman entre la salida de la puerta y el despegue?}}</p>
         <figure class="infografia" aria-labelledby="mini-titulo">
-          <figcaption><h2 id="mini-titulo">¿Qué viajes entran en el cálculo?</h2></figcaption>
-          <p>Al elegir un vuelo cambias la pregunta escrita en SQL. DuckDB la ejecuta en tu navegador y marca las filas que usa.</p>
-          <div class="tec-opciones" role="group" aria-label="Vuelo y operación">
+          <figcaption><h2 id="mini-titulo">{{Which flights are included in the calculation?||¿Qué viajes entran en el cálculo?}}</h2></figcaption>
+          <p>{{Choosing a flight number changes the SQL query. DuckDB runs it in your browser and highlights the rows it uses.||Al elegir un vuelo cambias la pregunta escrita en SQL. DuckDB la ejecuta en tu navegador y marca las filas que usa.}}</p>
+          <div class="tec-opciones" role="group" aria-label="{{Flight and operation||Vuelo y operación}}">
             <button type="button" aria-pressed="true" data-filtro="DL752">DL752</button>
             <button type="button" aria-pressed="false" data-filtro="DL810">DL810</button>
-            <button type="button" aria-pressed="false" data-filtro="">Todos</button>
-            <label for="mini-operacion">Calcular
+            <button type="button" aria-pressed="false" data-filtro="">{{All||Todos}}</button>
+            <label for="mini-operacion">{{Calculate||Calcular}}
               <select id="mini-operacion">
-                <option value="suma">Minutos totales</option>
-                <option value="media">Media por viaje</option>
-                <option value="cuenta">Número de viajes</option>
+                <option value="suma">{{Total minutes||Minutos totales}}</option>
+                <option value="media">{{Average per flight||Media por viaje}}</option>
+                <option value="cuenta">{{Number of flights||Número de viajes}}</option>
               </select>
             </label>
-            <span id="mini-total" aria-hidden="true">Calculando…</span>
+            <span id="mini-total" aria-hidden="true">{{Calculating…||Calculando…}}</span>
           </div>
           <div class="tec-flujo">
             <div>
-              <h3>1. Filas del archivo</h3>
-              <table><caption class="sr-only">salidas.csv con datos ficticios</caption>
-                <thead><tr><th>ID</th><th>Vuelo</th><th>Minutos</th></tr></thead>
+              <h3>{{1. File rows||1. Filas del archivo}}</h3>
+              <table><caption class="sr-only">{{salidas.csv with fictional data||salidas.csv con datos ficticios}}</caption>
+                <thead><tr><th>ID</th><th>{{Flight||Vuelo}}</th><th>{{Minutes||Minutos}}</th></tr></thead>
                 <tbody id="mini-datos"></tbody>
               </table>
-              <p>El ID identifica un viaje. En <code>salidas.csv</code> las comas separan los datos. Omitimos la columna del mes, igual en las tres filas.</p>
+              <p>{{Each departure has a unique ID. In <code>salidas.csv</code>, commas separate the fields. We’ve left out the month because it’s the same for all three rows.||El ID identifica un viaje. En <code>salidas.csv</code> las comas separan los datos. Omitimos la columna del mes, igual en las tres filas.}}</p>
             </div>
             <div>
-              <h3>2. Consulta SQL</h3>
+              <h3>{{2. SQL query||2. Consulta SQL}}</h3>
               <pre tabindex="0"><code id="mini-sql"></code></pre>
               <p id="mini-lectura"></p>
             </div>
             <div aria-live="polite">
-              <h3>3. Resultado</h3>
+              <h3>{{3. Result||3. Resultado}}</h3>
               <strong class="tec-numero" id="mini-resultado">…</strong>
               <p id="mini-cuenta"></p>
-              <button type="button" id="mini-reintentar" hidden>Volver a ejecutar</button>
+              <button type="button" id="mini-reintentar" hidden>{{Run again||Volver a ejecutar}}</button>
             </div>
           </div>
-          <p class="tec-pie">En el <a href="%BASE_URL%#datos">caso real</a> calcularás los minutos a partir de dos horas. Aquí ya figuran en la última columna.</p>
+          <p class="tec-pie">{{For the <a href="%BASE_URL%#datos">real flights</a>, you’ll calculate ground time from two timestamps. Here, the last column already gives you the minutes.||En el <a href="%BASE_URL%#datos">caso real</a> calcularás los minutos a partir de dos horas. Aquí ya figuran en la última columna.}}</p>
         </figure>
         <div class="ensayo-media">
           <div>
-            <h3>¿Qué pasa con la media al incluir el DL810?</h3>
-            <p>Las dos salidas del DL752 promedian 8 minutos. La del DL810 duró 4. Antes de probar con «Todos», predice cómo cambia la media.</p>
+            <h3>{{How does adding DL810 affect the average?||¿Qué pasa con la media al incluir el DL810?}}</h3>
+            <p>{{The two DL752 flights spent an average of 8 minutes on the ground. DL810 spent 4. Predict what happens to the average before you select “All”.||Las dos salidas del DL752 promedian 8 minutos. La del DL810 duró 4. Antes de probar con «Todos», predice cómo cambia la media.}}</p>
           </div>
           <div>
-            <div class="opciones-media" role="group" aria-label="Cambio en la media por viaje">
-              <button type="button" class="secondary" aria-pressed="false">Sube</button>
-              <button type="button" class="secondary" aria-pressed="false">Se mantiene</button>
-              <button type="button" class="secondary" aria-pressed="false">Baja</button>
+            <div class="opciones-media" role="group" aria-label="{{Change in average time per flight||Cambio en la media por viaje}}">
+              <button type="button" class="secondary" aria-pressed="false">{{Increases||Sube}}</button>
+              <button type="button" class="secondary" aria-pressed="false">{{Stays the same||Se mantiene}}</button>
+              <button type="button" class="secondary" aria-pressed="false">{{Decreases||Baja}}</button>
             </div>
             <p id="explicacion-media" role="status"></p>
-            <a href="#ejemplo" id="probar-media" hidden>Ver la media de los tres en DuckDB</a>
+            <a href="#ejemplo" id="probar-media" hidden>{{Calculate the average for all three flights in DuckDB||Ver la media de los tres en DuckDB}}</a>
           </div>
         </div>
       </section>
       <section id="vocabulario">
-        <h2>Cómo leer una tabla y hacerle preguntas</h2>
-        <p>Los viajes 1 y 3 comparten el número DL752. Si alguien te pide corregir uno, ¿cómo sabrías cuál? La columna <code>id</code> identifica una sola fila. Por eso sirve como <strong>clave</strong>. El número de vuelo, en cambio, es útil para agrupar viajes.</p>
-        <p>Una consulta devuelve otra tabla, aunque solo tenga una celda. Para entender la primera suma, lee sus tres líneas en este orden.</p>
+        <h2>{{How to read a table and ask questions||Cómo leer una tabla y hacerle preguntas}}</h2>
+        <p>{{Departures 1 and 3 share the flight number DL752. How would you specify which one to correct? The <code>id</code> column identifies a single row. That's why it serves as a <strong>key</strong>. Use the flight number to group departures.||Los viajes 1 y 3 comparten el número DL752. Si alguien te pide corregir uno, ¿cómo sabrías cuál? La columna <code>id</code> identifica una sola fila. Por eso sirve como <strong>clave</strong>. El número de vuelo, en cambio, es útil para agrupar viajes.}}</p>
+        <p>{{A query returns another table, even if it has only one cell. To understand the first sum, read its three lines in this order.||Una consulta devuelve otra tabla, aunque solo tenga una celda. Para entender la primera suma, lee sus tres líneas en este orden.}}</p>
         <dl class="lectura-sql">
-          <div><dt><code>FROM 'salidas.csv'</code></dt><dd><strong>¿De dónde salen los datos?</strong> DuckDB lee el archivo como una tabla, reconoce los nombres de las columnas e interpreta los minutos como números.</dd></div>
-          <div><dt><code>WHERE vuelo = 'DL752'</code></dt><dd><strong>¿Qué filas me interesan?</strong> Conserva las que cumplen la condición. Las comillas simples delimitan un valor de texto. Sin este filtro también entran los 4 minutos del DL810.</dd></div>
-          <div><dt><code>SELECT sum(minutos) AS total</code></dt><dd><strong>¿Qué quiero devolver?</strong> <code>sum</code> suma los minutos de las filas elegidas y <code>AS</code> da un nombre al resultado. Aunque se escribe primero, se entiende mejor después de leer el filtro.</dd></div>
+          <div><dt><code>FROM 'salidas.csv'</code></dt><dd>{{<strong>Where do the data come from?</strong> DuckDB reads the file as a table, recognizes the column names, and interprets the minutes as numbers.||<strong>¿De dónde salen los datos?</strong> DuckDB lee el archivo como una tabla, reconoce los nombres de las columnas e interpreta los minutos como números.}}</dd></div>
+          <div><dt><code>WHERE vuelo = 'DL752'</code></dt><dd>{{<strong>Which rows am I interested in?</strong> Keep only those that meet the condition. Single quotes delimit a text value. Without this filter, the 4 minutes from DL810 also get included.||<strong>¿Qué filas me interesan?</strong> Conserva las que cumplen la condición. Las comillas simples delimitan un valor de texto. Sin este filtro también entran los 4 minutos del DL810.}}</dd></div>
+          <div><dt><code>SELECT sum(minutos) AS total</code></dt><dd>{{<strong>What do I want to return?</strong> <code>sum</code> adds up the minutes from the selected rows and <code>AS</code> gives the result a name. Although written first, it makes more sense after reading the filter.||<strong>¿Qué quiero devolver?</strong> <code>sum</code> suma los minutos de las filas elegidas y <code>AS</code> da un nombre al resultado. Aunque se escribe primero, se entiende mejor después de leer el filtro.}}</dd></div>
         </dl>
         <div class="tec-columnas">
-          <div><h3>De una cifra a un informe</h3>
-            <p>¿Y si necesitas un resultado para cada vuelo? <code>GROUP BY</code> reúne las filas con el mismo número. DuckDB aplica la suma a cada grupo por separado. <code>ORDER BY</code> ordena las dos respuestas por vuelo.</p>
-            <p><strong>Resultado del ejemplo.</strong> Con las tres duraciones, DL752 suma 16 minutos en dos viajes y DL810 suma 4 en uno. Para obtener la media, divide el total entre los viajes. El DL752 promedia 16 ÷ 2 = 8 minutos por viaje y el DL810, 4 ÷ 1 = 4.</p>
-            <a href="%BASE_URL%laboratorio/#sql-libre">Práctica opcional en el Laboratorio</a>
+          <div><h3>{{From a number to a report||De una cifra a un informe}}</h3>
+            <p>{{What if you need one result per flight number? <code>GROUP BY</code> groups rows with the same flight number. DuckDB applies the sum to each group separately. <code>ORDER BY</code> sorts the results by flight number.||¿Y si necesitas un resultado para cada vuelo? <code>GROUP BY</code> reúne las filas con el mismo número. DuckDB aplica la suma a cada grupo por separado. <code>ORDER BY</code> ordena las dos respuestas por vuelo.}}</p>
+            <p>{{<strong>Example result.</strong> With the three durations, DL752 totals 16 minutes over two trips and DL810 totals 4 minutes over one trip. To get the average, divide the total by the number of trips. DL752 averages 16 ÷ 2 = 8 minutes per trip and DL810 averages 4 ÷ 1 = 4 minutes.||<strong>Resultado del ejemplo.</strong> Con las tres duraciones, DL752 suma 16 minutos en dos viajes y DL810 suma 4 en uno. Para obtener la media, divide el total entre los viajes. El DL752 promedia 16 ÷ 2 = 8 minutos por viaje y el DL810, 4 ÷ 1 = 4.}}</p>
+            <a href="%BASE_URL%laboratorio/#sql-libre">{{Optional practice in the Lab||Práctica opcional en el Laboratorio}}</a>
           </div>
-          <div><h3>¿Y si falta un dato?</h3>
-            <p>Imagina que desconoces la duración del viaje 3. En SQL se representa con <code>NULL</code>. El DL752 sigue teniendo dos viajes, pero solo uno tiene minutos registrados.</p>
-            <p>La media sería 10 minutos. <code>avg(minutos)</code> toma solo el valor conocido, 10. Obtener 5 supondría asignar cero al viaje sin medir. Compara <code>count(*)</code> (dos filas) con <code>count(minutos)</code> (un valor conocido) para avisar de esa diferencia.</p>
-            <a href="https://duckdb.org/docs/2.0/sql/functions/aggregates">Cómo trata DuckDB los valores ausentes al agrupar</a>
+          <div><h3>{{What if a data point is missing?||¿Y si falta un dato?}}</h3>
+            <p>{{Suppose the ground time for ID 3 is missing. SQL represents a missing value with <code>NULL</code>. There are still two DL752 departures, but we know the ground time for only one.||Imagina que desconoces la duración del viaje 3. En SQL se representa con <code>NULL</code>. El DL752 sigue teniendo dos viajes, pero solo uno tiene minutos registrados.}}</p>
+            <p>{{The average would be 10 minutes. <code>avg(minutos)</code> uses the one known value, 10. You’d get 5 if you treated the missing value as zero. Compare <code>count(*)</code> (two rows) with <code>count(minutos)</code> (one known value) to see the difference.||La media sería 10 minutos. <code>avg(minutos)</code> toma solo el valor conocido, 10. Obtener 5 supondría asignar cero al viaje sin medir. Compara <code>count(*)</code> (dos filas) con <code>count(minutos)</code> (un valor conocido) para avisar de esa diferencia.}}</p>
+            <a href="https://duckdb.org/docs/2.0/sql/functions/aggregates">{{How DuckDB handles missing values when grouping||Cómo trata DuckDB los valores ausentes al agrupar}}</a>
           </div>
         </div>
         <figure class="infografia" aria-labelledby="grupos-titulo">
-          <figcaption><h3 id="grupos-titulo">¿Cuántos viajes tienen minutos registrados?</h3></figcaption>
-          <p>Esta consulta vuelve a usar las tres filas, sin el filtro anterior. La casilla añade <code>CASE</code>, una condición que simula la pérdida de los minutos del ID 3. Predice qué cambiará y compara «Viajes» con «Medidos».</p>
+          <figcaption><h3 id="grupos-titulo">{{How many departures have a recorded ground time?||¿Cuántos viajes tienen minutos registrados?}}</h3></figcaption>
+          <p>{{This query uses all three rows. Selecting the checkbox adds a <code>CASE</code> expression that sets the minutes for ID 3 to NULL in the result. Predict what will change, then compare “Trips” with “Measured”.||Esta consulta vuelve a usar las tres filas, sin el filtro anterior. La casilla añade <code>CASE</code>, una condición que simula la pérdida de los minutos del ID 3. Predice qué cambiará y compara «Viajes» con «Medidos».}}</p>
           <div class="tec-opciones">
-            <label><input id="sin-medida" type="checkbox"> Simular que faltan los minutos del ID 3</label>
+            <label><input id="sin-medida" type="checkbox"> {{Simulate missing minutes for ID 3||Simular que faltan los minutos del ID 3}}</label>
           </div>
           <div class="tec-flujo grupos-sql">
-            <div><h3>Agrupar por vuelo</h3><pre tabindex="0"><code id="sql-grupos"></code></pre>
-              <p class="lectura-ejemplo">El primer recuento incluye cada fila del grupo. El segundo solo cuenta las que tienen un valor en la columna de minutos.</p>
+            <div><h3>{{Group by flight||Agrupar por vuelo}}</h3><pre tabindex="0"><code id="sql-grupos"></code></pre>
+              <p class="lectura-ejemplo">{{The first count includes every row in the group. The second only counts rows with a value in the minutes column.||El primer recuento incluye cada fila del grupo. El segundo solo cuenta las que tienen un valor en la columna de minutos.}}</p>
             </div>
             <div>
-              <h3>Un resultado por grupo</h3>
-              <table><caption>Salidas ficticias · suma y media en minutos</caption>
-                <thead><tr><th>Vuelo</th><th>Viajes</th><th>Medidos</th><th>Suma</th><th>Media</th></tr></thead>
+              <h3>{{One result per group||Un resultado por grupo}}</h3>
+              <table><caption>{{Fictional departures · sum and average in minutes||Salidas ficticias · suma y media en minutos}}</caption>
+                <thead><tr><th>{{Flight||Vuelo}}</th><th>{{Trips||Viajes}}</th><th>{{Measured||Medidos}}</th><th>{{Sum||Suma}}</th><th>{{Average||Media}}</th></tr></thead>
                 <tbody id="filas-grupos"></tbody>
               </table>
               <p role="status" id="lectura-grupos"></p>
             </div>
           </div>
-          <p class="tec-pie">La consulta se ejecuta en tu navegador. Al desmarcar la casilla reaparecen los 6 minutos porque el archivo original se conserva.</p>
+          <p class="tec-pie">{{The query runs in your browser. When you uncheck the box, the 6 minutes reappear because the original file is preserved.||La consulta se ejecuta en tu navegador. Al desmarcar la casilla reaparecen los 6 minutos porque el archivo original se conserva.}}</p>
         </figure>
-        <div class="siguiente"><div><h3>¿Y si había un error en la primera fila?</h3><p>Con ambos valores conocidos, el informe del DL752 suma 10 + 6 = 16 minutos. Vamos a corregir una de las salidas conservando el informe original.</p></div>
-          <a class="hero-accion" href="#sesion">Comparar la vista y la copia →</a></div>
+        <div class="siguiente"><div><h3>{{What if there was an error in the first row?||¿Y si había un error en la primera fila?}}</h3><p>{{With both values known, the DL752 report adds 10 + 6 = 16 minutes. Let's correct one of the departures while preserving the original report.||Con ambos valores conocidos, el informe del DL752 suma 10 + 6 = 16 minutos. Vamos a corregir una de las salidas conservando el informe original.}}</p></div>
+          <a class="hero-accion" href="#sesion">{{Compare the view and the copy →||Comparar la vista y la copia →}}</a></div>
       </section>
       <section id="sesion">
-        <h2>¿Qué queda al cerrar la página?</h2>
-        <p>Una <strong>base de datos</strong> organiza tablas y otros objetos. Aquí DuckDB-Wasm ejecuta DuckDB en un hilo de trabajo del navegador. La página abre una <strong>conexión</strong> con el motor. Mientras está abierta, las consultas comparten una <strong>sesión</strong> y pueden reutilizar sus tablas temporales.</p>
+        <h2>{{What remains when you close the page?||¿Qué queda al cerrar la página?}}</h2>
+        <p>{{A <strong>database</strong> organizes tables and other objects. Here, DuckDB-Wasm runs DuckDB in a worker thread of the browser. The page opens a <strong>connection</strong> to the engine. While open, queries share a <strong>session</strong> and can reuse their temporary tables.||Una <strong>base de datos</strong> organiza tablas y otros objetos. Aquí DuckDB-Wasm ejecuta DuckDB en un hilo de trabajo del navegador. La página abre una <strong>conexión</strong> con el motor. Mientras está abierta, las consultas comparten una <strong>sesión</strong> y pueden reutilizar sus tablas temporales.}}</p>
         <div class="tec-columnas">
-          <div><h3>Del archivo a la tabla</h3>
-            <p>La primera salida en CSV tiene campos separados por comas. Busca el 10 en los dos ejemplos. En CSV necesitas el encabezado para saber qué mide. En JSON el nombre <code>minutos</code> acompaña al valor.</p>
+          <div><h3>{{From file to table||Del archivo a la tabla}}</h3>
+            <p>{{The first example shows a row of comma-separated values. Look for the 10 in the two examples. In CSV you need the header to know what is being measured. In JSON, the name <code>minutos</code> accompanies the value.||La primera salida en CSV tiene campos separados por comas. Busca el 10 en los dos ejemplos. En CSV necesitas el encabezado para saber qué mide. En JSON el nombre <code>minutos</code> acompaña al valor.}}</p>
             <pre class="tec-filtro">id,mes,vuelo,minutos
 1,2026-09,DL752,10
 
 {"id":1,"mes":"2026-09",
  "vuelo":"DL752","minutos":10}</pre>
-            <p>DuckDB examina una muestra del CSV para proponer tipos. Esta <strong>inferencia</strong> permite sumar minutos. Parquet guarda los tipos y organiza los datos por columnas. Una exportación conserva las filas de ese momento.</p>
-            <p class="aviso"><strong>Un identificador puede parecer un número.</strong> Si conviertes 003 y 03 a entero, ambos pasan a ser 3. Lee los códigos como texto para distinguir los lotes.</p>
-            Prácticas opcionales · <a href="%BASE_URL%laboratorio/#f2">Proteger los códigos</a> · <a href="%BASE_URL%laboratorio/#m2">Revisar dos envíos</a>
+            <p>{{DuckDB samples the CSV to infer each column’s data type. This type <strong>inference</strong> lets you add up the minutes. Parquet stores the types and organizes data by columns. An export preserves the rows from that moment.||DuckDB examina una muestra del CSV para proponer tipos. Esta <strong>inferencia</strong> permite sumar minutos. Parquet guarda los tipos y organiza los datos por columnas. Una exportación conserva las filas de ese momento.}}</p>
+            <p class="aviso">{{<strong>An identifier may look like a number.</strong> If you convert 003 and 03 to integers, both become 3. Read the codes as text to distinguish the batches.||<strong>Un identificador puede parecer un número.</strong> Si conviertes 003 y 03 a entero, ambos pasan a ser 3. Lee los códigos como texto para distinguir los lotes.}}</p>
+            {{Optional exercises · ||Prácticas opcionales · }}<a href="%BASE_URL%laboratorio/#f2">{{Protect the codes||Proteger los códigos}}</a> · <a href="%BASE_URL%laboratorio/#m2">{{Review two submissions||Revisar dos envíos}}</a>
           </div>
-          <div><h3>De la consulta a la copia</h3>
-            <p>La vista vuelve a hacer la suma con los datos actuales. La copia conserva el resultado anterior. Pulsa «Corregir origen» para cambiar el ID 1 de 10 a 14 minutos. ¿Qué barra cambia primero? Pulsa «Actualizar copia» y compara los dos totales.</p>
+          <div><h3>{{From query to copy||De la consulta a la copia}}</h3>
+            <p>{{The view recalculates the sum with current data. The copy preserves the previous result. Press "Correct source" to change ID 1 from 10 to 14 minutes. Which bar changes first? Press "Update copy" and compare the two totals.||La vista vuelve a hacer la suma con los datos actuales. La copia conserva el resultado anterior. Pulsa «Corregir origen» para cambiar el ID 1 de 10 a 14 minutos. ¿Qué barra cambia primero? Pulsa «Actualizar copia» y compara los dos totales.}}</p>
             <figure class="modelo" id="modelo-copia">
-              <figcaption>Modelo del DL752 · Salidas ficticias</figcaption>
-              <div class="pasos-copia" role="group" aria-label="Momento de la lectura">
-                <button>Inicio</button><button>Corregir origen</button><button>Actualizar copia</button>
+              <figcaption>{{DL752 example · Fictional departures||Modelo del DL752 · Salidas ficticias}}</figcaption>
+              <div class="pasos-copia" role="group" aria-label="{{Stage||Momento de la lectura}}">
+                <button>{{Before correction||Inicio}}</button><button>{{Correct source||Corregir origen}}</button><button>{{Update copy||Actualizar copia}}</button>
               </div>
-              <div class="suma-modelo"><strong>Vista</strong><span><i></i><i></i></span><b></b></div>
-              <div class="suma-modelo"><strong>Copia</strong><span><i></i><i></i></span><b></b></div>
+              <div class="suma-modelo"><strong>{{View||Vista}}</strong><span><i></i><i></i></span><b></b></div>
+              <div class="suma-modelo"><strong>{{Copy||Copia}}</strong><span><i></i><i></i></span><b></b></div>
               <p role="status" id="estado-copia"></p>
             </figure>
-            <p>La <strong>vista</strong> guarda la consulta y vuelve a leer el origen. Si la fuente desaparece, la lectura puede fallar. <strong>Materializar</strong> guarda las filas calculadas. Ahorra repetir el cálculo, ocupa espacio y exige actualizar la copia.</p>
-            <p>Aquí la base vive en memoria. Al cerrar la conexión se pierden sus objetos temporales. El navegador puede recuperar el texto del borrador por separado. En una base local en disco, las tablas ordinarias confirmadas permanecen al reabrir el mismo archivo.</p>
-            Prácticas opcionales · <a href="%BASE_URL%laboratorio/#f1">Contar filas</a> · <a href="%BASE_URL%laboratorio/#m1">Corregir el origen</a>
+            <p>{{A <strong>view</strong> stores the query. Each time you use it, DuckDB reads the source again. If the source disappears, the query may fail. <strong>Materializing the result</strong> saves a copy of the rows. You can read them without repeating the calculation, but the copy takes up space and you need to refresh it when the data changes.||La <strong>vista</strong> guarda la consulta y vuelve a leer el origen. Si la fuente desaparece, la lectura puede fallar. <strong>Materializar</strong> guarda las filas calculadas. Ahorra repetir el cálculo, ocupa espacio y exige actualizar la copia.}}</p>
+            <p>{{Here, DuckDB runs in memory. Temporary objects disappear when the connection closes. The browser can save your draft separately. If you use a local database file, committed changes to permanent tables are still there when you reopen it.||Aquí la base vive en memoria. Al cerrar la conexión se pierden sus objetos temporales. El navegador puede recuperar el texto del borrador por separado. En una base local en disco, las tablas ordinarias confirmadas permanecen al reabrir el mismo archivo.}}</p>
+            {{Optional exercises · ||Prácticas opcionales · }}<a href="%BASE_URL%laboratorio/#f1">{{Count rows||Contar filas}}</a> · <a href="%BASE_URL%laboratorio/#m1">{{Fix the source||Corregir el origen}}</a>
           </div>
         </div>
         <div class="paso-guia">
-          <span>Al actualizar la copia, ambas lecturas dan 20 minutos. ¿Cómo recuperarías los 16 del primer informe?</span>
-          <a href="#historia">Consultar la versión anterior</a>
+          <span>{{Once you update the copy, both totals are 20 minutes. How could you reproduce the original 16-minute result?||Al actualizar la copia, ambas lecturas dan 20 minutos. ¿Cómo recuperarías los 16 del primer informe?}}</span>
+          <a href="#historia">{{Query the previous version||Consultar la versión anterior}}</a>
         </div>
       </section>
       <section id="historia">
-        <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span> DuckLake conserva la historia</h2>
-        <p class="tec-lead">En las tres salidas ficticias, la primera espera duró 14 minutos en lugar de 10. Si sobrescribes el CSV, ¿cómo justificas los 16 minutos del informe anterior?</p>
-        <p>DuckLake es un formato para organizar tablas y sus versiones sobre archivos. Combina una base de metadatos, el <strong>catálogo</strong>, con archivos de datos, normalmente Parquet. DuckDB puede trabajar con ese formato mediante la extensión DuckLake. Cada estado coherente que se puede consultar se llama <strong>snapshot</strong>.</p>
+        <h2><span class="marca-motor marca-ducklake" aria-hidden="true"></span> {{How DuckLake keeps a history of changes||DuckLake conserva la historia}}</h2>
+        <p class="tec-lead">{{In the three fictional departures, the first wait lasted 14 minutes instead of 10. If you overwrite the CSV, how do you justify the 16 minutes from the prior report?||En las tres salidas ficticias, la primera espera duró 14 minutos en lugar de 10. Si sobrescribes el CSV, ¿cómo justificas los 16 minutos del informe anterior?}}</p>
+        <p>{{DuckLake is a table format that tracks versions of tables across files. It combines a metadata <strong>catalog</strong> with data files, typically Parquet. DuckDB can work with this format via the DuckLake extension. Each consistent state that can be queried is called a <strong>snapshot</strong>.||DuckLake es un formato para organizar tablas y sus versiones sobre archivos. Combina una base de metadatos, el <strong>catálogo</strong>, con archivos de datos, normalmente Parquet. DuckDB puede trabajar con ese formato mediante la extensión DuckLake. Cada estado coherente que se puede consultar se llama <strong>snapshot</strong>.}}</p>
         <div class="tec-versiones">
-          <div><h3>Snapshot 2 · Antes de corregir</h3><p>Septiembre · Solo DL752</p><strong><mark>10</mark> + 6 = 16 min</strong></div>
-          <div><h3>Snapshot 3 · Después de corregir</h3><p>Septiembre · Solo DL752</p><strong><mark>14</mark> + 6 = 20 min</strong></div>
+          <div><h3>{{Snapshot 2 · Before correction||Snapshot 2 · Antes de corregir}}</h3><p>{{September · Only DL752||Septiembre · Solo DL752}}</p><strong><mark>10</mark> + 6 = 16 min</strong></div>
+          <div><h3>{{Snapshot 3 · After correction||Snapshot 3 · Después de corregir}}</h3><p>{{September · Only DL752||Septiembre · Solo DL752}}</p><strong><mark>14</mark> + 6 = 20 min</strong></div>
         </div>
-        <p>Los botones muestran resultados grabados. El historial de DuckLake empieza con septiembre en el snapshot 1. El 2 añade agosto y el 3 corrige el ID 1. La consulta sigue filtrando septiembre y DL752. El ID 3 conserva sus 6 minutos. Los 4 del DL810 quedan fuera de ambas sumas.</p>
-        <p>Para repetir el cálculo, mantenemos el mismo vuelo y mes en las dos consultas. En la tabla ficticia <code>salidas</code>, <code>mes</code> guarda el año y el mes como texto. Cambia solo el número de versión de 2 a 3.</p>
-        <div class="tec-opciones" role="group" aria-label="Versión de las salidas ficticias">
-          <button type="button" data-informe="2">Versión 2</button><button type="button" data-informe="3">Versión 3</button>
+        <p>{{The buttons show recorded results. Snapshot 1 contains September’s departures. Snapshot 2 adds August, and snapshot 3 corrects ID 1. Both queries select only September departures for DL752. ID 3 still contributes 6 minutes. Neither sum includes the 4 minutes for DL810.||Los botones muestran resultados grabados. El historial de DuckLake empieza con septiembre en el snapshot 1. El 2 añade agosto y el 3 corrige el ID 1. La consulta sigue filtrando septiembre y DL752. El ID 3 conserva sus 6 minutos. Los 4 del DL810 quedan fuera de ambas sumas.}}</p>
+        <p>{{To repeat the calculation, keep the same flight and month in both queries. In the fictional table <code>salidas</code>, <code>mes</code> stores the year and month as text. Change only the version number from 2 to 3.||Para repetir el cálculo, mantenemos el mismo vuelo y mes en las dos consultas. En la tabla ficticia <code>salidas</code>, <code>mes</code> guarda el año y el mes como texto. Cambia solo el número de versión de 2 a 3.}}</p>
+        <div class="tec-opciones" role="group" aria-label="{{Version of the fictional departures||Versión de las salidas ficticias}}">
+          <button type="button" data-informe="2">{{Version 2||Versión 2}}</button><button type="button" data-informe="3">{{Version 3||Versión 3}}</button>
           <output id="suma-informe" aria-live="polite"></output>
         </div>
         <pre class="tec-filtro"><code id="sql-informe"></code></pre>
-        <p class="lectura-ejemplo">Busca el número que sigue a <code>VERSION</code>. En la versión 3, los 20 minutos del DL752 salen de 14 + 6. En «Todos» también viste 20, pero entonces sumaste tres filas originales (10 + 4 + 6).</p>
-        <h3>¿Qué ha cambiado al corregir la fila?</h3>
-        <p>El filtro y la suma son iguales. Lo que cambia es la versión de la tabla que lee DuckDB. Para repetir el informe necesitas conservar tanto la consulta como el identificador de esa versión en su catálogo.</p>
-        <p>Ya puedes explicar por qué la misma consulta devuelve 16 o 20 minutos. En la siguiente página verás cómo DuckDB calcula la suma y cómo DuckLake encuentra las filas de cada versión.</p>
+        <p class="lectura-ejemplo">{{Find the number that follows <code>VERSION</code>. In version 3, the 20 minutes from DL752 come from 14 + 6. In "All" you also saw 20, but then you added three original rows (10 + 4 + 6).||Busca el número que sigue a <code>VERSION</code>. En la versión 3, los 20 minutos del DL752 salen de 14 + 6. En «Todos» también viste 20, pero entonces sumaste tres filas originales (10 + 4 + 6).}}</p>
+        <h3>{{What changed when we corrected the row?||¿Qué ha cambiado al corregir la fila?}}</h3>
+        <p>{{The filter and sum are the same. What changes is the version of the table that DuckDB reads. To repeat the report, you need to preserve both the query and the version identifier in its catalog.||El filtro y la suma son iguales. Lo que cambia es la versión de la tabla que lee DuckDB. Para repetir el informe necesitas conservar tanto la consulta como el identificador de esa versión en su catálogo.}}</p>
+        <p>{{You can now explain why the same query returns 16 or 20 minutes. On the next page, you'll see how DuckDB calculates the sum and how DuckLake finds the rows of each version.||Ya puedes explicar por qué la misma consulta devuelve 16 o 20 minutos. En la siguiente página verás cómo DuckDB calcula la suma y cómo DuckLake encuentra las filas de cada versión.}}</p>
       </section>
   </main>
   <footer><!-- pie --></footer>

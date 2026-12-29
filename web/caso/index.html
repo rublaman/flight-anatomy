@@ -1,17 +1,12 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Compara vuelos reales de Nueva York a Los Ángeles y explora cómo DuckLake y DuckDB procesan sus datos.">
-    <title>Caso DL752 · Anatomía de un vuelo</title>
+    <meta name="description" content="Compare real flights from New York to Los Angeles and explore how DuckLake and DuckDB process their data." data-es="Compara vuelos reales de Nueva York a Los Ángeles y explora cómo DuckLake y DuckDB procesan sus datos.">
+    <title data-es="Caso DL752 · Anatomía de un vuelo">DL752 case study · Anatomy of a Flight</title>
     <link rel="icon" type="image/svg+xml" href="/avion.svg">
-    <script>
-      let temaGuardado;
-      try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
-      const temaSistema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
-      document.documentElement.dataset.tema = ["claro", "oscuro"].includes(temaGuardado) ? temaGuardado : temaSistema;
-    </script>
+    <!-- preferencias -->
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="iconos-definiciones">
@@ -30,108 +25,100 @@
       <symbol id="icono-intercambiar" viewBox="0 0 24 24"><path d="M4 8h16m-4-4 4 4-4 4m4 4H4m4-4-4 4 4 4"/></symbol>
       <symbol id="icono-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
     </svg>
-    <a class="skip" href="#comparar">Ir al comparador</a>
-    <header class="masthead">
-      <div class="frame masthead-inner">
-        <a class="brand" href="%BASE_URL%"><span class="brand-mark"><svg class="icono" aria-hidden="true"><use href="#icono-avion"/></svg></span>Anatomía de un vuelo</a>
-        <nav id="guia" aria-label="Páginas"></nav>
-        <button id="tema" class="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Cambiar tema">
-          <span class="tema-icono" aria-hidden="true"></span><span class="tema-texto">Oscuro</span>
-        </button>
-      </div>
-    </header>
+    <a class="skip" href="#comparar">{{Skip to the flight comparison||Ir al comparador}}</a>
+    <!-- cabecera -->
     <main>
       <div class="frame contenido">
-        <section id="horarios" data-capitulo="Horarios" data-solo-caso tabindex="-1" aria-labelledby="horarios-titulo">
+        <section id="horarios" data-capitulo="{{Flight times||Horarios}}" data-solo-caso tabindex="-1" aria-labelledby="horarios-titulo">
           <div class="guia-intro">
-            <h1 id="horarios-titulo">Los 97 minutos del DL752</h1>
-            <p>Compara los vuelos del <strong class="dia-a">18 de septiembre de 2026 (A)</strong> y del <strong class="dia-b">25 (B)</strong>. Elige un tramo para ver los dos horarios que lo delimitan. Una diferencia positiva significa que B tardó más.</p>
+            <h1 id="horarios-titulo">{{Where DL752 spent the extra 97 minutes||Los 97 minutos del DL752}}</h1>
+            <p>{{Compare the flights on ||Compara los vuelos del }}<strong class="dia-a">{{September 18, 2026 (A)||18 de septiembre de 2026 (A)}}</strong>{{ and || y del }}<strong class="dia-b">{{September 25 (B)||25 (B)}}</strong>{{. Choose a phase to see its start and end times. A positive difference means B took longer.||. Elige un tramo para ver los dos horarios que lo delimitan. Una diferencia positiva significa que B tardó más.}}</p>
           </div>
           <div class="horarios-panel">
-            <p class="fuente-horarios"><span>JFK a LAX <strong> / </strong> Diferencia B − A</span> <span>Datos reales de <a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> en <code>dl752.csv</code></span></p>
-            <div class="tramos" role="group" aria-label="Diferencia B menos A por tramo. Elige uno para ver la resta">
-              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-despegue"/></svg><span>Antes de despegar</span></button>
-              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-avion"/></svg><span>En el aire</span></button>
-              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-aterrizaje"/></svg><span>Tras aterrizar</span></button>
+            <p class="fuente-horarios"><span>{{JFK to LAX <strong> / </strong> Difference B − A||JFK a LAX <strong> / </strong> Diferencia B − A}}</span> <span>{{Real flight data from <a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> in <code>dl752.csv</code>||Datos reales de <a href="https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ">BTS</a> en <code>dl752.csv</code>}}</span></p>
+            <div class="tramos" role="group" aria-label="{{Difference by phase, B minus A. Select a phase to see the calculation.||Diferencia B menos A por tramo. Elige uno para ver la resta}}">
+              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-despegue"/></svg><span>{{Before takeoff||Antes de despegar}}</span></button>
+              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-avion"/></svg><span>{{In the air||En el aire}}</span></button>
+              <button type="button"><svg class="icono" aria-hidden="true"><use href="#icono-aterrizaje"/></svg><span>{{After landing||Tras aterrizar}}</span></button>
             </div>
             <div class="horarios-barra">
               <h2 id="titulo-tramo"></h2>
-              <label><input id="hora-utc" type="checkbox"> Ver en UTC</label>
+              <label><input id="hora-utc" type="checkbox"> {{View in UTC||Ver en UTC}}</label>
             </div>
             <figure aria-labelledby="titulo-tramo">
               <div id="trayectos"></div>
               <figcaption id="cuenta" role="status"></figcaption>
             </figure>
             <div class="rastro-enlaces">
-              <a id="rastrear" href="%BASE_URL%arquitectura/?mes=2026-09&amp;tramo=0#mapa">Rastrear los 105 min</a>
-              <a href="#duckdb">Calcular con SQL</a>
-              <a href="%BASE_URL%datos/manifest.json">Manifiesto de septiembre · snapshot 7</a>
+              <a id="rastrear" href="%BASE_URL%arquitectura/?mes=2026-09&amp;tramo=0#mapa">{{Track the 105 minutes||Rastrear los 105 min}}</a>
+              <a href="#duckdb">{{Calculate with SQL||Calcular con SQL}}</a>
+              <a href="%BASE_URL%datos/manifest.json">{{September manifest · snapshot 7||Manifiesto de septiembre · snapshot 7}}</a>
             </div>
           </div>
           <div class="horarios-origen">
             <div>
-              <h2>Los cuatro relojes de BTS</h2>
-              <p>El Bureau of Transportation Statistics (BTS) publica las horas locales. En ambos viajes, el avión N833MH salió de Nueva York (JFK) y llegó a Los Ángeles (LAX). La fecha del vuelo (<code>FlightDate</code>) es la de salida en JFK, aunque en UTC ya sea sábado.</p>
-              <p>En septiembre, suma 4 horas en JFK y 7 en LAX para pasar a UTC, el reloj común. DuckDB resta esos instantes y comprueba la duración con el campo <code id="control-bts"></code> de BTS.</p>
+              <h2>{{Four timestamps from BTS||Los cuatro relojes de BTS}}</h2>
+              <p>{{The Bureau of Transportation Statistics (BTS) publishes local times. The same aircraft, N833MH, flew from New York (JFK) to Los Angeles (LAX) on both Fridays. The flight date (<code>FlightDate</code>) is the departure date at JFK, even though both flights left on Saturday in UTC.||El Bureau of Transportation Statistics (BTS) publica las horas locales. En ambos viajes, el avión N833MH salió de Nueva York (JFK) y llegó a Los Ángeles (LAX). La fecha del vuelo (<code>FlightDate</code>) es la de salida en JFK, aunque en UTC ya sea sábado.}}</p>
+              <p>{{In September, add 4 hours at JFK and 7 at LAX to convert local times to UTC. DuckDB subtracts the resulting UTC timestamps and checks the duration using the <code id="control-bts"></code> field from BTS.||En septiembre, suma 4 horas en JFK y 7 en LAX para pasar a UTC, el reloj común. DuckDB resta esos instantes y comprueba la duración con el campo <code id="control-bts"></code> de BTS.}}</p>
               <p id="lectura-tramo"></p>
             </div>
             <table class="horarios-tabla">
               <caption id="horarios-nota"></caption>
-              <thead><tr><th scope="col">Hito y campo</th><th scope="col" class="marca-a">A · 18 sep</th><th scope="col" class="marca-b">B · 25 sep</th></tr></thead>
+              <thead><tr><th scope="col">{{Milestone and field||Hito y campo}}</th><th scope="col" class="marca-a">{{A · Sep 18||A · 18 sep}}</th><th scope="col" class="marca-b">{{B · Sep 25||B · 25 sep}}</th></tr></thead>
               <tbody id="horarios-filas"></tbody>
             </table>
           </div>
           <div class="siguiente">
-            <div><h3>¿Repetirías estas restas para 869 vuelos?</h3>
-            <p>En septiembre hay 869 viajes comparables. Con <strong>SQL</strong> escribes una pregunta una vez. <strong>DuckDB</strong> es el programa que lee los datos, hace el cálculo para cada fila y devuelve una tabla. En el taller practicarás con los dos DL752. Si prefieres ver primero cómo funciona un filtro, <a href="%BASE_URL%aprende/#ejemplo">prueba con tres salidas ficticias</a>.</p></div>
-            <a class="hero-accion" href="#duckdb">Probarlo con SQL →</a>
+            <div><h3>{{Would you repeat these subtractions for 869 flights?||¿Repetirías estas restas para 869 vuelos?}}</h3>
+            <p>{{September’s data includes 869 comparable flights. With <strong>SQL</strong> you write a question once. <strong>DuckDB</strong> is the program that reads the data, performs the calculation for each row, and returns a table. In the lab you'll practice with the two DL752 flights. To see how a filter works first, <a href="%BASE_URL%aprende/#ejemplo">try filtering three fictional departures</a>.||En septiembre hay 869 viajes comparables. Con <strong>SQL</strong> escribes una pregunta una vez. <strong>DuckDB</strong> es el programa que lee los datos, hace el cálculo para cada fila y devuelve una tabla. En el taller practicarás con los dos DL752. Si prefieres ver primero cómo funciona un filtro, <a href="%BASE_URL%aprende/#ejemplo">prueba con tres salidas ficticias</a>.}}</p></div>
+            <a class="hero-accion" href="#duckdb">{{Test it with SQL →||Probarlo con SQL →}}</a>
           </div>
         </section>
-        <section id="duckdb" data-capitulo="Taller SQL" class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1" data-solo-caso>
+        <section id="duckdb" data-capitulo="{{SQL workshop||Taller SQL}}" class="lab-seccion" aria-labelledby="duckdb-titulo" tabindex="-1" data-solo-caso>
           <header class="lab-intro">
-            <h2 id="duckdb-titulo">2. Calcula la diferencia con SQL</h2>
-            <p id="lab-contexto">Reconstruye los 97 minutos en seis ejercicios. Al ejecutar SQL, DuckDB crea de nuevo la tabla temporal <code>vuelos</code> con los dos viajes de <code>dl752.csv</code>. El <code>dia</code> es local de Nueva York y las cuatro horas están en UTC.</p>
-            <p>Ejecuta la primera consulta tal cual. Después modifica el SQL y comprueba el «Resultado esperado». En móvil encontrarás la ayuda en «Datos y pistas».</p>
-            <p id="lab-extra" hidden>Esta práctica adicional usa tres salidas ficticias.
-              <button id="lab-modo-retos" class="lab-enlace-control" type="button">Volver a los ejercicios del DL752</button>
+            <h2 id="duckdb-titulo">{{2. Calculate the difference with SQL||2. Calcula la diferencia con SQL}}</h2>
+            <p id="lab-contexto">{{Account for the 97-minute difference in six exercises. When you run SQL, DuckDB recreates the temporary table <code>vuelos</code> with the two flights from <code>dl752.csv</code>. The <code>dia</code> column gives the departure day in New York and the four timestamps are in UTC.||Reconstruye los 97 minutos en seis ejercicios. Al ejecutar SQL, DuckDB crea de nuevo la tabla temporal <code>vuelos</code> con los dos viajes de <code>dl752.csv</code>. El <code>dia</code> es local de Nueva York y las cuatro horas están en UTC.}}</p>
+            <p>{{Run the first query as written. Then edit the SQL and compare your output with “Expected result”. On mobile, open “Data and hints” for help.||Ejecuta la primera consulta tal cual. Después modifica el SQL y comprueba el «Resultado esperado». En móvil encontrarás la ayuda en «Datos y pistas».}}</p>
+            <p id="lab-extra" hidden>{{This additional practice uses three fictional departures.||Esta práctica adicional usa tres salidas ficticias.}}
+              <button id="lab-modo-retos" class="lab-enlace-control" type="button">{{Return to the DL752 exercises||Volver a los ejercicios del DL752}}</button>
             </p>
           </header>
           <div id="consola-sql"></div>
           <p class="nota" id="lab-guardado"></p>
-          <p><a href="%BASE_URL%tecnologia/#f3">Ampliación con los Parquet del mes · Unir dos vuelos y ocho hitos</a></p>
-          <p class="guia-salto"><a href="#comparar">Continuar al comparador →</a></p>
+          <p><a href="%BASE_URL%tecnologia/#f3">{{Monthly Parquet exercise · Join two flights to eight milestones||Ampliación con los Parquet del mes · Unir dos vuelos y ocho hitos}}</a></p>
+          <p class="guia-salto"><a href="#comparar">{{Continue to the flight comparison →||Continuar al comparador →}}</a></p>
         </section>
         <section class="seleccion" aria-labelledby="comparar">
           <div class="section-title seleccion-titulo">
             <div>
-              <h2 id="comparar" data-capitulo="Comparador" tabindex="-1">3. Compara dos vuelos</h2>
-              <a id="volver-reto" href="%BASE_URL%otro-vuelo/#prueba-fin" hidden>Volver a mi informe</a>
+              <h2 id="comparar" data-capitulo="{{Flight comparison||Comparador}}" tabindex="-1">{{3. Compare two flights||3. Compara dos vuelos}}</h2>
+              <a id="volver-reto" href="%BASE_URL%otro-vuelo/#prueba-fin" hidden>{{Return to my report||Volver a mi informe}}</a>
               <p id="ruta-recuento" class="nota"></p>
             </div>
             <form id="periodo" class="periodo" method="get" action="#comparar" hidden>
-              <label for="mes-vuelo">Mes del vuelo</label>
+              <label for="mes-vuelo">{{Month||Mes del vuelo}}</label>
               <select id="mes-vuelo" name="mes"></select>
-              <button class="secondary" type="submit">Ver mes</button>
+              <button class="secondary" type="submit">{{Load month||Ver mes}}</button>
             </form>
           </div>
-          <p id="carga" role="status">Abriendo los datos del mes…</p>
-          <button id="reintentar" type="button" class="secondary" hidden>Volver a cargar</button>
-          <p id="hora-programada">Elige dos salidas por su hora prevista en Nueva York. Al intercambiarlas se invierte el signo de <strong>B − A</strong>. Selecciona un tramo para ver los horarios, el tiempo y las posiciones disponibles.</p>
+          <p id="carga" role="status">{{Opening the month's data…||Abriendo los datos del mes…}}</p>
+          <button id="reintentar" type="button" class="secondary" hidden>{{Reload||Volver a cargar}}</button>
+          <p id="hora-programada">{{Choose two departures by their scheduled time in New York. Swapping them reverses the sign of <strong>B − A</strong>. Select a phase to compare timestamps, weather reports and available aircraft positions.||Elige dos salidas por su hora prevista en Nueva York. Al intercambiarlas se invierte el signo de <strong>B − A</strong>. Selecciona un tramo para ver los horarios, el tiempo y las posiciones disponibles.}}</p>
           <div id="buscador-mes" class="buscador-vuelo" hidden>
-            <label for="buscar-mes">Buscar por número de vuelo</label>
-            <input id="buscar-mes" type="search" placeholder="Ej. AA171" autocomplete="off">
+            <label for="buscar-mes">{{Search by flight number||Buscar por número de vuelo}}</label>
+            <input id="buscar-mes" type="search" placeholder="{{e.g. AA171||Ej. AA171}}" autocomplete="off">
             <span id="estado-buscar" role="status"></span>
           </div>
           <div id="selectores" class="selectores" hidden>
             <label class="selector marca-a">
-              <span class="selector-cabecera"><span class="vuelo-marca" aria-hidden="true">A</span>Vuelo A</span>
+              <span class="selector-cabecera"><span class="vuelo-marca" aria-hidden="true">A</span>{{Flight A||Vuelo A}}</span>
               <select id="vuelo-a"></select>
             </label>
-            <button id="intercambiar" class="secondary swap" type="button" aria-label="Intercambiar vuelos A y B" title="Intercambiar vuelos">
+            <button id="intercambiar" class="secondary swap" type="button" aria-label="{{Swap flights A and B||Intercambiar vuelos A y B}}" title="{{Swap flights||Intercambiar vuelos}}">
               <svg class="icono" aria-hidden="true"><use href="#icono-intercambiar"/></svg>
             </button>
             <label class="selector marca-b">
-              <span class="selector-cabecera"><span class="vuelo-marca" aria-hidden="true">B</span>Vuelo B</span>
+              <span class="selector-cabecera"><span class="vuelo-marca" aria-hidden="true">B</span>{{Flight B||Vuelo B}}</span>
               <select id="vuelo-b"></select>
             </label>
           </div>
@@ -140,30 +127,30 @@
         <div id="mvp" hidden>
           <section class="comparacion" aria-labelledby="comparacion-titulo">
             <div class="section-title">
-              <h2 id="comparacion-titulo">Duración por fase</h2>
+              <h2 id="comparacion-titulo">{{Duration by phase||Duración por fase}}</h2>
               <div class="totales">
-                <span>Puerta a puerta</span>
+                <span>{{Gate to gate||Puerta a puerta}}</span>
                 <div id="totales"></div>
               </div>
             </div>
             <div class="resultado">
               <svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg>
               <div id="resumen" role="status"></div>
-              <a id="seguir-dato" class="resultado-enlace" href="#recorrido">Seguir este dato</a>
+              <a id="seguir-dato" class="resultado-enlace" href="#recorrido">{{Trace this value||Seguir este dato}}</a>
             </div>
             <div class="mediciones">
               <div class="tabla-fases">
                 <table>
-                  <caption class="sr-only">Duraciones por fase y diferencia del vuelo B respecto al vuelo A</caption>
+                  <caption class="sr-only">{{Duration of each phase for both flights and the difference (B − A)||Duraciones por fase y diferencia del vuelo B respecto al vuelo A}}</caption>
                   <thead><tr>
-                    <th scope="col">Fase y sus hitos</th>
-                    <th scope="col" class="marca-a"><span class="vuelo-marca" aria-hidden="true">A</span><span class="sr-only">Vuelo A</span></th>
-                    <th scope="col" class="marca-b"><span class="vuelo-marca" aria-hidden="true">B</span><span class="sr-only">Vuelo B</span></th>
+                    <th scope="col">{{Phase and its milestones||Fase y sus hitos}}</th>
+                    <th scope="col" class="marca-a"><span class="vuelo-marca" aria-hidden="true">A</span><span class="sr-only">{{Flight A||Vuelo A}}</span></th>
+                    <th scope="col" class="marca-b"><span class="vuelo-marca" aria-hidden="true">B</span><span class="sr-only">{{Flight B||Vuelo B}}</span></th>
                     <th scope="col">B − A</th>
                   </tr></thead>
                   <tbody id="fases"></tbody>
                 </table>
-                <p class="nota">B − A indica cuántos minutos más (+) o menos (−) duró la fase en B. Selecciona una fase para ver la evidencia.</p>
+                <p class="nota">{{B − A shows how many minutes longer (+) or shorter (−) this phase was for flight B. Select a phase to see the evidence.||B − A indica cuántos minutos más (+) o menos (−) duró la fase en B. Selecciona una fase para ver la evidencia.}}</p>
               </div>
               <div class="grafica">
                 <div id="leyenda" class="leyenda"></div>
@@ -172,8 +159,8 @@
               </div>
             </div>
             <div class="aportes" id="aportes" tabindex="-1">
-              <div><h3>¿Dónde se gana o se pierde tiempo?</h3>
-                <p class="nota">Desde cero, hacia la izquierda B tarda menos y hacia la derecha tarda más. Elige un tramo para revisar sus horas.</p>
+              <div><h3>{{Where is time gained or lost?||¿Dónde se gana o se pierde tiempo?}}</h3>
+                <p class="nota">{{Bars to the left of zero mean B took less time. Bars to the right mean B took longer. Choose a phase to compare the timestamps.||Desde cero, hacia la izquierda B tarda menos y hacia la derecha tarda más. Elige un tramo para revisar sus horas.}}</p>
               </div>
               <div id="contribuciones"></div>
             </div>
@@ -181,7 +168,7 @@
           </section>
           <div class="siguiente">
             <div><h3 id="balance"></h3><p id="conclusion"></p></div>
-            <a id="ver-hitos-reto" class="hero-accion" href="#detalle-titulo" hidden>Ver los hitos de mi pareja ↓</a>
+            <a id="ver-hitos-reto" class="hero-accion" href="#detalle-titulo" hidden>{{View milestones for my two flights ↓||Ver los hitos de mi pareja ↓}}</a>
           </div>
           <section id="detalle" class="detalle" aria-labelledby="detalle-titulo">
             <div class="section-title">
@@ -191,79 +178,79 @@
               <p id="detalle-intervalo" class="nota"></p>
             </div>
             <div id="cronologia"></div>
-            <p class="nota"><a href="https://mesonet.agron.iastate.edu/request/download.phtml">IEM</a> proporciona los informes meteorológicos METAR. El rombo marca la observación y la barra une los dos hitos en la misma escala UTC. El viento se mide en nudos (kt). Usamos el último de la estación en los 60 minutos anteriores al hito, incluidos ambos extremos.</p>
-            <p class="nota">Las trazas <a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>) permiten estimar cantidades acumuladas. Cada barra mide una parte de la duración BTS. Se desconoce el orden de los intervalos sin clasificar.</p>
-            <p class="aviso"><strong>Qué puedes concluir con estos datos</strong>Los relojes BTS permiten medir la espera. El viento aporta contexto, pero no demuestra su causa. Un intervalo sin clasificar en ADS-B tampoco demuestra que el avión estuviera detenido.</p>
+            <p class="nota">{{<a href="https://mesonet.agron.iastate.edu/request/download.phtml">IEM</a> provides METAR weather reports. The diamond marks the observation time. The bar connects the two milestones on the same UTC scale. Wind speed is in knots (kt). We use the station’s latest observation at or before each milestone, up to 60 minutes earlier.||<a href="https://mesonet.agron.iastate.edu/request/download.phtml">IEM</a> proporciona los informes meteorológicos METAR. El rombo marca la observación y la barra une los dos hitos en la misma escala UTC. El viento se mide en nudos (kt). Usamos el último de la estación en los 60 minutos anteriores al hito, incluidos ambos extremos.}}</p>
+            <p class="nota">{{ADS-B tracks from ||Las trazas }}<a href="https://www.adsb.lol/docs/open-data/historical">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>{{) let us estimate how much time the plane spent in each subphase. Each bar shows part of the duration measured by BTS. We don’t know where the unclassified intervals fall in the sequence.||) permiten estimar cantidades acumuladas. Cada barra mide una parte de la duración BTS. Se desconoce el orden de los intervalos sin clasificar.}}</p>
+            <p class="aviso">{{<strong>What the data tells us</strong> BTS timestamps show how long each phase took. Wind observations alone can’t explain why it took that long. Gaps in the ADS-B record don’t tell us whether the plane was stationary.||<strong>Qué puedes concluir con estos datos</strong>Los relojes BTS permiten medir la espera. El viento aporta contexto, pero no demuestra su causa. Un intervalo sin clasificar en ADS-B tampoco demuestra que el avión estuviera detenido.}}</p>
             <p id="estado-detalle" class="nota" role="status"></p>
-            <button id="reintentar-detalle" class="secondary" type="button" hidden>Reintentar detalle</button>
+            <button id="reintentar-detalle" class="secondary" type="button" hidden>{{Reload details||Reintentar detalle}}</button>
             <div id="detalle-vuelos" class="detalle-vuelos"></div>
           </section>
           <section id="recorrido" class="recorrido" aria-labelledby="recorrido-titulo" tabindex="-1">
-            <h3 id="recorrido-titulo">Cómo se calcula la diferencia del tramo seleccionado</h3>
+            <h3 id="recorrido-titulo">{{How we calculate the difference for this phase||Cómo se calcula la diferencia del tramo seleccionado}}</h3>
             <div id="recorrido-ejemplo" class="recorrido-ejemplo" hidden>
               <p id="recorrido-fase" class="recorrido-fase"></p>
-              <p class="nota">Cada hito muestra el reloj local de BTS y su conversión a UTC. La duración es la diferencia entre ambos hitos en UTC.</p>
+              <p class="nota">{{For each milestone, you can see the local time reported by BTS and its UTC equivalent. Subtract the start time from the end time in UTC to get the duration.||Cada hito muestra el reloj local de BTS y su conversión a UTC. La duración es la diferencia entre ambos hitos en UTC.}}</p>
               <table class="recorrido-relojes" aria-describedby="recorrido-fase">
-                <caption class="sr-only">Relojes de los vuelos seleccionados y duración de la fase</caption>
+                <caption class="sr-only">{{Start and end times and phase duration for the selected flights||Relojes de los vuelos seleccionados y duración de la fase}}</caption>
                 <thead><tr>
-                  <th scope="col">Vuelo</th>
-                  <th id="recorrido-inicio" scope="col">Inicio</th>
-                  <th id="recorrido-fin" scope="col">Fin</th>
-                  <th scope="col">Duración</th>
+                  <th scope="col">{{Flight||Vuelo}}</th>
+                  <th id="recorrido-inicio" scope="col">{{Start||Inicio}}</th>
+                  <th id="recorrido-fin" scope="col">{{End||Fin}}</th>
+                  <th scope="col">{{Duration||Duración}}</th>
                 </tr></thead>
                 <tbody id="recorrido-relojes"></tbody>
               </table>
               <p id="recorrido-estado" class="nota" hidden></p>
             </div>
-            <p>DuckDB calcula cada duración en microsegundos. Para leerla en minutos dividimos el resultado entre 60 000 000.</p>
+            <p>{{DuckDB calculates each duration in microseconds. To read it in minutes, divide the result by 60,000,000.||DuckDB calcula cada duración en microsegundos. Para leerla en minutos dividimos el resultado entre 60 000 000.}}</p>
             <pre class="bloque-sql"><code data-sql>fin.instante_utc_us - inicio.instante_utc_us AS calculada_us</code></pre>
-            <p class="lectura-ejemplo">En el tramo de salida, <code>inicio</code> es la salida de la puerta y <code>fin</code> es el despegue. Para el DL752 del día 25, la resta da 6 300 000 000 microsegundos, equivalentes a 105 minutos.</p>
-            <p class="nota">BTS → DuckDB local → versión de DuckLake → archivos Parquet del mes → consulta en el navegador con DuckDB-Wasm.</p>
+            <p class="lectura-ejemplo">{{In the departure phase, <code>inicio</code> is gate departure and <code>fin</code> is takeoff. For DL752 on Sep 25, the difference is 6,300,000,000 microseconds, equivalent to 105 minutes.||En el tramo de salida, <code>inicio</code> es la salida de la puerta y <code>fin</code> es el despegue. Para el DL752 del día 25, la resta da 6 300 000 000 microsegundos, equivalentes a 105 minutos.}}</p>
+            <p class="nota">{{BTS → DuckDB local → DuckLake version → monthly Parquet files → SQL query in the browser with DuckDB-Wasm.||BTS → DuckDB local → versión de DuckLake → archivos Parquet del mes → consulta en el navegador con DuckDB-Wasm.}}</p>
             <div class="recorrido-acciones">
-              <a id="recorrido-mapa" class="flujo-link" href="%BASE_URL%arquitectura/#mapa" data-arquitectura>Seguir la entrega en Arquitectura</a>
-              <a id="recorrido-sql" class="flujo-link" href="#mesa" hidden>Consultar los ocho hitos en SQL</a>
-              <a id="recorrido-manifiesto" class="flujo-link" hidden>Ver el manifiesto</a>
-              <a class="flujo-link" href="#experimento" data-paso-caso>Probar una corrección del DL752</a>
+              <a id="recorrido-mapa" class="flujo-link" href="%BASE_URL%arquitectura/#mapa" data-arquitectura>{{Trace the monthly export in Architecture||Seguir la entrega en Arquitectura}}</a>
+              <a id="recorrido-sql" class="flujo-link" href="#mesa" hidden>{{Query the eight milestones in SQL||Consultar los ocho hitos en SQL}}</a>
+              <a id="recorrido-manifiesto" class="flujo-link" hidden>{{View the manifest||Ver el manifiesto}}</a>
+              <a class="flujo-link" href="#experimento" data-paso-caso>{{Test a correction for DL752||Probar una corrección del DL752}}</a>
             </div>
           </section>
           <section id="informe-m8" class="practica-ocho" tabindex="-1" aria-labelledby="m8-titulo">
-            <p class="nota">Nivel medio · 12 min · Revisión opcional</p>
-            <h2 id="m8-titulo">Defiende tu informe con dos filas</h2>
+            <p class="nota">{{Intermediate level · 12 min · Optional review||Nivel medio · 12 min · Revisión opcional}}</p>
+            <h2 id="m8-titulo">{{Support your conclusion with two rows||Defiende tu informe con dos filas}}</h2>
             <p id="m8-contexto"></p>
-            <p class="aviso"><strong>El signo depende del orden de los vuelos.</strong> Calcula B menos A en cada fase. Suma las diferencias con su signo. Para elegir el tramo que más cambió, compara los valores absolutos, es decir, los minutos sin el signo. Por ejemplo, −8 representa un cambio mayor que +3.</p>
-            <p>¿Qué fase cambia más en valor absoluto? <a href="#aportes">Elige el tramo en las barras</a> y usa las dos filas de <a href="#recorrido">relojes BTS</a> como evidencia. Si inviertes A y B, ¿qué signos cambiarán?</p>
+            <p class="aviso">{{<strong>The sign depends on the flight order.</strong> Calculate B minus A for each phase. Sum the differences with their signs. To select the phase that changed the most, compare the absolute values, i.e., the minutes without the sign. For example, −8 represents a greater change than +3.||<strong>El signo depende del orden de los vuelos.</strong> Calcula B menos A en cada fase. Suma las diferencias con su signo. Para elegir el tramo que más cambió, compara los valores absolutos, es decir, los minutos sin el signo. Por ejemplo, −8 representa un cambio mayor que +3.}}</p>
+            <p>{{Which phase changes the most in absolute value? ||¿Qué fase cambia más en valor absoluto? }}<a href="#aportes">{{Select a bar||Elige el tramo en las barras}}</a>{{ and use the two rows of || y usa las dos filas de }}<a href="#recorrido">{{BTS timestamps||relojes BTS}}</a>{{ as evidence. If you swap A and B, which signs will change?|| como evidencia. Si inviertes A y B, ¿qué signos cambiarán?}}</p>
             <p id="m8-evidencia"></p>
             <form id="m8-form">
               <div class="controles-ocho">
-                <label>Viaje B − A (min)<input type="number" step="any" id="m8-total" required></label>
+                <label>{{Gate to gate, B − A (min)||Viaje B − A (min)}}<input type="number" step="any" id="m8-total" required></label>
                 <label id="m8-etiqueta"><span></span><input type="number" step="any" id="m8-tramo" required></label>
-                <label>¿Qué demuestra el METAR?<select id="m8-causa" required><option value="">Elige una interpretación</option><option value="causa">Explica el cambio de duración</option><option value="contexto">Aporta contexto meteorológico</option></select></label>
+                <label>{{What does the METAR show?||¿Qué demuestra el METAR?}}<select id="m8-causa" required><option value="">{{Choose an interpretation||Elige una interpretación}}</option><option value="causa">{{It explains the change in duration||Explica el cambio de duración}}</option><option value="contexto">{{It describes the weather conditions||Aporta contexto meteorológico}}</option></select></label>
               </div>
-              <label>Conclusión en dos frases<textarea id="m8-texto" rows="3" required placeholder="Compara los viajes y el tramo. Indica qué queda sin explicar."></textarea></label>
+              <label>{{Conclusion in two sentences||Conclusión en dos frases}}<textarea id="m8-texto" rows="3" required placeholder="{{Compare the flights and the selected phase. What remains unexplained?||Compara los viajes y el tramo. Indica qué queda sin explicar.}}"></textarea></label>
               <div class="controles-ocho">
-                <button class="hero-accion" type="submit" id="m8-comprobar">Comprobar cifras y evidencia</button>
-                <button class="secondary" type="reset">Reiniciar informe</button>
+                <button class="hero-accion" type="submit" id="m8-comprobar">{{Verify numbers and evidence||Comprobar cifras y evidencia}}</button>
+                <button class="secondary" type="reset">{{Reset report||Reiniciar informe}}</button>
               </div>
               <p role="status" id="m8-estado"></p>
               <pre id="m8-informe" hidden></pre>
             </form>
-            <details><summary>Pista</summary>Resta inicio de fin en UTC en cada fila. Después resta A de B. Suma en microsegundos antes de pasar a minutos.</details>
-            <details><summary>Solución razonada de la pareja</summary><p id="m8-solucion"></p></details>
-            <a href="%BASE_URL%otro-vuelo/" id="m8-siguiente">Aplicarlo a otra pareja en el reto final</a>
+            <details><summary>{{Hint||Pista}}</summary>{{For each row, subtract the UTC start time from the UTC end time. Then subtract A from B. Sum in microseconds before converting to minutes.||Resta inicio de fin en UTC en cada fila. Después resta A de B. Suma en microsegundos antes de pasar a minutos.}}</details>
+            <details><summary>{{Worked solution for these flights||Solución razonada de la pareja}}</summary><p id="m8-solucion"></p></details>
+            <a href="%BASE_URL%otro-vuelo/" id="m8-siguiente">{{Apply it to another pair in the final challenge||Aplicarlo a otra pareja en el reto final}}</a>
           </section>
-          <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="#experimento">Continuar a la simulación →</a></div>
+          <div class="continuar-caso"><a id="paso-simular" class="hero-accion" href="#experimento">{{Continue to the simulation →||Continuar a la simulación →}}</a></div>
         </div>
 
-          <nav class="comparador-indice" aria-label="Detalles técnicos">
-            <a href="#flujo-ducklake">Origen de los datos</a>
-            <a href="#lago">Explorar DuckLake</a>
-            <a href="#mesa">Consola SQL</a>
+          <nav class="comparador-indice" aria-label="{{Technical details||Detalles técnicos}}">
+            <a href="#flujo-ducklake">{{Data sources||Origen de los datos}}</a>
+            <a href="#lago">{{Explore DuckLake||Explorar DuckLake}}</a>
+            <a href="#mesa">{{SQL console||Consola SQL}}</a>
           </nav>
-        <section id="experimento" data-capitulo="Simulación" class="lab-seccion" aria-labelledby="experimento-titulo" tabindex="-1" data-solo-caso>
+        <section id="experimento" data-capitulo="{{Simulation||Simulación}}" class="lab-seccion" aria-labelledby="experimento-titulo" tabindex="-1" data-solo-caso>
           <header class="lab-intro">
-            <h2 id="experimento-titulo">4. Simula otro despegue del DL752</h2>
-            <p>Volvamos al vuelo del 25 de septiembre. Adelanta el despegue 15 minutos con el control o mira cómo la demostración automática lo adelanta 20. Las otras tres horas quedan fijas. Antes de confirmar, compara cuánto tiempo se resta en tierra y cuánto se añade en el aire. Si la salida y la llegada a puerta siguen fijas, ¿cambiará el total de 419 minutos?</p>
-            <p>Trabajas en una <strong>tabla temporal</strong>, una copia que se borra al salir del caso o recargar. Puedes confirmar un cambio (<code>COMMIT</code>), descartarlo (<code>ROLLBACK</code>) o descargar una copia en <strong>Parquet</strong>, un archivo que organiza los datos por columnas. El comparador sigue intacto. La pestaña puede recordar un resumen del último cambio confirmado.</p>
+            <h2 id="experimento-titulo">{{4. Simulate a different takeoff time for DL752||4. Simula otro despegue del DL752}}</h2>
+            <p>{{For the September 25 flight, move takeoff 15 minutes earlier or run the demo to move it 20 minutes earlier. The other three timestamps stay fixed. Before you commit the change, compare the minutes saved on the ground with the minutes added in the air. If the gate times stay the same, will the total of 419 minutes change?||Volvamos al vuelo del 25 de septiembre. Adelanta el despegue 15 minutos con el control o mira cómo la demostración automática lo adelanta 20. Las otras tres horas quedan fijas. Antes de confirmar, compara cuánto tiempo se resta en tierra y cuánto se añade en el aire. Si la salida y la llegada a puerta siguen fijas, ¿cambiará el total de 419 minutos?}}</p>
+            <p>{{You're working in a <strong>temporary table</strong>, a copy that is deleted when you leave the case or refresh. You can save a change (<code>COMMIT</code>), discard it (<code>ROLLBACK</code>), or download a copy in <strong>Parquet</strong>, a columnar file format. The flight comparison remains intact. The tab can remember a summary of the last committed change.||Trabajas en una <strong>tabla temporal</strong>, una copia que se borra al salir del caso o recargar. Puedes confirmar un cambio (<code>COMMIT</code>), descartarlo (<code>ROLLBACK</code>) o descargar una copia en <strong>Parquet</strong>, un archivo que organiza los datos por columnas. El comparador sigue intacto. La pestaña puede recordar un resumen del último cambio confirmado.}}</p>
           </header>
           <div class="banco-vuelo" data-modo="flujo">
             <div class="vuelo-mandos">
@@ -272,11 +259,11 @@
                 <p id="vuelo-texto"></p>
               </div>
               <div id="vuelo-editar" hidden>
-                <label for="vuelo-minutos">Despegue en UTC <output id="vuelo-hora" for="vuelo-minutos"></output></label>
+                <label for="vuelo-minutos">{{Takeoff in UTC||Despegue en UTC}} <output id="vuelo-hora" for="vuelo-minutos"></output></label>
                 <input type="range" min="-110" max="60" step="1" value="-15" id="vuelo-minutos">
                 <div class="vuelo-opciones">
-                  <button type="button" id="vuelo-invalido">Probar hora inválida</button>
-                  <button type="button" id="vuelo-original">Usar hora BTS</button>
+                  <button type="button" id="vuelo-invalido">{{Try an invalid time||Probar hora inválida}}</button>
+                  <button type="button" id="vuelo-original">{{Use BTS time||Usar hora BTS}}</button>
                 </div>
               </div>
               <div class="vuelo-operacion">
@@ -285,33 +272,33 @@
                   <button type="button" id="vuelo-secundario" class="secondary" hidden></button>
                 </div>
                 <p id="vuelo-estado" class="nota" role="status"></p>
-                <a id="vuelo-descarga" hidden>Descargar el Parquet de prueba</a>
+                <a id="vuelo-descarga" hidden>{{Download test Parquet file||Descargar el Parquet de prueba}}</a>
               </div>
             </div>
             <div class="sim-barra">
-              <div class="sim-vistas" role="group" aria-label="Vista del DL752">
+              <div class="sim-vistas" role="group" aria-label="{{DL752 view||Vista del DL752}}">
                 <button type="button" id="sim-flujo" aria-pressed="true" aria-controls="sim-grafo">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M8 12h4M16 6h-4v12h4"/></svg>
-                  Flujo de datos
+                  {{Data flow||Flujo de datos}}
                 </button>
                 <button type="button" id="sim-perfil" aria-pressed="false" aria-controls="perfil">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20M2 15h3C8 15 7 6 11 6h3c4 0 4 9 8 9"/></svg>
-                  Perfil de vuelo
+                  {{Flight profile||Perfil de vuelo}}
                 </button>
               </div>
               <div class="sim-control">
                 <span id="sim-estado" role="status">DuckDB-Wasm</span>
                 <button type="button" id="vuelo-reinicio" hidden>
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
-                  Reiniciar
+                  {{Reset||Reiniciar}}
                 </button>
                 <button id="sim-ejecutar" type="button" aria-describedby="vuelo-texto">
-                  <span aria-hidden="true"></span><span id="sim-accion">Ejecutar ciclo</span>
+                  <span aria-hidden="true"></span><span id="sim-accion">{{Run demo||Ejecutar ciclo}}</span>
                 </button>
               </div>
             </div>
             <div id="sim-grafo" class="sim-grafo">
-              <div class="sim-plano" role="group" aria-label="Flujo de datos interactivo del DL752">
+              <div class="sim-plano" role="group" aria-label="{{Interactive data flow of DL752||Flujo de datos interactivo del DL752}}">
                 <svg class="sim-rutas" aria-hidden="true"></svg>
                 <button type="button" data-punto="csv">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8M11 12v4"/></svg>
@@ -319,7 +306,7 @@
                 </button>
                 <button type="button" data-punto="cambio">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M14 20h7"/></svg>
-                  <strong>Corrección</strong><small></small>
+                  <strong>{{Correction||Corrección}}</strong><small></small>
                 </button>
                 <button type="button" data-punto="motor">
                   <span class="marca-motor marca-duckdb" aria-hidden="true"></span>
@@ -327,22 +314,22 @@
                 </button>
                 <button type="button" data-punto="validar">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 11 11-11 11L1 12zM8 12l3 3 5-6"/></svg>
-                  <strong>Validación</strong><small></small>
+                  <strong>{{Validation||Validación}}</strong><small></small>
                 </button>
                 <button type="button" data-punto="guardar">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg>
-                  <strong>Confirmar</strong><small></small>
+                  <strong>{{Commit||Confirmar}}</strong><small></small>
                 </button>
                 <button type="button" data-punto="revertir">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg>
-                  <strong>Deshacer</strong><small></small>
+                  <strong>{{Roll back||Deshacer}}</strong><small></small>
                 </button>
                 <button type="button" data-punto="parquet">
                   <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M15 4v16M3 9h18"/></svg>
                   <strong>Parquet</strong><small></small>
                 </button>
                 <button id="sim-tiempo" type="button" aria-controls="perfil">
-                  <span>Salida del día 25</span>
+                  <span>{{September 25 departure||Salida del día 25}}</span>
                   <strong id="sim-minutos"></strong>
                   <span class="sim-escala" aria-hidden="true"></span>
                 </button>
@@ -354,11 +341,11 @@
             </div>
             <figure class="perfil" id="perfil" hidden>
               <figcaption>
-                <span><strong>DL752</strong> 25 sep 2026</span>
+                <span>{{<strong>DL752</strong> Sep 25, 2026||<strong>DL752</strong> 25 sep 2026}}</span>
                 <span id="vuelo-version"></span>
               </figcaption>
               <div class="perfil-dibujo">
-                <svg viewBox="0 0 720 200" role="img" aria-label="Duraciones a escala temporal. Altura ilustrativa.">
+                <svg viewBox="0 0 720 200" role="img" aria-label="{{Time is to scale. Altitude is illustrative.||Duraciones a escala temporal. Altura ilustrativa.}}">
                   <defs>
                     <pattern id="reticula" width="32" height="32" patternUnits="userSpaceOnUse">
                       <path d="M0 4V0H4" stroke="#92cef3" stroke-opacity=".26" fill="none"/>
@@ -392,166 +379,166 @@
                 <div class="perfil-destino"><strong>LAX</strong><span>07:32 UTC</span></div>
               </div>
               <dl class="perfil-fases">
-                <div><dt>Antes de despegar</dt><dd id="vuelo-salida"></dd></div>
-                <div><dt>En el aire</dt><dd id="vuelo-aire"></dd></div>
-                <div><dt>Tras aterrizar</dt><dd id="vuelo-llegada"></dd></div>
+                <div><dt>{{Before takeoff||Antes de despegar}}</dt><dd id="vuelo-salida"></dd></div>
+                <div><dt>{{In the air||En el aire}}</dt><dd id="vuelo-aire"></dd></div>
+                <div><dt>{{After landing||Tras aterrizar}}</dt><dd id="vuelo-llegada"></dd></div>
               </dl>
             </figure>
           </div>
           <div class="vuelo-inspector">
-            <label class="vuelo-selector">Inspeccionar
+            <label class="vuelo-selector">{{Inspect||Inspeccionar}}
               <select id="vuelo-vista"></select>
             </label>
-            <div class="lab-vistas" role="group" aria-label="Inspeccionar la operación">
-              <button type="button" data-vista="entrada">CSV de entrada</button>
-              <button type="button" data-vista="registro">Registro</button>
+            <div class="lab-vistas" role="group" aria-label="{{Inspect the operation||Inspeccionar la operación}}">
+              <button type="button" data-vista="entrada">{{Input CSV||CSV de entrada}}</button>
+              <button type="button" data-vista="registro">{{Log||Registro}}</button>
               <button type="button" data-vista="sql">SQL</button>
-              <button type="button" data-vista="filas" disabled>Resultado</button>
-              <button type="button" data-vista="historial" disabled>Historial</button>
-              <button type="button" data-vista="plan" disabled>Plan de ejecución</button>
-              <button type="button" data-vista="lago">Grabación de DuckLake</button>
+              <button type="button" data-vista="filas" disabled>{{Result||Resultado}}</button>
+              <button type="button" data-vista="historial" disabled>{{History||Historial}}</button>
+              <button type="button" data-vista="plan" disabled>{{Execution plan||Plan de ejecución}}</button>
+              <button type="button" data-vista="lago">{{DuckLake recording||Grabación de DuckLake}}</button>
             </div>
             <div id="vuelo-panel" tabindex="-1"></div>
           </div>
           <div class="vuelo-contexto">
-            <p>La muestra reproduce ocho hitos de BTS ya convertidos a UTC. El día de vuelo es el de Nueva York. Los cuatro relojes de cada fila caen al día siguiente en UTC. <a href="%BASE_URL%arquitectura/?mes=2026-09#calculo">Cómo se normalizan los relojes</a></p>
-            <p>Ahora puedes comparar tu simulación con una corrección registrada en DuckLake. <a href="#versiones">Ver las dos versiones →</a></p>
+            <p>{{The sample shows eight BTS milestones already converted to UTC. The flight date uses New York local time. All four timestamps in each row fall on the following day in UTC. <a href="%BASE_URL%arquitectura/?mes=2026-09#calculo">How clocks are normalized</a>||La muestra reproduce ocho hitos de BTS ya convertidos a UTC. El día de vuelo es el de Nueva York. Los cuatro relojes de cada fila caen al día siguiente en UTC. <a href="%BASE_URL%arquitectura/?mes=2026-09#calculo">Cómo se normalizan los relojes</a>}}</p>
+            <p>{{Now you can compare your simulation with a recorded correction in DuckLake. <a href="#versiones">View both versions →</a>||Ahora puedes comparar tu simulación con una corrección registrada en DuckLake. <a href="#versiones">Ver las dos versiones →</a>}}</p>
           </div>
         </section>
 
-        <section id="versiones" data-capitulo="Versiones" data-solo-caso class="lab-seccion" aria-labelledby="versiones-titulo" tabindex="-1">
+        <section id="versiones" data-capitulo="{{Versions||Versiones}}" data-solo-caso class="lab-seccion" aria-labelledby="versiones-titulo" tabindex="-1">
           <header class="lab-intro">
-            <h2 id="versiones-titulo">5. Recupera la hora original con DuckLake</h2>
+            <h2 id="versiones-titulo">{{5. Retrieve the original time with DuckLake||5. Recupera la hora original con DuckLake}}</h2>
             <p id="tiempos-versiones" class="comparar-versiones"></p>
-            <p>Mañana alguien querrá repetir el informe original del DL752. Si sobrescribimos el archivo, ¿cómo recuperamos las 02:18 sin perder la corrección?</p>
-            <p><strong>DuckLake</strong> registra qué archivos y filas forman la tabla en cada momento. Ese registro se llama <strong>catálogo</strong>. Cada versión que podemos consultar se llama <strong>snapshot</strong>. DuckDB lee la versión que le pidas.</p>
-            <p>En el SQL, <code>lago.vuelos</code> es la tabla <code>vuelos</code> del catálogo llamado <code>lago</code>. Elige el snapshot 2 y vuelve al 1. Comprueba qué fila cambia y cuál permanece igual.</p>
+            <p>{{Suppose you need to reproduce the original DL752 report tomorrow. If you overwrite the file, how can you recover the 02:18 takeoff time and keep the correction?||Mañana alguien querrá repetir el informe original del DL752. Si sobrescribimos el archivo, ¿cómo recuperamos las 02:18 sin perder la corrección?}}</p>
+            <p>{{<strong>DuckLake</strong> records which files and rows form the table at each moment. That record is called the <strong>catalog</strong>. Each version we can query is called a <strong>snapshot</strong>. DuckDB reads the version you request.||<strong>DuckLake</strong> registra qué archivos y filas forman la tabla en cada momento. Ese registro se llama <strong>catálogo</strong>. Cada versión que podemos consultar se llama <strong>snapshot</strong>. DuckDB lee la versión que le pidas.}}</p>
+            <p>{{In SQL, <code>lago.vuelos</code> is the <code>vuelos</code> table in the catalog named <code>lago</code>. Choose snapshot 2 and go back to 1. Check which row changes and which stays the same.||En el SQL, <code>lago.vuelos</code> es la tabla <code>vuelos</code> del catálogo llamado <code>lago</code>. Elige el snapshot 2 y vuelve al 1. Comprueba qué fila cambia y cuál permanece igual.}}</p>
           </header>
           <div class="guia-resumen">
-            <div><h3>Tu simulación · paso 4</h3><p id="copia-local"></p><a href="#experimento">Volver a la simulación</a></div>
-            <div><h3>Grabación independiente · paso 5</h3><p>Siempre adelanta 20 minutos. El despegue pasa de 02:18 a 01:58 UTC. Los tres tramos pasan de 105, 306 y 8 minutos a 85, 326 y 8.</p></div>
+            <div><h3>{{Your simulation · step 4||Tu simulación · paso 4}}</h3><p id="copia-local"></p><a href="#experimento">{{Return to simulation||Volver a la simulación}}</a></div>
+            <div><h3>{{Independent recording · step 5||Grabación independiente · paso 5}}</h3><p>{{In this recording, takeoff always moves 20 minutes earlier, from 02:18 to 01:58 UTC. The three phase durations change from 105, 306 and 8 minutes to 85, 326 and 8.||Siempre adelanta 20 minutos. El despegue pasa de 02:18 a 01:58 UTC. Los tres tramos pasan de 105, 306 y 8 minutos a 85, 326 y 8.}}</p></div>
           </div>
           <div id="historia-dl752"></div>
           <div class="siguiente">
-            <div><h3>Dos versiones, una misma pregunta</h3>
-              <p>Mientras se conserven ambas versiones, puedes repetir la consulta sobre cualquiera de ellas. El número de versión pertenece a su catálogo. La web lee una exportación mensual preparada por separado. El comparador seguirá mostrando los 105 minutos originales.</p></div>
-            <a class="hero-accion" href="#resumen-guia">Leer la conclusión</a>
+            <div><h3>{{One query, two versions||Dos versiones, una misma pregunta}}</h3>
+              <p>{{You can query either version as long as both are available. Each version number is specific to its catalog. The site reads a separate monthly export, so the flight comparison still shows the original 105 minutes.||Mientras se conserven ambas versiones, puedes repetir la consulta sobre cualquiera de ellas. El número de versión pertenece a su catálogo. La web lee una exportación mensual preparada por separado. El comparador seguirá mostrando los 105 minutos originales.}}</p></div>
+            <a class="hero-accion" href="#resumen-guia">{{Read the conclusion||Leer la conclusión}}</a>
           </div>
         </section>
 
         <div class="cierre-caso" data-solo-caso>
-        <header id="resumen-guia" data-capitulo="Conclusión" class="arquitectura-intro" tabindex="-1">
-          <h2>6. ¿Qué puedes afirmar sobre el DL752?</h2>
+        <header id="resumen-guia" data-capitulo="{{Conclusion||Conclusión}}" class="arquitectura-intro" tabindex="-1">
+          <h2>{{6. What can you conclude about DL752?||6. ¿Qué puedes afirmar sobre el DL752?}}</h2>
         </header>
         <div class="guia-resumen conclusion-caso">
-          <div><h3>419 − 322 = 97 minutos más de viaje</h3>
-            <p>Antes de despegar, el día 25 tardó 92 minutos más. En el aire sumó otros 7 y en LAX recuperó 2. La llegada se retrasó <strong>49 minutos</strong> frente al horario previsto para ese viernes. El 18 llegó 5 minutos antes. La diferencia de puntualidad es 49 − (−5) = 54 minutos.</p>
+          <div><h3>{{419 − 322 = 97 extra minutes gate to gate||419 − 322 = 97 minutos más de viaje}}</h3>
+            <p>{{On September 25, DL752 spent 92 more minutes on the ground at JFK, 7 more in the air and 2 fewer on the ground at LAX. It arrived <strong>49 minutes</strong> after its scheduled arrival time. On September 18, it arrived 5 minutes early. The difference in arrival delays was 49 − (−5) = 54 minutes.||Antes de despegar, el día 25 tardó 92 minutos más. En el aire sumó otros 7 y en LAX recuperó 2. La llegada se retrasó <strong>49 minutos</strong> frente al horario previsto para ese viernes. El 18 llegó 5 minutos antes. La diferencia de puntualidad es 49 − (−5) = 54 minutos.}}</p>
           </div>
-          <div><h3>55 minutos sin clasificar</h3>
-            <p>De los 105 minutos en JFK, la traza ADS-B permite estimar unos 40 detenido o muy lento y 10 en movimiento. El resto queda sin clasificar. El parte del despegue registra lluvia ligera y rachas de 38 nudos. Con estos datos no podemos atribuir la espera al mal tiempo.</p>
+          <div><h3>{{55 minutes unclassified||55 minutos sin clasificar}}</h3>
+            <p>{{Of the 105 minutes at JFK, we estimate from ADS-B data that the plane spent about 40 minutes stopped or moving very slowly and 10 minutes in motion. We can’t classify the rest. The METAR recorded light rain and 38-knot gusts before takeoff. That observation alone can’t establish that weather caused the delay.||De los 105 minutos en JFK, la traza ADS-B permite estimar unos 40 detenido o muy lento y 10 en movimiento. El resto queda sin clasificar. El parte del despegue registra lluvia ligera y rachas de 38 nudos. Con estos datos no podemos atribuir la espera al mal tiempo.}}</p>
           </div>
         </div>
-        <p><a href="#informe-m8">Defender la pareja seleccionada</a> o <a href="%BASE_URL%arquitectura/#cobertura" data-arquitectura>Comprobar la cobertura del mes</a></p>
-        <ol class="cadena-datos" aria-label="Recorrido de los datos del DL752">
-          <li><strong>Python</strong>Descarga las horas</li>
-          <li><strong>DuckDB</strong>Calcula los tramos</li>
-          <li><strong>DuckLake</strong>Registra versiones</li>
-          <li><strong>Parquet</strong>Guarda la copia del mes</li>
-          <li><strong>DuckDB-Wasm</strong>Busca tus dos viajes</li>
-          <li><strong>Plotly</strong>Dibuja las barras</li>
+        <p><a href="#informe-m8">{{Explain your flight comparison||Defender la pareja seleccionada}}</a>{{ or || o }}<a href="%BASE_URL%arquitectura/#cobertura" data-arquitectura>{{Check monthly coverage||Comprobar la cobertura del mes}}</a></p>
+        <ol class="cadena-datos" aria-label="{{How the DL752 data reaches the chart||Recorrido de los datos del DL752}}">
+          <li>{{<strong>Python</strong> downloads the flight times||<strong>Python</strong>Descarga las horas}}</li>
+          <li>{{<strong>DuckDB</strong> calculates phase durations||<strong>DuckDB</strong>Calcula los tramos}}</li>
+          <li>{{<strong>DuckLake</strong> tracks versions||<strong>DuckLake</strong>Registra versiones}}</li>
+          <li>{{<strong>Parquet</strong> stores the monthly export||<strong>Parquet</strong>Guarda la copia del mes}}</li>
+          <li>{{<strong>DuckDB-Wasm</strong> finds both flights||<strong>DuckDB-Wasm</strong>Busca tus dos viajes}}</li>
+          <li>{{<strong>Plotly</strong> draws the bars||<strong>Plotly</strong>Dibuja las barras}}</li>
         </ol>
-        <section class="guia-resumen" aria-label="Cómo funciona la web">
-          <div><h3>Antes de publicar</h3>
-            <p>Python descarga los registros. DuckDB calcula las fases de cada vuelo. DuckLake conserva las versiones en un catálogo local. Elegimos una versión y exportamos los datos del mes en archivos Parquet, que guardan las tablas por columnas.</p>
+        <section class="guia-resumen" aria-label="{{How the website works||Cómo funciona la web}}">
+          <div><h3>{{Before publishing||Antes de publicar}}</h3>
+            <p>{{Python downloads the records. DuckDB calculates the duration of each phase. DuckLake tracks versions in a local catalog. We choose a version and export that month’s data to Parquet files, which store the data by column.||Python descarga los registros. DuckDB calcula las fases de cada vuelo. DuckLake conserva las versiones en un catálogo local. Elegimos una versión y exportamos los datos del mes en archivos Parquet, que guardan las tablas por columnas.}}</p>
           </div>
-          <div><h3>Cuando eliges dos vuelos</h3>
-            <p>GitHub Pages sirve esos archivos. DuckDB-Wasm, la versión de DuckDB para el navegador, busca las filas de ambos vuelos. La web resta las duraciones y Plotly dibuja las barras. El catálogo local permanece fuera de la web.</p>
+          <div><h3>{{When you select two flights||Cuando eliges dos vuelos}}</h3>
+            <p>{{GitHub Pages serves the files. DuckDB-Wasm finds the rows for both flights in your browser. The page calculates the differences and Plotly draws the bars. The catalog stays on the computer that prepared the data.||GitHub Pages sirve esos archivos. DuckDB-Wasm, la versión de DuckDB para el navegador, busca las filas de ambos vuelos. La web resta las duraciones y Plotly dibuja las barras. El catálogo local permanece fuera de la web.}}</p>
           </div>
         </section>
         <section id="ensayo" class="ensayo" aria-labelledby="ensayo-titulo">
-          <h3 id="ensayo-titulo">Antes de investigar otro vuelo, combina dos filtros</h3>
-          <p>En el taller, <code>vuelos</code> tenía dos filas. En el reto, <code>viajes</code> contiene los vuelos comparables del mes. Para encontrar una pareja tendrás que filtrar por número de vuelo y por día. Practica aquí con cuatro filas ficticias. Hay tres DL752, los días 11, 18 y 25, y un DL810 el día 18.</p>
-          <p><code>AND</code> exige que se cumplan las dos condiciones. <code>IN</code> acepta cualquiera de los días de la lista. ¿Qué filas quedarán si filtras solo por vuelo? ¿Y al añadir los dos días?</p>
-          <label><input id="dos-fechas" type="checkbox"> Limitar a los días 18 y 25</label>
+          <h3 id="ensayo-titulo">{{Before investigating another flight, combine two filters||Antes de investigar otro vuelo, combina dos filtros}}</h3>
+          <p>{{In the workshop, <code>vuelos</code> had two rows. In the challenge, <code>viajes</code> contains the comparable flights from the month. To find a pair, you'll need to filter by flight number and date. Practice here with four fictional rows. There are three DL752 flights on days 11, 18, and 25, and one DL810 on September 18.||En el taller, <code>vuelos</code> tenía dos filas. En el reto, <code>viajes</code> contiene los vuelos comparables del mes. Para encontrar una pareja tendrás que filtrar por número de vuelo y por día. Practica aquí con cuatro filas ficticias. Hay tres DL752, los días 11, 18 y 25, y un DL810 el día 18.}}</p>
+          <p>{{<code>AND</code> requires both conditions to be met. <code>IN</code> accepts any of the days in the list. Which rows remain if you filter only by flight? And what if you add both days?||<code>AND</code> exige que se cumplan las dos condiciones. <code>IN</code> acepta cualquiera de los días de la lista. ¿Qué filas quedarán si filtras solo por vuelo? ¿Y al añadir los dos días?}}</p>
+          <label><input id="dos-fechas" type="checkbox"> {{Limit results to September 18 and 25||Limitar a los días 18 y 25}}</label>
           <pre class="ensayo-sql"><code id="consulta-ensayo"></code></pre>
-          <p class="lectura-ejemplo">Ejecuta la consulta con la casilla desmarcada y repítela con la casilla marcada. Comprueba qué viernes desaparece al añadir el segundo filtro.</p>
-          <button type="button" class="ejecutar-sql" id="ejecutar-ensayo">Probar en DuckDB</button>
+          <p class="lectura-ejemplo">{{Run the query with the box unchecked. Then check it and run the query again. Which Friday disappears?||Ejecuta la consulta con la casilla desmarcada y repítela con la casilla marcada. Comprueba qué viernes desaparece al añadir el segundo filtro.}}</p>
+          <button type="button" class="ejecutar-sql" id="ejecutar-ensayo">{{Test in DuckDB||Probar en DuckDB}}</button>
           <p role="status" id="filas-ensayo"></p>
         </section>
         <div class="paso-guia">
-          <span>Ya sabes dónde se acumularon los 97 minutos. Sigue ahora los 105 minutos del día 25 desde el archivo de origen hasta el gráfico.</span>
-          <a href="%BASE_URL%arquitectura/">Recorrer la arquitectura</a>
+          <span>{{Now that you’ve accounted for the 97-minute difference, trace the 105 minutes at JFK on September 25 from the source file to the chart.||Ya sabes dónde se acumularon los 97 minutos. Sigue ahora los 105 minutos del día 25 desde el archivo de origen hasta el gráfico.}}</span>
+          <a href="%BASE_URL%arquitectura/">{{Walk through the architecture||Recorrer la arquitectura}}</a>
         </div>
         </div>
         <div id="ampliacion">
         <section id="tecnica" class="tecnica" aria-labelledby="tecnica-titulo">
           <div class="tecnica-cabecera">
-            <h2 id="tecnica-titulo">Cómo llegan los datos al comparador</h2>
-            <p>Del <a href="%BASE_URL%arquitectura/#datos-del-vuelo" data-arquitectura>archivo original</a> a la consulta SQL en tu navegador.</p>
-            <a class="flujo-link" href="%BASE_URL%arquitectura/#catalogo" data-arquitectura>Consultar los snapshots de DuckLake</a>
+            <h2 id="tecnica-titulo">{{How data reaches the flight comparison||Cómo llegan los datos al comparador}}</h2>
+            <p>{{From ||Del }}<a href="%BASE_URL%arquitectura/#datos-del-vuelo" data-arquitectura>{{original file||archivo original}}</a>{{ to the SQL query in your browser.|| a la consulta SQL en tu navegador.}}</p>
+            <a class="flujo-link" href="%BASE_URL%arquitectura/#catalogo" data-arquitectura>{{Check DuckLake snapshots||Consultar los snapshots de DuckLake}}</a>
           </div>
           <section id="flujo-ducklake" class="flujo-ducklake" aria-labelledby="flujo-titulo">
-            <h3 id="flujo-titulo" class="sr-only">Recorrido de los datos</h3>
-            <div class="flujo-datos" role="tablist" aria-label="Etapas del recorrido">
+            <h3 id="flujo-titulo" class="sr-only">{{Data journey||Recorrido de los datos}}</h3>
+            <div class="flujo-datos" role="tablist" aria-label="{{Stages of the journey||Etapas del recorrido}}">
               <button id="paso-ingesta" type="button" role="tab" aria-selected="true" aria-controls="flujo-ingesta">
                 <svg class="icono" aria-hidden="true"><use href="#icono-descarga"/></svg>
-                <span><strong>Fuentes</strong><small>Archivos originales</small></span>
+                <span><strong>{{Sources||Fuentes}}</strong><small>{{Original files||Archivos originales}}</small></span>
               </button>
               <button id="paso-transformacion" type="button" role="tab" aria-selected="false" aria-controls="flujo-transformacion" tabindex="-1">
                 <svg class="icono" aria-hidden="true"><use href="#icono-sql"/></svg>
-                <span><strong>Cálculo</strong><small>DuckDB nativo</small></span>
+                <span><strong>{{Calculation||Cálculo}}</strong><small>{{Native DuckDB||DuckDB nativo}}</small></span>
               </button>
               <button id="paso-modelo" type="button" role="tab" aria-selected="false" aria-controls="flujo-modelo" tabindex="-1">
                 <svg class="icono" aria-hidden="true"><use href="#icono-capas"/></svg>
-                <span><strong>Versionado</strong><small>Catálogo DuckLake</small></span>
+                <span><strong>{{Versioning||Versionado}}</strong><small>{{DuckLake catalog||Catálogo DuckLake}}</small></span>
               </button>
               <button id="paso-entrega" type="button" role="tab" aria-selected="false" aria-controls="flujo-entrega" tabindex="-1">
                 <svg class="icono" aria-hidden="true"><use href="#icono-navegador"/></svg>
-                <span><strong>Consulta web</strong><small>DuckDB-Wasm</small></span>
+                <span><strong>{{Web query||Consulta web}}</strong><small>DuckDB-Wasm</small></span>
               </button>
             </div>
 
             <div id="flujo-ingesta" class="flujo-panel" role="tabpanel" aria-labelledby="paso-ingesta" tabindex="0">
-              <h4>Archivar los datos de una ruta y un mes</h4>
-              <p>Python archiva los originales y los vincula a una versión del cálculo por ruta y mes.</p>
+              <h4>{{Archive flight data for a route and a month||Archivar los datos de una ruta y un mes}}</h4>
+              <p>{{Python archives the original files and links them to a specific calculation for that route and month.||Python archiva los originales y los vincula a una versión del cálculo por ruta y mes.}}</p>
               <ul class="flujo-entradas">
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>Horarios BTS</strong><span>Cuatro hitos por vuelo para medir las fases.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>Observaciones METAR</strong><span>Tiempo observado en cada aeropuerto, vía Iowa Environmental Mesonet.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>Trazas ADS‑B</strong><span>Posiciones del par DL752, vía adsb.lol, para estimar subfases.</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>{{BTS flight times||Horarios BTS}}</strong><span>{{Four milestones per flight to measure phases.||Cuatro hitos por vuelo para medir las fases.}}</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>{{METAR observations||Observaciones METAR}}</strong><span>{{Weather observations at each airport from the Iowa Environmental Mesonet.||Tiempo observado en cada aeropuerto, vía Iowa Environmental Mesonet.}}</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>{{ADS-B traces||Trazas ADS‑B}}</strong><span>{{DL752 position traces via adsb.lol, to estimate subphases.||Posiciones del par DL752, vía adsb.lol, para estimar subfases.}}</span></li>
               </ul>
-              <p class="flujo-codigo">En el repositorio, <code>flight_anatomy/pilot.py</code> coordina la carga y <code>flight_anatomy/fuentes.py</code> archiva los originales.</p>
+              <p class="flujo-codigo">{{In the repository, <code>flight_anatomy/pilot.py</code> coordinates loading and <code>flight_anatomy/fuentes.py</code> archives the originals.||En el repositorio, <code>flight_anatomy/pilot.py</code> coordina la carga y <code>flight_anatomy/fuentes.py</code> archiva los originales.}}</p>
               <article class="flujo-detalle">
-                <h4>Cómo se identifica el lote y cómo cargarlo</h4>
-                <p class="nota">Cada original conserva su huella SHA‑256, fuente y cobertura. La ruta dirigida, el mes según la fecha local de BTS, los originales y la revisión de las reglas determinan el <code>id_lote</code>. Si las entradas coinciden, se reutiliza el lote.</p>
+                <h4>{{How the batch is identified and how it is loaded||Cómo se identifica el lote y cómo cargarlo}}</h4>
+                <p class="nota">{{Each original preserves its SHA-256 hash, source, and coverage. The directed route, month based on local BTS date, the originals, and rule revisions determine the <code>id_lote</code>. If inputs match, the batch is reused.||Cada original conserva su huella SHA‑256, fuente y cobertura. La ruta dirigida, el mes según la fecha local de BTS, los originales y la revisión de las reglas determinan el <code>id_lote</code>. Si las entradas coinciden, se reutiliza el lote.}}</p>
                 <pre class="bloque-sql" tabindex="0"><code>uv run --locked python -m flight_anatomy.pilot cargar --ruta JFK-LAX --mes 2026-09</code></pre>
               </article>
             </div>
 
             <div id="flujo-transformacion" class="flujo-panel" role="tabpanel" aria-labelledby="paso-transformacion" tabindex="0" hidden>
-              <h4>Medir las fases con DuckDB nativo</h4>
-              <p>DuckDB convierte a UTC los cuatro relojes de BTS antes de restarlos. Así puede comparar horas de Nueva York y Los Ángeles.</p>
+              <h4>{{Measure phases with native DuckDB||Medir las fases con DuckDB nativo}}</h4>
+              <p>{{DuckDB converts all four BTS times to UTC before calculating durations. That puts New York and Los Angeles on the same time scale.||DuckDB convierte a UTC los cuatro relojes de BTS antes de restarlos. Así puede comparar horas de Nueva York y Los Ángeles.}}</p>
               <ul class="flujo-entradas">
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>Duración de cada fase</strong><span>Calcula fin menos inicio y contrasta el resultado con BTS.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>Tiempo observado</strong><span>Asocia el METAR más reciente del aeropuerto en la hora anterior al hito.</span></li>
-                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>Subfases estimadas</strong><span>Estima paradas, movimiento, ascenso, crucero y descenso si hay traza suficiente.</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-reloj"/></svg><strong>{{Duration of each phase||Duración de cada fase}}</strong><span>{{Calculate end minus start and compare the result with BTS.||Calcula fin menos inicio y contrasta el resultado con BTS.}}</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-meteo"/></svg><strong>{{Observed weather||Tiempo observado}}</strong><span>{{Match each milestone to the airport’s latest METAR at or before that time, up to 60 minutes earlier.||Asocia el METAR más reciente del aeropuerto en la hora anterior al hito.}}</span></li>
+                <li><svg class="icono" aria-hidden="true"><use href="#icono-radar"/></svg><strong>{{Estimated subphases||Subfases estimadas}}</strong><span>{{Estimate time spent stopped, moving, climbing, cruising and descending when the track has enough data.||Estima paradas, movimiento, ascenso, crucero y descenso si hay traza suficiente.}}</span></li>
               </ul>
-              <p class="flujo-codigo">En <code>flight_anatomy/sql/</code>, <code>bts_relojes.sql</code> normaliza los relojes y <code>bts_modelo.sql</code> calcula las fases.</p>
+              <p class="flujo-codigo">{{In <code>flight_anatomy/sql/</code>, <code>bts_relojes.sql</code> normalizes the clocks and <code>bts_modelo.sql</code> calculates the phases.||En <code>flight_anatomy/sql/</code>, <code>bts_relojes.sql</code> normaliza los relojes y <code>bts_modelo.sql</code> calcula las fases.}}</p>
             </div>
 
             <div id="flujo-modelo" class="flujo-panel" role="tabpanel" aria-labelledby="paso-modelo" tabindex="0" hidden>
               <div class="section-title">
-                <h4>Guardar y versionar las tablas con DuckLake</h4>
+                <h4>{{Save and version tables with DuckLake||Guardar y versionar las tablas con DuckLake}}</h4>
                 <div class="campo-tecnico">
-                  <label for="modelo-snapshot">Snapshot del catálogo local</label>
+                  <label for="modelo-snapshot">{{Local catalog snapshot||Snapshot del catálogo local}}</label>
                   <select id="modelo-snapshot"></select>
                 </div>
               </div>
-              <p>Elige una versión y selecciona una tabla del diagrama para ver sus filas, su clave y sus Parquet visibles.</p>
+              <p>{{Choose a version and select a table from the diagram to view its rows, its key, and its visible Parquet files.||Elige una versión y selecciona una tabla del diagrama para ver sus filas, su clave y sus Parquet visibles.}}</p>
               <p id="modelo-cobertura" class="nota"></p>
               <div class="modelo-grid">
-                <div class="modelo-diagrama" role="group" aria-label="Relaciones lógicas del modelo">
+                <div class="modelo-diagrama" role="group" aria-label="{{Logical relationships in the model||Relaciones lógicas del modelo}}">
                   <div class="modelo-catalogo">
-                    <div><strong>catalog.duckdb</strong><span>Metadatos y snapshots</span></div>
+                    <div><strong>catalog.duckdb</strong><span>{{Metadata and snapshots||Metadatos y snapshots}}</span></div>
                     <button class="modelo-nodo" data-tabla="identidad" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>identidad</code><span></span></button>
                   </div>
                   <div class="modelo-eje">
@@ -559,7 +546,7 @@
                     <span class="modelo-enlace"><span>id_lote</span></span>
                     <button class="modelo-nodo" data-tabla="vuelos" type="button" aria-pressed="true" aria-controls="modelo-ficha"><code>vuelos</code><span></span></button>
                   </div>
-                  <span class="modelo-enlace"><span>id_lote + id_vuelo</span></span>
+                  <span class="modelo-enlace"><span>{{id_lote + id_vuelo||id_lote + id_vuelo}}</span></span>
                   <div class="modelo-ramas">
                     <button class="modelo-nodo" data-tabla="hitos" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>hitos</code><span></span></button>
                     <button class="modelo-nodo" data-tabla="duraciones" type="button" aria-pressed="false" aria-controls="modelo-ficha"><code>duraciones</code><span></span></button>
@@ -572,65 +559,65 @@
                   <p id="modelo-descripcion" class="nota"></p>
                   <p id="modelo-clave" class="modelo-clave"></p>
                   <details id="modelo-columnas">
-                    <summary id="modelo-columnas-resumen">Ver columnas</summary>
-                    <div class="modelo-listado" tabindex="0" role="region" aria-label="Columnas de la tabla seleccionada">
+                    <summary id="modelo-columnas-resumen">{{View columns||Ver columnas}}</summary>
+                    <div class="modelo-listado" tabindex="0" role="region" aria-label="{{Columns of the selected table||Columnas de la tabla seleccionada}}">
                       <table>
-                        <thead><tr><th scope="col">Columna</th><th scope="col">Tipo DuckDB</th></tr></thead>
+                        <thead><tr><th scope="col">{{Column||Columna}}</th><th scope="col">{{DuckDB data type||Tipo DuckDB}}</th></tr></thead>
                         <tbody id="modelo-campos"></tbody>
                       </table>
                     </div>
                   </details>
                 </section>
               </div>
-              <p class="flujo-codigo"><code>flight_anatomy/lago.py</code> abre el catálogo local que contiene estas versiones.</p>
+              <p class="flujo-codigo">{{<code>flight_anatomy/lago.py</code> opens the local catalog containing these versions.||<code>flight_anatomy/lago.py</code> abre el catálogo local que contiene estas versiones.}}</p>
               <article class="flujo-detalle">
-                <h4>Cómo se guarda y consulta cada versión</h4>
-                <p class="nota">DuckDB valida claves, referencias y recuentos en una transacción. DuckLake confirma un nuevo snapshot al cambiar los datos de una ruta y mes.</p>
-                <p class="nota"><code>catalog.duckdb</code> guarda el esquema y las referencias. Las filas residen bajo <code>parquet/main/</code>. Al consultar el alias <code>lago</code>, DuckLake resuelve qué archivos corresponden a la versión elegida.</p>
+                <h4>{{How each version is saved and queried||Cómo se guarda y consulta cada versión}}</h4>
+                <p class="nota">{{DuckDB checks keys, references and row counts within a transaction. When changes for a route and month are committed, DuckLake records a new snapshot.||DuckDB valida claves, referencias y recuentos en una transacción. DuckLake confirma un nuevo snapshot al cambiar los datos de una ruta y mes.}}</p>
+                <p class="nota">{{<code>catalog.duckdb</code> saves the schema and references. Rows reside under <code>parquet/main/</code>. When querying the alias <code>lago</code>, DuckLake resolves which files correspond to the selected version.||<code>catalog.duckdb</code> guarda el esquema y las referencias. Las filas residen bajo <code>parquet/main/</code>. Al consultar el alias <code>lago</code>, DuckLake resuelve qué archivos corresponden a la versión elegida.}}</p>
               </article>
               <details class="flujo-detalle">
-                <summary>Ver SQL del snapshot y la tabla seleccionados</summary>
-                <p class="nota">Ejecuta este SQL en DuckDB desde la raíz del proyecto con la extensión DuckLake instalada.</p>
-                <pre class="bloque-sql" tabindex="0" aria-label="SQL local para leer el snapshot"><code id="modelo-sql"></code></pre>
+                <summary>{{View the SQL of the selected snapshot and table||Ver SQL del snapshot y la tabla seleccionados}}</summary>
+                <p class="nota">{{Run this SQL in DuckDB from the project root with the DuckLake extension installed.||Ejecuta este SQL en DuckDB desde la raíz del proyecto con la extensión DuckLake instalada.}}</p>
+                <pre class="bloque-sql" tabindex="0" aria-label="{{Local SQL to read the snapshot||SQL local para leer el snapshot}}"><code id="modelo-sql"></code></pre>
               </details>
-              <a class="flujo-link" href="#lago">Ver qué Parquet lee DuckLake</a>
+              <a class="flujo-link" href="#lago">{{See which Parquet files DuckLake reads||Ver qué Parquet lee DuckLake}}</a>
             </div>
 
             <div id="flujo-entrega" class="flujo-panel" role="tabpanel" aria-labelledby="paso-entrega" tabindex="0" hidden>
-              <h4>Consultar Parquet sin servidor de datos</h4>
+              <h4>{{Query Parquet without a data server||Consultar Parquet sin servidor de datos}}</h4>
               <div class="flujo-pasos">
-                <div><strong>Exportación desde un snapshot</strong><p><code>flight_anatomy/exportar.py</code> selecciona una ruta y un mes. Publica vuelos y duraciones en <code>vuelos.parquet</code>, eventos en <code>hitos.parquet</code> y, si hay subfases, <code>adsb.parquet</code>.</p></div>
-                <div><strong>SQL en el navegador</strong><p><code>web/src/vuelos/datos.ts</code> comprueba la huella SHA‑256 de cada archivo con <code>manifest.json</code> y lo registra en DuckDB-Wasm. El motor ejecuta las consultas de <code>web/src/sql/</code> en un worker en segundo plano.</p></div>
+                <div><strong>{{Export from a snapshot||Exportación desde un snapshot}}</strong><p>{{<code>flight_anatomy/exportar.py</code> selects a route and a month. It writes flights and durations to <code>vuelos.parquet</code>, events to <code>hitos.parquet</code>, and any subphase estimates to <code>adsb.parquet</code>.||<code>flight_anatomy/exportar.py</code> selecciona una ruta y un mes. Publica vuelos y duraciones en <code>vuelos.parquet</code>, eventos en <code>hitos.parquet</code> y, si hay subfases, <code>adsb.parquet</code>.}}</p></div>
+                <div><strong>{{SQL in the browser||SQL en el navegador}}</strong><p>{{<code>web/src/vuelos/datos.ts</code> verifies the SHA-256 hash of each file against <code>manifest.json</code> and stores it in DuckDB-Wasm. The engine executes queries from <code>web/src/sql/</code> in a background worker.||<code>web/src/vuelos/datos.ts</code> comprueba la huella SHA‑256 de cada archivo con <code>manifest.json</code> y lo registra en DuckDB-Wasm. El motor ejecuta las consultas de <code>web/src/sql/</code> en un worker en segundo plano.}}</p></div>
               </div>
-              <p>GitHub Pages sirve los archivos estáticos. Vite compila la interfaz TypeScript y Plotly dibuja las duraciones que devuelve DuckDB-Wasm.</p>
-              <a class="flujo-link" href="#mesa">Probar el SQL en DuckDB-Wasm</a>
+              <p>{{GitHub Pages serves the static files. Vite compiles the TypeScript interface and Plotly renders the durations returned by DuckDB-Wasm.||GitHub Pages sirve los archivos estáticos. Vite compila la interfaz TypeScript y Plotly dibuja las duraciones que devuelve DuckDB-Wasm.}}</p>
+              <a class="flujo-link" href="#mesa">{{Test SQL in DuckDB-Wasm||Probar el SQL en DuckDB-Wasm}}</a>
             </div>
           </section>
 
           <section id="lago" class="lectura-lago" aria-labelledby="lago-lectura-titulo">
             <div class="laboratorio-cabecera section-title">
               <div>
-                <h3 id="lago-lectura-titulo">Explorador de DuckLake</h3>
+                <h3 id="lago-lectura-titulo">{{DuckLake Explorer||Explorador de DuckLake}}</h3>
                 <p id="lago-medicion" class="nota"></p>
               </div>
               <div class="campo-tecnico">
-                <label for="lago-filtro">Fecha local BTS</label>
+                <label for="lago-filtro">{{BTS local date||Fecha local BTS}}</label>
                 <select id="lago-filtro">
-                  <option value="todo">Todos los meses</option>
+                  <option value="todo">{{All months||Todos los meses}}</option>
                 </select>
               </div>
             </div>
             <div class="lago-ejemplo">
-              <p id="lago-ejemplo" class="lago-intro">Selecciona un mes para ver qué Parquet leyó DuckDB y cuáles pudo omitir.</p>
-              <button id="lago-agosto" class="secondary" type="button" hidden>Probar el filtro de agosto</button>
+              <p id="lago-ejemplo" class="lago-intro">{{Select a month to see which Parquet files DuckDB read and which it skipped.||Selecciona un mes para ver qué Parquet leyó DuckDB y cuáles pudo omitir.}}</p>
+              <button id="lago-agosto" class="secondary" type="button" hidden>{{Test the August filter||Probar el filtro de agosto}}</button>
             </div>
             <div class="lago-grid">
               <div class="lago-inventario">
                 <div class="section-title">
-                  <h4>Parquet internos de <code>lago.vuelos</code></h4>
-                  <ul class="lago-leyenda" aria-label="Estado de los archivos">
-                    <li><span class="archivo-leido"></span>Leído</li>
-                    <li><span class="archivo-omitido"></span>Omitido</li>
+                  <h4>{{Underlying Parquet files for <code>lago.vuelos</code>||Parquet internos de <code>lago.vuelos</code>}}</h4>
+                  <ul class="lago-leyenda" aria-label="{{File status||Estado de los archivos}}">
+                    <li><span class="archivo-leido"></span>{{Read||Leído}}</li>
+                    <li><span class="archivo-omitido"></span>{{Skipped||Omitido}}</li>
                   </ul>
                 </div>
                 <div id="lago-mapa" class="lago-mapa"></div>
@@ -639,25 +626,25 @@
               <div class="lago-metricas">
                 <p id="lago-archivos" class="lago-archivos" role="status"></p>
                 <p id="lago-filas" class="nota"></p>
-                <p class="nota">DuckLake usa los rangos de fecha del catálogo para omitir archivos que quedan fuera del filtro.</p>
+                <p class="nota">{{DuckLake uses the date ranges from the catalog to skip files outside the filter.||DuckLake usa los rangos de fecha del catálogo para omitir archivos que quedan fuera del filtro.}}</p>
               </div>
             </div>
             <details class="lago-plan plan-marco">
               <summary>
                 <span class="lago-plan-icono" id="lago-plan-icono" aria-hidden="true"></span>
-                <span class="lago-plan-nombre"><strong>Lectura del lago</strong><code id="lago-operador"></code></span>
+                <span class="lago-plan-nombre">{{<strong>Reading the lake</strong><code id="lago-operador"></code>||<strong>Lectura del lago</strong><code id="lago-operador"></code>}}</span>
                 <span class="lago-plan-alcance" id="lago-plan-alcance"></span>
                 <span class="plan-flecha" aria-hidden="true"></span>
               </summary>
               <div class="lago-plan-grid">
                 <div>
-                  <h4>Filtro del operador</h4>
+                  <h4>{{Operator filter||Filtro del operador}}</h4>
                   <p id="lago-plan-filtro"></p>
                 </div>
                 <div>
-                  <h4>SQL de la medición local</h4>
-                  <pre class="bloque-sql" tabindex="0" aria-label="SQL local"><code id="lago-sql"></code></pre>
-                  <p class="lectura-ejemplo">Busca la fecha en <code>WHERE</code>. Vuelve a «Todos los meses» y comprueba qué condición desaparece y cuántos archivos se leen ahora.</p>
+                  <h4>{{SQL for local profiling||SQL de la medición local}}</h4>
+                  <pre class="bloque-sql" tabindex="0" aria-label="{{Local SQL||SQL local}}"><code id="lago-sql"></code></pre>
+                  <p class="lectura-ejemplo">{{Search for the date in <code>WHERE</code>. Go back to "All months" and check which condition disappears and how many files are now read.||Busca la fecha en <code>WHERE</code>. Vuelve a «Todos los meses» y comprueba qué condición desaparece y cuántos archivos se leen ahora.}}</p>
                 </div>
               </div>
             </details>
@@ -665,45 +652,45 @@
 
           <section id="mesa" class="mesa-sql" aria-labelledby="mesa-titulo" tabindex="-1">
             <div class="laboratorio-cabecera">
-              <h3 id="mesa-titulo">Consola DuckDB-Wasm</h3>
-              <p>Elige «Hitos de los vuelos A y B» y pulsa «Ejecutar SQL». Busca los cuatro momentos de cada viaje. Cambia de «Tabla» a «JSON» para ver más campos de las mismas filas. «Medir el plan» muestra cómo los obtuvo DuckDB.</p>
-              <p><a href="#duckdb" data-paso-caso>Practicar SQL con el DL752</a></p>
-              <p id="sql-entrega" class="nota">La consola se activa al abrir la entrega Parquet.</p>
+              <h3 id="mesa-titulo">{{DuckDB-Wasm console||Consola DuckDB-Wasm}}</h3>
+              <p>{{Choose “Milestones for flights A and B” and press “Run SQL”. Find the four timestamps for each flight. Switch from “Table” to “JSON” to see more fields in the same rows. Select “Profile query” to see how DuckDB ran it.||Elige «Hitos de los vuelos A y B» y pulsa «Ejecutar SQL». Busca los cuatro momentos de cada viaje. Cambia de «Tabla» a «JSON» para ver más campos de las mismas filas. «Medir el plan» muestra cómo los obtuvo DuckDB.}}</p>
+              <p><a href="#duckdb" data-paso-caso>{{Practice SQL with DL752||Practicar SQL con el DL752}}</a></p>
+              <p id="sql-entrega" class="nota">{{The console is ready once the monthly Parquet files load.||La consola se activa al abrir la entrega Parquet.}}</p>
             </div>
             <div id="sql-controles" class="mesa-grid" hidden>
               <div class="mesa-editor">
                 <div class="campo-tecnico">
-                  <label for="sql-consulta">Consulta</label>
+                  <label for="sql-consulta">{{Query||Consulta}}</label>
                   <select id="sql-consulta" aria-describedby="sql-explicacion">
-                    <option value="hitos">Hitos de los vuelos A y B</option>
-                    <option value="vuelos">Vuelos del mes</option>
-                    <option value="adsb">Subfases ADS‑B de A y B</option>
+                    <option value="hitos">{{Milestones for flights A and B||Hitos de los vuelos A y B}}</option>
+                    <option value="vuelos">{{Flights for the month||Vuelos del mes}}</option>
+                    <option value="adsb">{{ADS-B subphases for flights A and B||Subfases ADS‑B de A y B}}</option>
                   </select>
                 </div>
                 <p id="sql-explicacion" class="nota sql-explicacion"></p>
                 <div class="sql-editor">
                   <div class="sql-editor-cabecera">
-                    <span>Sentencia SQL</span>
-                    <button class="sql-copiar" id="sql-copiar" type="button">Copiar SQL</button>
+                    <span>{{SQL statement||Sentencia SQL}}</span>
+                    <button class="sql-copiar" id="sql-copiar" type="button">{{Copy SQL||Copiar SQL}}</button>
                   </div>
-                  <pre class="bloque-sql" tabindex="0" aria-label="Sentencia SQL"><code id="sql-texto"></code></pre>
+                  <pre class="bloque-sql" tabindex="0" aria-label="{{SQL statement||Sentencia SQL}}"><code id="sql-texto"></code></pre>
                 </div>
                 <span id="sql-copia-estado" class="sr-only" role="status"></span>
                 <div id="sql-parametros" class="sql-parametros" hidden>
-                  <p class="nota">Al ejecutar <code>WHERE id_vuelo IN (?, ?)</code>, DuckDB-Wasm enlaza estos IDs en orden, de izquierda a derecha.</p>
+                  <p class="nota">{{When executing <code>WHERE id_vuelo IN (?, ?)</code>, DuckDB-Wasm binds these IDs in order, left to right.||Al ejecutar <code>WHERE id_vuelo IN (?, ?)</code>, DuckDB-Wasm enlaza estos IDs en orden, de izquierda a derecha.}}</p>
                   <dl>
-                    <div><dt>Primer <code>?</code> · ID del vuelo A</dt><dd id="sql-vuelo-a"></dd></div>
-                    <div><dt>Segundo <code>?</code> · ID del vuelo B</dt><dd id="sql-vuelo-b"></dd></div>
+                    <div><dt>{{First <code>?</code> · Flight A ID||Primer <code>?</code> · ID del vuelo A}}</dt><dd id="sql-vuelo-a"></dd></div>
+                    <div><dt>{{Second <code>?</code> · Flight B ID||Segundo <code>?</code> · ID del vuelo B}}</dt><dd id="sql-vuelo-b"></dd></div>
                   </dl>
                 </div>
                 <div class="acciones-sql">
-                  <button id="sql-ejecutar" class="ejecutar-sql" type="button">Ejecutar SQL</button>
-                  <button id="sql-ver-plan" class="secondary" type="button" aria-controls="sql-plan">Medir el plan</button>
+                  <button id="sql-ejecutar" class="ejecutar-sql" type="button">{{Run SQL||Ejecutar SQL}}</button>
+                  <button id="sql-ver-plan" class="secondary" type="button" aria-controls="sql-plan">{{Profile query||Medir el plan}}</button>
                 </div>
               </div>
               <section id="sql-salida" class="mesa-salida" aria-labelledby="sql-salida-titulo">
                 <div class="sql-salida-cabecera">
-                  <h4 id="sql-salida-titulo">Resultado de DuckDB-Wasm</h4>
+                  <h4 id="sql-salida-titulo">{{DuckDB-Wasm result||Resultado de DuckDB-Wasm}}</h4>
                   <p id="sql-estado" class="sql-estado" role="status"></p>
                 </div>
                 <dl class="sql-metricas">
@@ -713,35 +700,35 @@
                     <dd id="sql-lectura" class="nota"></dd>
                   </div>
                   <div>
-                    <dt>SQL en el worker</dt>
+                    <dt>{{SQL in the worker||SQL en el worker}}</dt>
                     <dd id="sql-duracion">—</dd>
-                    <dd class="nota">Preparación y respuesta</dd>
+                    <dd class="nota">{{Preparation and response||Preparación y respuesta}}</dd>
                   </div>
                   <div>
-                    <dt>Resultado</dt>
+                    <dt>{{Result||Resultado}}</dt>
                     <dd id="sql-total">—</dd>
                     <dd id="sql-resumen" class="nota"></dd>
                   </div>
                 </dl>
                 <div id="sql-resultado" class="sql-resultado">
                   <div class="sql-resultado-cabecera">
-                    <h5 id="sql-vista-titulo">Resultado de la consulta</h5>
-                    <div id="sql-vistas" class="sql-vistas" role="group" aria-label="Formato del resultado" hidden>
-                      <button id="sql-vista-tabla" type="button" aria-pressed="true" aria-controls="sql-muestra">Tabla</button>
+                    <h5 id="sql-vista-titulo">{{Query result||Resultado de la consulta}}</h5>
+                    <div id="sql-vistas" class="sql-vistas" role="group" aria-label="{{Result format||Formato del resultado}}" hidden>
+                      <button id="sql-vista-tabla" type="button" aria-pressed="true" aria-controls="sql-muestra">{{Table||Tabla}}</button>
                       <button id="sql-vista-json" type="button" aria-pressed="false" aria-controls="sql-json">JSON</button>
                     </div>
                   </div>
                   <p id="sql-mensaje" class="sql-mensaje nota"></p>
-                  <div id="sql-muestra" class="sql-muestra" tabindex="0" role="region" aria-label="Muestra del resultado SQL" hidden></div>
-                  <pre id="sql-json" class="bloque-sql" tabindex="0" aria-label="Muestra JSON del resultado SQL" hidden><code id="sql-json-texto"></code></pre>
+                  <div id="sql-muestra" class="sql-muestra" tabindex="0" role="region" aria-label="{{SQL result sample||Muestra del resultado SQL}}" hidden></div>
+                  <pre id="sql-json" class="bloque-sql" tabindex="0" aria-label="{{Sample SQL results as JSON||Muestra JSON del resultado SQL}}" hidden><code id="sql-json-texto"></code></pre>
                 </div>
               </section>
               <section id="sql-plan" class="plan-marco plan-sql" aria-labelledby="plan-titulo" hidden>
               </section>
             </div>
             <div id="entrega" class="entrega">
-              <h4>Archivos de la entrega</h4>
-              <ul id="archivos" aria-label="Descargas del mes"></ul>
+              <h4>{{Files in this export||Archivos de la entrega}}</h4>
+              <ul id="archivos" aria-label="{{Monthly downloads||Descargas del mes}}"></ul>
             </div>
           </section>
         </section>

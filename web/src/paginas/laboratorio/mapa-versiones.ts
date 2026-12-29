@@ -1,3 +1,4 @@
+import { trad } from "../../idioma";
 import captura from "../../datos/capturas/laboratorio-ducklake.json";
 import { nodo } from "../../ui/formato";
 import "./mapa-versiones.css";
@@ -22,7 +23,7 @@ function columna({ version, filas, ficheros, columnas }: Inventario) {
   const lado = nodo("div", undefined, "mapa-lado");
   const cabecera = nodo("header");
   cabecera.append(nodo("strong", "V" + version + " · " + filas.reduce((n, f) => n + f.minutos, 0) + " min"),
-    nodo("span", ficheros + (ficheros === 1 ? " archivo" : " archivos") + " · " + columnas + " col."));
+    nodo("span", ficheros + (ficheros === 1 ? trad(" file", " archivo") : trad(" files", " archivos")) + " · " + columnas + " col."));
   lado.append(cabecera);
   for (const fila of filas) {
     const etiqueta = nodo("div", undefined, "mapa-fila");
@@ -35,10 +36,10 @@ function columna({ version, filas, ficheros, columnas }: Inventario) {
 }
 
 function explicar(x?: Fila, y?: Fila) {
-  if (!x || !y) return x ? "La salida deja de aparecer en la lectura." : "La salida aparece por primera vez en este par.";
-  if (x.minutos !== y.minutos) return "Cambia de " + x.minutos + " a " + y.minutos + " min. El ID permite reconocer la misma salida.";
-  if (x.datos !== y.datos) return "El dato se conserva, pero cambia el Parquet que lo contiene.";
-  return "Se conservan los minutos y la ubicación física.";
+  if (!x || !y) return x ? trad("This departure no longer appears in the results.", "La salida deja de aparecer en la lectura.") : trad("This departure appears only in the second version.", "La salida aparece por primera vez en este par.");
+  if (x.minutos !== y.minutos) return trad("Change from ", "Cambia de ") + x.minutos + trad(" to ", " a ") + y.minutos + trad(" min. The ID links both rows to the same departure.", " min. El ID permite reconocer la misma salida.");
+  if (x.datos !== y.datos) return trad("The departure data is unchanged, but it’s now in a different Parquet file.", "El dato se conserva, pero cambia el Parquet que lo contiene.");
+  return trad("Minutes and physical location are preserved.", "Se conservan los minutos y la ubicación física.");
 }
 
 export function mapaVersiones(panel: HTMLElement, a: number, b: number) {
@@ -46,10 +47,10 @@ export function mapaVersiones(panel: HTMLElement, a: number, b: number) {
   const destino = inventario(b);
   const ids = [...new Set([...origen.filas, ...destino.filas].map(f => f.id))];
   const figura = nodo("figure", undefined, "mapa-versiones");
-  const titulo = nodo("figcaption", "Sigue una salida entre dos versiones");
+  const titulo = nodo("figcaption", trad("Follow a departure across two versions", "Sigue una salida entre dos versiones"));
   const controles = nodo("div", undefined, "mapa-claves");
   controles.setAttribute("role", "group");
-  controles.setAttribute("aria-label", "Resaltar una salida");
+  controles.setAttribute("aria-label", trad("Highlight a departure", "Resaltar una salida"));
   const grafico = nodo("div", undefined, "mapa-pistas");
   const n = Math.max(origen.filas.length, destino.filas.length);
   const enlaces = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -73,7 +74,7 @@ export function mapaVersiones(panel: HTMLElement, a: number, b: number) {
     enlaces.append(linea);
     const boton = nodo("button", "ID " + id);
     boton.type = "button";
-    if (tipo !== "Igual") boton.append(nodo("span", " · " + tipo, "clave-" + tipo));
+    if (tipo !== "Igual") boton.append(nodo("span", " · " + trad({ Alta: "Added", Baja: "Removed", Cambio: "Changed", Igual: "Unchanged" }[tipo], tipo), "clave-" + tipo));
     boton.addEventListener("click", () => elegir(id));
     controles.append(boton);
     return { id, x, y, boton, linea, tipo };
@@ -86,7 +87,7 @@ export function mapaVersiones(panel: HTMLElement, a: number, b: number) {
       enlaces.append(t.linea);
       const { x, y } = t;
       const diferencia = (y?.minutos ?? 0) - (x?.minutos ?? 0);
-      const rotulo = "ID " + id + " · " + (x ?? y).vuelo + " · Variación de " + (diferencia > 0 ? "+" : "") + diferencia + " min";
+      const rotulo = "ID " + id + " · " + (x ?? y).vuelo + trad(" · Change of ", " · Variación de ") + (diferencia > 0 ? "+" : "") + diferencia + " min";
       detalle.replaceChildren(nodo("strong", rotulo), nodo("span", explicar(x, y)));
     }
     grafico.querySelectorAll<HTMLElement>("[data-fila]").forEach(f =>

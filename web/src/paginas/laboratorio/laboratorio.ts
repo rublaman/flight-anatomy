@@ -1,3 +1,4 @@
+import { trad, ingles } from "../../idioma";
 import "@fontsource-variable/instrument-sans";
 import "../../estilos/estilo.css";
 import "../../estilos/laboratorio.css";
@@ -19,58 +20,58 @@ import "../../estilos/tema-motherduck.css";
 
 const operaciones = {
   cargar: {
-    titulo: "Cargar el CSV",
-    accion: "Confirmar la primera carga",
-    descripcion: "Una tabla temporal te permite preparar los datos antes de publicarlos. DuckDB fija los tipos de las tres salidas y luego guarda las filas en el lago.",
-    resultado: "El snapshot 1 contiene tres salidas. Abre «Catálogo» y busca el Parquet donde se guardaron.",
+    titulo: trad("Load the CSV", "Cargar el CSV"),
+    accion: trad("Commit the first load", "Confirmar la primera carga"),
+    descripcion: trad("A temporary table lets you prepare data before publishing it. DuckDB infers the types for the three departures and then stores the rows in the lake.", "Una tabla temporal te permite preparar los datos antes de publicarlos. DuckDB fija los tipos de las tres salidas y luego guarda las filas en el lago."),
+    resultado: trad("Snapshot 1 contains three departures. Open \"Catalog\" and find the Parquet file that contains them.", "El snapshot 1 contiene tres salidas. Abre «Catálogo» y busca el Parquet donde se guardaron."),
   },
   anadir: {
-    titulo: "Añadir un lote",
-    accion: "Añadir las salidas de agosto",
-    descripcion: "Si recuperas salidas de otro mes, puedes añadir solo ese lote. INSERT guarda las dos salidas de agosto y el catálogo vuelve a usar el Parquet de septiembre.",
-    resultado: "El snapshot 2 reúne septiembre y agosto. Elige el snapshot 1 para comprobar que solo ve las tres salidas de septiembre.",
+    titulo: trad("Add a batch", "Añadir un lote"),
+    accion: trad("Add August departures", "Añadir las salidas de agosto"),
+    descripcion: trad("To add a new month, load just that batch. INSERT adds the two August departures. The catalog still references the September Parquet file.", "Si recuperas salidas de otro mes, puedes añadir solo ese lote. INSERT guarda las dos salidas de agosto y el catálogo vuelve a usar el Parquet de septiembre."),
+    resultado: trad("Snapshot 2 combines September and August. Choose Snapshot 1 to verify you only see the three September departures.", "El snapshot 2 reúne septiembre y agosto. Elige el snapshot 1 para comprobar que solo ve las tres salidas de septiembre."),
   },
   corregir: {
-    titulo: "Corregir una salida",
-    accion: "Cambiar 10 a 14 minutos",
-    descripcion: "Puedes corregir una salida y seguir viendo el valor anterior en su snapshot. DuckLake escribe los 14 minutos y marca la fila de 10 como borrada para la nueva versión.",
-    resultado: "La tabla devuelve 14 minutos. En «Parquet por dentro», busca el 10 en el archivo original y el 14 en el archivo de la corrección.",
+    titulo: trad("Correct a departure", "Corregir una salida"),
+    accion: trad("Change 10 to 14 minutes", "Cambiar 10 a 14 minutos"),
+    descripcion: trad("You can correct a departure and still view the previous value in its snapshot. DuckLake writes the 14 minutes and marks the row with 10 as deleted for the new version.", "Puedes corregir una salida y seguir viendo el valor anterior en su snapshot. DuckLake escribe los 14 minutos y marca la fila de 10 como borrada para la nueva versión."),
+    resultado: trad("The table returns 14 minutes. In \"Inside Parquet\", search for 10 in the original file and 14 in the correction file.", "La tabla devuelve 14 minutos. En «Parquet por dentro», busca el 10 en el archivo original y el 14 en el archivo de la corrección."),
   },
   borrar: {
-    titulo: "Borrar una fila",
-    accion: "Borrar la salida con id 2",
-    descripcion: "Borrar la salida 2 permite quitarla de los totales actuales. DuckLake registra su posición en un archivo de borrado. El snapshot anterior aún la devuelve.",
-    resultado: "La tabla devuelve cuatro salidas. Lee el snapshot anterior para volver a ver la salida 2 o abre el Parquet original para encontrarla en disco.",
+    titulo: trad("Delete a row", "Borrar una fila"),
+    accion: trad("Delete departure ID 2", "Borrar la salida con id 2"),
+    descripcion: trad("Deleting departure 2 removes it from current totals. DuckLake logs its position in a delete file. The previous snapshot still returns it.", "Borrar la salida 2 permite quitarla de los totales actuales. DuckLake registra su posición en un archivo de borrado. El snapshot anterior aún la devuelve."),
+    resultado: trad("The table returns four departures. Review the previous snapshot to see departure 2 again or open the original Parquet file to find it on disk.", "La tabla devuelve cuatro salidas. Lee el snapshot anterior para volver a ver la salida 2 o abre el Parquet original para encontrarla en disco."),
   },
   fallar: {
-    titulo: "Deshacer una carga fallida",
-    accion: "Intentar cargar el lote duplicado",
-    descripcion: "El proceso intenta sustituir septiembre y detecta un ID repetido. ROLLBACK deshace la carga completa y deja disponible la última versión válida.",
-    resultado: "El snapshot sigue siendo el 4. Consulta la tabla para comprobar que septiembre conserva las salidas que se intentaron quitar.",
+    titulo: trad("Undo a failed load", "Deshacer una carga fallida"),
+    accion: trad("Try loading the duplicate batch", "Intentar cargar el lote duplicado"),
+    descripcion: trad("The process attempts to replace September and detects a duplicate ID. ROLLBACK undoes the full load and leaves the last valid version available.", "El proceso intenta sustituir septiembre y detecta un ID repetido. ROLLBACK deshace la carga completa y deja disponible la última versión válida."),
+    resultado: trad("Snapshot 4 is still current. Query the table to check that the September departures marked for removal are still there.", "El snapshot sigue siendo el 4. Consulta la tabla para comprobar que septiembre conserva las salidas que se intentaron quitar."),
   },
   sustituir: {
-    titulo: "Reprocesar septiembre",
-    accion: "Validar y confirmar septiembre",
-    descripcion: "Si una entrega corrige todo septiembre, puedes reemplazar ese mes en una sola transacción. El proceso retira las filas antiguas, inserta las nuevas y confirma los dos cambios juntos.",
-    resultado: "Septiembre contiene las salidas 1 y 6. Cambia entre los snapshots 4 y 5 para comprobar que agosto conserva las salidas 4 y 5.",
+    titulo: trad("Reprocess September", "Reprocesar septiembre"),
+    accion: trad("Validate and commit September", "Validar y confirmar septiembre"),
+    descripcion: trad("A revised batch can replace all of September in one transaction. The loader removes the old rows, inserts the new ones and commits both changes together.", "Si una entrega corrige todo septiembre, puedes reemplazar ese mes en una sola transacción. El proceso retira las filas antiguas, inserta las nuevas y confirma los dos cambios juntos."),
+    resultado: trad("September contains departures 1 and 6. Switch between snapshots 4 and 5 to verify that August retains departures 4 and 5.", "Septiembre contiene las salidas 1 y 6. Cambia entre los snapshots 4 y 5 para comprobar que agosto conserva las salidas 4 y 5."),
   },
   evolucionar: {
-    titulo: "Añadir una columna",
-    accion: "Añadir la columna puerta",
-    descripcion: "Puedes empezar a registrar la puerta de embarque y seguir consultando los datos anteriores. ALTER TABLE añade la columna al catálogo. En las salidas antiguas aparece vacía.",
-    resultado: "La columna puerta aparece como NULL en las cuatro filas. Compara los catálogos de los snapshots 5 y 6 para comprobar que apuntan a los mismos archivos.",
+    titulo: trad("Add a column", "Añadir una columna"),
+    accion: trad("Add the gate column", "Añadir la columna puerta"),
+    descripcion: trad("You can start recording the boarding gate and continue querying previous data. ALTER TABLE adds the column to the catalog. It appears empty in the old departures.", "Puedes empezar a registrar la puerta de embarque y seguir consultando los datos anteriores. ALTER TABLE añade la columna al catálogo. En las salidas antiguas aparece vacía."),
+    resultado: trad("The gate column appears as NULL in the four rows. Compare the catalogs of snapshots 5 and 6 to verify they point to the same files.", "La columna puerta aparece como NULL en las cuatro filas. Compara los catálogos de los snapshots 5 y 6 para comprobar que apuntan a los mismos archivos."),
   },
   compactar: {
-    titulo: "Compactar archivos",
-    accion: "Agrupar los Parquet",
-    descripcion: "Los lotes pequeños pueden dejar muchos Parquet. Compactar agrupa los archivos para que las consultas tengan que abrir menos.",
-    resultado: "Las cuatro salidas caben ahora en un Parquet. En el catálogo del snapshot 6 todavía puedes inspeccionar los dos archivos anteriores.",
+    titulo: trad("Compact files", "Compactar archivos"),
+    accion: trad("Group the Parquet files", "Agrupar los Parquet"),
+    descripcion: trad("Small batches can leave many Parquet files. Compacting groups the files so queries have to open fewer of them.", "Los lotes pequeños pueden dejar muchos Parquet. Compactar agrupa los archivos para que las consultas tengan que abrir menos."),
+    resultado: trad("The four departures now fit in a single Parquet file. The recorded inventory for snapshot 6 still shows the two original files.", "Las cuatro salidas caben ahora en un Parquet. En el catálogo del snapshot 6 todavía puedes inspeccionar los dos archivos anteriores."),
   },
   exportar: {
-    titulo: "Exportar una versión",
-    accion: "Exportar el snapshot 2",
-    descripcion: "Fijar el snapshot te permite volver a entregar los mismos datos aunque el lago avance. COPY escribe las salidas del snapshot 2 en un Parquet que otra aplicación puede abrir.",
-    resultado: "Compara la exportación de cinco salidas con la tabla actual de cuatro. Publicar una versión anterior deja el último snapshot intacto.",
+    titulo: trad("Export a version", "Exportar una versión"),
+    accion: trad("Export snapshot 2", "Exportar el snapshot 2"),
+    descripcion: trad("Choosing a specific snapshot lets you export the same data after the lake changes. COPY writes the results from snapshot 2 to a Parquet file that another application can read.", "Fijar el snapshot te permite volver a entregar los mismos datos aunque el lago avance. COPY escribe las salidas del snapshot 2 en un Parquet que otra aplicación puede abrir."),
+    resultado: trad("Compare the export of five departures with the current four-row table. Publishing a previous version leaves the last snapshot intact.", "Compara la exportación de cinco salidas con la tabla actual de cuatro. Publicar una versión anterior deja el último snapshot intacto."),
   },
 } as const;
 
@@ -99,7 +100,7 @@ function operacionActual() {
 function mostrarRastro() {
   const disponibles = versiones.slice(0, selector.options.length);
   const salidas = new Set(disponibles.flatMap(({ tabla }) => tabla?.filas.map(([id]) => Number(id)) ?? []));
-  const cabecera = nodo("label", "ID de salida ", "lab-rastro");
+  const cabecera = nodo("label", trad("Departure ID ", "ID de salida "), "lab-rastro");
   const elegir = nodo("select");
   for (const id of salidas) elegir.add(new Option(String(id), String(id)));
   if (!salidas.has(salida)) salida = 1;
@@ -120,9 +121,9 @@ function mostrarRastro() {
       const visible = posiciones.find(({ baja }) => !baja);
       boton.append(nodo("strong", "Snapshot " + indice), nodo("span", selector.options[indice].textContent!.split(" · ")[1]));
       const ubicacion = nodo("span");
-      if (!posiciones.length) ubicacion.textContent = "Sin fila en los archivos de esta versión";
+      if (!posiciones.length) ubicacion.textContent = trad("No row in the files of this version", "Sin fila en los archivos de esta versión");
       for (const { datos, pos, minutos, baja } of posiciones) {
-        const detalle = nodo("span", `${datos} · posición ${pos} · ${minutos} min` + (baja ? " (borrada)" : ""));
+        const detalle = nodo("span", `${datos} · ${trad("position", "posición")} ${pos} · ${minutos} min` + (baja ? trad(" (deleted)", " (borrada)") : ""));
         if (baja) detalle.className = "rastro-baja";
         ubicacion.append(detalle);
       }
@@ -143,7 +144,7 @@ function mostrarRastro() {
   }
   elegir.addEventListener("change", trazar);
   trazar();
-  panel.replaceChildren(cabecera, nodo("p", "Selecciona un snapshot para abrir el archivo de la salida. Los borrados excluyen posiciones de la lectura aunque la fila siga en disco.", "nota"), lista);
+  panel.replaceChildren(cabecera, nodo("p", trad("Select a snapshot to inspect its data files. DuckLake skips positions marked as deleted even when the rows are still on disk.", "Selecciona un snapshot para abrir el archivo de la salida. Los borrados excluyen posiciones de la lectura aunque la fila siga en disco."), "nota"), lista);
 }
 
 function mostrarVista() {
@@ -160,23 +161,23 @@ function mostrarVista() {
     return;
   }
   if (!tabla) {
-    panel.replaceChildren(nodo("p", "El catálogo del snapshot 0 está vacío. La primera carga crea la tabla de salidas y registra sus datos."));
+    panel.replaceChildren(nodo("p", trad("The snapshot 0 catalog is empty. The first load creates the departures table and records its data.", "El catálogo del snapshot 0 está vacío. La primera carga crea la tabla de salidas y registra sus datos.")));
     return;
   }
   if (vista === "tabla") {
     panel.replaceChildren(
-      tablaLaboratorio(tabla, `Salidas en el snapshot ${version}`),
+      tablaLaboratorio(tabla, (ingles ? `Departures in snapshot ${version}` : `Salidas en el snapshot ${version}`)),
       bloqueSql(`SELECT * FROM lago.salidas AT (VERSION => ${version})\nORDER BY id;`),
     );
     return;
   }
   if (vista === "catalogo") {
     panel.replaceChildren(
-      nodo("p", `El catálogo indica al motor qué archivos necesita para leer el snapshot ${version}.`),
+      nodo("p", (ingles ? `The catalog tells the engine which files it needs to read snapshot ${version}.` : `El catálogo indica al motor qué archivos necesita para leer el snapshot ${version}.`)),
       tablaLaboratorio({
-        columnas: ["Archivo de datos", "Archivo con posiciones borradas"],
-        filas: archivos.map(({ datos, borrados }) => [datos, borrados ?? "Ninguno"]),
-      }, "Referencias del catálogo"),
+        columnas: [trad("Data file", "Archivo de datos"), trad("Delete file", "Archivo con posiciones borradas")],
+        filas: archivos.map(({ datos, borrados }) => [datos, borrados ?? trad("None", "Ninguno")]),
+      }, trad("Catalog references", "Referencias del catálogo")),
       bloqueSql(`SELECT data_file, delete_file\nFROM ducklake_list_files('lago', 'salidas', snapshot_version => ${version});`),
     );
     return;
@@ -187,19 +188,19 @@ function mostrarVista() {
     if (datos === ficheroElegido) detalle.classList.add("lago-elegido");
     if (borrados) resumen.append(nodo("span", ` · ${borrados}`, "nota"));
     const texto = posiciones.length
-      ? `El archivo marca como borradas las posiciones ${posiciones.join(", ")}, numeradas desde 0. DuckLake excluye las filas tachadas al leer la tabla.`
-      : "En este snapshot, el catálogo muestra este archivo sin un Parquet de borrado asociado.";
+      ? (ingles ? `This file marks positions ${posiciones.join(", ")} as deleted. Positions start at 0. DuckLake skips the crossed-out rows when reading the table.` : `El archivo marca como borradas las posiciones ${posiciones.join(", ")}, numeradas desde 0. DuckLake excluye las filas tachadas al leer la tabla.`)
+      : trad("In this snapshot, the catalog lists this data file without a corresponding delete file.", "En este snapshot, el catálogo muestra este archivo sin un Parquet de borrado asociado.");
     detalle.append(
       resumen,
       nodo("p", texto, "nota"),
       tablaLaboratorio({
-        columnas: ["Posición", ...contenido.columnas],
+        columnas: [trad("Position", "Posición"), ...contenido.columnas],
         filas: contenido.filas.map((fila, indice) => [indice, ...fila]),
-      }, `Contenido físico de ${datos}`, { borradas: posiciones }),
+      }, (ingles ? `Physical content of ${datos}` : `Contenido físico de ${datos}`), { borradas: posiciones }),
     );
     return detalle;
   });
-  panel.replaceChildren(nodo("p", "Cada posición se cuenta desde cero dentro de su Parquet. Las filas tachadas siguen en disco y quedan fuera de la lectura."), ...ficheros);
+  panel.replaceChildren(nodo("p", trad("Positions start at zero in each Parquet file. Crossed-out rows remain on disk, but the query skips them.", "Cada posición se cuenta desde cero dentro de su Parquet. Las filas tachadas siguen en disco y quedan fuera de la lectura.")), ...ficheros);
   ficheroElegido = "";
 }
 
@@ -209,13 +210,13 @@ function mostrarEstado() {
   const origenSnapshot = datos.operaciones.filter(({ antes, despues }) => antes !== despues);
   selector.replaceChildren(...versiones.slice(0, version + 1).map((_, indice) => {
     const origen = origenSnapshot.find(({ despues }) => despues === indice);
-    const etiqueta = origen ? operaciones[origen.clave as keyof typeof operaciones].titulo : "Catálogo vacío";
+    const etiqueta = origen ? operaciones[origen.clave as keyof typeof operaciones].titulo : trad("Empty catalog", "Catálogo vacío");
     const opcion = nodo("option", `${indice} · ${etiqueta}`);
     opcion.value = String(indice);
     return opcion;
   }));
   selector.value = String(version);
-  estado.textContent = aplicada ? actual.resultado : `Estado antes de la operación. Snapshot ${version}.`;
+  estado.textContent = aplicada ? actual.resultado : (ingles ? `State before the operation. Snapshot ${version}.` : `Estado antes de la operación. Snapshot ${version}.`);
   const mapa = elemento("lago-cambios");
   mapa.hidden = !aplicada || actual.antes === actual.despues || actual.antes === 0;
   if (!mapa.hidden) mapaVersiones(mapa, actual.antes, actual.despues);
@@ -226,7 +227,7 @@ function mostrarEstado() {
   siguiente.className = aplicada ? "primary" : "lab-enlace-control";
   entrega.hidden = !aplicada || !actual.entrega;
   if (aplicada && actual.entrega) {
-    elemento("lago-entrega-tabla").replaceChildren(tablaLaboratorio(actual.entrega, "Filas del Parquet exportado"));
+    elemento("lago-entrega-tabla").replaceChildren(tablaLaboratorio(actual.entrega, trad("Rows in the exported Parquet file", "Filas del Parquet exportado")));
   }
   mostrarVista();
 }
@@ -236,7 +237,7 @@ function elegirOperacion(indice: number) {
   aplicada = false;
   lista.selectedIndex = indice;
   const actual = operacionActual();
-  elemento("lago-progreso").textContent = `Operación ${indice + 1} de ${datos.operaciones.length}`;
+  elemento("lago-progreso").textContent = (ingles ? `Operation ${indice + 1} of ${datos.operaciones.length}` : `Operación ${indice + 1} de ${datos.operaciones.length}`);
   elemento("lago-descripcion").textContent = actual.descripcion;
   resaltarSql(elemento("lago-sql"), actual.sql);
   elemento("lago-csv-detalle").hidden = actual.clave !== "cargar";
@@ -272,7 +273,7 @@ siguiente.addEventListener("click", () => {
 });
 selector.addEventListener("change", mostrarVista);
 
-elemento("lago-motores").textContent = `Recorrido interactivo con resultados de DuckDB nativo ${datos.duckdb} y DuckLake ${datos.ducklake}. Cada paso reproduce una operación grabada en un catálogo de prueba.`;
+elemento("lago-motores").textContent = (ingles ? `Recorded with native DuckDB ${datos.duckdb} and DuckLake ${datos.ducklake}. Each step replays one operation from a test catalog.` : `Recorrido interactivo con resultados de DuckDB nativo ${datos.duckdb} y DuckLake ${datos.ducklake}. Cada paso reproduce una operación grabada en un catálogo de prueba.`);
 elemento("lago-csv").textContent = datos.csv;
 resaltarSql(elemento("lago-preparacion"), datos.preparacion);
 const mesSolicitado = new URLSearchParams(location.search).get("mes");

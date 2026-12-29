@@ -1,5 +1,13 @@
 [
   {
+    "en": {
+      "titulo": "Read the table",
+      "operacion": "Select columns",
+      "proceso": "Choosing which columns to return is called projection. Here, each flight still has its own row.",
+      "objetivo": "Each row represents a flight. `SELECT` lists the columns to return, separated by commas. `FROM` names the table. Run the query. Which column tells the two DL752 flights apart?",
+      "pista": "The semicolon ends the query. Try removing `vuelo,` to see a single column.",
+      "explicacion": "Two rows and two columns. Both flights are DL752. The day tells them apart."
+    },
     "titulo": "Leer la tabla",
     "operacion": "Proyectar",
     "proceso": "Cada viaje conserva su fila. Proyectar significa elegir qué columnas del viaje quieres mostrar.",
@@ -24,6 +32,14 @@
     "explicacion": "Dos filas y dos columnas. Ambos viajes son el DL752. El día permite distinguirlos."
   },
   {
+    "en": {
+      "titulo": "Select the September 25 flight",
+      "operacion": "Filter",
+      "proceso": "The condition on the day determines which rows appear in the result. All flights remain in the temporary table.",
+      "objetivo": "`WHERE` keeps only the rows that meet a condition. First try `WHERE dia = 18` at the end of the query, before the semicolon. Then show only September 25.",
+      "pista": "Change the condition to `WHERE dia = 25` after `FROM vuelos`. The semicolon goes at the end.",
+      "explicacion": "The row for September 18 disappears from the result. It remains in the source table for your next query."
+    },
     "titulo": "Elegir el día 25",
     "operacion": "Filtrar",
     "proceso": "Una condición sobre el día decide qué filas sobreviven. Los demás viajes siguen disponibles en la tabla temporal.",
@@ -44,6 +60,14 @@
     "explicacion": "La fila del 18 desaparece del resultado. Sigue en la tabla de origen, así que podrás usarla en la siguiente consulta."
   },
   {
+    "en": {
+      "titulo": "Measure time on the ground at JFK",
+      "operacion": "Subtract",
+      "proceso": "Each row has four UTC timestamps. Use the gate departure and takeoff times from the same row.",
+      "objetivo": "`date_diff` counts minute boundaries between the two timestamps here. `AS` names the result. The column is called `tierra`, but the query currently measures the entire flight from gate to gate. Change the end time to measure just the time on the ground at JFK.",
+      "pista": "Replace `llegada` with `despegue`. The three arguments are the unit, the initial time, and the final time.",
+      "explicacion": "105 − 13 = 92 extra minutes before takeoff. To explain the 97-minute difference, look for the other 5 minutes in the next two phases."
+    },
     "titulo": "Medir la espera",
     "operacion": "Restar",
     "proceso": "Cada fila tiene cuatro instantes UTC. Para medir la espera, empareja la salida de puerta con el despegue de ese mismo viaje.",
@@ -68,6 +92,14 @@
     "explicacion": "105 − 13 = 92 minutos extra antes de despegar. Para explicar los 97 minutos de diferencia entre viajes, aún quedan 5 por localizar en las otras dos fases."
   },
   {
+    "en": {
+      "titulo": "Complete the three phases",
+      "operacion": "Measure phases",
+      "proceso": "Four timestamps define three intervals. Each phase ends where the next begins.",
+      "objetivo": "The query already calculates time on the ground at JFK and time in the air. Copy the `aire` calculation into a third expression. Measure time on the ground at LAX from landing (`aterrizaje`) to arrival at the gate (`llegada`).",
+      "pista": "Separate the columns with commas. After `AS aire`, add a comma and the new expression with `AS final`.",
+      "explicacion": "On September 25, the flight spent 7 more minutes in the air and 2 fewer after landing. The total difference is 92 + 7 − 2 = 97."
+    },
     "titulo": "Completar las tres fases",
     "operacion": "Medir fases",
     "proceso": "Cuatro instantes consecutivos delimitan tres intervalos. Cada fase termina donde empieza la siguiente.",
@@ -98,6 +130,14 @@
     "explicacion": "El día 25 hubo 7 minutos más en el aire y 2 menos tras aterrizar. La diferencia total es 92 + 7 − 2 = 97."
   },
   {
+    "en": {
+      "titulo": "Find the longer flight",
+      "operacion": "Sort",
+      "proceso": "Calculate each flight’s duration, sort the flights from longest to shortest and keep the first row. Take the day from that same row.",
+      "objetivo": "`ORDER BY` sorts the rows. `DESC` puts the largest value first, and `LIMIT` sets the maximum number of rows to return. Show just the day and duration of the longer flight.",
+      "pista": "After `FROM vuelos`, write `ORDER BY total DESC` and then `LIMIT 1` before the semicolon.",
+      "explicacion": "The September 25 flight took longer. Its 419 minutes measure gate-to-gate time. To measure delay, compare actual arrival with scheduled arrival."
+    },
     "titulo": "Encontrar el viaje más largo",
     "operacion": "Ordenar",
     "proceso": "Calcula una duración por viaje, ordénalas de mayor a menor y conserva la primera fila. El día debe salir de esa misma fila.",
@@ -118,6 +158,14 @@
     "explicacion": "De los dos vuelos, el del día 25 duró más. Los 419 minutos miden el viaje de puerta a puerta. Para saber si llegó tarde tendrías que comparar la llegada real con la programada."
   },
   {
+    "en": {
+      "titulo": "Verify the 97-minute difference",
+      "operacion": "Compare",
+      "proceso": "The inner query calculates each flight’s total duration. The outer query uses those totals to find the difference between the longest and shortest durations.",
+      "objetivo": "`WITH` gives the first query’s result the name `tiempos` for the duration of this statement. The outer query reads both totals. Run it. Why does `diferencia` still show the longer flight’s duration? Change the calculation to subtract the smaller total (`min`) from the larger one (`max`).",
+      "pista": "Replace `max(total)` with `max(total) - min(total)`. `WITH` gives the results table the name `tiempos`.",
+      "explicacion": "419 − 322 = 97. MAX − MIN always gives a positive difference or zero. The chart also shows which flight took longer."
+    },
     "titulo": "Comprobar los 97 minutos",
     "operacion": "Comparar",
     "proceso": "La consulta interna calcula un total por viaje. La externa reúne los totales y calcula la distancia entre los extremos.",

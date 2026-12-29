@@ -1,3 +1,4 @@
+import { trad, ingles } from "../../idioma";
 import type { Vuelo, Hito } from "../../vuelos/datos";
 import { alTerminarConsulta } from "../../duckdb/editor-sql";
 import type { Marcar, Sesion } from "./progreso";
@@ -32,10 +33,10 @@ function fila(titulo: string, valores: string[]) {
 
 function diagnostico(error: unknown) {
   const texto = String(error);
-  if (texto.includes("Parser Error")) return "Revisa las comas, los paréntesis y las comillas simples. Escribe una única consulta SELECT.";
-  if (texto.includes("Binder Error")) return "Comprueba los nombres de las columnas. Usa comillas simples para valores como 'AA171'.";
-  if (texto.includes("Catalog Error")) return "Comprueba el nombre de la vista viajes y las funciones de tu consulta.";
-  return "Revisa la consulta de lectura. " + texto.slice(0, 180);
+  if (texto.includes("Parser Error")) return trad("Check commas, parentheses, and single quotes. Write a single SELECT query.", "Revisa las comas, los paréntesis y las comillas simples. Escribe una única consulta SELECT.");
+  if (texto.includes("Binder Error")) return trad("Verify column names. Use single quotes for values like 'AA171'.", "Comprueba los nombres de las columnas. Usa comillas simples para valores como 'AA171'.");
+  if (texto.includes("Catalog Error")) return trad("Check the view name viajes and the functions in your query.", "Comprueba el nombre de la vista viajes y las funciones de tu consulta.");
+  return trad("Check your SELECT query. ", "Revisa la consulta de lectura. ") + texto.slice(0, 180);
 }
 
 export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
@@ -56,7 +57,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   const ejemploM8 = enlaceM8.href;
   function restablecerRevision() {
     enlaceM8.href = ejemploM8;
-    enlaceM8.textContent = "Ensayar el informe con el DL752";
+    enlaceM8.textContent = trad("Test the report with DL752", "Ensayar el informe con el DL752");
   }
   const ejercicio = elemento("ejercicio-par");
   const elegir = elemento("elegir-par");
@@ -89,7 +90,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   function invalidarFechas() {
     restablecerRevision();
     revision++;
-    if (vuelos.length) estado.textContent = "BTS · Septiembre de 2026 · " + vuelos.length + " viajes comparables.";
+    if (vuelos.length) estado.textContent = trad("BTS · September 2026 · ", "BTS · Septiembre de 2026 · ") + vuelos.length + trad(" comparable flights.", " viajes comparables.");
     memoria.numeros = undefined;
     mensaje.textContent = "";
     elegir.hidden = ejercicio.hidden = true;
@@ -107,8 +108,8 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
 
   function aceptarCalculo(filas: string[][]) {
     mostrarFilas(filas);
-    mostrarVeredicto(resultado, "correcto", "Tres fases comprobadas",
-      "Tu consulta calcula las tres duraciones incluso si cambian las horas. Usa las dos filas de la tabla en el apartado C para explicar la diferencia.");
+    mostrarVeredicto(resultado, "correcto", trad("Three verified phases", "Tres fases comprobadas"),
+      trad("Your query calculates all three durations even when the timestamps change. Use the two rows in section C to explain the difference.", "Tu consulta calcula las tres duraciones incluso si cambian las horas. Usa las dos filas de la tabla en el apartado C para explicar la diferencia."));
     elemento("interpretar").hidden = false;
     memoria.calculado = true;
     guardar();
@@ -130,7 +131,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       for (const opcion of selector.options) opcion.disabled = opcion.value === par[1 - i].id_vuelo;
     }
     guardar();
-    estado.textContent = "Buscando las horas en los registros de BTS…";
+    estado.textContent = trad("Looking up times in the BTS records…", "Buscando las horas en los registros de BTS…");
     try {
       const { fases, nombresHitos } = await import("../../vuelos/datos");
       const [a, b] = par.map((v) => v.id_vuelo);
@@ -138,7 +139,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       if (turno !== revision) return;
       const horas = (v: Vuelo, tipo: Hito["tipo_hito"]) => {
         const h = hitos.find((h) => h.id_vuelo === v.id_vuelo && h.tipo_hito === tipo);
-        if (!h?.instante_utc_us || h.estado !== "ok") throw new Error("Hito no disponible");
+        if (!h?.instante_utc_us || h.estado !== "ok") throw new Error(trad("Milestone unavailable", "Hito no disponible"));
         return fechaUtc(h.instante_utc_us).replace(" UTC", "");
       };
       const relojes = [fases[0].inicio, ...fases.map((f) => f.fin)];
@@ -149,7 +150,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       const totales = par.map((_, i) => valores.reduce((total, tramo) => total + tramo[i], 0));
       const filas = par.map((v, i) => [...clave(v), ...valores.map(tramo => String(tramo[i]))]);
       const evidencia = par.map((v, i) => [
-        (i ? "B" : "A") + " · " + nombreVuelo(v) + " (fecha local de salida)",
+        (i ? "B" : "A") + " · " + nombreVuelo(v) + trad(" (local departure date)", " (fecha local de salida)"),
         ...relojes.map((tipo) => nombresHitos[tipo] + " · " + horas(v, tipo)),
         ...fases.map(({ etiqueta }, j) => etiqueta + " · " + valores[j][i] + " min"),
       ].join("\n")).join("\n\n");
@@ -157,26 +158,26 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       const tramos = fases.map((f) => f.etiqueta);
       solucion = { totales, cambios, tramos, evidencia, filas };
       const total = totales[1] - totales[0];
-      const sentidoTotal = total > 0 ? "B tardó más que A." : total < 0 ? "B tardó menos que A." : "Ambos duraron lo mismo.";
+      const sentidoTotal = total > 0 ? trad("B took longer than A.", "B tardó más que A.") : total < 0 ? trad("B took less time than A.", "B tardó menos que A.") : trad("Both flights took the same amount of time.", "Ambos duraron lo mismo.");
       const mayor = Math.max(...cambios.map(Math.abs));
       const tramosMayores = tramos.flatMap((tramo, i) =>
         Math.abs(cambios[i]) === mayor ? [`${tramo} (${cambios[i]} min)`] : []);
-      elemento("solucion-diferencia").textContent = `B duró ${totales[1]} min y A duró ${totales[0]} min. B − A = ${total} min. ${sentidoTotal}`;
-      elemento("solucion-tramo").textContent = "Mayor cambio en valor absoluto · " + tramosMayores.join(" y ") + ".";
+      elemento("solucion-diferencia").textContent = (ingles ? `Flight B took ${totales[1]} min from gate to gate and flight A took ${totales[0]} min. B − A = ${total} min. ${sentidoTotal}` : `B duró ${totales[1]} min y A duró ${totales[0]} min. B − A = ${total} min. ${sentidoTotal}`);
+      elemento("solucion-tramo").textContent = trad("Largest absolute change · ", "Mayor cambio en valor absoluto · ") + tramosMayores.join(trad(" and ", " y ")) + ".";
       ver.href = import.meta.env.BASE_URL + "caso/?" + new URLSearchParams({ mes: periodo.mes, a, b, reto: "1" }) + "#comparar";
       enlaceM8.href = ver.href.replace("#comparar", "#informe-m8");
-      enlaceM8.textContent = "Defender esta pareja con dos filas";
+      enlaceM8.textContent = trad("Support your comparison with two rows", "Defender esta pareja con dos filas");
       const evidencias = new URL(ver.href);
       evidencias.searchParams.set("reto", "interpretar");
       elemento<HTMLAnchorElement>("consultar-evidencias").href = evidencias.href;
       const condicion = "WHERE " + par.map(v => "(vuelo = '" + numero(v) + "' AND dia = " + dia(v) + ")").join("\n   OR ");
-      elemento("pista-filtro").textContent = "AND exige que coincidan el vuelo y el día. OR acepta cualquiera de los dos viajes.";
+      elemento("pista-filtro").textContent = trad("AND matches the flight number and day together. OR selects rows that match either pair.", "AND exige que coincidan el vuelo y el día. OR acepta cualquiera de los dos viajes.");
       elemento("filtro-par").textContent = condicion;
       const consultaFases = (restas: string[]) => "SELECT vuelo, dia,\n  " + restas.join(",\n  ") + "\nFROM viajes\n" + condicion + ";";
       const hueco = "date_diff('minute', …, …)";
       elemento("plantilla-par").textContent = consultaFases([restasSql[0], hueco, hueco]);
       elemento("solucion-fases").textContent = consultaFases(restasSql);
-      estado.textContent = "BTS · Septiembre de 2026 · " + vuelos.length + " viajes comparables.";
+      estado.textContent = trad("BTS · September 2026 · ", "BTS · Septiembre de 2026 · ") + vuelos.length + trad(" comparable flights.", " viajes comparables.");
       ejercicio.hidden = false;
       preparar.hidden = true;
       if (restaurar && memoria.calculado) {
@@ -185,18 +186,18 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       }
     } catch {
       if (turno !== revision) return;
-      estado.textContent = "No se pudieron leer todos los hitos. Vuelve a intentarlo o elige otra pareja.";
+      estado.textContent = trad("Not all milestones could be read. Try again or choose another pair.", "No se pudieron leer todos los hitos. Vuelve a intentarlo o elige otra pareja.");
       preparar.hidden = false;
-      preparar.textContent = "Reintentar";
+      preparar.textContent = trad("Retry", "Reintentar");
     }
   }
 
   async function ofrecer(numeros: string[], restaurar = false) {
     opciones = vuelos.filter(v => numeros.includes(numero(v)));
-    if (opciones.length < 2) throw new Error("Elige otro vuelo con al menos dos viajes.");
+    if (opciones.length < 2) throw new Error(trad("Choose a flight number with at least two departures.", "Elige otro vuelo con al menos dos viajes."));
     memoria.numeros = numeros;
-    mostrarVeredicto(mensaje, "correcto", "Fechas comprobadas",
-      numeros.join(" y ") + " · " + opciones.length + " viajes. Comprueba qué fechas están seleccionadas en A y B. Puedes cambiarlas antes de calcular los tramos en el apartado B.");
+    mostrarVeredicto(mensaje, "correcto", trad("Dates verified", "Fechas comprobadas"),
+      numeros.join(trad(" and ", " y ")) + " · " + opciones.length + trad(" departures. Check the dates for A and B. You can change them before calculating phase durations in section B.", " viajes. Comprueba qué fechas están seleccionadas en A y B. Puedes cambiarlas antes de calcular los tramos en el apartado B."));
     for (const [i, selector] of selectores.entries()) {
       selector.replaceChildren(...opciones.map((v) => new Option(nombreVuelo(v) + " · " + reloj(v.programada), v.id_vuelo)));
       const indice = restaurar ? opciones.findIndex(v => v.id_vuelo === campos[selector.id]) : -1;
@@ -210,22 +211,22 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     const mostrarSalida = alTerminarConsulta(buscar, fechas);
     invalidarFechas();
     fechas.readOnly = buscar.disabled = true;
-    mensaje.textContent = "Consultando las fechas…";
+    mensaje.textContent = trad("Checking dates…", "Consultando las fechas…");
     try {
       const filas = await consultar(fechas.value);
       const numeros = [...new Set(filas.map(f => f[0]))];
-      if (!filas.length) mostrarVeredicto(mensaje, "revisar", "Sin coincidencias",
-        "Comprueba el código del vuelo y las mayúsculas.");
-      else if (numeros.length > 2) mostrarVeredicto(mensaje, "revisar", "Acota la búsqueda",
-        "Limita la búsqueda a uno o dos números de vuelo con WHERE.");
+      if (!filas.length) mostrarVeredicto(mensaje, "revisar", trad("No matches", "Sin coincidencias"),
+        trad("Check the flight number, including capitalization.", "Comprueba el código del vuelo y las mayúsculas."));
+      else if (numeros.length > 2) mostrarVeredicto(mensaje, "revisar", trad("Narrow your search", "Acota la búsqueda"),
+        trad("Limit the search to one or two flight numbers with WHERE.", "Limita la búsqueda a uno o dos números de vuelo con WHERE."));
       else if (!coinciden(filas, vuelos.filter(v => numeros.includes(numero(v))).map(clave))) {
-        mostrarVeredicto(mensaje, "revisar", "Ajusta la consulta",
-          "Devuelve solo vuelo y dia, en ese orden, para todas las fechas de los vuelos elegidos.");
+        mostrarVeredicto(mensaje, "revisar", trad("Adjust the query", "Ajusta la consulta"),
+          trad("Return only vuelo and dia, in that order, for every date matching the selected flight numbers.", "Devuelve solo vuelo y dia, en ese orden, para todas las fechas de los vuelos elegidos."));
       } else if (filas.length < 2) {
-        mostrarVeredicto(mensaje, "revisar", "Hace falta otro viaje", "Elige otro vuelo con al menos dos viajes.");
+        mostrarVeredicto(mensaje, "revisar", trad("Select a second flight", "Hace falta otro viaje"), trad("Choose a flight number with at least two departures.", "Elige otro vuelo con al menos dos viajes."));
       } else await ofrecer(numeros);
     } catch (error) {
-      mostrarVeredicto(mensaje, "error", "No se pudieron consultar las fechas", diagnostico(error));
+      mostrarVeredicto(mensaje, "error", trad("Dates could not be queried", "No se pudieron consultar las fechas"), diagnostico(error));
     } finally {
       fechas.readOnly = buscar.disabled = false;
       mostrarSalida(mensaje);
@@ -238,25 +239,25 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     const turno = revision;
     invalidarCalculo();
     calculo.readOnly = calcular.disabled = true;
-    resultado.textContent = "Comprobando los horarios…";
+    resultado.textContent = trad("Checking phase durations…", "Comprobando los horarios…");
     try {
       const filas = await consultar(calculo.value);
       if (turno !== revision) return;
       mostrarFilas(filas);
-      if (filas.length !== 2) mostrarVeredicto(resultado, "revisar", "Ajusta el filtro",
-        "Has obtenido " + filas.length + " filas. Filtra las dos parejas de vuelo y día.");
-      else if (!coinciden(filas, solucion.filas)) mostrarVeredicto(resultado, "revisar", "Revisa las filas",
-        "Comprueba el orden de las cinco columnas, las dos horas de cada tramo y el vuelo y día de cada fila.");
+      if (filas.length !== 2) mostrarVeredicto(resultado, "revisar", trad("Adjust the filter", "Ajusta el filtro"),
+        trad("Your query returned ", "Has obtenido ") + filas.length + trad(" rows. Filter by the flight number and day for A and for B.", " filas. Filtra las dos parejas de vuelo y día."));
+      else if (!coinciden(filas, solucion.filas)) mostrarVeredicto(resultado, "revisar", trad("Review the rows", "Revisa las filas"),
+        trad("Verify the order of the five columns, the two times per phase, and the flight and day for each row.", "Comprueba el orden de las cinco columnas, las dos horas de cada tramo y el vuelo y día de cada fila."));
       else {
         const prueba = await consultar(calculo.value, true);
         if (turno !== revision) return;
         const esperadas = solucion.filas.map(f => f.map((v, i) => i < 2 ? v : String(Number(v) + i - 1)));
         if (coinciden(prueba, esperadas)) aceptarCalculo(filas);
-        else mostrarVeredicto(resultado, "revisar", "Prueba con otros horarios",
-          "Las cifras coinciden, pero no se actualizan con otros horarios. Calcula las tres diferencias a partir de las horas de viajes.");
+        else mostrarVeredicto(resultado, "revisar", trad("Try with other times", "Prueba con otros horarios"),
+          trad("The numbers match for these flights but don’t change when the timestamps change. Calculate each duration from the timestamps.", "Las cifras coinciden, pero no se actualizan con otros horarios. Calcula las tres diferencias a partir de las horas de viajes."));
       }
     } catch (error) {
-      if (turno === revision) mostrarVeredicto(resultado, "error", "No se pudieron calcular las fases", diagnostico(error));
+      if (turno === revision) mostrarVeredicto(resultado, "error", trad("Phases could not be calculated", "No se pudieron calcular las fases"), diagnostico(error));
     } finally {
       calculo.readOnly = calcular.disabled = false;
       const tabla = elemento("tabla-calculo");
@@ -268,14 +269,14 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     const texto = filtro.value.trim().toUpperCase().replace(/\s/g, "");
     const encontrados = vuelos.filter(v => numero(v).includes(texto));
     const codigos = [...new Set(encontrados.map(numero))];
-    elemento("coincidencias-reto").textContent = !texto ? "Ejemplos disponibles · " + codigos.slice(0, 5).join(", ")
-      : !codigos.length ? "No hay vuelos con ese número. Prueba otro."
-      : codigos.length === 1 ? codigos[0] + " · " + encontrados.length + " viajes. Usa '" + codigos[0] + "' en el filtro SQL."
-      : codigos.length + " coincidencias · " + codigos.slice(0, 8).join(", ");
+    elemento("coincidencias-reto").textContent = !texto ? trad("Examples available · ", "Ejemplos disponibles · ") + codigos.slice(0, 5).join(", ")
+      : !codigos.length ? trad("No flights with that number. Try another.", "No hay vuelos con ese número. Prueba otro.")
+      : codigos.length === 1 ? codigos[0] + " · " + encontrados.length + trad(" departures. Use '", " viajes. Usa '") + codigos[0] + trad("' in the SQL filter.", "' en el filtro SQL.")
+      : codigos.length + trad(" matches · ", " coincidencias · ") + codigos.slice(0, 8).join(", ");
   }
   async function cargar() {
     preparar.disabled = true;
-    estado.textContent = "Abriendo el mes en DuckDB-Wasm…";
+    estado.textContent = trad("Loading the monthly data in DuckDB-Wasm…", "Abriendo el mes en DuckDB-Wasm…");
     try {
       const { abrirDatos, fases } = await import("../../vuelos/datos");
       datos ??= await abrirDatos(periodo);
@@ -284,7 +285,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       const firma = [id_catalogo, snapshots.id, archivos["vuelos.parquet"]?.sha256, archivos["hitos.parquet"]?.sha256].join("/");
       if (memoria.entrega && memoria.entrega !== firma) {
         invalidarFechas();
-        elemento("aviso-reto").textContent = "La publicación ha cambiado. Conservamos tu SQL. Comprueba de nuevo las fechas y las duraciones.";
+        elemento("aviso-reto").textContent = trad("The published data has changed. We’ve kept your SQL. Check the dates and durations again.", "La publicación ha cambiado. Conservamos tu SQL. Comprueba de nuevo las fechas y las duraciones.");
       }
       memoria.entrega = firma;
       guardar();
@@ -297,12 +298,12 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       fase.value = campos[fase.id] ?? "";
       elemento("buscar-par").hidden = false;
       preparar.hidden = true;
-      estado.textContent = "BTS · Septiembre de 2026 · " + vuelos.length + " viajes comparables.";
+      estado.textContent = trad("BTS · September 2026 · ", "BTS · Septiembre de 2026 · ") + vuelos.length + trad(" comparable flights.", " viajes comparables.");
       if (memoria.numeros) await ofrecer(memoria.numeros, true);
     } catch {
-      estado.textContent = "No se pudo abrir la entrega de septiembre. Comprueba la conexión e inténtalo otra vez.";
+      estado.textContent = trad("Couldn’t load the September export. Check your connection and try again.", "No se pudo abrir la entrega de septiembre. Comprueba la conexión e inténtalo otra vez.");
       preparar.hidden = false;
-      preparar.textContent = "Reintentar";
+      preparar.textContent = trad("Retry", "Reintentar");
     } finally {
       preparar.disabled = false;
     }
@@ -326,19 +327,21 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     const mayor = Math.max(...cambios.map(Math.abs));
     const cambio = cambios[indice];
     const pista = valor !== total
-      ? valor === -total ? "La distancia es correcta. Revisa el signo de B − A." : "Suma los tres tramos de cada viaje antes de restar."
-      : !fase.value || Math.abs(cambio) !== mayor ? "El total es correcto. Compara los tres cambios sin el signo para elegir el mayor."
-      : delta.valueAsNumber !== cambio ? "Has encontrado el tramo. Calcula su duración en B y réstale la de A, conservando el signo."
-      : sentido.value !== String(Math.sign(total)) ? "Revisa el signo. B − A es negativo si B tardó menos y vale cero si empatan."
-      : evidenciaReto.value !== "tiempos" ? "Los relojes miden intervalos. Para atribuir una causa o identificar una parada necesitas otras observaciones."
-      : conclusion.value.trim().length < 20 ? "Incluye en tu explicación el cambio y el límite de la evidencia. Escribe al menos 20 caracteres." : "";
+      ? valor === -total ? trad("The magnitude is correct. Check the sign of B − A.", "La distancia es correcta. Revisa el signo de B − A.") : trad("Add up all three phases for each flight before subtracting.", "Suma los tres tramos de cada viaje antes de restar.")
+      : !fase.value || Math.abs(cambio) !== mayor ? trad("The total is correct. Compare the three changes without the sign to pick the largest.", "El total es correcto. Compara los tres cambios sin el signo para elegir el mayor.")
+      : delta.valueAsNumber !== cambio ? trad("You found the right phase. Subtract its duration on flight A from its duration on flight B. Keep the sign.", "Has encontrado el tramo. Calcula su duración en B y réstale la de A, conservando el signo.")
+      : sentido.value !== String(Math.sign(total)) ? trad("Check the sign. B − A is negative if B took less time and zero if they are equal.", "Revisa el signo. B − A es negativo si B tardó menos y vale cero si empatan.")
+      : evidenciaReto.value !== "tiempos" ? trad("Timestamps measure intervals. You need more evidence to identify a cause or tell whether the plane stopped.", "Los relojes miden intervalos. Para atribuir una causa o identificar una parada necesitas otras observaciones.")
+      : conclusion.value.trim().length < 20 ? trad("Describe what changed and what the evidence can tell you. Write at least 20 characters.", "Incluye en tu explicación el cambio y el límite de la evidencia. Escribe al menos 20 caracteres.") : "";
     if (pista) {
       invalidar();
-      mostrarVeredicto(respuesta, "revisar", "Afina la interpretación", pista);
+      mostrarVeredicto(respuesta, "revisar", trad("Refine the interpretation", "Afina la interpretación"), pista);
       return;
     }
-    const resumen = "B duró " + b + " min y A duró " + a + " min. B − A = " + total + " min. " + tramos[indice] +
-      " cambió " + (cambio > 0 ? "+" : "") + cambio + " min.";
+    const cambioTexto = (cambio > 0 ? "+" : "") + cambio + " min.";
+    const resumen = ingles
+      ? `Gate to gate · A took ${a} min and B took ${b} min. B − A = ${total} min. Largest absolute change · ${tramos[indice]} · ${cambioTexto}`
+      : `B duró ${b} min y A duró ${a} min. B − A = ${total} min. ${tramos[indice]} cambió ${cambioTexto}`;
     const { archivos, snapshots, id_catalogo } = datos.manifiesto;
     const viajes = selectores.map((selector, i) => (i ? "B" : "A") + " · " + nombreVuelo(opciones[selector.selectedIndex]));
     const etiquetas = [...viajes, "B − A"];
@@ -352,20 +355,20 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     const sentencia = (texto: string) => texto.trim().replace(/;$/, "") + "\n;";
     const ruta = new URL(datos.baseDatos, location.origin);
     marcar("vuelos", true, [
-      "Fuente BTS · Snapshot " + snapshots.id + " · Catálogo " + id_catalogo + " · Horas UTC",
-      "Para repetir el análisis en DuckDB, guarda estos archivos juntos, comprueba sus SHA-256 y ejecuta los tres bloques de SQL en esa carpeta.",
+      trad("BTS data · Snapshot ", "Fuente BTS · Snapshot ") + snapshots.id + trad(" · Catalog ", " · Catálogo ") + id_catalogo + trad(" · UTC timestamps", " · Horas UTC"),
+      trad("To repeat the analysis in DuckDB, save both files in the same folder, verify their SHA-256 hashes, and run the three SQL blocks from that folder.", "Para repetir el análisis en DuckDB, guarda estos archivos juntos, comprueba sus SHA-256 y ejecuta los tres bloques de SQL en esa carpeta."),
       ...["vuelos.parquet", "hitos.parquet"].map(n => new URL(n, ruta).href + "\nSHA-256 " + archivos[n]!.sha256),
-      "-- Vista de los viajes comparables\n" + vista.trim(),
-      "-- Fechas disponibles\n" + sentencia(fechas.value),
-      "-- Minutos antes de despegar, en el aire y tras aterrizar\n" + sentencia(calculo.value),
+      trad("-- View of comparable flights\n", "-- Vista de los viajes comparables\n") + vista.trim(),
+      trad("-- Available dates\n", "-- Fechas disponibles\n") + sentencia(fechas.value),
+      trad("-- Minutes before takeoff, in the air, and after landing\n", "-- Minutos antes de despegar, en el aire y tras aterrizar\n") + sentencia(calculo.value),
       solucion.evidencia, resumen,
-      sentido.selectedOptions[0].textContent + ". Los cuatro relojes permiten saber cuánto duró cada tramo. La causa requiere otras pruebas.",
-      "Interpretación del visitante\n" + conclusion.value.trim(),
-      "Comparar los viajes\n" + ver.href,
+      sentido.selectedOptions[0].textContent + trad(". The four timestamps tell us how long each phase took. We need other evidence to identify the cause.", ". Los cuatro relojes permiten saber cuánto duró cada tramo. La causa requiere otras pruebas."),
+      trad("Your interpretation\n", "Interpretación del visitante\n") + conclusion.value.trim(),
+      trad("Compare flights\n", "Comparar los viajes\n") + ver.href,
     ].join("\n\n"));
     ver.hidden = false;
-    mostrarVeredicto(respuesta, "correcto", "Cifras comprobadas", resumen + (cambio * total < 0
-      ? " Aquí medimos el cambio más grande en cualquier sentido. El comparador destaca el que más contribuyó al sentido del total." : ""));
+    mostrarVeredicto(respuesta, "correcto", trad("Verified figures", "Cifras comprobadas"), resumen + (cambio * total < 0
+      ? trad(" Here you’re looking for the biggest change in either direction. The comparison chart highlights the phase that contributed most in the direction of the overall difference.", " Aquí medimos el cambio más grande en cualquier sentido. El comparador destaca el que más contribuyó al sentido del total.") : ""));
   }
   elemento("prueba-vuelos").addEventListener("submit", (evento) => {
     evento.preventDefault();

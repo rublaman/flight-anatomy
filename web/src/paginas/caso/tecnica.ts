@@ -1,3 +1,4 @@
+import { trad, regionIdioma } from "../../idioma";
 import { resaltarSql } from "../../duckdb/resaltado-sql";
 import { consultasTecnicas, type abrirDatos, type ConsultaTecnica, type LecturaParquet } from "../../vuelos/datos";
 import { elemento as control, fechaLocal, nodo } from "../../ui/formato";
@@ -7,19 +8,19 @@ import perfil from "../../datos/piloto/perfil-lago.json";
 type Datos = Awaited<ReturnType<typeof abrirDatos>>;
 type Par = readonly [string, string];
 
-const numero = new Intl.NumberFormat("es-ES");
-const tiempo = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const mes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
-const dia = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" });
+const numero = new Intl.NumberFormat(regionIdioma);
+const tiempo = new Intl.NumberFormat(regionIdioma, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const mes = new Intl.DateTimeFormat(regionIdioma, { month: "long", year: "numeric", timeZone: "UTC" });
+const dia = new Intl.DateTimeFormat(regionIdioma, { dateStyle: "long", timeZone: "UTC" });
 const columnasMuestra = {
   vuelos: ["dof", "aerolinea", "numero", "estado_operacion", "tierra_salida_us"],
   hitos: ["tipo_hito", "reloj_local", "aeropuerto", "estado_meteo", "id_vuelo"],
   adsb: ["fase", "subfase", "estado", "duracion_us", "id_vuelo"],
 };
 const explicacionConsulta = {
-  vuelos: "Compara el total de operaciones del mes con las filas que se muestran. Busca el estado de cada operación antes de interpretar su duración en tierra (tierra_salida_us).",
-  hitos: "Cada signo ? se sustituye por el identificador de un viaje. Si cada avión deja la puerta, despega, aterriza y llega a la puerta, ¿cuántas filas esperas para A y B?",
-  adsb: "Busca qué partes del recorrido se pueden estimar con la señal ADS-B. Compara fase y subfase para entender por qué un mismo viaje ocupa varias filas.",
+  vuelos: trad("Compare the total monthly operations with the rows shown. Check the status of each operation before interpreting its ground duration (tierra_salida_us).", "Compara el total de operaciones del mes con las filas que se muestran. Busca el estado de cada operación antes de interpretar su duración en tierra (tierra_salida_us)."),
+  hitos: trad("Each ? stands for a flight ID. If both flights have a gate departure, takeoff, landing and gate arrival, how many rows should you see in total?", "Cada signo ? se sustituye por el identificador de un viaje. Si cada avión deja la puerta, despega, aterriza y llega a la puerta, ¿cuántas filas esperas para A y B?"),
+  adsb: trad("Which parts of each flight can you estimate from ADS-B data? Compare the phase and subphase fields to see why one flight spans several rows.", "Busca qué partes del recorrido se pueden estimar con la señal ADS-B. Compara fase y subfase para entender por qué un mismo viaje ocupa varias filas."),
 } satisfies Record<ConsultaTecnica, string>;
 
 type Parquet = (typeof perfil.archivos)[number];
@@ -31,9 +32,9 @@ export function montarLago(mesInicial?: string) {
   const botonAgosto = control<HTMLButtonElement>("lago-agosto");
   if (agosto) {
     control("lago-ejemplo").replaceChildren(
-      "Compara «Todos los meses» con agosto. En la medición de agosto se leyeron ",
-      nodo("strong", numero.format(agosto.archivos.length) + " de los " + numero.format(perfil.archivos.length) + " Parquet"),
-      " internos de ", nodo("code", "lago.vuelos"), ". Selecciona un archivo omitido y comprueba sus fechas.",
+      trad("Compare \"All months\" with August. For August, DuckDB read ", "Compara «Todos los meses» con agosto. En la medición de agosto se leyeron "),
+      nodo("strong", numero.format(agosto.archivos.length) + trad(" of the ", " de los ") + numero.format(perfil.archivos.length) + " Parquet"),
+      trad(" files in ", " internos de "), nodo("code", "lago.vuelos"), trad(". Select a skipped file and check its dates.", ". Selecciona un archivo omitido y comprueba sus fechas."),
     );
     botonAgosto.hidden = false;
     botonAgosto.addEventListener("click", () => {
@@ -42,8 +43,8 @@ export function montarLago(mesInicial?: string) {
     });
   }
   const fechaMedicion = dia.format(new Date(perfil.medido_utc));
-  control("lago-medicion").textContent = "Snapshot " + perfil.snapshot + " del catálogo local. Medido con DuckDB "
-    + perfil.motor + " el " + fechaMedicion + ".";
+  control("lago-medicion").textContent = "Snapshot " + perfil.snapshot + trad(" in the local catalog. Measured with DuckDB ", " del catálogo local. Medido con DuckDB ")
+    + perfil.motor + trad(" on ", " el ") + fechaMedicion + ".";
   for (const { nombre } of mensuales) {
     const opcion = nodo("option", mes.format(new Date(nombre + "-01T00:00:00Z")));
     opcion.value = nombre;
@@ -60,21 +61,21 @@ export function montarLago(mesInicial?: string) {
 
   function mostrarArchivo() {
     if (!seleccionado) {
-      ficha.textContent = "Selecciona un archivo para ver su nombre, fechas y tamaño.";
+      ficha.textContent = trad("Select a file to view its name, dates, and size.", "Selecciona un archivo para ver su nombre, fechas y tamaño.");
       return;
     }
     const { nombre, bytes, primero, ultimo, filas: cantidad } = seleccionado;
-    const lectura = leidos.has(nombre) ? "Leído" : "Omitido";
+    const lectura = leidos.has(nombre) ? trad("Read", "Leído") : trad("Skipped", "Omitido");
     ficha.replaceChildren(nodo("code", nombre), nodo("br"),
-      document.createTextNode(lectura + " · " + fechaLocal(primero) + " a " + fechaLocal(ultimo)
-        + " · " + numero.format(cantidad) + " filas · " + numero.format(bytes) + " bytes"));
+      document.createTextNode(lectura + " · " + fechaLocal(primero) + trad(" to ", " a ") + fechaLocal(ultimo)
+        + " · " + numero.format(cantidad) + trad(" rows · ", " filas · ") + numero.format(bytes) + " bytes"));
   }
 
   for (const archivo of perfil.archivos) {
     const { primero, ultimo, ruta } = archivo;
     const mesArchivo = primero.slice(0, 7);
     const grupo = mesArchivo === ultimo.slice(0, 7) ? mes.format(new Date(primero + "T00:00:00Z"))
-      : fechaLocal(primero) + " a " + fechaLocal(ultimo);
+      : fechaLocal(primero) + trad(" to ", " a ") + fechaLocal(ultimo);
     let lista = grupos.get(grupo);
     if (!lista) {
       const seccion = nodo("section", undefined, "lago-grupo");
@@ -101,28 +102,28 @@ export function montarLago(mesInicial?: string) {
 
   function mostrarLectura() {
     const consulta = perfil.consultas.find(({ nombre }) => nombre === selector.value) ?? lecturaCompleta;
-    botonAgosto.textContent = consulta === agosto ? "Quitar el filtro de agosto" : "Probar el filtro de agosto";
+    botonAgosto.textContent = consulta === agosto ? trad("Remove the August filter", "Quitar el filtro de agosto") : trad("Test the August filter", "Probar el filtro de agosto");
     leidos = new Set(consulta.archivos);
     for (const [archivo, boton] of botones) {
       const leido = leidos.has(archivo.nombre);
       boton.classList.toggle("archivo-leido", leido);
       boton.setAttribute("aria-label", archivo.ruta + ", " + fechaLocal(archivo.primero)
-        + ", archivo " + (leido ? "leído" : "omitido"));
+        + trad(", file ", ", archivo ") + (leido ? trad("read", "leído") : "omitido"));
     }
     control("lago-archivos").replaceChildren(
       nodo("strong", numero.format(leidos.size) + " / " + numero.format(perfil.archivos.length)),
-      document.createTextNode("archivos leídos"),
+      document.createTextNode(trad("files read", "archivos leídos")),
     );
-    control("lago-filas").textContent = numero.format(consulta.filas) + " filas examinadas en "
-      + tiempo.format(consulta.duracion_ms) + " ms en local.";
+    control("lago-filas").textContent = numero.format(consulta.filas) + trad(" rows examined in ", " filas examinadas en ")
+      + tiempo.format(consulta.duracion_ms) + trad(" ms locally.", " ms en local.");
     resaltarSql(control("lago-sql"), consulta.sql);
     control("lago-operador").textContent = consulta.plan.operador;
     control("lago-plan-alcance").replaceChildren(
-      nodo("span", numero.format(leidos.size) + (leidos.size === 1 ? " archivo leído" : " archivos leídos")),
-      nodo("span", numero.format(consulta.filas) + " filas examinadas"),
+      nodo("span", numero.format(leidos.size) + (leidos.size === 1 ? trad(" file read", " archivo leído") : trad(" files read", " archivos leídos"))),
+      nodo("span", numero.format(consulta.filas) + trad(" rows examined", " filas examinadas")),
     );
     const filtro = consulta.plan.filtro;
-    control("lago-plan-filtro").replaceChildren(filtro ? nodo("code", filtro) : "Lectura sin filtro por fecha.");
+    control("lago-plan-filtro").replaceChildren(filtro ? nodo("code", filtro) : trad("No date filter applied.", "Lectura sin filtro por fecha."));
     mostrarArchivo();
   }
 
@@ -189,8 +190,8 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
   let visible = false;
   let porEjecutar = true;
   let formato: "tabla" | "json" = "tabla";
-  control("sql-entrega").textContent = "Snapshot " + datos.manifiesto.snapshots.id + " de la entrega seleccionada. "
-    + "Worker y Wasm iniciados en " + tiempo.format(datos.inicioWorkerMs) + " ms en esta carga.";
+  control("sql-entrega").textContent = "Snapshot " + datos.manifiesto.snapshots.id + trad(" for the selected export. ", " de la entrega seleccionada. ")
+    + trad("The worker and DuckDB-Wasm took ", "Worker y Wasm iniciados en ") + tiempo.format(datos.inicioWorkerMs) + trad(" ms to start on this page load.", " ms en esta carga.");
 
   function indicar(etapa: string, texto: string, detalle = "") {
     estado.dataset.estado = etapa;
@@ -204,7 +205,7 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
     muestra.hidden = true;
     json.hidden = true;
     plan.hidden = true;
-    titulo.textContent = "Resultado de la consulta";
+    titulo.textContent = trad("Query result", "Resultado de la consulta");
     mensaje.textContent = "";
     duracion.textContent = "—";
     total.textContent = "—";
@@ -227,10 +228,10 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
     ejecutar.disabled = false;
     verPlan.disabled = false;
     ocultarResultado();
-    indicar("lista", "Lista");
+    indicar("lista", trad("Ready", "Lista"));
     archivo.textContent = consulta.archivo;
     lectura.textContent = "";
-    copiar.textContent = "Copiar SQL";
+    copiar.textContent = trad("Copy SQL", "Copiar SQL");
     control("sql-explicacion").textContent = explicacionConsulta[tipo];
     resaltarSql(control("sql-texto"), consulta.sql.trim());
     parametros.hidden = !consulta.conPar;
@@ -243,12 +244,12 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
     const tamano = numero.format(Math.round(bytes / 1000)) + " kB";
     const espera = tiempo.format(duracionMs) + " ms";
     const lecturas = {
-      memoria: "Reutilizado · " + tamano,
-      en_curso: "Verificado · " + tamano + " · " + espera + " de espera",
-      descarga: "Descarga y verificación · " + tamano + " · " + espera,
+      memoria: trad("Reused · ", "Reutilizado · ") + tamano,
+      en_curso: trad("Verified · ", "Verificado · ") + tamano + " · " + espera + trad(" wait time", " de espera"),
+      descarga: trad("Download and verification · ", "Descarga y verificación · ") + tamano + " · " + espera,
     };
     lectura.textContent = lecturas[origen];
-    indicar("ejecucion", "Ejecutando SQL");
+    indicar("ejecucion", trad("Running SQL", "Ejecutando SQL"));
   }
 
   async function consultar(conPlan: boolean) {
@@ -259,8 +260,8 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
     ejecutar.disabled = true;
     verPlan.disabled = true;
     ocultarResultado();
-    lectura.textContent = "Comprobando disponibilidad…";
-    indicar("ejecucion", "Preparando Parquet");
+    lectura.textContent = trad("Checking availability…", "Comprobando disponibilidad…");
+    indicar("ejecucion", trad("Preparing Parquet", "Preparando Parquet"));
     let archivoListo = false;
     try {
       const resultado = await datos.ejecutarConsulta(consulta, par, conPlan, (medicion) => {
@@ -276,21 +277,21 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
         resultados.hidden = true;
         mostrarPlan(resultado.plan);
         plan.hidden = false;
-        indicar("completa", "Completada", "El plan de ejecución está disponible.");
+        indicar("completa", trad("Completed", "Completada"), trad("The execution plan is available.", "El plan de ejecución está disponible."));
       } else {
-        total.textContent = numero.format(resultado.totalFilas) + (resultado.totalFilas === 1 ? " fila" : " filas");
-        indicar("completa", "Completada", total.textContent);
+        total.textContent = numero.format(resultado.totalFilas) + (resultado.totalFilas === 1 ? trad(" row", " fila") : trad(" rows", " filas"));
+        indicar("completa", trad("Completed", "Completada"), total.textContent);
         if (resultado.totalFilas === 0) {
-          mensaje.textContent = "La consulta no devolvió filas para esta selección.";
+          mensaje.textContent = trad("The query returned no rows for this selection.", "La consulta no devolvió filas para esta selección.");
           return;
         }
         titulo.textContent = resultado.totalFilas > resultado.muestra.length
-          ? "Primeras " + resultado.muestra.length + " filas" : "Filas devueltas";
+          ? trad("First ", "Primeras ") + resultado.muestra.length + trad(" rows", " filas") : trad("Rows returned", "Filas devueltas");
         muestra.replaceChildren(tablaMuestra(consulta, resultado.muestra));
         mensaje.textContent = {
-          vuelos: "Cada fila representa una operación. Divide tierra_salida_us entre 60 millones para obtener minutos. NULL indica que falta una duración válida.",
-          hitos: "Busca las cuatro filas de cada id_vuelo. reloj_local usa la hora del aeropuerto indicado. estado_meteo informa de la disponibilidad del parte para ese momento.",
-          adsb: "Divide duracion_us entre 60 millones para obtener minutos. Si un intervalo queda sin clasificar, la traza no basta para decidir qué hizo el avión en ese tiempo.",
+          vuelos: trad("Each row represents a scheduled flight. Divide tierra_salida_us by 60 million to convert microseconds to minutes. NULL means there’s no valid duration.", "Cada fila representa una operación. Divide tierra_salida_us entre 60 millones para obtener minutos. NULL indica que falta una duración válida."),
+          hitos: trad("Find the four rows for each id_vuelo. reloj_local gives the airport’s local time. estado_meteo tells you whether a weather report was available.", "Busca las cuatro filas de cada id_vuelo. reloj_local usa la hora del aeropuerto indicado. estado_meteo informa de la disponibilidad del parte para ese momento."),
+          adsb: trad("Divide duracion_us by 60 million to get minutes. If an interval isn't classified, the trace isn't sufficient to determine what the aircraft did during that time.", "Divide duracion_us entre 60 millones para obtener minutos. Si un intervalo queda sin clasificar, la traza no basta para decidir qué hizo el avión en ese tiempo."),
         }[consulta];
         control("sql-json-texto").textContent = JSON.stringify(resultado.muestra, (_, valor: unknown) =>
           typeof valor === "bigint" ? valor.toString() : valor, 2);
@@ -300,9 +301,9 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
     } catch (error) {
       if (actual !== revision) return;
       console.error(error);
-      if (!archivoListo) lectura.textContent = "Archivo sin verificar";
-      indicar("error", "Error de ejecución");
-      mensaje.textContent = "DuckDB-Wasm no pudo completar la consulta. Vuelve a intentarlo.";
+      if (!archivoListo) lectura.textContent = trad("File not verified", "Archivo sin verificar");
+      indicar("error", trad("Execution error", "Error de ejecución"));
+      mensaje.textContent = trad("DuckDB-Wasm could not complete the query. Try again.", "DuckDB-Wasm no pudo completar la consulta. Vuelve a intentarlo.");
     } finally {
       if (actual === revision) {
         ejecutar.disabled = false;
@@ -327,13 +328,13 @@ export function montarTecnica(datos: Datos): (par: Par) => void {
     confirmacion.textContent = "";
     try {
       await navigator.clipboard.writeText(control("sql-texto").textContent ?? "");
-      copiar.textContent = "Copiado";
-      confirmacion.textContent = "SQL copiado al portapapeles.";
+      copiar.textContent = trad("Copied", "Copiado");
+      confirmacion.textContent = trad("SQL copied to clipboard.", "SQL copiado al portapapeles.");
     } catch {
       const seleccion = window.getSelection();
       seleccion?.selectAllChildren(control("sql-texto"));
-      copiar.textContent = "SQL seleccionado";
-      confirmacion.textContent = "SQL seleccionado. Puedes copiarlo con el teclado.";
+      copiar.textContent = trad("SQL selected", "SQL seleccionado");
+      confirmacion.textContent = trad("SQL selected. You can copy it with the keyboard.", "SQL seleccionado. Puedes copiarlo con el teclado.");
     }
   });
   const observador = new IntersectionObserver(([entrada]) => {

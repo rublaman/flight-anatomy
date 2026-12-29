@@ -1,3 +1,4 @@
+import { trad, ingles } from "../../idioma";
 import { elemento, nodo } from "../../ui/formato";
 import "./lectura-asincrona.css";
 
@@ -46,7 +47,7 @@ export function montarLecturaAsincrona() {
 
   function dibujar(nombre: string, plan: typeof sincrona) {
     const titulo = nodo("div", undefined, "titulo-io");
-    titulo.append(nodo("strong", nombre), nodo("span", `${plan.fin} pasos · ${plan.espera} de espera`));
+    titulo.append(nodo("strong", nombre), nodo("span", `${plan.fin}${trad(" steps · ", " pasos · ")}${plan.espera}${trad(" waiting", " de espera")}`));
     pistas.append(titulo);
     [plan.cpu, ...plan.lectores].forEach((tramos, i) => {
       const fila = nodo("div", undefined, "hilo-io");
@@ -54,18 +55,18 @@ export function montarLecturaAsincrona() {
       for (const { tipo, inicio, fin, grupo } of tramos) {
         const tramo = nodo("span", undefined, tipo);
         tramo.style.gridColumn = `${inicio + 1} / ${fin + 1}`;
-        const tarea = { lectura: "Lectura de", calculo: "Cálculo de", espera: "Espera de" }[tipo];
-        tramo.append(nodo("span", `${inicio} a ${fin}. ${tarea} `, "sr-only"), nodo("b", grupo));
+        const tarea = { lectura: trad("Reading", "Lectura de"), calculo: trad("Processing", "Cálculo de"), espera: trad("Waiting for", "Espera de") }[tipo];
+        tramo.append(nodo("span", `${inicio}${trad(" to ", " a ")}${fin}. ${tarea} `, "sr-only"), nodo("b", grupo));
         banda.append(tramo);
       }
-      fila.append(nodo("span", i ? "E/S " + i : "CPU"), banda);
+      fila.append(nodo("span", i ? trad("I/O ", "E/S ") + i : "CPU"), banda);
       pistas.append(fila);
     });
   }
 
   function actualizar() {
     const paso = reloj.valueAsNumber;
-    const texto = `Paso ${paso} de ${sincrona.fin}`;
+    const texto = (ingles ? `Step ${paso} of ${sincrona.fin}` : `Paso ${paso} de ${sincrona.fin}`);
     elemento("paso-io").textContent = texto;
     reloj.setAttribute("aria-valuetext", texto);
     pistas.style.setProperty("--instante-io", 100 * paso / sincrona.fin + "%");
@@ -73,16 +74,16 @@ export function montarLecturaAsincrona() {
     estado.replaceChildren();
     for (const plan of [sincrona, asincrona]) {
       const linea = nodo("p");
-      linea.append(nodo("strong", plan === sincrona ? "Síncrona" : "Asíncrona"));
+      linea.append(nodo("strong", plan === sincrona ? trad("Synchronous", "Síncrona") : trad("Asynchronous", "Asíncrona")));
       const trabajo = actividad(plan.cpu, paso);
-      if (!trabajo) linea.append("Consulta terminada.");
+      if (!trabajo) linea.append(trad("Query completed.", "Consulta terminada."));
       else {
-        if (trabajo.tipo === "calculo") linea.append(`El hilo de CPU procesa ${trabajo.grupo}.`);
-        else if (plan === sincrona) linea.append(`El hilo de CPU espera ${trabajo.grupo}.`);
-        else linea.append(`La tarea espera ${trabajo.grupo}. El hilo queda libre.`);
+        if (trabajo.tipo === "calculo") linea.append((ingles ? `The worker thread processes group ${trabajo.grupo}.` : `El hilo de CPU procesa ${trabajo.grupo}.`));
+        else if (plan === sincrona) linea.append((ingles ? `The worker thread waits for group ${trabajo.grupo}.` : `El hilo de CPU espera ${trabajo.grupo}.`));
+        else linea.append((ingles ? `The task waits for group ${trabajo.grupo}. The worker thread is free to do other work.` : `La tarea espera ${trabajo.grupo}. El hilo queda libre.`));
         plan.lectores.forEach((lector, i) => {
           const peticion = actividad(lector, paso);
-          linea.append(` E/S ${i + 1} ${peticion ? "lee " + peticion.grupo : "terminó"}.`);
+          linea.append(`${trad(" I/O ", " E/S ")}${i + 1} ${peticion ? trad("reads ", "lee ") + peticion.grupo : trad("completed", "terminó")}.`);
         });
       }
       estado.append(linea);
@@ -93,7 +94,7 @@ export function montarLecturaAsincrona() {
     window.clearInterval(temporizador);
     temporizador = undefined;
     elemento("estado-io").setAttribute("aria-live", "polite");
-    reproducir.textContent = reloj.valueAsNumber === sincrona.fin ? "Repetir" : "Reproducir";
+    reproducir.textContent = reloj.valueAsNumber === sincrona.fin ? trad("Repeat", "Repetir") : trad("Play", "Reproducir");
   }
 
   function configurar() {
@@ -105,8 +106,8 @@ export function montarLecturaAsincrona() {
     const eje = nodo("div", undefined, "eje-io");
     for (let i = 0; i <= 4; i++) eje.append(nodo("span", String(i * sincrona.fin / 4)));
     pistas.replaceChildren(eje);
-    dibujar("Síncrona", sincrona);
-    dibujar("Asíncrona", asincrona);
+    dibujar(trad("Synchronous", "Síncrona"), sincrona);
+    dibujar(trad("Asynchronous", "Asíncrona"), asincrona);
     pausar();
     actualizar();
   }
@@ -115,7 +116,7 @@ export function montarLecturaAsincrona() {
     if (temporizador !== undefined) return pausar();
     if (reloj.valueAsNumber === sincrona.fin) reloj.value = "0";
     elemento("estado-io").setAttribute("aria-live", "off");
-    reproducir.textContent = "Pausar";
+    reproducir.textContent = trad("Pause", "Pausar");
     actualizar();
     temporizador = window.setInterval(() => {
       reloj.stepUp();

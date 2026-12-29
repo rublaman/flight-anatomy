@@ -7,6 +7,8 @@ Portfolio de ingeniería de datos. Una persona que empieza puede pasar de tres f
 Web estática con TypeScript, Vite, DuckDB-Wasm y Plotly. Python, SQL, DuckDB y DuckLake preparan los datos fuera del navegador. Se conservan las ventanas, licencias y reglas de AGENTS.md y docs/architecture.md. Las prácticas distinguen la publicación, la copia temporal y las grabaciones. Mantener el acceso por teclado y la lectura en móvil.
 
 ## Recorrido
+La web abre en inglés en la primera visita. El botón ES o EN junto al tema indica el idioma al que se puede cambiar. La elección se guarda en el navegador y es independiente del tema. Se conservan las rutas, los parámetros de comparación y los enlaces a capítulos. El buscador, los textos y los formatos de fechas y números siguen el idioma de la página. Los identificadores SQL, las muestras y los datos originales son comunes a ambos idiomas.
+
 Inicio, Desde cero, DuckDB y DuckLake, Caso DL752, Arquitectura, Laboratorio y Reto final. La portada, el menú y los enlaces entre páginas siguen ese orden. Las páginas interiores tienen un índice de capítulos. El caso reúne los seis pasos en una página continua. Su índice se genera a partir de las secciones y destaca la que se está leyendo. El laboratorio ofrece SQL libre y prácticas independientes.
 
 La lupa y el atajo Ctrl o ⌘ + K permiten localizar capítulos, prácticas y conceptos desde cualquier página. El índice de búsqueda se construye en el navegador. El reto final muestra las cuatro partes y enlaza a la primera pendiente. Una edición invalida la respuesta afectada y retira la descarga hasta comprobarla de nuevo.
