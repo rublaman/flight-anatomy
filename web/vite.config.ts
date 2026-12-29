@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
+import { traducirHtml } from "./src/traducir-html.ts";
 
 export default defineConfig({
   base: "/flight-anatomy/",
@@ -17,12 +18,29 @@ export default defineConfig({
       });
     },
   }, {
-    name: "pie-compartido",
+    name: "paginas-bilingues",
     transformIndexHtml: {
       order: "pre",
       handler(html) {
-        const pie = readFileSync(resolve(import.meta.dirname, "src/navegacion/pie.html"), "utf8");
-        return html.replace("<!-- pie -->", pie);
+        const pagina = html.replace(/<!-- (cabecera|pie|preferencias) -->/g, (_, nombre) =>
+          readFileSync(resolve(import.meta.dirname, "src/navegacion/" + nombre + ".html"), "utf8"));
+        // El HTML inicial es inglés incluso sin JS. El contenido en español es
+        // inerte hasta que se selecciona, antes de montar los módulos de la página.
+        const comienzo = pagina.indexOf("<body>") + "<body>".length;
+        const final = pagina.indexOf('<script type="module"');
+        if (comienzo < "<body>".length || final < comienzo) throw new Error("Falta el cuerpo o el módulo de la página");
+        const cuerpo = pagina.slice(comienzo, final);
+        return pagina.slice(0, comienzo) + traducirHtml(cuerpo, true) +
+          '<template id="contenido-es">' + traducirHtml(cuerpo, false) + '</template>' +
+          `<script>
+            {
+              const es = document.getElementById("contenido-es");
+              if (document.documentElement.lang === "es") {
+                document.body.replaceChildren(es.content);
+                document.documentElement.style.removeProperty("visibility");
+              } else es.remove();
+            }
+          </script>` + pagina.slice(final);
       },
     },
   }],

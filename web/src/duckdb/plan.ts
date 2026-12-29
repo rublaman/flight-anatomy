@@ -1,3 +1,4 @@
+import { trad, ingles, regionIdioma, traducirHtml } from "../idioma";
 import { elemento, nodo } from "../ui/formato";
 import panel from "./plan.html?raw";
 
@@ -23,30 +24,30 @@ const iconos = {
 type Icono = keyof typeof iconos;
 
 const tipos: Partial<Record<string, readonly [string, Icono]>> = {
-  READ_PARQUET: ["Lectura de Parquet", "lectura"],
-  TABLE_SCAN: ["Lectura de tabla", "lectura"],
-  PROJECTION: ["Proyección de columnas", "columnas"],
-  ORDER_BY: ["Ordenación", "orden"],
-  FILTER: ["Filtro de filas", "filtro"],
-  HASH_JOIN: ["Cruce de datos", "union"],
-  UNION: ["Unión de resultados", "union"],
-  HASH_GROUP_BY: ["Agrupación", "grupo"],
-  UNGROUPED_AGGREGATE: ["Agregación", "grupo"],
+  READ_PARQUET: [trad("Parquet scan", "Lectura de Parquet"), "lectura"],
+  TABLE_SCAN: [trad("Table scan", "Lectura de tabla"), "lectura"],
+  PROJECTION: [trad("Column projection", "Proyección de columnas"), "columnas"],
+  ORDER_BY: [trad("Sort", "Ordenación"), "orden"],
+  FILTER: [trad("Filter", "Filtro de filas"), "filtro"],
+  HASH_JOIN: [trad("Join", "Cruce de datos"), "union"],
+  UNION: [trad("Union", "Unión de resultados"), "union"],
+  HASH_GROUP_BY: [trad("Group by", "Agrupación"), "grupo"],
+  UNGROUPED_AGGREGATE: [trad("Aggregation", "Agregación"), "grupo"],
 };
 
 const etiquetas: Partial<Record<string, string>> = {
-  Function: "Función",
-  Projections: "Columnas y expresiones",
-  Filters: "Filtros de lectura",
-  Expression: "Expresión del filtro",
-  "Order By": "Claves de ordenación",
-  "Estimated Cardinality": "Filas estimadas",
-  "Total Files Read": "Archivos leídos",
-  "Join Type": "Tipo de cruce",
-  Conditions: "Condiciones",
+  Function: trad("Function", "Función"),
+  Projections: trad("Columns and expressions", "Columnas y expresiones"),
+  Filters: trad("Scan filters", "Filtros de lectura"),
+  Expression: trad("Filter expression", "Expresión del filtro"),
+  "Order By": trad("Sort keys", "Claves de ordenación"),
+  "Estimated Cardinality": trad("Estimated rows", "Filas estimadas"),
+  "Total Files Read": trad("Files read", "Archivos leídos"),
+  "Join Type": trad("Join type", "Tipo de cruce"),
+  Conditions: trad("Conditions", "Condiciones"),
 };
 
-const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
+const numero = new Intl.NumberFormat(regionIdioma, { maximumFractionDigits: 2 });
 const planEstrecho = matchMedia("(max-width: 740px)");
 
 function situarInspector() {
@@ -86,10 +87,10 @@ function ficha(operador: Operador, nombre: string) {
     metricas.append(grupo);
   }
 
-  if (operador.operator_cardinality !== undefined) metrica("Filas de salida", numero.format(operador.operator_cardinality));
-  if (operador.operator_timing !== undefined) metrica("Tiempo del operador", tiempo(operador.operator_timing));
+  if (operador.operator_cardinality !== undefined) metrica(trad("Output rows", "Filas de salida"), numero.format(operador.operator_cardinality));
+  if (operador.operator_timing !== undefined) metrica(trad("Operator time", "Tiempo del operador"), tiempo(operador.operator_timing));
   if (operador.operator_type === "TABLE_SCAN" && operador.operator_rows_scanned !== undefined) {
-    metrica("Filas examinadas", numero.format(operador.operator_rows_scanned));
+    metrica(trad("Rows examined", "Filas examinadas"), numero.format(operador.operator_rows_scanned));
   }
 
   for (const [clave, valor] of Object.entries(operador.extra_info ?? {})) {
@@ -99,7 +100,7 @@ function ficha(operador: Operador, nombre: string) {
     const contenido = nodo("code", texto);
     if (Array.isArray(valor) && valor.length > 5) {
       const lista = nodo("details");
-      lista.append(nodo("summary", "Ver " + numero.format(valor.length) + " expresiones"), contenido);
+      lista.append(nodo("summary", trad("View ", "Ver ") + numero.format(valor.length) + trad(" expressions", " expresiones")), contenido);
       detalle.append(lista);
     } else detalle.append(contenido);
     grupo.append(nodo("dt", etiquetas[clave] ?? clave), detalle);
@@ -109,7 +110,7 @@ function ficha(operador: Operador, nombre: string) {
 }
 
 export function mostrarPlan(fuente: string) {
-  elemento("sql-plan").innerHTML = panel;
+  elemento("sql-plan").innerHTML = traducirHtml(panel, ingles);
   const grafo = elemento("plan-grafo");
   const visual = elemento("plan-visual");
   const inspector = elemento("plan-inspector");
@@ -130,8 +131,8 @@ export function mostrarPlan(fuente: string) {
 
   salida.open = operadores.length === 0;
   visual.hidden = salida.open;
-  sentido.textContent = salida.open ? "La respuesta de DuckDB no contiene un árbol de operadores."
-    : "Sigue las flechas desde la lectura hasta el resultado. Elige un operador para ver cuántas filas entrega y qué trabajo hace.";
+  sentido.textContent = salida.open ? trad("DuckDB's response does not contain an operator tree.", "La respuesta de DuckDB no contiene un árbol de operadores.")
+    : trad("Follow the arrows from the scan to the result. Select an operator to see what it does and how many rows it returns.", "Sigue las flechas desde la lectura hasta el resultado. Elige un operador para ver cuántas filas entrega y qué trabajo hace.");
   visual.append(elemento("plan-panel"));
   grafo.replaceChildren();
   inspector.replaceChildren();
@@ -145,7 +146,7 @@ export function mostrarPlan(fuente: string) {
     for (const operador of hijos) {
       cantidad++;
       const codigo = operador.operator_name.trim();
-      const [nombre, tipo] = tipos[codigo] ?? tipos[operador.operator_type] ?? ["Operador", "operador"];
+      const [nombre, tipo] = tipos[codigo] ?? tipos[operador.operator_type] ?? [trad("Operator", "Operador"), "operador"];
       const item = nodo("li", undefined, "plan-rama");
       const boton = nodo("button", undefined, "plan-tarjeta");
       boton.type = "button";
@@ -160,7 +161,7 @@ export function mostrarPlan(fuente: string) {
       const datos = nodo("span", undefined, "plan-cifra");
       if (operador.operator_cardinality !== undefined) {
         datos.append(nodo("strong", numero.format(operador.operator_cardinality)
-          + (operador.operator_cardinality === 1 ? " fila" : " filas")));
+          + (operador.operator_cardinality === 1 ? trad(" row", " fila") : trad(" rows", " filas"))));
       }
       if (operador.operator_timing !== undefined) datos.append(nodo("span", tiempo(operador.operator_timing)));
       boton.append(icono, etiqueta, datos);
@@ -179,7 +180,7 @@ export function mostrarPlan(fuente: string) {
           rama.classList.add("plan-ruta");
         }
         inspector.replaceChildren(...ficha(operador, nombre));
-        seleccion.textContent = "Detalle de " + nombre + ", " + codigo + ".";
+        seleccion.textContent = trad("Operator details ", "Detalle de ") + nombre + ", " + codigo + ".";
         situarInspector();
       });
       item.append(boton);
@@ -189,8 +190,8 @@ export function mostrarPlan(fuente: string) {
     return lista;
   }
 
-  grafo.append(nodo("span", "Resultado", "plan-destino"), ramas(operadores));
-  recuento.textContent = numero.format(cantidad) + (cantidad === 1 ? " operador" : " operadores");
+  grafo.append(nodo("span", trad("Result", "Resultado"), "plan-destino"), ramas(operadores));
+  recuento.textContent = numero.format(cantidad) + (cantidad === 1 ? trad(" operator", " operador") : trad(" operators", " operadores"));
   planEstrecho.addEventListener("change", situarInspector);
   situarInspector();
 }

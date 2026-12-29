@@ -1,3 +1,4 @@
+import { trad } from "../../idioma";
 import { elemento } from "../../ui/formato";
 
 const clave = "flight-anatomy.reto.v4";
@@ -23,7 +24,7 @@ export function montarProgreso() {
       restaurado = true;
     }
   } catch {
-    aviso.textContent = "Este navegador no permite recuperar el reto. Descarga el informe antes de salir.";
+    aviso.textContent = trad("This browser couldn’t restore your answers. Download your report before leaving.", "Este navegador no permite recuperar el reto. Descarga el informe antes de salir.");
   }
 
   type Campo = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -40,7 +41,7 @@ export function montarProgreso() {
     try {
       sessionStorage.setItem(clave, JSON.stringify(estado));
     } catch {
-      aviso.textContent = "El guardado en esta pestaña no está disponible. Descarga el informe antes de salir.";
+      aviso.textContent = trad("This tab can’t save your answers. Download your report before leaving.", "El guardado en esta pestaña no está disponible. Descarga el informe antes de salir.");
     }
   }
   function anotar(evento: Event) {
@@ -51,7 +52,7 @@ export function montarProgreso() {
   }
   panel.addEventListener("input", anotar);
   panel.addEventListener("change", anotar);
-  if (restaurado) aviso.textContent = "Hemos recuperado tus respuestas de esta pestaña.";
+  if (restaurado) aviso.textContent = trad("Your answers have been restored in this tab.", "Hemos recuperado tus respuestas de esta pestaña.");
   return { estado, recuperar, guardar };
 }
 

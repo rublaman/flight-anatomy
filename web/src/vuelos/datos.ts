@@ -1,3 +1,4 @@
+import { trad, ingles } from "../idioma";
 import type { AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
 import { abrirMotor } from "../duckdb/motor";
 import varianteViajes from "../sql/vuelos/variante-viajes.sql?raw";
@@ -9,16 +10,16 @@ export type Fase = "tierra_salida" | "aire" | "tierra_llegada";
 export type TipoHito = "salida_puerta" | "despegue" | "aterrizaje" | "llegada_puerta";
 
 export const fases = [
-  { fase: "tierra_salida", etiqueta: "Antes de despegar", inicio: "salida_puerta", fin: "despegue" },
-  { fase: "aire", etiqueta: "En el aire", inicio: "despegue", fin: "aterrizaje" },
-  { fase: "tierra_llegada", etiqueta: "Tras aterrizar", inicio: "aterrizaje", fin: "llegada_puerta" },
+  { fase: "tierra_salida", etiqueta: trad("Before takeoff", "Antes de despegar"), inicio: "salida_puerta", fin: "despegue" },
+  { fase: "aire", etiqueta: trad("In the air", "En el aire"), inicio: "despegue", fin: "aterrizaje" },
+  { fase: "tierra_llegada", etiqueta: trad("After landing", "Tras aterrizar"), inicio: "aterrizaje", fin: "llegada_puerta" },
 ] as const;
 
 export const nombresHitos = {
-  salida_puerta: "Salida de puerta",
-  despegue: "Despegue",
-  aterrizaje: "Aterrizaje",
-  llegada_puerta: "Llegada a puerta",
+  salida_puerta: trad("Gate departure", "Salida de puerta"),
+  despegue: trad("Takeoff", "Despegue"),
+  aterrizaje: trad("Landing", "Aterrizaje"),
+  llegada_puerta: trad("Arrival at gate", "Llegada a puerta"),
 };
 
 export type Vuelo = {
@@ -117,13 +118,13 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
   }
   const manifiesto = await (await recurso("manifest.json")).json() as Manifiesto;
   if (manifiesto.version !== 3 || manifiesto.ruta.origen !== "JFK" || manifiesto.ruta.destino !== "LAX") {
-    throw new Error("La entrega no corresponde al piloto JFK–LAX");
+    throw new Error(trad("This export doesn’t match the JFK–LAX pilot route", "La entrega no corresponde al piloto JFK–LAX"));
   }
   const inicio = mes + "-01";
   const fin = new Date(inicio + "T00:00:00Z");
   fin.setUTCMonth(fin.getUTCMonth() + 1);
   if (manifiesto.ventana.inicio_inclusivo !== inicio || manifiesto.ventana.fin_exclusivo !== fin.toISOString().slice(0, 10)) {
-    throw new Error("La entrega no corresponde al mes seleccionado");
+    throw new Error(trad("This export doesn’t match the selected month", "La entrega no corresponde al mes seleccionado"));
   }
   const { motor: db, conexion, inicioWorkerMs } = await abrirMotor();
   try {
@@ -135,12 +136,12 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
       if (previo !== undefined) return previo;
       const pendiente = (async () => {
         const entrada = manifiesto.archivos[nombre];
-        if (!entrada?.sha256.match(/^[a-f0-9]{64}$/)) throw new Error(`Falta la huella de ${nombre}`);
+        if (!entrada?.sha256.match(/^[a-f0-9]{64}$/)) throw new Error((ingles ? `Missing hash for ${nombre}` : `Falta la huella de ${nombre}`));
         const bytes = await (await recurso(nombre)).arrayBuffer();
         const tamano = bytes.byteLength;
         const resumen = await crypto.subtle.digest("SHA-256", bytes);
         const sha256 = Array.from(new Uint8Array(resumen), (byte) => byte.toString(16).padStart(2, "0")).join("");
-        if (sha256 !== entrada.sha256) throw new Error(`La huella de ${nombre} no coincide`);
+        if (sha256 !== entrada.sha256) throw new Error((ingles ? `Hash of ${nombre} does not match` : `La huella de ${nombre} no coincide`));
         await db.registerFileBuffer(nombre, new Uint8Array(bytes));
         registrados.set(nombre, tamano);
         return tamano;
@@ -164,7 +165,7 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
 
     await registrar("vuelos.parquet");
     const vuelos = filas<Vuelo>(await consultarTabla(consultasTecnicas.vuelos.sql));
-    if (vuelos.length < 2) throw new Error("Faltan vuelos en la entrega");
+    if (vuelos.length < 2) throw new Error(trad("Flight data missing from the export", "Faltan vuelos en la entrega"));
 
     async function detalle(a: string, b: string): Promise<Detalle> {
       await registrar("hitos.parquet");
@@ -217,7 +218,7 @@ export async function abrirDatos({ mes, carpeta }: { mes: string; carpeta: strin
       await conexion.query(vista);
       return async (texto: string, prueba = false) => {
         const sql = texto.trim().replace(/;\s*$/, "");
-        if (!sql || sql.includes(";")) throw new Error("Escribe una sola consulta de lectura.");
+        if (!sql || sql.includes(";")) throw new Error(trad("Enter a single read-only query.", "Escribe una sola consulta de lectura."));
         const variante = prueba ? varianteViajes : "";
         const tabla = await conexion.query(variante + "\nSELECT * FROM (\n" + sql + "\n) AS resultado LIMIT 870");
         const columnas = tabla.schema.fields.map((campo) => campo.name);

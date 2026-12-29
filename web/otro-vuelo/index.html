@@ -1,147 +1,129 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Consulta los datos de JFK a LAX con DuckDB y justifica tus resultados con un informe reproducible.">
-  <title>Investiga otro vuelo · Anatomía de un vuelo</title>
+  <meta name="description" content="Query JFK to LAX data with DuckDB and justify your results with a reproducible report." data-es="Consulta los datos de JFK a LAX con DuckDB y justifica tus resultados con un informe reproducible.">
+  <title data-es="Investiga otro vuelo · Anatomía de un vuelo">Investigate another flight · Anatomy of a Flight</title>
   <link rel="icon" type="image/svg+xml" href="/avion.svg">
-  <script>
-    let temaGuardado;
-    try { temaGuardado = localStorage.getItem("flight-anatomy-tema"); } catch {}
-    const temaSistema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
-    document.documentElement.dataset.tema = ["claro", "oscuro"].includes(temaGuardado) ? temaGuardado : temaSistema;
-  </script>
+  <!-- preferencias -->
 </head>
 <body>
-  <a class="skip" href="#prueba">Ir al contenido</a>
-  <header class="masthead">
-    <div class="frame masthead-inner">
-      <a class="brand" href="%BASE_URL%">
-        <span class="brand-mark" aria-hidden="true">
-          <svg class="icono" viewBox="0 0 24 24"><path d="M12 2c1 0 2 1 2 3v5l7 4v2l-7-2v4l2 2v2l-4-1-4 1v-2l2-2v-4l-7 2v-2l7-4V5c0-2 1-3 2-3Z"/></svg>
-        </span>
-        Anatomía de un vuelo
-      </a>
-      <nav id="guia" aria-label="Páginas"></nav>
-      <button id="tema" class="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Cambiar tema">
-        <span class="tema-icono" aria-hidden="true"></span><span class="tema-texto">Oscuro</span>
-      </button>
-    </div>
-  </header>
+  <a class="skip" href="#prueba">{{Skip to content||Ir al contenido}}</a>
+  <!-- cabecera -->
 
 <main class="frame arquitectura-contenido">
         <section id="prueba" aria-labelledby="prueba-titulo">
-          <h1 id="prueba-titulo">Tu informe de JFK a LAX</h1>
-          <p>Elige dos viajes reales de septiembre y explica en qué tramo se separan sus tiempos. Al completar las cuatro partes podrás descargar el informe con tus cálculos, las consultas y las fuentes.</p>
+          <h1 id="prueba-titulo">{{Your JFK to LAX report||Tu informe de JFK a LAX}}</h1>
+          <p>{{Choose two real flights from September and identify the phase with the biggest difference in duration. Complete all four parts to download a report with your calculations, queries and sources.||Elige dos viajes reales de septiembre y explica en qué tramo se separan sus tiempos. Al completar las cuatro partes podrás descargar el informe con tus cálculos, las consultas y las fuentes.}}</p>
           <div class="panel-avance avance-reto">
             <div class="medidor-ejercicios">
               <div class="medidor-ejercicios-cabecera">
-                <label for="progreso-reto">Partes resueltas</label>
-                <strong id="cuenta-reto" aria-hidden="true">0 de 4</strong>
+                <label for="progreso-reto">{{Parts completed||Partes resueltas}}</label>
+                <strong id="cuenta-reto" aria-hidden="true">{{0 of 4||0 de 4}}</strong>
               </div>
               <progress id="progreso-reto" max="4" value="0"></progress>
             </div>
             <a id="continuar-reto" href="#prueba-sql"></a>
           </div>
-          <p class="nota">Tus respuestas se guardan en esta pestaña. <a href="#practica-reloj">Practicar con un vuelo que cruza la medianoche</a> es opcional.</p>
+          <p class="nota">{{Your answers are saved in this tab. The <a href="#practica-reloj">exercise on crossing midnight</a> is optional.||Tus respuestas se guardan en esta pestaña. <a href="#practica-reloj">Practicar con un vuelo que cruza la medianoche</a> es opcional.}}</p>
           <p id="aviso-reto" class="nota" role="status"></p>
           <form id="prueba-sql">
-            <h2>1. Filtra por día de salida</h2>
+            <h2>{{1. Filter by departure day||1. Filtra por día de salida}}</h2>
             <div class="reto-consulta">
               <div class="reto-muestra">
                 <div>
-                  <p id="objetivo-filtro">Busca en <code>vuelos</code> todos los viajes del día 18. Devuelve solo <code>vuelo</code> y <code>dia</code>, en ese orden, con una única consulta.</p>
-                  <p class="nota">Probaremos la consulta en cuatro muestras. Si mañana se añade otro vuelo el día 18, también debe aparecer. <a href="%BASE_URL%caso/#duckdb">Repasar los filtros en el taller</a></p>
+                  <p id="objetivo-filtro">{{Search <code>vuelos</code> for all flights on September 18. Return only <code>vuelo</code> and <code>dia</code>, in that order, with a single query.||Busca en <code>vuelos</code> todos los viajes del día 18. Devuelve solo <code>vuelo</code> y <code>dia</code>, en ese orden, con una única consulta.}}</p>
+                  <p class="nota">{{We'll test the query on four samples. If a new flight is added on September 18 tomorrow, it should also appear. <a href="%BASE_URL%caso/#duckdb">Review filters in the workshop</a>||Probaremos la consulta en cuatro muestras. Si mañana se añade otro vuelo el día 18, también debe aparecer. <a href="%BASE_URL%caso/#duckdb">Repasar los filtros en el taller</a>}}</p>
                 </div>
                 <table>
-                  <caption>Tabla vuelos · Muestra inicial</caption>
+                  <caption>{{Flights table · Initial view||Tabla vuelos · Muestra inicial}}</caption>
                   <thead><tr><th scope="col">vuelo</th><th scope="col">dia</th></tr></thead>
                   <tbody><tr><td>DL752</td><td>18</td></tr><tr><td>DL752</td><td>25</td></tr></tbody>
                 </table>
               </div>
               <div class="reto-editor ejercicio-sql">
-                <label for="consulta-final">Ejercicio de filtrado · SQL editable</label>
-                <textarea id="consulta-final" aria-describedby="objetivo-filtro" rows="5" placeholder="Escribe aquí tu SELECT…" spellcheck="false" autocapitalize="off" required></textarea>
-                <div class="acciones-sql"><button type="submit" class="ejecutar-sql">Comprobar con DuckDB</button></div>
+                <label for="consulta-final">{{Filtering exercise · Editable SQL||Ejercicio de filtrado · SQL editable}}</label>
+                <textarea id="consulta-final" aria-describedby="objetivo-filtro" rows="5" placeholder="{{Write your SELECT here…||Escribe aquí tu SELECT…}}" spellcheck="false" autocapitalize="off" required></textarea>
+                <div class="acciones-sql"><button type="submit" class="ejecutar-sql">{{Verify with DuckDB||Comprobar con DuckDB}}</button></div>
                 <p id="respuesta-sql" role="status"></p>
                 <details id="detalle-muestras" hidden>
-                  <summary>Ver comprobaciones</summary>
+                  <summary>{{View checks||Ver comprobaciones}}</summary>
                   <ul id="casos-sql"></ul>
                 </details>
                 <details>
-                  <summary>Ver pista</summary>
-                  <p>Escribe <code>SELECT</code> y los dos nombres de columna separados por una coma. Añade <code>FROM vuelos</code> y después <code>WHERE</code> con la condición del día. Termina con un punto y coma.</p>
-                  <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-filtro">Ver solución</button>
+                  <summary>{{View hint||Ver pista}}</summary>
+                  <p>{{Write <code>SELECT</code> and the two column names separated by a comma. Add <code>FROM vuelos</code> and then <code>WHERE</code> with the day condition. End with a semicolon.||Escribe <code>SELECT</code> y los dos nombres de columna separados por una coma. Añade <code>FROM vuelos</code> y después <code>WHERE</code> con la condición del día. Termina con un punto y coma.}}</p>
+                  <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-filtro">{{View solution||Ver solución}}</button>
                   <div id="solucion-filtro" hidden>
                     <pre class="sql-solucion"><code>SELECT vuelo, dia
 FROM vuelos
 WHERE dia = 18;</code></pre>
-                    <p class="lectura-ejemplo">En la muestra queda una fila. El filtro pide el día 18, así que también devolvería otros vuelos de ese día. Compruébalo en «Ver comprobaciones».</p>
+                    <p class="lectura-ejemplo">{{The sample has one matching row. The filter selects every flight on September 18, even if there’s more than one. Select “View checks” to see the other samples.||En la muestra queda una fila. El filtro pide el día 18, así que también devolvería otros vuelos de ese día. Compruébalo en «Ver comprobaciones».}}</p>
                   </div>
                 </details>
               </div>
             </div>
           </form>
           <form id="practica-reloj" aria-labelledby="practica-reloj-titulo">
-            <h2 id="practica-reloj-titulo">Práctica opcional con dos horarios ficticios</h2>
-            <p>Calcula los minutos desde la salida de la puerta hasta el despegue en cada viaje. Después resta B − A para ver cuánto cambió el tramo. Esta práctica no cuenta para las cuatro partes del informe.</p>
+            <h2 id="practica-reloj-titulo">{{Optional exercise · Two fictional departures||Práctica opcional con dos horarios ficticios}}</h2>
+            <p>{{Calculate the minutes from gate departure to takeoff for each trip. Then calculate B − A to see how the phase changed. This practice does not count toward the four parts of the report.||Calcula los minutos desde la salida de la puerta hasta el despegue en cada viaje. Después resta B − A para ver cuánto cambió el tramo. Esta práctica no cuenta para las cuatro partes del informe.}}</p>
             <div class="reto-consulta">
               <div class="reto-muestra">
                 <table>
-                  <caption>Muestra de horarios en UTC</caption>
-                  <thead><tr><th scope="col">Viaje</th><th scope="col">Salida</th><th scope="col">Despegue</th></tr></thead>
+                  <caption>{{Gate departure and takeoff times in UTC||Muestra de horarios en UTC}}</caption>
+                  <thead><tr><th scope="col">{{Flight||Viaje}}</th><th scope="col">{{Departure||Salida}}</th><th scope="col">{{Takeoff||Despegue}}</th></tr></thead>
                   <tbody>
-                    <tr><th scope="row">A</th><td>6 sep · 23:50</td><td>7 sep · 00:13</td></tr>
-                    <tr><th scope="row">B</th><td>13 sep · 22:10</td><td>13 sep · 22:28</td></tr>
+                    <tr><th scope="row">A</th><td>{{Sep 6 · 23:50||6 sep · 23:50}}</td><td>{{Sep 7 · 00:13||7 sep · 00:13}}</td></tr>
+                    <tr><th scope="row">B</th><td>{{Sep 13 · 22:10||13 sep · 22:10}}</td><td>{{Sep 13 · 22:28||13 sep · 22:28}}</td></tr>
                   </tbody>
                 </table>
               </div>
               <div class="reto-editor">
                 <div class="reloj-respuestas">
-                  <label for="practica-min-a">Minutos de A<input id="practica-min-a" type="number" min="0" step="1" required></label>
-                  <label for="practica-min-b">Minutos de B<input id="practica-min-b" type="number" min="0" step="1" required></label>
-                  <label for="practica-delta">B − A en minutos<input id="practica-delta" type="number" step="1" required></label>
+                  <label for="practica-min-a">{{Minutes for A||Minutos de A}}<input id="practica-min-a" type="number" min="0" step="1" required></label>
+                  <label for="practica-min-b">{{Minutes for B||Minutos de B}}<input id="practica-min-b" type="number" min="0" step="1" required></label>
+                  <label for="practica-delta">{{B − A in minutes||B − A en minutos}}<input id="practica-delta" type="number" step="1" required></label>
                 </div>
-                <button type="submit" class="secondary">Comprobar los minutos</button>
+                <button type="submit" class="secondary">{{Check the minutes||Comprobar los minutos}}</button>
                 <p id="respuesta-reloj" role="status"></p>
                 <details>
-                  <summary>Ver pista</summary>
-                  <p>Divide el viaje A en dos intervalos, uno hasta las 00:00 y otro desde medianoche. Para B, ambos horarios caen en la misma hora.</p>
-                  <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-reloj">Ver solución</button>
+                  <summary>{{View hint||Ver pista}}</summary>
+                  <p>{{For flight A, count the minutes up to midnight (00:00) and then the minutes after midnight. Both times for B fall in the same hour.||Divide el viaje A en dos intervalos, uno hasta las 00:00 y otro desde medianoche. Para B, ambos horarios caen en la misma hora.}}</p>
+                  <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-reloj">{{View solution||Ver solución}}</button>
                   <div id="solucion-reloj" hidden>
-                    <p>A tarda 23 minutos (10 antes de medianoche y 13 después). B tarda 18 minutos.</p>
-                    <p>B − A = 18 − 23 = −5 minutos. B tardó 5 minutos menos antes de despegar.</p>
+                    <p>{{A takes 23 minutes (10 minutes before midnight and 13 after). B takes 18 minutes.||A tarda 23 minutos (10 antes de medianoche y 13 después). B tarda 18 minutos.}}</p>
+                    <p>{{B − A = 18 − 23 = −5 minutes. Flight B spent 5 fewer minutes on the ground before takeoff.||B − A = 18 − 23 = −5 minutos. B tardó 5 minutos menos antes de despegar.}}</p>
                   </div>
                 </details>
               </div>
             </div>
           </form>
           <form id="prueba-vuelos">
-            <h2>2. Investiga dos vuelos reales</h2>
-            <p>Ahora usarás los registros de BTS de septiembre de 2026. Elige dos viajes con las tres fases medidas. Primero busca fechas con SQL, después calcula los minutos y por último explica la diferencia. Puedes probar con el AA171 de los días 8 y 15.</p>
-            <button type="button" class="secondary" id="preparar-par">Cargar los registros de BTS</button>
+            <h2>{{2. Investigate two real flights||2. Investiga dos vuelos reales}}</h2>
+            <p>{{Choose two flights with valid durations for all three phases in the September 2026 BTS records. Use SQL to find departure dates and calculate the durations. Then explain the difference. Try AA171 on September 8 and 15.||Ahora usarás los registros de BTS de septiembre de 2026. Elige dos viajes con las tres fases medidas. Primero busca fechas con SQL, después calcula los minutos y por último explica la diferencia. Puedes probar con el AA171 de los días 8 y 15.}}</p>
+            <button type="button" class="secondary" id="preparar-par">{{Load the BTS records||Cargar los registros de BTS}}</button>
             <p id="estado-par" role="status"></p>
             <div id="buscar-par" class="paso-reto" hidden>
-              <h3>A · Busca vuelos con DuckDB</h3>
+              <h3>{{A · Search for flights with DuckDB||A · Busca vuelos con DuckDB}}</h3>
               <div class="reto-consulta">
                 <div class="reto-muestra">
-                  <p>La vista <code>viajes</code> reúne los cuatro horarios de cada viaje del mes. Es una tabla que DuckDB construye al consultar los archivos publicados. Usa el buscador para comprobar que el vuelo existe. Escribe su código también en la consulta y pulsa «Buscar fechas con SQL». Cada fila que devuelva será una opción para A o B.</p>
-                  <label for="buscar-numero">Buscar un vuelo de septiembre</label>
-                  <input id="buscar-numero" type="search" list="numeros-reto" placeholder="Ej. AA171" autocomplete="off">
+                  <p>{{The <code>viajes</code> view brings together the four timestamps for each comparable flight that month. DuckDB reads the published files when you query the view. Look up a flight number in the search bar, enter it in your query and select “Search dates with SQL”. Each result becomes an option for flight A or B.||La vista <code>viajes</code> reúne los cuatro horarios de cada viaje del mes. Es una tabla que DuckDB construye al consultar los archivos publicados. Usa el buscador para comprobar que el vuelo existe. Escribe su código también en la consulta y pulsa «Buscar fechas con SQL». Cada fila que devuelva será una opción para A o B.}}</p>
+                  <label for="buscar-numero">{{Search for a September flight||Buscar un vuelo de septiembre}}</label>
+                  <input id="buscar-numero" type="search" list="numeros-reto" placeholder="{{e.g. AA171||Ej. AA171}}" autocomplete="off">
                   <datalist id="numeros-reto"></datalist>
                   <p id="coincidencias-reto" class="nota" role="status"></p>
                 </div>
                 <div class="reto-editor ejercicio-sql">
-                  <label for="sql-fechas"><strong>Devuelve <code>vuelo</code> y <code>dia</code> para todas las fechas de uno o dos números de vuelo.</strong></label>
-                  <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="SELECT … FROM viajes WHERE …"></textarea>
-                  <div class="acciones-sql"><button type="button" class="ejecutar-sql" id="consultar-fechas">Buscar fechas con SQL</button></div>
+                  <label for="sql-fechas"><strong>{{Return <code>vuelo</code> and <code>dia</code> for all dates of one or two flight numbers.||Devuelve <code>vuelo</code> y <code>dia</code> para todas las fechas de uno o dos números de vuelo.}}</strong></label>
+                  <textarea rows="3" id="sql-fechas" spellcheck="false" autocapitalize="off" placeholder="{{SELECT … FROM viajes WHERE …||SELECT … FROM viajes WHERE …}}"></textarea>
+                  <div class="acciones-sql"><button type="button" class="ejecutar-sql" id="consultar-fechas">{{Search dates with SQL||Buscar fechas con SQL}}</button></div>
                   <p id="resultado-fechas" role="status"></p>
-                  <details><summary>Cómo filtrar por código de vuelo</summary><p>El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.</p><p><strong>Adaptar un ejemplo</strong></p>
-                    <p>Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.</p>
-                    <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-fechas">Ver solución</button>
+                  <details><summary>{{How to filter by flight number||Cómo filtrar por código de vuelo}}</summary><p>{{The flight code goes between single quotes. To search for two at once, you can use <code>WHERE vuelo IN ('AA171', 'DL752')</code>.||El código del vuelo va entre comillas simples. Para buscar dos a la vez puedes usar <code>WHERE vuelo IN ('AA171', 'DL752')</code>.}}</p><p><strong>{{Adapt an example||Adaptar un ejemplo}}</strong></p>
+                    <p>{{For the dates of another flight you would write <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Replace the code with the one you're interested in.||Para las fechas de otro vuelo escribirías <code>SELECT vuelo, dia FROM viajes WHERE vuelo = 'DL742' ORDER BY dia;</code> Cambia el código por el que te interese.}}</p>
+                    <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-fechas">{{View solution||Ver solución}}</button>
                     <div id="solucion-fechas" hidden>
-                      <p>Esta consulta devuelve todas las fechas del AA171. Cambia el código si quieres investigar otro vuelo.</p>
+                      <p>{{This query returns all dates for AA171. Change the code if you want to investigate another flight.||Esta consulta devuelve todas las fechas del AA171. Cambia el código si quieres investigar otro vuelo.}}</p>
                       <pre class="sql-solucion"><code>SELECT vuelo, dia
 FROM viajes
 WHERE vuelo = 'AA171'
@@ -152,107 +134,107 @@ ORDER BY dia;</code></pre>
               </div>
             </div>
             <div class="par-selectores" id="elegir-par" hidden>
-              <label>Vuelo A<select id="reto-a"></select></label>
-              <label>Vuelo B<select id="reto-b"></select></label>
-              <button id="otro-par" type="button" class="secondary">Probar otra pareja</button>
+              <label>{{Flight A||Vuelo A}}<select id="reto-a"></select></label>
+              <label>{{Flight B||Vuelo B}}<select id="reto-b"></select></label>
+              <button id="otro-par" type="button" class="secondary">{{Try another pair||Probar otra pareja}}</button>
             </div>
             <div id="ejercicio-par" hidden>
-              <h3>B · Calcula los tres tramos con SQL</h3>
+              <h3>{{B · Calculate the three phases with SQL||B · Calcula los tres tramos con SQL}}</h3>
               <div class="reto-consulta">
                 <div class="reto-muestra">
-                  <p>Una fila del resultado debe corresponder a A y la otra a B. Elige los viajes por su fecha local de salida de Nueva York. Cada columna de hora incluye la fecha en UTC, el reloj común de los aeropuertos. Si necesitas repasar cómo elegir dos viajes, <a href="%BASE_URL%caso/#ensayo">prueba los dos filtros del DL752</a>.</p>
-                  <div class="prueba-tabla" tabindex="0" role="region" aria-label="Cuatro horas de los dos vuelos"><table>
-                    <thead><tr><th>Hora UTC</th><th>A</th><th>B</th></tr></thead>
+                  <p>{{Return one row for A and one for B. Choose flights by their local departure date in New York. Each timestamp includes the date and time in UTC. To review how to select two flights, <a href="%BASE_URL%caso/#ensayo">try the two filters for DL752</a>.||Una fila del resultado debe corresponder a A y la otra a B. Elige los viajes por su fecha local de salida de Nueva York. Cada columna de hora incluye la fecha en UTC, el reloj común de los aeropuertos. Si necesitas repasar cómo elegir dos viajes, <a href="%BASE_URL%caso/#ensayo">prueba los dos filtros del DL752</a>.}}</p>
+                  <div class="prueba-tabla" tabindex="0" role="region" aria-label="{{Four timestamps for the two flights||Cuatro horas de los dos vuelos}}"><table>
+                    <thead><tr><th>{{UTC time||Hora UTC}}</th><th>A</th><th>B</th></tr></thead>
                     <tbody id="relojes-par"></tbody>
                   </table></div>
                 </div>
                 <div class="reto-editor ejercicio-sql">
-                  <label for="sql-fases"><strong>De ambos viajes, devuelve <code>vuelo</code>, <code>dia</code> y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.</label>
-                  <p class="nota">Columnas disponibles · <code>vuelo</code> (texto), <code>dia</code> (número), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> y <code>llegada</code> (horas UTC con fecha).</p>
-                  <textarea id="sql-fases" rows="7" spellcheck="false" autocapitalize="off" placeholder="SELECT vuelo, dia, …"></textarea>
-                  <div class="acciones-sql"><button id="consultar-fases" type="button" class="ejecutar-sql">Calcular fases con DuckDB</button></div>
+                  <label for="sql-fases">{{<strong>For each flight, return <code>vuelo</code>, <code>dia</code> and three durations in minutes.</strong> List the phases in order, from gate departure to takeoff, then time in the air, then landing to gate arrival. Query <code>viajes</code>.||<strong>De ambos viajes, devuelve <code>vuelo</code>, <code>dia</code> y tres duraciones en minutos.</strong> Sigue el orden antes de despegar, en el aire y tras aterrizar. Usa la vista <code>viajes</code>.}}</label>
+                  <p class="nota">{{Available columns · <code>vuelo</code> (text), <code>dia</code> (number), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> and <code>llegada</code> (UTC times with date).||Columnas disponibles · <code>vuelo</code> (texto), <code>dia</code> (número), <code>salida</code>, <code>despegue</code>, <code>aterrizaje</code> y <code>llegada</code> (horas UTC con fecha).}}</p>
+                  <textarea id="sql-fases" rows="7" spellcheck="false" autocapitalize="off" placeholder="{{SELECT vuelo, dia, …||SELECT vuelo, dia, …}}"></textarea>
+                  <div class="acciones-sql"><button id="consultar-fases" type="button" class="ejecutar-sql">{{Calculate phases with DuckDB||Calcular fases con DuckDB}}</button></div>
                   <p id="resultado-fases" role="status"></p>
-                  <div class="prueba-tabla" id="tabla-calculo" hidden tabindex="0" role="region" aria-label="Resultado de la consulta">
-                    <table><thead><tr><th>Vuelo</th><th>Día</th><th>Antes</th><th>Aire</th><th>Tras aterrizar</th></tr></thead><tbody id="resultado-filas"></tbody></table>
+                  <div class="prueba-tabla" id="tabla-calculo" hidden tabindex="0" role="region" aria-label="{{Query result||Resultado de la consulta}}">
+                    <table><thead><tr><th>{{Flight||Vuelo}}</th><th>{{Day||Día}}</th><th>{{Before takeoff||Antes}}</th><th>{{In the air||Aire}}</th><th>{{After landing||Tras aterrizar}}</th></tr></thead><tbody id="resultado-filas"></tbody></table>
                   </div>
-                  <details><summary>Cómo calcular las duraciones con SQL</summary><p><code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.</p><p><strong>Elegir las dos filas</strong></p><p id="pista-filtro"></p><code id="filtro-par"></code><p><strong>Completar una plantilla</strong></p>
+                  <details><summary>{{How to calculate durations with SQL||Cómo calcular las duraciones con SQL}}</summary><p>{{<code>date_diff('minute', salida, despegue)</code> returns the minutes until takeoff. Find the two remaining pairs of timestamps.||<code>date_diff('minute', salida, despegue)</code> devuelve los minutos hasta el despegue. Encuentra las dos parejas de horas restantes.}}</p><p><strong>{{Select the two rows||Elegir las dos filas}}</strong></p><p id="pista-filtro"></p><code id="filtro-par"></code><p><strong>{{Complete a template||Completar una plantilla}}</strong></p>
                     <pre id="plantilla-par" class="sql-solucion"></pre>
-                    <p class="lectura-ejemplo">Sustituye los puntos suspensivos por las columnas de inicio y fin de cada tramo. La hora final de un tramo es la inicial del siguiente. <a href="%BASE_URL%#datos">Repasar las tres restas del DL752</a>.</p>
-                    <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-calculo">Ver solución</button>
+                    <p class="lectura-ejemplo">{{Replace ellipses with the start and end columns for each phase. The end time of a phase is the start time of the next. <a href="%BASE_URL%#datos">Review the three phase calculations for DL752</a>.||Sustituye los puntos suspensivos por las columnas de inicio y fin de cada tramo. La hora final de un tramo es la inicial del siguiente. <a href="%BASE_URL%#datos">Repasar las tres restas del DL752</a>.}}</p>
+                    <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-calculo">{{View solution||Ver solución}}</button>
                     <div id="solucion-calculo" hidden>
                       <pre class="sql-solucion"><code id="solucion-fases"></code></pre>
-                      <p class="lectura-ejemplo">Cada llamada a <code>date_diff</code> mide un tramo. Busca el vuelo y el día al principio de cada fila para identificar A y B, aunque aparezcan en otro orden.</p>
+                      <p class="lectura-ejemplo">{{Each call to <code>date_diff</code> measures a phase. Find the flight and day at the start of each row to identify A and B, even if they appear in a different order.||Cada llamada a <code>date_diff</code> mide un tramo. Busca el vuelo y el día al principio de cada fila para identificar A y B, aunque aparezcan en otro orden.}}</p>
                     </div>
                   </details>
                 </div>
               </div>
               <div id="interpretar" tabindex="-1" class="paso-reto" hidden>
-              <h3>C · Explica la diferencia</h3>
-              <p>Suma los tres tramos de cada fila y resta el total de A al de B. Después resta por columnas para localizar dónde se ganó o perdió más tiempo. Las dos filas permiten comparar duraciones. Para medir un retraso también necesitarías el horario previsto.</p>
-              <p>Antes de sacar conclusiones, <a id="consultar-evidencias" href="%BASE_URL%caso/#comparar">contrasta tu pareja con los hitos y la meteorología</a>. Podrás volver aquí sin repetir el cálculo.</p>
-              <details id="ayuda-par"><summary>Ayuda para calcular las fases</summary>
-                <p>Resta el inicio de cada tramo a su final. Al cruzar medianoche, cuenta también los minutos hasta las 00:00. Suma las tres fases para cada viaje.</p>
-                <table><thead><tr><th>Minutos</th><th>A</th><th>B</th></tr></thead><tbody id="fases-par"></tbody></table>
-                <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-interpretar">Ver solución</button>
+              <h3>{{C · Explain the difference||C · Explica la diferencia}}</h3>
+              <p>{{Add up the three durations in each row, then subtract A’s total from B’s. Repeat the subtraction for each phase to find the biggest change. To measure arrival delay, you’d also need the scheduled arrival time.||Suma los tres tramos de cada fila y resta el total de A al de B. Después resta por columnas para localizar dónde se ganó o perdió más tiempo. Las dos filas permiten comparar duraciones. Para medir un retraso también necesitarías el horario previsto.}}</p>
+              <p>{{Before drawing conclusions, <a id="consultar-evidencias" href="%BASE_URL%caso/#comparar">review the timestamps and weather reports for both flights</a>. You can return here without repeating the calculation.||Antes de sacar conclusiones, <a id="consultar-evidencias" href="%BASE_URL%caso/#comparar">contrasta tu pareja con los hitos y la meteorología</a>. Podrás volver aquí sin repetir el cálculo.}}</p>
+              <details id="ayuda-par"><summary>{{Help for calculating phases||Ayuda para calcular las fases}}</summary>
+                <p>{{Subtract each phase's start from its end. When crossing midnight, also count the minutes until 00:00. Sum the three phases for each trip.||Resta el inicio de cada tramo a su final. Al cruzar medianoche, cuenta también los minutos hasta las 00:00. Suma las tres fases para cada viaje.}}</p>
+                <table><thead><tr><th>{{Minutes||Minutos}}</th><th>A</th><th>B</th></tr></thead><tbody id="fases-par"></tbody></table>
+                <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-interpretar">{{View solution||Ver solución}}</button>
                 <div id="solucion-interpretar" hidden>
                   <p id="solucion-diferencia"></p>
                   <p id="solucion-tramo"></p>
-                  <p>Los cuatro relojes de BTS permiten calcular cuánto duró cada tramo. Para explicar la causa harían falta otras observaciones, como las trazas ADS-B o los registros de operaciones del aeropuerto.</p>
+                  <p>{{The four BTS timestamps tell us how long each phase took. To investigate why, we’d need more evidence, such as ADS-B tracks or airport operations logs.||Los cuatro relojes de BTS permiten calcular cuánto duró cada tramo. Para explicar la causa harían falta otras observaciones, como las trazas ADS-B o los registros de operaciones del aeropuerto.}}</p>
                 </div>
               </details>
-              <label for="diferencia-final">Diferencia total de puerta a puerta en minutos (B − A). Usa un valor negativo si B tardó menos.</label>
+              <label for="diferencia-final">{{Total gate-to-gate difference in minutes (B − A). Use a negative value if B took less time.||Diferencia total de puerta a puerta en minutos (B − A). Usa un valor negativo si B tardó menos.}}</label>
               <input id="diferencia-final" type="number" step="1" required>
-              <label for="fase-final">¿Qué tramo cambió más en valor absoluto? Ignora el signo para elegir. Si empatan, elige cualquiera de ellos.</label>
-              <select id="fase-final" required><option value="">Elige una fase</option></select>
-              <label for="delta-final">¿Cuántos minutos cambió ese tramo (B − A)?</label>
+              <label for="fase-final">{{Which phase changed the most in absolute value? Ignore the sign when selecting. If tied, choose any of them.||¿Qué tramo cambió más en valor absoluto? Ignora el signo para elegir. Si empatan, elige cualquiera de ellos.}}</label>
+              <select id="fase-final" required><option value="">{{Select a phase||Elige una fase}}</option></select>
+              <label for="delta-final">{{How many minutes did that phase change (B − A)?||¿Cuántos minutos cambió ese tramo (B − A)?}}</label>
               <input id="delta-final" type="number" step="1" required>
-              <label for="sentido-reto">¿Cómo interpretas el signo de B − A?</label>
+              <label for="sentido-reto">{{How do you interpret the sign of B − A?||¿Cómo interpretas el signo de B − A?}}</label>
               <select id="sentido-reto" required>
-                <option value="">Elige una interpretación</option>
-                <option value="1">B tardó más que A</option><option value="-1">B tardó menos que A</option>
-                <option value="0">Ambos duraron lo mismo</option>
+                <option value="">{{Choose an interpretation||Elige una interpretación}}</option>
+                <option value="1">{{B took longer than A||B tardó más que A}}</option><option value="-1">{{B took less time than A||B tardó menos que A}}</option>
+                <option value="0">{{Both flights took the same amount of time||Ambos duraron lo mismo}}</option>
               </select>
-              <label for="evidencia-reto">¿Qué demuestran por sí solos los cuatro relojes de BTS?</label>
+              <label for="evidencia-reto">{{What can you tell from the four BTS timestamps alone?||¿Qué demuestran por sí solos los cuatro relojes de BTS?}}</label>
               <select id="evidencia-reto" required>
-                <option value="">Elige una afirmación</option>
-                <option value="meteo">El viento causó la diferencia</option>
-                <option value="tiempos">Cuánto duró cada tramo y cómo cambió</option>
-                <option value="paradas">Cuántos minutos estuvo el avión parado</option>
+                <option value="">{{Choose a statement||Elige una afirmación}}</option>
+                <option value="meteo">{{The wind caused the difference||El viento causó la diferencia}}</option>
+                <option value="tiempos">{{How long each phase lasted and how it changed||Cuánto duró cada tramo y cómo cambió}}</option>
+                <option value="paradas">{{How many minutes the plane was stationary||Cuántos minutos estuvo el avión parado}}</option>
               </select>
-              <label for="conclusion-reto">Explica con tus palabras qué cambió y qué prueba te faltaría para conocer la causa.</label>
-              <textarea id="conclusion-reto" rows="3" minlength="20" maxlength="1000" placeholder="El viaje B… Para saber por qué…"></textarea>
-              <p class="nota">Tu explicación aparecerá en el informe. Se comprueban las cifras, el sentido del cambio y qué permiten afirmar los relojes. Revisa tú el texto libre antes de entregar el informe.</p>
-              <button type="submit" class="secondary">Comprobar mi investigación</button>
+              <label for="conclusion-reto">{{Explain in your own words what changed and what evidence you'd need to know the cause.||Explica con tus palabras qué cambió y qué prueba te faltaría para conocer la causa.}}</label>
+              <textarea id="conclusion-reto" rows="3" minlength="20" maxlength="1000" placeholder="{{Flight B… To understand why…||El viaje B… Para saber por qué…}}"></textarea>
+              <p class="nota">{{Your explanation will appear in the report. We check the numbers, the direction of change and your answer about the limits of the timestamps. Review your own explanation before downloading the report.||Tu explicación aparecerá en el informe. Se comprueban las cifras, el sentido del cambio y qué permiten afirmar los relojes. Revisa tú el texto libre antes de entregar el informe.}}</p>
+              <button type="submit" class="secondary">{{Verify my investigation||Comprobar mi investigación}}</button>
               <p id="respuesta-vuelos" role="status"></p>
               </div>
             </div>
           </form>
           <form id="prueba-historia">
-            <h2>3. Recupera el informe anterior con DuckLake</h2>
-            <p>Esta parte usa capturas de DuckLake con las salidas ficticias de «Desde cero». Cada versión guardada se llama <strong>snapshot</strong>. Sigue un mismo ID para ver qué cambió en sus minutos antes del despegue.</p>
-            <div class="historia-reto"><span><strong>1 · Septiembre</strong>Tres salidas, dos del DL752 y una del DL810.</span><span><strong>2 · Añadimos agosto</strong>Dos salidas más. El informe de septiembre sigue igual.</span><span><strong>3 · Corrección</strong>Una fila cambia. ¿Qué decía antes?</span></div>
-            <p>Empieza por el snapshot 2 (anterior) y anota los minutos de cada ID. Cambia al 3 (actual) y busca el ID que cambió y otro que siga igual. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a></p>
-            <label for="version-reto">Versión de la tabla salidas</label>
-            <select id="version-reto"><option value="3">Snapshot 3 · Actual</option><option value="2">Snapshot 2 · Anterior</option></select>
+            <h2>{{3. Retrieve the previous report with DuckLake||3. Recupera el informe anterior con DuckLake}}</h2>
+            <p>{{This exercise uses the fictional departures from “SQL basics”. Each saved version is called a <strong>snapshot</strong>. Follow the same ID across snapshots to see how the time before takeoff changed.||Esta parte usa capturas de DuckLake con las salidas ficticias de «Desde cero». Cada versión guardada se llama <strong>snapshot</strong>. Sigue un mismo ID para ver qué cambió en sus minutos antes del despegue.}}</p>
+            <div class="historia-reto"><span>{{<strong>1 · September</strong> Three departures, two for DL752 and one for DL810.||<strong>1 · Septiembre</strong>Tres salidas, dos del DL752 y una del DL810.}}</span><span>{{<strong>2 · Added August</strong> Two more departures. The September report remains unchanged.||<strong>2 · Añadimos agosto</strong>Dos salidas más. El informe de septiembre sigue igual.}}</span><span>{{<strong>3 · Correction</strong> One row changes. What did it say before?||<strong>3 · Corrección</strong>Una fila cambia. ¿Qué decía antes?}}</span></div>
+            <p>{{Start with snapshot 2 (previous) and note the minutes for each ID. Switch to 3 (current) and find the ID that changed and another that stayed the same. Then sum only the DL752 departures from September in each version. <a href="%BASE_URL%aprende/#historia">Review the simple example</a>||Empieza por el snapshot 2 (anterior) y anota los minutos de cada ID. Cambia al 3 (actual) y busca el ID que cambió y otro que siga igual. Después suma solo las salidas del DL752 de septiembre en cada versión. <a href="%BASE_URL%aprende/#historia">Repasar el ejemplo sencillo</a>}}</p>
+            <label for="version-reto">{{Version of the departures table||Versión de la tabla salidas}}</label>
+            <select id="version-reto"><option value="3">{{Snapshot 3 · Current||Snapshot 3 · Actual}}</option><option value="2">{{Snapshot 2 · Previous||Snapshot 2 · Anterior}}</option></select>
             <code id="sql-historia"></code>
-            <p class="lectura-ejemplo">El número después de <code>VERSION</code> elige qué estado de la tabla se lee. Para el informe, deja fuera las filas de agosto y las de otros vuelos.</p>
-            <div role="region" aria-live="polite" aria-label="Informe elegido" class="prueba-tabla" tabindex="0">
-              <table><thead><tr><th>ID</th><th>Mes</th><th>Vuelo</th><th>Minutos</th></tr></thead><tbody id="filas-historia"></tbody></table>
+            <p class="lectura-ejemplo">{{The number after <code>VERSION</code> selects the version of the table to read. Include only September departures for DL752 in the report.||El número después de <code>VERSION</code> elige qué estado de la tabla se lee. Para el informe, deja fuera las filas de agosto y las de otros vuelos.}}</p>
+            <div role="region" aria-live="polite" aria-label="{{Selected report||Informe elegido}}" class="prueba-tabla" tabindex="0">
+              <table><thead><tr><th>ID</th><th>{{Month||Mes}}</th><th>{{Flight||Vuelo}}</th><th>{{Minutes||Minutos}}</th></tr></thead><tbody id="filas-historia"></tbody></table>
             </div>
             <div class="respuestas-lago">
-              <label>ID que cambió<input id="id-cambio" type="number" required></label>
-              <label>Minutos anteriores<input id="antes-lago" type="number" required></label>
-              <label>Minutos actuales<input id="ahora-lago" type="number" required></label>
-              <label>Un ID que siga igual<input id="id-estable" type="number" required></label>
-              <label>DL752 de septiembre · Total anterior<input id="total-antes" type="number" required></label>
-              <label>DL752 de septiembre · Total actual<input id="total-ahora" type="number" required></label>
+              <label>{{ID that changed||ID que cambió}}<input id="id-cambio" type="number" required></label>
+              <label>{{Minutes before||Minutos anteriores}}<input id="antes-lago" type="number" required></label>
+              <label>{{Minutes after||Minutos actuales}}<input id="ahora-lago" type="number" required></label>
+              <label>{{An ID with no change||Un ID que siga igual}}<input id="id-estable" type="number" required></label>
+              <label>{{DL752 September · Previous total||DL752 de septiembre · Total anterior}}<input id="total-antes" type="number" required></label>
+              <label>{{DL752 September · Current total||DL752 de septiembre · Total actual}}<input id="total-ahora" type="number" required></label>
             </div>
-            <button type="submit" class="secondary">Comprobar las dos versiones</button>
+            <button type="submit" class="secondary">{{Check the two versions||Comprobar las dos versiones}}</button>
             <p id="respuesta-historia" role="status"></p>
             <details>
-              <summary>Necesito una pista</summary>
-              <p>El ID identifica una salida aunque cambien sus minutos. Lee el snapshot 2, apunta los valores por ID y compáralos con el 3.</p>
-              <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-historia">Ver solución</button>
+              <summary>{{I need a hint||Necesito una pista}}</summary>
+              <p>{{The ID identifies a departure even if its minutes change. Review snapshot 2, note the values by ID, and compare them with snapshot 3.||El ID identifica una salida aunque cambien sus minutos. Lee el snapshot 2, apunta los valores por ID y compáralos con el 3.}}</p>
+              <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-historia">{{View solution||Ver solución}}</button>
               <div id="solucion-historia" hidden>
                 <p id="solucion-cambio"></p>
                 <p id="solucion-totales"></p>
@@ -260,34 +242,34 @@ ORDER BY dia;</code></pre>
             </details>
           </form>
           <form id="prueba-conceptos">
-            <h2>4. Decide qué herramienta usar</h2>
-            <p>Recuerda qué programa hizo la suma y dónde se registró la versión. Las preguntas sobre el despegue vuelven al <a href="%BASE_URL%caso/#experimento">caso del DL752</a>. Elige una respuesta por situación y pulsa «Comprobar mis respuestas».</p>
+            <h2>{{4. Decide which tool to use||4. Decide qué herramienta usar}}</h2>
+            <p>{{Which tool calculated the sum? Which one kept track of the versions? For the takeoff questions, refer to the <a href="%BASE_URL%caso/#experimento">DL752 case study</a>. Choose one answer per scenario and select “Check my answers”.||Recuerda qué programa hizo la suma y dónde se registró la versión. Las preguntas sobre el despegue vuelven al <a href="%BASE_URL%caso/#experimento">caso del DL752</a>. Elige una respuesta por situación y pulsa «Comprobar mis respuestas».}}</p>
             <div id="preguntas"></div>
-            <button type="submit" class="secondary">Comprobar mis respuestas</button>
+            <button type="submit" class="secondary">{{Check my answers||Comprobar mis respuestas}}</button>
             <p id="respuesta-conceptos" role="status"></p>
             <details>
-              <summary>Ver pistas</summary>
-              <p>Piensa qué componente ejecuta las consultas, dónde se guardan las versiones y cuánto dura una tabla en memoria.</p>
-              <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-conceptos">Ver solución</button>
+              <summary>{{View hints||Ver pistas}}</summary>
+              <p>{{Think about which component runs queries, where versions are stored, and how long a table stays in memory.||Piensa qué componente ejecuta las consultas, dónde se guardan las versiones y cuánto dura una tabla en memoria.}}</p>
+              <button type="button" class="secondary ver-solucion" aria-expanded="false" aria-controls="solucion-conceptos">{{View solution||Ver solución}}</button>
               <ol id="solucion-conceptos" hidden></ol>
             </details>
           </form>
-          <p><a href="%BASE_URL%caso/#informe-m8" id="revisar-m8">Ensayar el informe con el DL752</a> (opcional). Las cuatro partes del reto se conservan.</p>
-          <p id="prueba-fin" tabindex="-1" role="status">0 de 4 partes resueltas.</p>
+          <p>{{<a href="%BASE_URL%caso/#informe-m8" id="revisar-m8">Try the report with DL752</a> (optional). This won’t affect your answers to the four parts of the challenge.||<a href="%BASE_URL%caso/#informe-m8" id="revisar-m8">Ensayar el informe con el DL752</a> (opcional). Las cuatro partes del reto se conservan.}}</p>
+          <p id="prueba-fin" tabindex="-1" role="status">{{0 of 4 parts complete.||0 de 4 partes resueltas.}}</p>
           <div id="informe-reto" hidden>
-            <h2>Tu informe de JFK a LAX</h2>
-            <dl id="informe-tiempos" aria-label="Duraciones de puerta a puerta"></dl>
+            <h2>{{Your JFK to LAX report||Tu informe de JFK a LAX}}</h2>
+            <dl id="informe-tiempos" aria-label="{{Gate-to-gate durations||Duraciones de puerta a puerta}}"></dl>
             <p id="informe-conclusion"></p>
-            <a class="hero-accion" id="descargar-reto" download="investigacion-jfk-lax.txt">Descargar informe (.txt)</a>
-            <details><summary>Revisar el informe</summary><pre id="informe-texto"></pre></details>
-            <details><summary>Cómo repetir el análisis</summary>
-              <p>El informe incluye tus consultas, el identificador del catálogo y la versión de los datos. Si mañana se corrige un despegue, usa esa versión o los mismos archivos Parquet. Comprueba sus huellas SHA-256 antes de ejecutar el SQL.</p>
+            <a class="hero-accion" id="descargar-reto" download="investigacion-jfk-lax.txt">{{Download report (.txt)||Descargar informe (.txt)}}</a>
+            <details><summary>{{Review the report||Revisar el informe}}</summary><pre id="informe-texto"></pre></details>
+            <details><summary>{{How to repeat the analysis||Cómo repetir el análisis}}</summary>
+              <p>{{The report includes your queries, the catalog identifier, and the data version. If a takeoff correction is made tomorrow, use that version or the same Parquet files. Verify the SHA-256 hashes before running the SQL.||El informe incluye tus consultas, el identificador del catálogo y la versión de los datos. Si mañana se corrige un despegue, usa esa versión o los mismos archivos Parquet. Comprueba sus huellas SHA-256 antes de ejecutar el SQL.}}</p>
             </details>
           </div>
           <div class="acciones-reto">
-            <a id="ver-investigacion" hidden href="%BASE_URL%caso/#comparar">Ver estos vuelos en el comparador</a>
-            <a href="%BASE_URL%caso/#comparar" data-comparador>Investigar otros vuelos</a>
-            <a href="%BASE_URL%aprende/#ejemplo">Volver a las tres filas</a>
+            <a id="ver-investigacion" hidden href="%BASE_URL%caso/#comparar">{{Compare these flights||Ver estos vuelos en el comparador}}</a>
+            <a href="%BASE_URL%caso/#comparar" data-comparador>{{Investigate other flights||Investigar otros vuelos}}</a>
+            <a href="%BASE_URL%aprende/#ejemplo">{{Return to the three rows||Volver a las tres filas}}</a>
           </div>
         </section>
   </main>

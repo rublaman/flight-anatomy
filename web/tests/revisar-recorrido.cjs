@@ -3,12 +3,13 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const base = process.env.BASE_URL || "http://localhost:5173/flight-anatomy/";
 
-async function probar(browser, width, height, colorScheme) {
+async function probar(browser, width, height, colorScheme, ingles = false) {
   const errores = [];
   const page = await browser.newPage({
     viewport: { width, height }, locale: "es-ES", colorScheme,
     hasTouch: width < 600, isMobile: width < 600, reducedMotion: "reduce",
   });
+  if (!ingles) await page.addInitScript(() => localStorage.setItem("flight-anatomy-idioma", "es"));
   page.setDefaultTimeout(12000);
   page.on("pageerror", e => errores.push(e.message));
   const motores = new Set();
@@ -22,10 +23,16 @@ async function probar(browser, width, height, colorScheme) {
   const ir = async ruta => {
     await page.goto(base + ruta);
     await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator("html").getAttribute("lang"), ingles ? "en" : "es");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, ruta);
   };
   const texto = (selector, fragmento) => el(selector).filter({ hasText: fragmento }).first().waitFor();
   await ir("");
+  if (ingles) {
+    assert.equal(await el(".brand").innerText(), "Anatomy of a Flight");
+    assert.equal(await el("#idioma + #tema").count(), 1);
+    assert.equal(await el("#idioma").innerText(), "ES");
+  }
   assert(await page.evaluate(() => Array.from(document.fonts).some(fuente =>
     fuente.family === "Instrument Sans Variable" && fuente.status === "loaded")));
   const portada = () => el(".portada").evaluate(e => getComputedStyle(e, "::before").backgroundImage);
@@ -44,7 +51,7 @@ async function probar(browser, width, height, colorScheme) {
   assert.equal(await minuto.inputValue(), "419");
   await minuto.press("Home");
   assert.equal(await minuto.inputValue(), "0");
-  for (const [fuente, opcion, dato] of [[0, 1, "20:33"], [1, 1, "38 nudos"], [2, 0, "ground"]]) {
+  for (const [fuente, opcion, dato] of [[0, 1, "20:33"], [1, 1, ingles ? "38 knots" : "38 nudos"], [2, 0, "ground"]]) {
     await el("#fuentes-raw button").nth(fuente).click();
     await el("#respuestas-raw button").nth(opcion).click();
     await texto("#respuesta-raw", dato);
@@ -60,7 +67,7 @@ async function probar(browser, width, height, colorScheme) {
   await el("#ejecutar-inicio").click();
   await el("#resultado-inicio tbody").waitFor();
   assert.equal(await el("#resultado-inicio tbody tr").count(), 3);
-  for (const esperado of ["869", "92 minutos"]) {
+  for (const esperado of ["869", ingles ? "92 more minutes" : "92 minutos"]) {
     await el("#siguiente-inicio").click();
     await el("#ejecutar-inicio").click();
     await texto("#estado-inicio", esperado);
@@ -69,7 +76,7 @@ async function probar(browser, width, height, colorScheme) {
   assert.equal(await el("#sql-inicio").inputValue(), borrador);
   await el("#sql-inicio").fill("SELECT inexistente FROM 'vuelos.parquet';");
   await el("#ejecutar-inicio").click();
-  await texto("#estado-inicio", "columna «inexistente»");
+  await texto("#estado-inicio", ingles ? "column «inexistente»" : "columna «inexistente»");
   await el("#restaurar-inicio").click();
   assert.match(await el("#sql-inicio").inputValue(), /LIMIT 5/);
 
@@ -77,7 +84,7 @@ async function probar(browser, width, height, colorScheme) {
   else await page.keyboard.press("Control+k");
   const campo = el(".busqueda input");
   assert(await campo.evaluate(e => e === document.activeElement));
-  await campo.fill("catalogo");
+  await campo.fill(ingles ? "catalog" : "catalogo");
   await campo.press("ArrowDown");
   await el(".busqueda a:focus").waitFor();
   await page.keyboard.press("ArrowUp");
@@ -85,11 +92,11 @@ async function probar(browser, width, height, colorScheme) {
   await page.keyboard.press("Escape");
   await el(".busqueda").waitFor({ state: "hidden" });
   await page.keyboard.press("Control+k");
-  await campo.fill("minuto 80");
+  await campo.fill(ingles ? "minute 80" : "minuto 80");
   await campo.press("Enter");
   await page.waitForURL(base + "#dos-vuelos");
   await page.keyboard.press("Control+k");
-  await campo.fill("¿Qué es Parquet?");
+  await campo.fill(ingles ? "What is Parquet?" : "¿Qué es Parquet?");
   await campo.press("Enter");
   await page.waitForURL(base + "tecnologia/#parquet");
 
@@ -97,7 +104,7 @@ async function probar(browser, width, height, colorScheme) {
   await texto("#mini-resultado", "16 min");
   await el(".opciones-media button").last().click();
   await el("#probar-media").click();
-  await texto("#mini-resultado", "6,67");
+  await texto("#mini-resultado", ingles ? "6.67" : "6,67");
   await el("#sin-medida").check();
   await texto("#lectura-grupos", "ID 3");
   await ir("tecnologia/");
@@ -105,17 +112,18 @@ async function probar(browser, width, height, colorScheme) {
   await el("#plan-grupos").waitFor();
 
   await ir("caso/#horarios");
+  assert.equal(await el(".trayecto").count(), 2);
   await texto("#resumen", "97 min");
   assert.equal(solicitaPlotly, false, "Horarios no necesita descargar Plotly");
   await el(".tramos button").nth(1).click();
   await texto("#cuenta strong", "= 7 min");
   await el("#hora-utc").check();
   await el("#rastrear").click();
-  await texto("#arquitectura-progreso", "1 de 7");
+  await texto("#arquitectura-progreso", ingles ? "1 of 7" : "1 de 7");
   await el("#mapa-siguiente").press("Enter");
-  await texto("#arquitectura-progreso", "2 de 7");
+  await texto("#arquitectura-progreso", ingles ? "2 of 7" : "2 de 7");
   await el("#mapa-anterior").press("Enter");
-  await texto("#arquitectura-progreso", "1 de 7");
+  await texto("#arquitectura-progreso", ingles ? "1 of 7" : "1 de 7");
   await el("#arquitectura-detalle-activo").click();
   await page.waitForFunction(() => {
     const destino = document.querySelector(":target")?.getBoundingClientRect();
@@ -125,12 +133,32 @@ async function probar(browser, width, height, colorScheme) {
   await texto("#cuenta strong", "= 7 min");
   assert(await el("#hora-utc").isChecked());
   await el("#intercambiar").click();
-  await texto("#resumen", "97 min menos");
+  await texto("#resumen", ingles ? "97 min less" : "97 min menos");
   await page.reload();
-  await texto("#resumen", "97 min menos");
+  await texto("#resumen", ingles ? "97 min less" : "97 min menos");
   assert.equal(await el("#vuelo-a").inputValue(), new URL(page.url()).searchParams.get("a"));
   assert.equal(await el("#vuelo-b").inputValue(), new URL(page.url()).searchParams.get("b"));
   assert.equal(new URL(page.url()).searchParams.get("tramo"), "1");
+  if (ingles) {
+    const url = page.url();
+    const tema = await el("html").getAttribute("data-tema");
+    for (const [idioma, marca, resumen] of [
+      ["es", "Anatomía de un vuelo", "97 min menos"],
+      ["en", "Anatomy of a Flight", "97 min less"],
+    ]) {
+      if (width < 600) await el("#idioma").tap();
+      else await el("#idioma").press("Enter");
+      await el('html[lang="' + idioma + '"] .abrir-busqueda').waitFor();
+      await texto("#resumen", resumen);
+      assert.equal(page.url(), url);
+      assert.equal(await el("html").getAttribute("data-tema"), tema);
+      assert.equal(await el(".brand").innerText(), marca);
+      assert((await page.title()).includes(marca));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      await page.reload();
+      await texto("#resumen", resumen);
+    }
+  }
   await el("#grafico").scrollIntoViewIfNeeded();
   const barras = el("#grafico .barlayer .point");
   await barras.nth(5).waitFor();
@@ -158,12 +186,14 @@ async function probar(browser, width, height, colorScheme) {
   await page.waitForFunction(() => document.querySelector("#progreso-reto").value === 0);
   assert.deepEqual(errores, []);
   await page.close();
-  console.log("Recorrido correcto a", width, "px en tema", colorScheme);
+  console.log("Recorrido correcto en", ingles ? "inglés" : "español", "a", width, "px en tema", colorScheme);
 }
 
 (async () => {
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
   try {
+    await probar(browser, 1440, 900, "light", true);
+    await probar(browser, 390, 844, "dark", true);
     await probar(browser, 1440, 900, "light");
     await probar(browser, 390, 844, "dark");
   } finally {

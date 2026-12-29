@@ -14,7 +14,7 @@
 }
 .abrir-busqueda:hover { color: var(--seleccion); background: var(--inset); }
 .abrir-busqueda .icono { width: 20px; height: 20px; }
-@media (width <= 40em), (70em < width < 82em) {
+@media (width <= 40em), (73em < width < 82em) {
   .abrir-busqueda span { display: none; }
   .abrir-busqueda { border-radius: 50%; }
 }

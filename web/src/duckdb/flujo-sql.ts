@@ -1,8 +1,9 @@
+import { trad } from "../idioma";
 import { montarSecuencia, type Paso } from "../ui/secuencia";
 
 // Los dos primeros pasos explican el objetivo. Solo la salida procede del SQL ejecutado.
 export function flujoSql(raiz: HTMLElement) {
-  const recorrido = montarSecuencia(raiz, "Flujo de la consulta");
+  const recorrido = montarSecuencia(raiz, trad("Query flow", "Flujo de la consulta"));
   let pendiente: Paso;
   let ejecutado = false;
 
@@ -13,7 +14,7 @@ export function flujoSql(raiz: HTMLElement) {
 
   return {
     preparar(origen: Paso, operacion: Paso, salida: string, enfocar?: (paso: number) => void) {
-      pendiente = { nombre: "Resultado", titulo: "Antes de ejecutar", texto: salida, icono: "tabla" };
+      pendiente = { nombre: trad("Result", "Resultado"), titulo: trad("Before execution", "Antes de ejecutar"), texto: salida, icono: "tabla" };
       ejecutado = false;
       recorrido.cargar([origen, operacion, pendiente], enfocar);
     },
@@ -22,15 +23,15 @@ export function flujoSql(raiz: HTMLElement) {
       ejecutado = false;
     },
     filas(cantidad: number, columnas: string[]) {
-      const texto = cantidad + (cantidad === 1 ? " fila" : " filas");
-      resultado(texto, "Resultado de DuckDB-Wasm", "La última consulta devolvió " + texto +
+      const texto = cantidad + (cantidad === 1 ? trad(" row", " fila") : trad(" rows", " filas"));
+      resultado(texto, trad("DuckDB-Wasm result", "Resultado de DuckDB-Wasm"), trad("The last query returned ", "La última consulta devolvió ") + texto +
         (columnas.length ? " (" + columnas.join(", ") + ")" : "") + ".");
     },
     plan() {
-      resultado("Plan", "Plan de la consulta", "Sigue los operadores desde la lectura de los datos. El plan se muestra debajo de la consulta.");
+      resultado("Plan", trad("Query plan", "Plan de la consulta"), trad("Follow the operators from the initial scan to the result. The plan appears below the query.", "Sigue los operadores desde la lectura de los datos. El plan se muestra debajo de la consulta."));
     },
     error() {
-      resultado("Sin salida", "No hay un resultado nuevo", "Revisa el diagnóstico junto a la consulta y vuelve a ejecutarla.");
+      resultado(trad("No output", "Sin salida"), trad("No new result", "No hay un resultado nuevo"), trad("Check the diagnostics next to the query, then run it again.", "Revisa el diagnóstico junto a la consulta y vuelve a ejecutarla."));
     },
   };
 }
