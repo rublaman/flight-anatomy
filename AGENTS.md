@@ -31,4 +31,4 @@
 
 - Para `$graphify` usa la skill local de `.agents/skills/graphify/SKILL.md`.
 - Si existe `graphify-out/graph.json`, consulta primero el grafo para localizar código y relaciones con `graphify def NOMBRE`, `graphify callers NOMBRE`, `graphify outline ARCHIVO` o `graphify query "pregunta"`. Comprueba en las fuentes los resultados incompletos, especialmente en SQL.
-- Tras cambiar código, actualiza el grafo local con `graphify update .`. Requiere `uv tool install "graphifyy[sql]==0.9.138"`. Mantén `graphify-out/` fuera de Git.
+- Tras cambiar código, actualiza el grafo local con `graphify update .`. Para instalar o actualizar Graphify con soporte para SQL, sigue los [pasos iniciales del README](README.md#ejecuta-la-web-en-local). Mantén `graphify-out/` fuera de Git.
