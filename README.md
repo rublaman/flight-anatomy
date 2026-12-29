@@ -174,6 +174,20 @@ npm --prefix web run dev
 Open the URL Vite prints, usually [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Stop it with `Ctrl+C`.
 
 <details>
+<summary>Optional Graphify setup after cloning</summary>
+
+Graphify helps Codex find code and follow relationships. Run these commands from the repository root with Python 3.13 and uv. The first command installs or upgrades Graphify to the latest compatible version with SQL support.
+
+~~~sh
+uv tool install --upgrade --no-python-downloads --python 3.13 "graphifyy[sql]"
+graphify update .
+~~~
+
+The clone includes the Graphify skill. The second command generates the local index in `graphify-out/`, which Git ignores. Once the index exists, describe features and bugs as usual. Codex follows the [repository instructions](AGENTS.md#graphify) to consult the index and refresh it after code changes.
+
+</details>
+
+<details>
 <summary>Windows troubleshooting</summary>
 
 If PowerShell blocks `npm.ps1`, use `npm.cmd`. If `npm ci` reports `EPERM` while replacing `rolldown-binding.win32-x64-msvc.node`, stop this repository’s Vite process and rerun `npm --prefix web ci` before restarting it.
@@ -405,6 +419,20 @@ npm --prefix web run dev
 ~~~
 
 Abre la dirección que muestra Vite, normalmente [http://localhost:5173/flight-anatomy/](http://localhost:5173/flight-anatomy/). Para detenerlo, pulsa `Ctrl+C`.
+
+<details>
+<summary>Configuración opcional de Graphify después de clonar</summary>
+
+Graphify ayuda a Codex a localizar código y seguir sus relaciones. Ejecuta estos comandos desde la raíz del repositorio con Python 3.13 y uv. El primero instala o actualiza Graphify a la última versión compatible con soporte para SQL.
+
+~~~sh
+uv tool install --upgrade --no-python-downloads --python 3.13 "graphifyy[sql]"
+graphify update .
+~~~
+
+El clon incluye la skill de Graphify. El segundo comando genera el índice local en `graphify-out/`, que Git ignora. Una vez generado, describe las funcionalidades y los errores con normalidad. Codex sigue las [instrucciones del repositorio](AGENTS.md#graphify) para consultar el índice y actualizarlo después de cambiar código.
+
+</details>
 
 <details>
 <summary>Solución de problemas en Windows</summary>
