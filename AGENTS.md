@@ -2,7 +2,7 @@
 
 ## Trabajo en el repositorio
 
-- Antes de editar, comprueba `git status --short --branch`. Nunca edites ni confirmes en `main`. Para tareas nuevas usa `git switch -c codex/<descripción>`. Continúa en la rama de la tarea si la retomas o así se solicita.
+- Antes de editar, comprueba `git status --short --branch`. Nunca edites ni confirmes en `main`. Para tareas nuevas usa `git switch -c feature/<nombre>` o `git switch -c bugfix/<nombre>` si corriges un error. Escribe el nombre en minúsculas y separa las palabras con guiones. Continúa en la rama de la tarea si la retomas o así se solicita.
 - Conserva los cambios ajenos y exclúyelos de tus commits. Incluye instrucciones, skills locales y lockfiles en la misma rama si cambian. No fusiones ni publiques sin petición expresa.
 - En Windows usa PowerShell 7, Python con uv y Node.js independiente compatible con `web/package.json`. Respeta los lockfiles. Para instalar usa `uv sync --locked` o `npm --prefix web ci` según corresponda. Consulta comandos y búsqueda documental para Windows en README.md.
 
