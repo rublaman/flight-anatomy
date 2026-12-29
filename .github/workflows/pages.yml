@@ -43,7 +43,7 @@ jobs:
         if: runner.os == 'Linux'
         timeout-minutes: 10
         run: npm --prefix web run check:browser
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: runner.os == 'Linux' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:
           path: web/dist
