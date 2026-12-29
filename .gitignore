@@ -13,3 +13,6 @@ node_modules/
 /docs/plan-aprendizaje-duckdb-ducklake.md
 /docs/practicas-duckdb-ducklake.md
 /docs/prompt-rediseno-web.md
+
+# Grafo local de Graphify
+/graphify-out/
