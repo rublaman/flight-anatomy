@@ -26,3 +26,9 @@
 - Exportación, SQL web o actualización de motores → `npm --prefix web run check:data` sobre los mismos archivos en nativo y Wasm. Comprueba versiones efectivas y, si afecta al caso, tiempos, subfases y METAR del DL752.
 - Web → `npm --prefix web run build` si afecta a la compilación. Para cambios visibles o interactivos comprueba el recorrido afectado en navegador, con teclado y en móvil. Revisa ambos temas si cambia la presentación.
 - Indica qué verificaste y qué evidencia queda pendiente.
+
+## graphify
+
+- Para `$graphify` usa la skill local de `.agents/skills/graphify/SKILL.md`.
+- Si existe `graphify-out/graph.json`, consulta primero el grafo para localizar código y relaciones con `graphify def NOMBRE`, `graphify callers NOMBRE`, `graphify outline ARCHIVO` o `graphify query "pregunta"`. Comprueba en las fuentes los resultados incompletos, especialmente en SQL.
+- Tras cambiar código, actualiza el grafo local con `graphify update .`. Requiere `uv tool install "graphifyy[sql]==0.9.138"`. Mantén `graphify-out/` fuera de Git.
