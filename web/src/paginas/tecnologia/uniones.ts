@@ -1,3 +1,4 @@
+import { trad } from "../../idioma";
 import { datos } from "./consultas-guia";
 import { elemento, nodo, reloj } from "../../ui/formato";
 import { montarEditorSql, alTerminarConsulta } from "../../duckdb/editor-sql";
@@ -18,17 +19,17 @@ const consultas = {
 type Modo = keyof typeof consultas;
 type Fila = { id_vuelo: string; dia: number; minutos: number; tipo_hito?: string;
   reloj_local?: string; estado?: string; viento_kt?: number };
-const nombres = new Map([["salida_puerta", "Puerta"], ["despegue", "Despegue"],
-  ["aterrizaje", "Aterrizaje"], ["llegada_puerta", "Llegada"]]);
-const fecha = (dia: number) => dia === 18 ? "A · 18 sep" : "B · 25 sep";
+const nombres = new Map([["salida_puerta", trad("Gate", "Puerta")], ["despegue", trad("Takeoff", "Despegue")],
+  ["aterrizaje", trad("Landing", "Aterrizaje")], ["llegada_puerta", trad("Arrival", "Llegada")]]);
+const fecha = (dia: number) => dia === 18 ? trad("A · Sep 18", "A · 18 sep") : trad("B · Sep 25", "B · 25 sep");
 const total = (filas: Fila[]) => filas.reduce((s, f) => s + f.minutos, 0);
 
 async function cargar() {
   const motor = await datos();
-  if (motor.manifiesto.snapshots.id !== 7) throw new Error("Se esperaba el snapshot 7.");
+  if (motor.manifiesto.snapshots.id !== 7) throw new Error(trad("Expected snapshot 7.", "Se esperaba el snapshot 7."));
   async function leer(sql: string) {
     const resultado = await motor.ejemplo(origen + sql, false, true);
-    if (resultado.tipo !== "resultado") throw new Error("Faltan las filas de la consulta.");
+    if (resultado.tipo !== "resultado") throw new Error(trad("The query rows are missing.", "Faltan las filas de la consulta."));
     return resultado.muestra as Fila[];
   }
   const vuelos = await leer(consultas.vuelos);
@@ -38,7 +39,7 @@ async function cargar() {
     || v.minutos !== [13, 105][i] || despegue.filter(h => h.id_vuelo === v.id_vuelo).length !== 1
     || [...nombres.keys()].some(tipo => todos.filter(h =>
       h.id_vuelo === v.id_vuelo && h.tipo_hito === tipo).length !== 1))) {
-    throw new Error("La entrega no coincide con las dos operaciones y sus ocho hitos.");
+    throw new Error(trad("The export doesn’t match the two flights and their eight milestones.", "La entrega no coincide con las dos operaciones y sus ocho hitos."));
   }
   return { vuelos, todos, despegue };
 }
@@ -69,7 +70,7 @@ function montarFilas(muestra: Muestra) {
     for (const h of muestra.todos.filter(h => h.id_vuelo === v.id_vuelo)) {
       const marca = nodo("div", nombres.get(h.tipo_hito!));
       marca.dataset.tipo = h.tipo_hito;
-      marca.append(nodo("strong", h.reloj_local ? reloj(h.reloj_local) : "Sin hora"), nodo("small", h.estado));
+      marca.append(nodo("strong", h.reloj_local ? reloj(h.reloj_local) : trad("Time unavailable", "Sin hora")), nodo("small", h.estado));
       linea.append(marca);
     }
     lineas.append(linea);
@@ -80,22 +81,22 @@ function montarFilas(muestra: Muestra) {
     resaltarSql(elemento("sql-f3"), consultas[modo].trim());
     const filas = muestra[modo];
     const ids = new Set(filas.map(f => f.id_vuelo));
-    elemento("estado-f3").textContent = filas.length + " filas · " + ids.size + " operaciones · "
-      + total(filas) + " min al sumar";
+    elemento("estado-f3").textContent = filas.length + trad(" rows · ", " filas · ") + ids.size + trad(" operations · ", " operaciones · ")
+      + total(filas) + trad(" min in total", " min al sumar");
     tabla.replaceChildren(tablaLaboratorio({
-      columnas: modo === "vuelos" ? ["Vuelo", "Min"] : ["Vuelo", "Min", "Hito", "Viento (kt)"],
+      columnas: modo === "vuelos" ? [trad("Flight", "Vuelo"), "Min"] : [trad("Flight", "Vuelo"), "Min", trad("Milestone", "Hito"), trad("Wind (kt)", "Viento (kt)")],
       filas: filas.map(f => f.tipo_hito ? [fecha(f.dia), f.minutos, nombres.get(f.tipo_hito), f.viento_kt]
         : [fecha(f.dia), f.minutos]),
-    }, "Filas de la unión por fecha"));
+    }, trad("Rows from the join by date", "Filas de la unión por fecha")));
     destacar(Number(lineas.querySelector<HTMLButtonElement>("[aria-pressed=true]")?.dataset.fechaF3 ?? 18));
   }
   document.querySelectorAll<HTMLButtonElement>("[data-union]").forEach(b =>
     b.onclick = () => mostrar(b.dataset.union as Modo));
   const prevision = elemento<HTMLSelectElement>("prevision-f3");
   prevision.onchange = () => {
-    elemento("respuesta-f3").textContent = ["", "Cada pareja crea una fila. Prueba Todos los hitos.",
-      "Correcto. Cuatro parejas por vuelo y solo un despegue por fecha.",
-      "¿Cuántas marcas quedan al elegir un solo tipo?"][prevision.selectedIndex];
+    elemento("respuesta-f3").textContent = ["", trad("Each matching pair produces a row. Try “All milestones”.", "Cada pareja crea una fila. Prueba Todos los hitos."),
+      trad("Correct. Each flight matches four milestones, including one takeoff.", "Correcto. Cuatro parejas por vuelo y solo un despegue por fecha."),
+      trad("How many milestones remain when you select one type?", "¿Cuántas marcas quedan al elegir un solo tipo?")][prevision.selectedIndex];
   };
   elemento("reiniciar-f3").onclick = () => {
     elemento("f3").querySelectorAll("details").forEach(d => d.open = false);
@@ -114,8 +115,8 @@ function montarBarras(muestra: Muestra) {
     pulsados("suma", modo);
     const filas = muestra[modo];
     resaltarSql(elemento("clausula-m3"), consultas[modo].split("FROM vuelos v")[1].split("ORDER BY")[0].trim());
-    elemento("suma-m3").textContent = "Aportación en minutos · " + filas.length + " filas · "
-      + total(filas) + " min en total";
+    elemento("suma-m3").textContent = trad("Contribution in minutes · ", "Aportación en minutos · ") + filas.length + trad(" rows · ", " filas · ")
+      + total(filas) + trad(" total min", " min en total");
     const eje = nodo("div", "", "eje-m3");
     for (const valor of [0, maximo / 2, maximo]) eje.append(nodo("span", String(valor)));
     grafico.replaceChildren(eje);
@@ -125,7 +126,7 @@ function montarBarras(muestra: Muestra) {
       grupo.append(nodo("strong", fecha(v.dia) + " · " + hitos.length + " × " + v.minutos + " = " + total(hitos) + " min"));
       for (const serie of [[v], hitos]) {
         const pista = nodo("div", "", "pista-m3");
-        pista.append(nodo("span", serie === hitos ? "Tras unir" : "Original"));
+        pista.append(nodo("span", serie === hitos ? trad("After joining", "Tras unir") : "Original"));
         const barra = nodo("div");
         for (const fila of serie) {
           const tramo = nodo("i");
@@ -139,12 +140,12 @@ function montarBarras(muestra: Muestra) {
       grafico.append(grupo);
     }
     grafico.append(tablaLaboratorio({
-      columnas: ["Fecha", "Min/vuelo", "Filas", "Suma (min)"],
+      columnas: [trad("Date", "Fecha"), trad("Min/flight", "Min/vuelo"), trad("Rows", "Filas"), trad("Sum (min)", "Suma (min)")],
       filas: muestra.vuelos.map(v => {
         const grupo = filas.filter(h => h.id_vuelo === v.id_vuelo);
         return [fecha(v.dia), v.minutos, grupo.length, total(grupo)];
       }),
-    }, "Aportación de cada vuelo"));
+    }, trad("Contribution per flight", "Aportación de cada vuelo")));
   }
   document.querySelectorAll<HTMLButtonElement>("[data-suma]").forEach(b =>
     b.onclick = () => mostrar(b.dataset.suma as "todos" | "despegue"));
@@ -160,7 +161,7 @@ function montarReto(muestra: Muestra) {
   const estado = elemento("estado-m3");
   const clave = "flight-anatomy-m3-v1";
   const etiquetas = new Map(muestra.vuelos.map(v => [v.id_vuelo, fecha(v.dia)]));
-  editor.placeholder = "Escribe la consulta que une vuelos e hitos…";
+  editor.placeholder = trad("Write the query that joins flights and milestones…", "Escribe la consulta que une vuelos e hitos…");
   editor.value = inicial.trim();
   try { editor.value = sessionStorage.getItem(clave) ?? editor.value; } catch { /* Sin almacenamiento */ }
   montarEditorSql(editor, ejecutar);
@@ -182,13 +183,13 @@ function montarReto(muestra: Muestra) {
     const fin = alTerminarConsulta(ejecutar, editor);
     ejecutar.disabled = true;
     salida.replaceChildren();
-    estado.textContent = "Comprobando las dos muestras…";
+    estado.textContent = trad("Checking the two samples…", "Comprobando las dos muestras…");
     try {
       const motor = await datos();
       const sql = editor.value.trim().replace(/;$/, "");
-      if (!sql || sql.includes(";")) throw new Error("Escribe una sola consulta de lectura.");
+      if (!sql || sql.includes(";")) throw new Error(trad("Enter a single read-only query.", "Escribe una sola consulta de lectura."));
       let aviso = "";
-      for (const [titulo, fuente] of [["Septiembre", origen], ["Variante ficticia", contraste]]) {
+      for (const [titulo, fuente] of [[trad("September", "Septiembre"), origen], [trad("Fictional flights", "Variante ficticia"), contraste]]) {
         const resultado = await motor.ejemplo(fuente + "SELECT * FROM (\n" + sql + "\n) AS prueba LIMIT 9", false, true);
         if (actual !== revision || resultado.tipo !== "resultado") return;
         const filas = resultado.muestra.map(f => Object.values(f));
@@ -199,25 +200,25 @@ function montarReto(muestra: Muestra) {
           filas.some(f => f.length === ref.length && f.every((dato, i) =>
             typeof dato === "bigint" ? Number(dato) === ref[i] : dato === ref[i])));
         if (!valida && !aviso) {
-          if (filas.length > 2) aviso = "Hay más de dos filas. ¿Cuántas parejas tiene cada vuelo?";
-          else if (filas.length < 2) aviso = "Falta una operación. ¿Qué ocurre si no hay despegue a la derecha?";
+          if (filas.length > 2) aviso = trad("There are more than two rows. How many pairs does each flight have?", "Hay más de dos filas. ¿Cuántas parejas tiene cada vuelo?");
+          else if (filas.length < 2) aviso = trad("One flight is missing. What happens when the right-hand table has no matching takeoff?", "Falta una operación. ¿Qué ocurre si no hay despegue a la derecha?");
           else if (fuente === contraste && filas.some(f => f[0] === "Y" && f[3] === 6)) {
-            aviso = "Y suma sus minutos, pero los 6 nudos corresponden al aterrizaje.";
-          } else aviso = "Revisa las cuatro columnas, la clave de cada vuelo y el viento del despegue.";
+            aviso = trad("Y’s minutes count toward the total, but the 6-knot wind was recorded at landing.", "Y suma sus minutos, pero los 6 nudos corresponden al aterrizaje.");
+          } else aviso = trad("Check the four columns, each flight’s key and the wind speed at takeoff.", "Revisa las cuatro columnas, la clave de cada vuelo y el viento del despegue.");
         }
         const medidos = filas.length && filas.every(f => typeof f[1] === "number" || typeof f[1] === "bigint");
         const suma = medidos ? filas.reduce((s, f) => s + Number(f[1]), 0) : NaN;
-        const resumen = filas.length > 8 ? "más de 8 filas" : filas.length + (filas.length === 1 ? " fila" : " filas")
+        const resumen = filas.length > 8 ? trad("More than 8 rows", "más de 8 filas") : filas.length + (filas.length === 1 ? trad(" row", " fila") : trad(" rows", " filas"))
           + (Number.isFinite(suma) ? " · " + suma + " min" : "");
-        salida.append(nodo("strong", titulo + " · " + resumen + (valida ? " ✓" : " · Revisa")),
+        salida.append(nodo("strong", titulo + " · " + resumen + (valida ? " ✓" : trad(" · Review", " · Revisa"))),
           tablaLaboratorio({ columnas: Object.keys(resultado.muestra[0] ?? {}),
             filas: filas.slice(0, 8).map(([id, ...resto]) =>
               [typeof id === "string" ? etiquetas.get(id) ?? id : id, ...resto]) }, titulo));
       }
       if (!aviso) mostrarBarras("despegue");
-      estado.textContent = aviso || "Correcto. Dos vuelos en cada muestra. Y conserva sus 13 min con viento desconocido.";
+      estado.textContent = aviso || trad("Correct. Both samples return two flights. Y keeps its 13 minutes and has no recorded wind speed at takeoff.", "Correcto. Dos vuelos en cada muestra. Y conserva sus 13 min con viento desconocido.");
     } catch (error) {
-      if (actual === revision) estado.textContent = "Revisa la consulta. " + String(error);
+      if (actual === revision) estado.textContent = trad("Review the query. ", "Revisa la consulta. ") + String(error);
     } finally {
       ejecutar.disabled = false;
       if (actual === revision) fin(estado);
@@ -234,7 +235,7 @@ export function montarUniones() {
     ".uniones :is(button, select, textarea)",
   );
   async function iniciar() {
-    estados.forEach(e => e.textContent = "Verificando los Parquet de septiembre…");
+    estados.forEach(e => e.textContent = trad("Verifying September Parquet files…", "Verificando los Parquet de septiembre…"));
     try {
       const muestra = await cargar();
       montarFilas(muestra);
@@ -242,9 +243,9 @@ export function montarUniones() {
       controles.forEach(b => b.disabled = false);
     } catch (error) {
       for (const estado of estados) {
-        const boton = nodo("button", "Reintentar", "secondary");
+        const boton = nodo("button", trad("Retry", "Reintentar"), "secondary");
         boton.onclick = iniciar;
-        estado.replaceChildren("No se pudieron leer los vuelos. " + String(error) + " ", boton);
+        estado.replaceChildren(trad("Flights could not be read. ", "No se pudieron leer los vuelos. ") + String(error) + " ", boton);
       }
     }
   }

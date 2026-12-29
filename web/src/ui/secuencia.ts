@@ -1,3 +1,4 @@
+import { trad } from "../idioma";
 import { nodo } from "./formato";
 import { iconoGuia, type IconoGuia } from "../navegacion/iconos-guia";
 import "./secuencia.css";
@@ -27,8 +28,8 @@ export function montarSecuencia(raiz: HTMLElement, nombre: string) {
   const anterior = nodo("button");
   const siguiente = nodo("button");
   for (const boton of [anterior, siguiente, reproducir]) boton.type = "button";
-  anterior.setAttribute("aria-label", "Paso anterior");
-  siguiente.setAttribute("aria-label", "Paso siguiente");
+  anterior.setAttribute("aria-label", trad("Previous step", "Paso anterior"));
+  siguiente.setAttribute("aria-label", trad("Next step", "Paso siguiente"));
   anterior.append(iconoGuia("salto"));
   siguiente.append(iconoGuia("salto"));
   mandos.append(reproducir, anterior, cuenta, siguiente);
@@ -46,7 +47,7 @@ export function montarSecuencia(raiz: HTMLElement, nombre: string) {
   function pausa() {
     window.clearTimeout(temporizador);
     temporizador = undefined;
-    reproducir.textContent = actual === pasos.length - 1 ? "Repetir" : actual ? "Continuar" : "Reproducir";
+    reproducir.textContent = actual === pasos.length - 1 ? trad("Repeat", "Repetir") : actual ? trad("Continue", "Continuar") : trad("Play", "Reproducir");
     reproducir.removeAttribute("data-pausa");
   }
 
@@ -58,7 +59,7 @@ export function montarSecuencia(raiz: HTMLElement, nombre: string) {
       boton.parentElement!.toggleAttribute("data-hecho", i < actual);
     });
     const paso = pasos[actual];
-    cuenta.textContent = (actual + 1) + " de " + pasos.length;
+    cuenta.textContent = (actual + 1) + trad(" of ", " de ") + pasos.length;
     anterior.setAttribute("aria-disabled", String(actual === 0));
     siguiente.setAttribute("aria-disabled", String(actual === pasos.length - 1));
     explicacion.replaceChildren(nodo("span", cuenta.textContent + ". ", "sr-only"),
@@ -74,7 +75,7 @@ export function montarSecuencia(raiz: HTMLElement, nombre: string) {
 
   function programar() {
     if (actual === pasos.length - 1) return pausa();
-    reproducir.textContent = "Pausar";
+    reproducir.textContent = trad("Pause", "Pausar");
     reproducir.setAttribute("data-pausa", "");
     temporizador = window.setTimeout(() => {
       mostrar(actual + 1);

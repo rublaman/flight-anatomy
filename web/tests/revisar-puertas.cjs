@@ -5,6 +5,7 @@ const base = new URL("laboratorio/", process.env.BASE_URL || "http://localhost:5
 
 async function probar(browser, width) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("flight-anatomy-idioma", "es"));
   page.setDefaultTimeout(5000);
   const errores = [];
   page.on("pageerror", error => errores.push(error.message));

@@ -1,3 +1,4 @@
+import { trad, regionIdioma } from "../../idioma";
 import "../../estilos/practicas-ocho.css";
 import { elemento, nodo } from "../../ui/formato";
 import periodos from "../../datos/periodos.json";
@@ -6,10 +7,10 @@ import hitos from "../../sql/vuelos/cobertura-hitos.sql?raw";
 import { resaltarSql } from "../../duckdb/resaltado-sql";
 
 const etiquetas: Record<string, string> = {
-  cancelado: "Cancelación", desviado: "Desvío", incompleto: "Fase incompleta",
-  sin_hora: "Sin hora válida", no_aplica: "Hito no aplicable", sin_datos: "Sin parte válido", ambiguo: "Parte ambiguo",
+  cancelado: trad("Cancellation", "Cancelación"), desviado: trad("Diversion", "Desvío"), incompleto: trad("Incomplete phase", "Fase incompleta"),
+  sin_hora: trad("No valid time", "Sin hora válida"), no_aplica: trad("Milestone not applicable", "Hito no aplicable"), sin_datos: trad("No valid report", "Sin parte válido"), ambiguo: trad("Ambiguous report", "Parte ambiguo"),
 };
-const numero = (n: number) => n.toLocaleString("de-DE");
+const numero = (n: number) => n.toLocaleString(regionIdioma, { useGrouping: true });
 
 async function leer(mes: string) {
   const { abrirDatos } = await import("../../vuelos/datos");
@@ -65,13 +66,13 @@ export function montarCobertura(meses: HTMLSelectElement) {
     const esHito = tipo === "hitos";
     resaltarSql(elemento("f8-sql"), esHito ? hitos : operaciones);
     elemento<HTMLAnchorElement>("f8-caso").href = import.meta.env.BASE_URL + "caso/?mes=" + mes.value + "#comparar";
-    otro.textContent = ambos ? "Ver solo el mes elegido" : "Comparar ambos meses";
+    otro.textContent = ambos ? trad("View only the selected month", "Ver solo el mes elegido") : trad("Compare both months", "Comparar ambos meses");
     barras.replaceChildren();
     tabla.replaceChildren();
     lectura.textContent = resultado.textContent = "";
     probar.disabled = true;
     reintentar.hidden = true;
-    estado.textContent = "Comprobando los Parquet…";
+    estado.textContent = trad("Checking Parquet files…", "Comprobando los Parquet…");
     const ids = [mes.value, ...periodos.entregas.map(p => p.mes).filter(id => ambos && id !== mes.value)];
     const entregas: Awaited<ReturnType<typeof leer>>[] = [];
     for (const id of ids) {
@@ -80,7 +81,7 @@ export function montarCobertura(meses: HTMLSelectElement) {
         entregas.push(await cache.get(id)!);
       } catch {
         if (turno !== revision) return;
-        estado.textContent = "No se pudo verificar " + nombre(id) + ". Comprueba la conexión o elige otro mes.";
+        estado.textContent = trad("Could not verify ", "No se pudo verificar ") + nombre(id) + trad(". Check your connection or choose another month.", ". Comprueba la conexión o elige otro mes.");
         reintentar.hidden = false;
         return;
       }
@@ -89,8 +90,9 @@ export function montarCobertura(meses: HTMLSelectElement) {
     primero = entregas[0];
     probar.disabled = !primero.operaciones.validas;
     const maximo = Math.max(...entregas.map(e => e[tipo].total));
-    const criterio = esHito ? "Hitos con METAR" : "Operaciones comparables";
-    barras.append(nodo("h3", criterio + " · 0 a " + (escala.checked ? numero(maximo) + " " + tipo : "100 %")));
+    const criterio = esHito ? trad("Milestones with METAR", "Hitos con METAR") : trad("Comparable operations", "Operaciones comparables");
+    const unidadTexto = trad(esHito ? "milestones" : "operations", tipo);
+    barras.append(nodo("h3", criterio + trad(" · 0 to ", " · 0 a ") + (escala.checked ? numero(maximo) + " " + unidadTexto : trad("100%", "100 %"))));
     const causas = new Set(esHito ? [] : ["cancelado", "desviado"]);
     for (const e of entregas) for (const grupo of Object.keys(e[tipo].grupos)) causas.add(grupo);
     const anterior = filtro.value;
@@ -106,14 +108,14 @@ export function montarCobertura(meses: HTMLSelectElement) {
     };
     const encabezado = detalle.createTHead().insertRow();
     detalle.createTBody();
-    encabezado.append(nodo("th", esHito ? "Hitos" : "Operaciones"), ...entregas.map(e => nodo("th", nombre(e.mes).split(" ")[0])));
+    encabezado.append(nodo("th", esHito ? trad("Milestones", "Hitos") : trad("Operations", "Operaciones")), ...entregas.map(e => nodo("th", nombre(e.mes).split(" ")[0])));
     for (const entrega of entregas) {
       const { validas, total } = entrega[tipo];
       const enlace = nodo("a", nombre(entrega.mes) + " · snapshot " + entrega.snapshot);
       enlace.href = entrega.url;
       const linea = nodo("div", undefined, "f8-linea");
-      linea.append(enlace, nodo("strong", numero(validas) + " de " + numero(total) + " · " +
-        (validas / total).toLocaleString("es-ES", { style: "percent", maximumFractionDigits: 2 })));
+      linea.append(enlace, nodo("strong", numero(validas) + trad(" of ", " de ") + numero(total) + " · " +
+        (validas / total).toLocaleString(regionIdioma, { style: "percent", maximumFractionDigits: 2 })));
       const pista = nodo("div", undefined, "f8-pista");
       pista.style.width = 100 * total / (escala.checked ? maximo : total) + "%";
       const barra = nodo("div");
@@ -121,18 +123,18 @@ export function montarCobertura(meses: HTMLSelectElement) {
       pista.append(barra);
       barras.append(linea, pista);
     }
-    fila("Total de " + tipo, entregas.map(e => numero(e[tipo].total)));
+    fila(trad("Total ", "Total de ") + unidadTexto, entregas.map(e => numero(e[tipo].total)));
     fila(criterio, entregas.map(e => numero(e[tipo].validas)));
-    fila(esHito ? "Sin METAR" : "Sin tres fases", entregas.map(e => numero(e[tipo].total - e[tipo].validas)));
+    fila(esHito ? trad("Without METAR", "Sin METAR") : trad("Without three phases", "Sin tres fases"), entregas.map(e => numero(e[tipo].total - e[tipo].validas)));
     for (const causa of causas) {
       if (!filtro.value || filtro.value === causa)
         fila(etiquetas[causa] ?? causa, entregas.map(e => numero(e[tipo].grupos[causa] ?? 0)));
     }
     tabla.append(detalle);
     lectura.textContent = esHito
-      ? "Cada asociación cuenta una vez por hito. Un mismo parte puede servir para varios hitos."
-      : "Las cancelaciones y los desvíos cuentan en el total. Para comparar duraciones exigimos tres fases válidas.";
-    estado.textContent = criterio + " · Recuentos verificados con " + (ambos ? "ambos manifiestos." : "el manifiesto.");
+      ? trad("Each milestone counts once, even if several milestones share the same report.", "Cada asociación cuenta una vez por hito. Un mismo parte puede servir para varios hitos.")
+      : trad("The total includes cancellations and diversions. Only flights with three valid phases qualify for comparison.", "Las cancelaciones y los desvíos cuentan en el total. Para comparar duraciones exigimos tres fases válidas.");
+    estado.textContent = criterio + trad(" · Verified counts with ", " · Recuentos verificados con ") + (ambos ? trad("both manifests.", "ambos manifiestos.") : trad("the manifest.", "el manifiesto."));
   }
 
   for (const control of [mes, unidad, filtro, escala]) control.onchange = () => void actualizar();
@@ -140,11 +142,11 @@ export function montarCobertura(meses: HTMLSelectElement) {
   otro.onclick = () => { ambos = !ambos; void actualizar(); };
   prediccion.onchange = () => { resultado.textContent = ""; };
   probar.onclick = () => {
-    if (!primero || !prediccion.value) { resultado.textContent = "Elige primero tu predicción."; return; }
+    if (!primero || !prediccion.value) { resultado.textContent = trad("Choose your prediction first.", "Elige primero tu predicción."); return; }
     const n = primero.operaciones.validas;
-    resultado.textContent = (prediccion.value === "uno" ? "Correcto. " : "Fíjate en qué mide cada cifra. ") +
-      "Simulación · " + nombre(primero.mes) + ". Comparables de " + n + " a " + (n - 1) +
-      ". Se mantienen " + primero.completados + " completados porque solo falta un reloj.";
+    resultado.textContent = (prediccion.value === "uno" ? trad("Correct. ", "Correcto. ") : trad("Check what each number measures. ", "Fíjate en qué mide cada cifra. ")) +
+      trad("Simulation · ", "Simulación · ") + nombre(primero.mes) + trad(". Comparable flights went from ", ". Comparables de ") + n + trad(" to ", " a ") + (n - 1) +
+      trad(". The number of completed flights is still ", ". Se mantienen ") + primero.completados + trad(" because only a timestamp is missing.", " completados porque solo falta un reloj.");
   };
   elemento("f8-restaurar").onclick = () => {
     ambos = escala.checked = false;

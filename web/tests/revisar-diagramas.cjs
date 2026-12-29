@@ -9,6 +9,7 @@ async function probar(browser, width, colorScheme) {
     isMobile: width < 600, hasTouch: width < 600, colorScheme,
     reducedMotion: width < 600 ? "reduce" : "no-preference",
   });
+  await page.addInitScript(() => localStorage.setItem("flight-anatomy-idioma", "es"));
   page.setDefaultTimeout(12000);
   const errores = [];
   page.on("pageerror", e => errores.push(e.message));

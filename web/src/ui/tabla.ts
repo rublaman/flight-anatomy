@@ -1,3 +1,4 @@
+import { trad } from "../idioma";
 import { nodo } from "./formato";
 
 export type Tabla = { columnas: readonly string[]; filas: readonly (readonly unknown[])[] };
@@ -8,7 +9,7 @@ export function tablaLaboratorio(
 ): HTMLElement {
   const region = nodo("div", undefined, "lab-tabla-scroll");
   if (!columnas.length || !filas.length) {
-    region.append(nodo("p", "La consulta no devolvió filas.", "nota"));
+    region.append(nodo("p", trad("Query returned no rows.", "La consulta no devolvió filas."), "nota"));
     return region;
   }
   region.tabIndex = 0;

@@ -4,11 +4,11 @@
 
 <p align="center">
   <strong>Query Parquet files with DuckDB. Version your tables with DuckLake.</strong><br>
-  <em>Anatomy of a Flight</em> is a hands-on SQL tutorial in Spanish that uses real flight data.
+  <em>Anatomy of a Flight</em> is a hands-on SQL tutorial in English and Spanish that uses real flight data.
 </p>
 
 <p align="center">
-  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/"><strong>Start the tutorial in Spanish</strong></a> ·
+  <a href="https://rublaman.github.io/flight-anatomy/tecnologia/"><strong>Start the tutorial</strong></a> ·
   <a href="#what-youll-learn">What you'll learn</a> ·
   <a href="#work-through-the-exercises">Exercises</a> ·
   <a href="#local-exercises">Local labs</a> ·
@@ -30,7 +30,7 @@
 
 ## Work through the exercises
 
-**Start in your browser.** The web lessons are in Spanish and require no installation. [Learn SQL from scratch](https://rublaman.github.io/flight-anatomy/aprende/) or [write your own query](https://rublaman.github.io/flight-anatomy/laboratorio/#sql-libre).
+**Start in your browser.** The lessons open in English on your first visit. Use **ES** or **EN** next to the theme button to switch languages. The SQL examples use the same table and column names in both languages. [Learn SQL from scratch](https://rublaman.github.io/flight-anatomy/aprende/) or [write your own query](https://rublaman.github.io/flight-anatomy/laboratorio/#sql-libre).
 
 | Lesson | Your task | Mode |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ On September 25, 2026, Delta flight DL752 took 97 minutes longer gate to gate th
 
 [![DL752 takes off from New York. Open the timeline to see where both aircraft were 80 minutes after leaving the gate.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/#dos-vuelos)
 
-Open the [DL752 workshop](https://rublaman.github.io/flight-anatomy/caso/#duckdb) and select **4. Completar las tres fases**. Each flight has [four UTC timestamps](web/src/datos/piloto/dl752.csv). The starter query measures time before takeoff and in the air. Add a third duration, `final`, from landing (`aterrizaje`) to gate arrival (`llegada`). Press **Ejecutar SQL**.
+Open the [DL752 workshop](https://rublaman.github.io/flight-anatomy/caso/#duckdb) and select **4. Complete the three phases**. Each flight has [four UTC timestamps](web/src/datos/piloto/dl752.csv). The starter query measures time before takeoff and in the air. Add a third duration, `final`, from landing (`aterrizaje`) to gate arrival (`llegada`). Press **Run SQL**.
 
 ~~~sql
 SELECT dia,
@@ -237,7 +237,7 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 
 <p align="center">
   <strong>Consulta archivos Parquet con DuckDB y gestiona las versiones de tus tablas con DuckLake.</strong><br>
-  <em>Anatomía de un vuelo</em> es una guía práctica de SQL en español con datos de vuelos reales.
+  <em>Anatomía de un vuelo</em> es una guía práctica de SQL en inglés y español con datos de vuelos reales.
 </p>
 
 <p align="center">
@@ -263,7 +263,7 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 
 ## Practica con los datos
 
-**Empieza en el navegador.** Las lecciones de la web están en español y no requieren instalación. [Aprende SQL desde cero](https://rublaman.github.io/flight-anatomy/aprende/) o [escribe tu propia consulta](https://rublaman.github.io/flight-anatomy/laboratorio/#sql-libre).
+**Empieza en el navegador.** La primera visita se abre en inglés. Pulsa **ES** junto al botón del tema para leer la guía en español. El navegador recuerda tu elección. Las tablas y columnas conservan los mismos nombres en ambos idiomas. [Aprende SQL desde cero](https://rublaman.github.io/flight-anatomy/aprende/) o [escribe tu propia consulta](https://rublaman.github.io/flight-anatomy/laboratorio/#sql-libre).
 
 | Práctica | Qué vas a hacer | Modalidad |
 | --- | --- | --- |

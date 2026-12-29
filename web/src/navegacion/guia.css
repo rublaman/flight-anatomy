@@ -14,7 +14,19 @@
 .tema, .abrir-guia { flex: none; font: 650 .94rem var(--font); min-height: 44px; border: 0; color: var(--ink); background: transparent; }
 .tema { display: grid; place-items: center; width: 44px; border-radius: 50%; }
 .abrir-guia:hover { background: var(--inset); }
-.tema-texto { display: none; }
+#idioma {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: 720 .86rem var(--font);
+  letter-spacing: .04em;
+}
+#idioma:hover { background: var(--inset); }
 .tema-icono { display: grid; padding: 9px; border-radius: 50%; }
 .tema:hover .tema-icono { background: var(--inset); }
 .tema-icono .icono { width: 19px; height: 19px; grid-area: 1 / 1; transition: opacity .16s, transform .24s; }
@@ -36,11 +48,11 @@
 #paginas a:hover { color: var(--ink); }
 #paginas a[aria-current="page"] { color: var(--seleccion); box-shadow: inset 0 -3px; font-weight: 700; }
 #paginas a:focus-visible { outline-offset: -3px; }
-@media (width > 70em) {
+@media (width > 73em) {
   #guia { margin-inline: auto; }
   #paginas a .icono { display: none; }
 }
-@media (70em < width < 80em) {
+@media (73em < width < 80em) {
   #paginas { gap: 14px; }
 }
 
@@ -373,7 +385,7 @@
   .continuacion { flex-direction: column; gap: 8px; }
   .continuacion .hero-accion { width: 100%; }
 }
-@media (max-width: 70em) {
+@media (max-width: 73em) {
   :root { --alto-masthead: 60px; }
   .abrir-guia { display: flex; align-items: center; gap: 8px; border-radius: 6px; }
   .abrir-guia[aria-expanded=true] { color: var(--seleccion); background: var(--inset); }
@@ -395,7 +407,7 @@
   .abrir-guia { padding-inline: 0; min-width: 44px; justify-content: center; }
   .abrir-guia span { display: none; }
   .abrir-guia::before { width: 18px; height: 13px; background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat; }
-  .brand { gap: 7px; font-size: .96rem; }
+  .brand { gap: 7px; font-size: .96rem; text-wrap: balance; }
   .brand-mark { width: 29px; height: 29px; }
 }
 @media (max-width: 430px) {

@@ -1,3 +1,4 @@
+import { trad, ingles, regionIdioma } from "../idioma";
 import { elemento, nodo } from "../ui/formato";
 import { bloqueSql } from "../duckdb/resaltado-sql";
 import validar from "../sql/laboratorio/lab-validar.sql?raw";
@@ -83,13 +84,13 @@ export function montarFlujoVuelo(inspeccionar: (vista: string) => void, cantidad
 
   function detalle() {
     const explicaciones: Record<Punto, [string, string, string]> = {
-      csv: ["Dos vuelos de BTS, el 18 y el 25 de septiembre. Cada fila contiene cuatro relojes en UTC.", "entrada", "Ver las filas"],
-      cambio: ["La corrección cambia únicamente el despegue del día 25. El archivo de origen se conserva intacto.", "cambio", "Ver UPDATE"],
-      motor: ["DuckDB-Wasm convierte los relojes en microsegundos y calcula las tres fases por diferencia.", versiones ? "plan" : "sql", versiones ? "Ver plan" : "Ver SQL"],
-      validar: ["El lote debe contener dos fechas distintas y todos los hitos deben estar en orden temporal.", "validar", "Ver validación"],
-      guardar: ["COMMIT confirma la transacción. El historial de esta pestaña conserva los tiempos de cada versión.", versiones ? "historial" : "lago", versiones ? "Ver versiones" : "Ver ejemplo en DuckLake"],
-      revertir: ["ROLLBACK descarta todos los cambios de la transacción. El vuelo recupera el último horario confirmado.", "registro", "Ver registro"],
-      parquet: ["COPY escribe ambas filas. DuckDB vuelve a leer el archivo y compara las duraciones antes de permitir la descarga.", etapa === "exportado" ? "filas" : "registro", etapa === "exportado" ? "Ver resultado" : "Ver registro"],
+      csv: [trad("Two BTS records, for September 18 and 25. Each row has four UTC timestamps.", "Dos vuelos de BTS, el 18 y el 25 de septiembre. Cada fila contiene cuatro relojes en UTC."), "entrada", trad("View rows", "Ver las filas")],
+      cambio: [trad("The correction affects only the takeoff on September 25. The original file remains unaltered.", "La corrección cambia únicamente el despegue del día 25. El archivo de origen se conserva intacto."), "cambio", trad("View UPDATE", "Ver UPDATE")],
+      motor: [trad("DuckDB-Wasm converts the timestamps to microseconds and subtracts consecutive values to calculate each phase’s duration.", "DuckDB-Wasm convierte los relojes en microsegundos y calcula las tres fases por diferencia."), versiones ? "plan" : "sql", versiones ? trad("View plan", "Ver plan") : trad("View SQL", "Ver SQL")],
+      validar: [trad("The batch must contain two distinct dates, and the milestones must be in chronological order.", "El lote debe contener dos fechas distintas y todos los hitos deben estar en orden temporal."), "validar", trad("View validation", "Ver validación")],
+      guardar: [trad("COMMIT saves the change in this session. The tab keeps a history of the takeoff times for each version.", "COMMIT confirma la transacción. El historial de esta pestaña conserva los tiempos de cada versión."), versiones ? "historial" : "lago", versiones ? trad("View versions", "Ver versiones") : trad("View example in DuckLake", "Ver ejemplo en DuckLake")],
+      revertir: [trad("ROLLBACK discards the transaction’s changes and restores the last committed takeoff time.", "ROLLBACK descarta todos los cambios de la transacción. El vuelo recupera el último horario confirmado."), "registro", trad("View log", "Ver registro")],
+      parquet: [trad("COPY writes both rows. DuckDB reads the file again and compares the durations before enabling the download.", "COPY escribe ambas filas. DuckDB vuelve a leer el archivo y compara las duraciones antes de permitir la descarga."), etapa === "exportado" ? "filas" : "registro", etapa === "exportado" ? trad("View result", "Ver resultado") : trad("View log", "Ver registro")],
     };
     const [texto, destino, accion] = explicaciones[elegido];
     elemento("sim-descripcion").textContent = texto;
@@ -108,8 +109,8 @@ export function montarFlujoVuelo(inspeccionar: (vista: string) => void, cantidad
     if (vista === "validar" || vista === "cambio") {
       inspeccionar("sql");
       const codigo = bloqueSql(vista === "validar" ? validar : corregir);
-      elemento("vuelo-panel").replaceChildren(nodo("p", vista === "validar" ? "Regla que decide si se puede confirmar la transacción."
-        : "Plantilla de actualización. $minutos indica el tiempo desde la salida de puerta hasta el despegue.", "nota"), codigo);
+      elemento("vuelo-panel").replaceChildren(nodo("p", vista === "validar" ? trad("This check determines whether you can commit the transaction.", "Regla que decide si se puede confirmar la transacción.")
+        : trad("Update template. $minutes indicates the time from gate departure to takeoff.", "Plantilla de actualización. $minutos indica el tiempo desde la salida de puerta hasta el despegue."), "nota"), codigo);
     } else inspeccionar(vista);
     elemento("vuelo-panel").focus({ preventScroll: true });
     document.querySelector(".vuelo-inspector")?.scrollIntoView({ block: "nearest" });
@@ -126,16 +127,16 @@ export function montarFlujoVuelo(inspeccionar: (vista: string) => void, cantidad
       : etapa === "inicio" || etapa === "editar" ? [origen] as Punto[] : ruta;
     recorrer(recorrido);
     const etiquetas: Record<Punto, string> = {
-      csv: `${cantidad} vuelos · ${cantidad * 4} hitos`,
-      cambio: entrada ? `${ajuste} UTC · ${salida} min` : "Vuelo del 25 sep",
-      motor: etapa === "inicio" ? "Tabla temporal" : etapa === "editar" ? "UPDATE" : `${cantidad} filas · ${cantidad * 3} fases`,
-      validar: revertido ? "Sin confirmar" : etapa === "editar" || etapa === "inicio" ? "Fechas y orden" : "Lote válido",
-      guardar: versiones ? `Versión ${versiones}` : "COMMIT",
-      revertir: revertido ? `Sigue la v${versiones}` : "ROLLBACK",
-      parquet: archivo || "Exportación",
+      csv: `${cantidad}${trad(" flights · ", " vuelos · ")}${cantidad * 4}${trad(" milestones", " hitos")}`,
+      cambio: entrada ? `${ajuste} UTC · ${salida} min` : trad("September 25 flight", "Vuelo del 25 sep"),
+      motor: etapa === "inicio" ? trad("Temporary table", "Tabla temporal") : etapa === "editar" ? "UPDATE" : `${cantidad}${trad(" rows · ", " filas · ")}${cantidad * 3}${trad(" phases", " fases")}`,
+      validar: revertido ? trad("Uncommitted", "Sin confirmar") : etapa === "editar" || etapa === "inicio" ? trad("Dates and order", "Fechas y orden") : trad("Valid batch", "Lote válido"),
+      guardar: versiones ? (ingles ? `Version ${versiones}` : `Versión ${versiones}`) : "COMMIT",
+      revertir: revertido ? (ingles ? `Still on v${versiones}` : `Sigue la v${versiones}`) : "ROLLBACK",
+      parquet: archivo || trad("Export", "Exportación"),
     };
     for (const [id, boton] of Object.entries(puntos)) {
-      boton.querySelector("small")!.textContent = activo === id ? "Ejecutando…" : etiquetas[id as Punto];
+      boton.querySelector("small")!.textContent = activo === id ? trad("Running…", "Ejecutando…") : etiquetas[id as Punto];
       boton.toggleAttribute("data-hecho", recorrido.includes(id as Punto));
       boton.toggleAttribute("data-activo", activo === id);
     }
@@ -144,19 +145,19 @@ export function montarFlujoVuelo(inspeccionar: (vista: string) => void, cantidad
 
   function mostrarRegistro(panel: HTMLElement) {
     if (!registro.length) {
-      panel.replaceChildren(nodo("p", "Carga el CSV o ejecuta el ciclo para registrar las consultas de esta sesión.", "nota"));
+      panel.replaceChildren(nodo("p", trad("Load the CSV or run the demo to log queries in this session.", "Carga el CSV o ejecuta el ciclo para registrar las consultas de esta sesión."), "nota"));
       return;
     }
     const lista = nodo("div", undefined, "sim-registro");
     for (const evento of registro.slice().reverse()) {
       const fila = nodo("details");
       const resumen = nodo("summary");
-      const ms = evento.ms.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+      const ms = evento.ms.toLocaleString(regionIdioma, { maximumFractionDigits: 2 });
       resumen.append(nodo("strong", evento.operacion), nodo("span", evento.resultado), nodo("span", ms + " ms"));
       fila.append(resumen, bloqueSql(evento.sql.trim()));
       lista.append(fila);
     }
-    panel.replaceChildren(nodo("p", "Consultas más recientes primero. El tiempo incluye la comunicación con el worker. Despliega una operación para ver su SQL.", "nota"), lista);
+    panel.replaceChildren(nodo("p", trad("The newest queries appear first. Times include communication with the worker. Expand an operation to see its SQL.", "Consultas más recientes primero. El tiempo incluye la comunicación con el worker. Despliega una operación para ver su SQL."), "nota"), lista);
   }
 
   return {

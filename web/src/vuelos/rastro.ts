@@ -1,5 +1,6 @@
+import { trad, regionIdioma } from "../idioma";
 export const campos = ["DepTime", "WheelsOff", "WheelsOn", "ArrTime"];
-export const tramos = ["Antes de despegar", "En el aire", "Tras aterrizar"];
+export const tramos = [trad("Before takeoff", "Antes de despegar"), trad("In the air", "En el aire"), trad("After landing", "Tras aterrizar")];
 
 export function tramoInicial() {
   const indice = Number(new URLSearchParams(location.search).get("tramo"));
@@ -9,7 +10,7 @@ export function tramoInicial() {
 // Los instantes de dl752.csv ya están en UTC y tienen precisión de minuto.
 export function reloj(t: number, j: number, utc: boolean) {
   const zona = utc ? "UTC" : j < 2 ? "America/New_York" : "America/Los_Angeles";
-  const partes = new Intl.DateTimeFormat("es-ES", {
+  const partes = new Intl.DateTimeFormat(regionIdioma, {
     timeZone: zona, day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(t);
   const valor = (tipo: string) => partes.find(p => p.type === tipo)!.value;

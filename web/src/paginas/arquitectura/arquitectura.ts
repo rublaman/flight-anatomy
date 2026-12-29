@@ -1,3 +1,4 @@
+import { trad, ingles, regionIdioma } from "../../idioma";
 import { montarCobertura } from "./cobertura";
 import { mostrarRaw, estadoRaw, type FuenteRaw } from "./raw";
 import "@fontsource-variable/instrument-sans";
@@ -52,10 +53,10 @@ const transferencia = elemento("arquitectura-transferencia");
 const reproducir = elemento<HTMLButtonElement>("arquitectura-reproducir");
 const textoReproducir = elemento("arquitectura-reproducir-texto");
 const textoControl = {
-  inicio: "Reproducir recorrido",
-  reproduciendo: "Pausar recorrido",
-  pausa: "Continuar recorrido",
-  completo: "Volver a reproducir",
+  inicio: trad("Play walkthrough", "Reproducir recorrido"),
+  reproduciendo: trad("Pause walkthrough", "Pausar recorrido"),
+  pausa: trad("Resume walkthrough", "Continuar recorrido"),
+  completo: trad("Replay", "Volver a reproducir"),
 };
 const duracionPaso = 5000;
 mapa.style.setProperty("--duracion-paso", duracionPaso + "ms");
@@ -76,7 +77,7 @@ function mostrarEtapa(indice: number) {
     conexion?.toggleAttribute("data-conexion-activa", activa);
   }
   const actual = etapas[indice];
-  progreso.textContent = (indice + 1) + " de " + etapas.length + " · " + actual.nombre;
+  progreso.textContent = (indice + 1) + trad(" of ", " de ") + etapas.length + " · " + actual.nombre;
   retroceder.setAttribute("aria-disabled", String(indice === 0));
   avanzar.setAttribute("aria-disabled", String(indice === etapas.length - 1));
   transferencia.textContent = actual.transferencia;
@@ -90,7 +91,7 @@ function mostrarEtapa(indice: number) {
     anterior.textContent = "← " + previa.nombre;
   }
   siguiente.href = posterior?.enlace.hash ?? "#entrega";
-  siguiente.textContent = (posterior?.nombre ?? "Inspeccionar la entrega") + " →";
+  siguiente.textContent = (posterior?.nombre ?? trad("Inspect the export", "Inspeccionar la entrega")) + " →";
 }
 
 function leerAncla(inicio = false) {
@@ -182,8 +183,8 @@ const meses = elemento<HTMLSelectElement>("entrega-mes");
 const origen = new URLSearchParams(location.search);
 const mesSolicitado = origen.get("mes");
 const mesInicial = periodos.entregas.some(({ mes }) => mes === mesSolicitado) ? mesSolicitado : periodos.predeterminado;
-const formatoMes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
-const numero = new Intl.NumberFormat("es-ES");
+const formatoMes = new Intl.DateTimeFormat(regionIdioma, { month: "long", year: "numeric", timeZone: "UTC" });
+const numero = new Intl.NumberFormat(regionIdioma);
 
 function adjuntarSnapshot(snapshot: number) {
   return `LOAD ducklake;
@@ -208,8 +209,8 @@ function mostrarSnapshot() {
   elemento("snapshot-archivos").textContent = numero.format(vuelos.parquet);
   elemento("snapshot-rutas").textContent = numero.format(cobertura.rutas);
   elemento("snapshot-fechas").textContent = cobertura.inicio && cobertura.fin
-    ? `Fechas locales observadas: ${fechaLocal(cobertura.inicio)}–${fechaLocal(cobertura.fin)} de ${cobertura.fin.slice(0, 4)}.`
-    : "Sin operaciones en el snapshot.";
+    ? (ingles ? `Local dates in this snapshot: ${fechaLocal(cobertura.inicio)}–${fechaLocal(cobertura.fin)}, ${cobertura.fin.slice(0, 4)}.` : `Fechas locales observadas: ${fechaLocal(cobertura.inicio)}–${fechaLocal(cobertura.fin)} de ${cobertura.fin.slice(0, 4)}.`)
+    : trad("No operations in the snapshot.", "Sin operaciones en el snapshot.");
   resaltarSql(elemento("snapshot-sql"), `${adjuntarSnapshot(snapshot)}
 SET TimeZone = 'UTC';
 
@@ -233,20 +234,20 @@ elemento("snapshot-resultado").hidden = false;
 
 const selectorFiltro = elemento<HTMLSelectElement>("arquitectura-filtro");
 for (const { nombre } of perfil.consultas) {
-  const etiqueta = nombre === "todo" ? "Todas las fechas" : formatoMes.format(new Date(nombre + "-01T00:00:00Z"));
+  const etiqueta = nombre === "todo" ? trad("All dates", "Todas las fechas") : formatoMes.format(new Date(nombre + "-01T00:00:00Z"));
   const opcion = nodo("option", etiqueta);
   opcion.value = nombre;
   opcion.selected = nombre === "2026-08";
   selectorFiltro.append(opcion);
 }
-elemento("archivos-origen").textContent = `Captura de lago.vuelos en el snapshot ${perfil.snapshot} con DuckDB ${perfil.motor}. El filtro cambia la consulta grabada.`;
+elemento("archivos-origen").textContent = (ingles ? `Query results recorded for lago.vuelos at snapshot ${perfil.snapshot} with DuckDB ${perfil.motor}. Changing the filter switches between recorded results.` : `Captura de lago.vuelos en el snapshot ${perfil.snapshot} con DuckDB ${perfil.motor}. El filtro cambia la consulta grabada.`);
 
-const pasosArchivos = montarSecuencia(elemento("pasos-archivos"), "Lectura del inventario de DuckLake");
+const pasosArchivos = montarSecuencia(elemento("pasos-archivos"), trad("Inventory read from DuckLake", "Lectura del inventario de DuckLake"));
 const inventario = elemento<HTMLTableElement>("inventario-lectura");
 const periodosPerfil = [...new Set(perfil.archivos.map(a => a.primero.slice(0, 7)))];
 const maximo = Math.max(...perfil.archivos.map(a => a.filas));
 const cabecera = inventario.tHead!.insertRow();
-for (const titulo of ["Ruta", ...periodosPerfil.map(m => formatoMes.format(new Date(m + "-01T00:00:00Z")))]) {
+for (const titulo of [trad("Route", "Ruta"), ...periodosPerfil.map(m => formatoMes.format(new Date(m + "-01T00:00:00Z")))]) {
   const campo = nodo("th", titulo);
   campo.scope = "col";
   cabecera.append(campo);
@@ -270,24 +271,24 @@ for (const ruta of new Set(perfil.archivos.map(a => a.ruta))) {
 function mostrarLectura() {
   const consulta = perfil.consultas.find(({ nombre }) => nombre === selectorFiltro.value);
   if (!consulta) return;
-  elemento("archivos-leidos").textContent = `${numero.format(consulta.archivos.length)} de ${numero.format(perfil.archivos.length)}`;
+  elemento("archivos-leidos").textContent = `${numero.format(consulta.archivos.length)}${trad(" of ", " de ")}${numero.format(perfil.archivos.length)}`;
   elemento("archivos-filas").textContent = numero.format(consulta.filas);
   elemento("archivos-operador").textContent = consulta.plan.operador;
   for (const [nombre, celda] of celdas) {
     const leido = consulta.archivos.includes(nombre);
     celda.toggleAttribute("data-leido", leido);
-    celda.lastElementChild!.textContent = leido ? " filas, archivo leído" : " filas, archivo descartado";
+    celda.lastElementChild!.textContent = leido ? trad(" rows, file read", " filas, archivo leído") : trad(" rows, file skipped", " filas, archivo descartado");
   }
   pasosArchivos.cargar([
-    { nombre: "Catálogo", icono: "datos", titulo: "Snapshot " + perfil.snapshot + " de DuckLake",
-      texto: "El catálogo identifica " + perfil.archivos.length + " archivos de vuelos. Cada lote se escribió por ruta y mes. La tabla no tiene particiones declaradas." },
-    { nombre: "Filtro", icono: "filtro", titulo: selectorFiltro.selectedOptions[0].text,
-      texto: consulta.nombre === "todo" ? "La consulta no limita la fecha. Ningún archivo queda fuera por su intervalo."
-        : "DuckLake compara el filtro sobre dof con los intervalos de fecha local. Puede omitir " +
-          (perfil.archivos.length - consulta.archivos.length) + " archivos cuyas fechas quedan fuera del mes." },
-    { nombre: "Lectura", icono: "archivo", titulo: consulta.plan.operador,
-      texto: "DuckDB examinó " + numero.format(consulta.filas) + " filas de " + consulta.archivos.length +
-        " archivos. La consulta agrupa por nombre de archivo y suma el retraso de salida en cada uno." },
+    { nombre: trad("Catalog", "Catálogo"), icono: "datos", titulo: "Snapshot " + perfil.snapshot + trad(" from DuckLake", " de DuckLake"),
+      texto: trad("The catalog identifies ", "El catálogo identifica ") + perfil.archivos.length + trad(" flight files. Each batch was written by route and month. The table has no declared partitions.", " archivos de vuelos. Cada lote se escribió por ruta y mes. La tabla no tiene particiones declaradas.") },
+    { nombre: trad("Filter", "Filtro"), icono: "filtro", titulo: selectorFiltro.selectedOptions[0].text,
+      texto: consulta.nombre === "todo" ? trad("The query does not limit the date. No file is excluded by its date range.", "La consulta no limita la fecha. Ningún archivo queda fuera por su intervalo.")
+        : trad("DuckLake compares the dof filter with local date intervals. It may skip ", "DuckLake compara el filtro sobre dof con los intervalos de fecha local. Puede omitir ") +
+          (perfil.archivos.length - consulta.archivos.length) + trad(" files whose dates fall outside the month.", " archivos cuyas fechas quedan fuera del mes.") },
+    { nombre: trad("Reading", "Lectura"), icono: "archivo", titulo: consulta.plan.operador,
+      texto: trad("DuckDB examined ", "DuckDB examinó ") + numero.format(consulta.filas) + trad(" rows across ", " filas de ") + consulta.archivos.length +
+        trad(" files. The query groups by file name and sums the departure delay for each.", " archivos. La consulta agrupa por nombre de archivo y suma el retraso de salida en cada uno.") },
   ], paso => { inventario.dataset.paso = String(paso); });
   resaltarSql(elemento("archivos-sql"), adjuntarSnapshot(perfil.snapshot) + "\n\n" + consulta.sql);
 }
@@ -309,13 +310,13 @@ for (const boton of document.querySelectorAll<HTMLButtonElement>("[data-copiar]"
     avisoCopia.textContent = "";
     try {
       await navigator.clipboard.writeText(codigo.textContent ?? "");
-      boton.textContent = "Copiado";
-      avisoCopia.textContent = "Código copiado al portapapeles.";
+      boton.textContent = trad("Copied", "Copiado");
+      avisoCopia.textContent = trad("Code copied to clipboard.", "Código copiado al portapapeles.");
     } catch {
-      boton.textContent = "Copia manual";
-      avisoCopia.textContent = "No se pudo copiar. Selecciona el texto del bloque de código.";
+      boton.textContent = trad("Manual copy", "Copia manual");
+      avisoCopia.textContent = trad("Copy failed. Select the text from the code block.", "No se pudo copiar. Selecciona el texto del bloque de código.");
     }
-    restablecer = window.setTimeout(() => { boton.textContent = "Copiar"; }, 2500);
+    restablecer = window.setTimeout(() => { boton.textContent = trad("Copy", "Copiar"); }, 2500);
   });
 }
 
@@ -338,7 +339,7 @@ const tiempos = vuelos[1].tiempos;
 const locales = tiempos.map((t, i) => reloj(t, i, false));
 const utc = tiempos.map((t, i) => reloj(t, i, true));
 const aeropuertos = ["JFK", "JFK", "LAX", "LAX"];
-const eventos = ["Salida de puerta", "Despegue", "Aterrizaje", "Llegada a puerta"];
+const eventos = [trad("Gate departure", "Salida de puerta"), trad("Takeoff", "Despegue"), trad("Landing", "Aterrizaje"), trad("Arrival at gate", "Llegada a puerta")];
 for (const [i, nombre] of tramos.entries()) {
   selectorTramo.add(new Option(nombre + " · " + minutos(tiempos, i) + " min", String(i)));
 }
@@ -365,13 +366,13 @@ function mostrarTramo() {
     titulo.scope = "row";
     titulo.append(nodo("code", campos[j]));
     const local = nodo("td", locales[j].hora + " " + aeropuertos[j]);
-    local.append(nodo("small", locales[j].dia + " sep."));
+    local.append(nodo("small", locales[j].dia + trad(" Sep.", " sep.")));
     fila.append(titulo, local, nodo("td", utc[j].hora));
     fila.toggleAttribute("data-extremo", j === i || j === i + 1);
     return fila;
   }));
   elemento("guia-resultado").replaceChildren(nodo("strong", tramos[i] + " · " + intervalo + " UTC. "),
-    "El 25 fueron " + b + " min y el 18, " + a + " min. ",
+    trad("On September 25 this phase took ", "El 25 fueron ") + b + trad(" min. On September 18 it took ", " min y el 18, ") + a + " min. ",
     nodo("strong", b + " − " + a + " = " + diferencia + " min."));
 
   const grafico = mapa.querySelector<HTMLAnchorElement>(".mapa-destino")!;
@@ -382,11 +383,11 @@ function mostrarTramo() {
   if (meses.value !== "2026-09") return;
   const celda = (j: number) => campos[j] + " " + locales[j].hora + " " + aeropuertos[j];
   elemento("mapa-fuentes").textContent = celda(i) + "\n" + celda(i + 1);
-  elemento("mapa-calculo").textContent = "26 sep. · " + b + " min\n" + intervalo + " UTC";
+  elemento("mapa-calculo").textContent = trad("Sep 26 · ", "26 sep. · ") + b + " min\n" + intervalo + " UTC";
   elemento("mapa-exportacion").textContent = "vuelos.parquet\n" + numero.format(b * 60_000_000) + " µs";
-  elemento("mapa-publicacion").textContent = "Copia estática\nParquet y manifiesto";
-  elemento("mapa-consultas").textContent = "A · 18 sep. · " + a + " min\nB · 25 sep. · " + b + " min";
-  elemento("mapa-interfaz").textContent = "Diferencia B − A\n" + b + " − " + a + " = " + diferencia + " min";
+  elemento("mapa-publicacion").textContent = trad("Static copy\nParquet and manifest", "Copia estática\nParquet y manifiesto");
+  elemento("mapa-consultas").textContent = trad("A · Sep 18 · ", "A · 18 sep. · ") + a + trad(" min\nB · Sep 25 · ", " min\nB · 25 sep. · ") + b + " min";
+  elemento("mapa-interfaz").textContent = trad("Difference B − A\n", "Diferencia B − A\n") + b + " − " + a + " = " + diferencia + " min";
 }
 
 selectorTramo.addEventListener("change", () => {
@@ -402,23 +403,23 @@ selectorTramo.addEventListener("change", () => {
 function mostrarOriginales(fuentes: Manifiesto["fuentes"]) {
   for (const { tipo, nombre, url, inicio_inclusivo, fin_exclusivo } of fuentes) {
     if (!["bts", "metar", "adsb"].includes(tipo) || !url.startsWith("https://")) continue;
-    const enlace = nodo("a", tipo === "adsb" ? "Publicación del " + inicio_inclusivo.slice(0, 10) + " UTC" :
-      tipo === "bts" ? "Descargar ZIP de BTS" : "Consultar CSV de IEM");
+    const enlace = nodo("a", tipo === "adsb" ? trad("ADS-B data for ", "Publicación del ") + inicio_inclusivo.slice(0, 10) + " UTC" :
+      tipo === "bts" ? trad("Download BTS ZIP", "Descargar ZIP de BTS") : trad("View IEM CSV", "Consultar CSV de IEM"));
     enlace.href = url;
     const linea = nodo("p");
     linea.append(enlace, " · ", nodo("code", nombre));
-    if (tipo !== "adsb") linea.append(" · Desde el " + inicio_inclusivo.slice(0, 10)
-      + " hasta antes del " + fin_exclusivo.slice(0, 10) + (tipo === "bts" ? " en fecha local." : " UTC."));
+    if (tipo !== "adsb") linea.append(trad(" · From ", " · Desde el ") + inicio_inclusivo.slice(0, 10)
+      + trad(" up to but excluding ", " hasta antes del ") + fin_exclusivo.slice(0, 10) + (tipo === "bts" ? trad(" (local dates).", " en fecha local.") : " UTC."));
     elemento("fuente-" + tipo).append(linea);
   }
-  if (!elemento("fuente-adsb").childElementCount) elemento("fuente-adsb").textContent = "Sin trazas este mes.";
+  if (!elemento("fuente-adsb").childElementCount) elemento("fuente-adsb").textContent = trad("No traces this month.", "Sin trazas este mes.");
 }
 
 async function mostrarEntrega() {
   const periodo = periodos.entregas.find(({ mes }) => mes === meses.value);
   if (!periodo) return;
   elegirCobertura(periodo.mes);
-  estadoRaw("Comprobando el lote del mes…");
+  estadoRaw(trad("Checking the monthly batch…", "Comprobando el lote del mes…"));
   lectura?.abort();
   lectura = new AbortController();
   const { signal } = lectura;
@@ -435,49 +436,49 @@ async function mostrarEntrega() {
         if (regresar && valor) destino.searchParams.set(clave, valor);
         else destino.searchParams.delete(clave);
       }
-      enlace.textContent = regresar ? "Volver al par seleccionado" : "Comparar este mes";
+      enlace.textContent = regresar ? trad("Go back to selected phase", "Volver al par seleccionado") : trad("Compare this month", "Comparar este mes");
     }
     enlace.href = destino.href;
   }
   elemento("entrega-periodo").textContent = "JFK → LAX · " + meses.selectedOptions[0].textContent;
-  elemento("resumen-mes").textContent = "Leyendo el manifiesto…";
+  elemento("resumen-mes").textContent = trad("Reading the manifest…", "Leyendo el manifiesto…");
   elemento("mapa-tramo").hidden = periodo.mes !== "2026-09";
   elemento("mapa-estimaciones").hidden = true;
   for (const tipo of ["bts", "metar", "adsb"]) elemento("fuente-" + tipo).replaceChildren();
   for (const id of ["fuentes", "calculo", "catalogo", "exportacion", "publicacion", "consultas", "interfaz"]) {
-    elemento("mapa-" + id).textContent = "Sin datos";
+    elemento("mapa-" + id).textContent = trad("No data", "Sin datos");
   }
   mostrarTramo();
   datos.hidden = true;
   estado.hidden = false;
   estado.classList.remove("sr-only");
-  estado.textContent = "Leyendo el manifiesto…";
+  estado.textContent = trad("Reading the manifest…", "Leyendo el manifiesto…");
   try {
     const respuesta = await fetch(enlaceManifiesto.href, { signal });
-    if (!respuesta.ok) throw new Error("No se pudo leer el manifiesto");
+    if (!respuesta.ok) throw new Error(trad("Could not read the manifest", "No se pudo leer el manifiesto"));
     const manifiesto = await respuesta.json() as Manifiesto;
     if (signal.aborted) return;
     const { recuentos, ventana } = manifiesto;
     mostrarOriginales(manifiesto.fuentes);
     mostrarRaw(periodo.mes, manifiesto.lote.id, manifiesto.fuentes);
     elemento("mapa-estimaciones").hidden = !manifiesto.archivos["adsb.parquet"];
-    elemento("resumen-mes").textContent = recuentos.vuelos + " operaciones = " + recuentos.vuelos_comparables
-      + " comparables + " + recuentos.cancelados + (recuentos.cancelados === 1 ? " cancelada + " : " canceladas + ")
-      + recuentos.desviados + (recuentos.desviados === 1 ? " desviada." : " desviadas.");
-    elemento("mapa-catalogo").textContent = "Catálogo local\nSnapshot " + manifiesto.snapshots.id;
+    elemento("resumen-mes").textContent = recuentos.vuelos + trad(" operations = ", " operaciones = ") + recuentos.vuelos_comparables
+      + trad(" comparable flights + ", " comparables + ") + recuentos.cancelados + (recuentos.cancelados === 1 ? trad(" canceled + ", " cancelada + ") : trad(" canceled + ", " canceladas + "))
+      + recuentos.desviados + (recuentos.desviados === 1 ? trad(" diverted.", " desviada.") : trad(" diverted.", " desviadas."));
+    elemento("mapa-catalogo").textContent = trad("Local catalog\nSnapshot ", "Catálogo local\nSnapshot ") + manifiesto.snapshots.id;
     if (periodo.mes !== "2026-09") {
-      elemento("mapa-fuentes").textContent = "ZIP mensual";
-      elemento("mapa-calculo").textContent = numero.format(recuentos.vuelos) + " operaciones";
-      elemento("mapa-exportacion").textContent = Object.keys(manifiesto.archivos).length + " Parquet y manifiesto";
-      elemento("mapa-publicacion").textContent = "Publicación estática";
-      elemento("mapa-consultas").textContent = "Worker del navegador";
-      elemento("mapa-interfaz").textContent = numero.format(recuentos.vuelos_comparables) + " comparables";
+      elemento("mapa-fuentes").textContent = trad("Monthly ZIP", "ZIP mensual");
+      elemento("mapa-calculo").textContent = numero.format(recuentos.vuelos) + trad(" operations", " operaciones");
+      elemento("mapa-exportacion").textContent = Object.keys(manifiesto.archivos).length + trad(" Parquet files and manifest", " Parquet y manifiesto");
+      elemento("mapa-publicacion").textContent = trad("Static publishing", "Publicación estática");
+      elemento("mapa-consultas").textContent = trad("Browser worker", "Worker del navegador");
+      elemento("mapa-interfaz").textContent = numero.format(recuentos.vuelos_comparables) + trad(" comparable flights", " comparables");
     }
     elemento("entrega-snapshot").textContent = numero.format(manifiesto.snapshots.id);
     elemento("entrega-cobertura").textContent = numero.format(recuentos.vuelos_comparables) + " / " + numero.format(recuentos.vuelos);
     elemento("entrega-operacion").textContent = [
-      numero.format(recuentos.cancelados) + (recuentos.cancelados === 1 ? " cancelación" : " cancelaciones"),
-      numero.format(recuentos.desviados) + (recuentos.desviados === 1 ? " desvío" : " desvíos"),
+      numero.format(recuentos.cancelados) + (recuentos.cancelados === 1 ? trad(" cancellation", " cancelación") : trad(" cancellations", " cancelaciones")),
+      numero.format(recuentos.desviados) + (recuentos.desviados === 1 ? trad(" diversion", " desvío") : trad(" diversions", " desvíos")),
     ].join(" · ");
     elemento("entrega-ventana").textContent = "[" + ventana.inicio_inclusivo + ", " + ventana.fin_exclusivo + ")";
     elemento("entrega-version").textContent = numero.format(manifiesto.version);
@@ -497,13 +498,13 @@ async function mostrarEntrega() {
       return fila;
     }));
     datos.hidden = false;
-    estado.textContent = "Manifiesto del snapshot " + manifiesto.snapshots.id + " cargado.";
+    estado.textContent = trad("Snapshot manifest ", "Manifiesto del snapshot ") + manifiesto.snapshots.id + trad(" loaded.", " cargado.");
     estado.classList.add("sr-only");
   } catch {
     if (signal.aborted) return;
-    estadoRaw("No se pudo verificar el lote. Recarga la página para ver sus originales.");
-    elemento("resumen-mes").textContent = "Manifiesto no disponible. Prueba otro mes o recarga la página.";
-    estado.textContent = "No se pudo abrir esta entrega. Prueba otro mes o vuelve a cargar la página.";
+    estadoRaw(trad("Could not verify the batch. Reload the page to see the originals.", "No se pudo verificar el lote. Recarga la página para ver sus originales."));
+    elemento("resumen-mes").textContent = trad("Manifest not available. Try another month or reload the page.", "Manifiesto no disponible. Prueba otro mes o recarga la página.");
+    estado.textContent = trad("Couldn’t open this export. Try another month or reload the page.", "No se pudo abrir esta entrega. Prueba otro mes o vuelve a cargar la página.");
   }
 }
 

@@ -5,6 +5,7 @@ const base = process.env.BASE_URL || "http://localhost:5173/flight-anatomy/";
 
 async function probar(browser, width, height, colorScheme) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("flight-anatomy-idioma", "es"));
   page.setDefaultTimeout(6000);
   const boton = page.locator(".capitulos-abrir");
   const lista = page.locator(".capitulos-lista");

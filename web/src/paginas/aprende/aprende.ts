@@ -1,3 +1,4 @@
+import { trad, regionIdioma } from "../../idioma";
 import "@fontsource-variable/instrument-sans";
 import "../../estilos/estilo.css";
 import "../../estilos/tecnologia.css";
@@ -55,7 +56,7 @@ async function agrupar() {
   const cuerpoGrupos = elemento("filas-grupos");
   resaltarSql(elemento("sql-grupos"), sql);
   cuerpoGrupos.replaceChildren();
-  lectura.textContent = "Agrupando las salidas…";
+  lectura.textContent = trad("Grouping departures…", "Agrupando las salidas…");
   try {
     const sesion = await obtenerMotor();
     const tabla = await sesion.conexion.query(sql);
@@ -69,10 +70,10 @@ async function agrupar() {
       }
       cuerpoGrupos.append(fila);
     }
-    lectura.textContent = falta ? "DL752 · El ID 3 sigue contando como viaje. La media usa solo los 10 minutos del ID 1." :
-      "DL752 · Los ID 1 y 3 aportan 10 y 6 minutos. La media es 16 ÷ 2 = 8.";
+    lectura.textContent = falta ? trad("DL752 · ID 3 still counts as a flight. The average uses only the 10 minutes from ID 1.", "DL752 · El ID 3 sigue contando como viaje. La media usa solo los 10 minutos del ID 1.") :
+      trad("DL752 · IDs 1 and 3 contribute 10 and 6 minutes. The average is 16 ÷ 2 = 8.", "DL752 · Los ID 1 y 3 aportan 10 y 6 minutos. La media es 16 ÷ 2 = 8.");
   } catch {
-    if (turno === turnoGrupos) lectura.textContent = "No se pudo leer el CSV. Comprueba la conexión y recarga la página.";
+    if (turno === turnoGrupos) lectura.textContent = trad("Could not read the CSV. Check your connection and reload the page.", "No se pudo leer el CSV. Comprueba la conexión y recarga la página.");
   }
 }
 sinMedida.addEventListener("change", agrupar);
@@ -84,7 +85,7 @@ async function consultar(vuelo: string) {
   const turno = ++revision;
   flujo.removeAttribute("data-resultado-listo");
   filtro = vuelo;
-  total.textContent = "Calculando…";
+  total.textContent = trad("Calculating…", "Calculando…");
   reintentar.hidden = true;
   botones.forEach((boton) => {
     boton.setAttribute("aria-pressed", String(boton.dataset.filtro === vuelo));
@@ -107,31 +108,31 @@ async function consultar(vuelo: string) {
     }
     return fila;
   }));
-  elemento("mini-lectura").textContent = "FROM abre el archivo. " + (vuelo
-    ? "WHERE conserva las filas del " + vuelo + ". "
-    : "Sin WHERE entran las tres filas. ") + "SELECT pide " +
-    (contar ? "el número de viajes." : media ? "la media por viaje." : "la suma de los minutos.");
+  elemento("mini-lectura").textContent = trad("FROM opens the file. ", "FROM abre el archivo. ") + (vuelo
+    ? trad("WHERE keeps the rows for ", "WHERE conserva las filas del ") + vuelo + ". "
+    : trad("Without WHERE, all three rows are included. ", "Sin WHERE entran las tres filas. ")) + trad("SELECT returns ", "SELECT pide ") +
+    (contar ? trad("the number of flights.", "el número de viajes.") : media ? trad("the average per flight.", "la media por viaje.") : trad("the sum of minutes.", "la suma de los minutos."));
   resultado.textContent = "…";
-  cuenta.textContent = "Consultando el CSV en este navegador…";
+  cuenta.textContent = trad("Querying the CSV in this browser…", "Consultando el CSV en este navegador…");
   try {
     const sesion = await obtenerMotor();
     const tabla = await sesion.conexion.query(sql);
     if (turno !== revision) return;
-    const valor = Number(tabla.get(0)?.total).toLocaleString("es-ES");
-    const unidad = contar ? (duraciones.length === 1 ? " viaje" : " viajes") : media ? " min/viaje" : " min";
+    const valor = Number(tabla.get(0)?.total).toLocaleString(regionIdioma);
+    const unidad = contar ? (duraciones.length === 1 ? trad(" trip", " viaje") : trad(" trips", " viajes")) : media ? trad(" min/flight", " min/viaje") : " min";
     resultado.textContent = valor + unidad;
     if (turno > 1) flujo.setAttribute("data-resultado-listo", "");
-    total.textContent = (vuelo || "Todos") + " · " + valor + unidad;
-    cuenta.textContent = contar ? "count(*) cuenta cada fila elegida una vez, dure lo que dure el viaje."
-      : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + " minutos por salida. avg calcula la media y round la redondea a dos decimales."
-      : duraciones.length === 1 ? "SUM suma los minutos. Con una sola salida, el total coincide con sus " + valor + " minutos."
-      : "SUM suma los minutos de las filas elegidas. " + duraciones.join(" + ") + " = " + valor + " minutos acumulados en " + duraciones.length + " viajes.";
+    total.textContent = (vuelo || trad("All", "Todos")) + " · " + valor + unidad;
+    cuenta.textContent = contar ? trad("count(*) counts each selected row once, regardless of trip duration.", "count(*) cuenta cada fila elegida una vez, dure lo que dure el viaje.")
+      : media ? "(" + duraciones.join(" + ") + ") ÷ " + duraciones.length + " = " + valor + trad(" minutes per departure. The avg function calculates the mean, and round limits it to two decimal places.", " minutos por salida. avg calcula la media y round la redondea a dos decimales.")
+      : duraciones.length === 1 ? trad("SUM adds the minutes. With a single departure, the total matches its ", "SUM suma los minutos. Con una sola salida, el total coincide con sus ") + valor + trad(" minutes.", " minutos.")
+      : trad("SUM adds the minutes from the selected rows. ", "SUM suma los minutos de las filas elegidas. ") + duraciones.join(" + ") + " = " + valor + trad(" minutes across ", " minutos acumulados en ") + duraciones.length + trad(" trips.", " viajes.");
   } catch {
     if (turno !== revision) return;
-    total.textContent = "Error al consultar";
+    total.textContent = trad("Query failed", "Error al consultar");
     void motor?.then((sesion) => sesion.motor.terminate()).catch(() => {});
     motor = undefined;
-    cuenta.textContent = "No se pudo ejecutar la consulta. Comprueba la conexión y vuelve a intentarlo.";
+    cuenta.textContent = trad("Query could not be executed. Check the connection and try again.", "No se pudo ejecutar la consulta. Comprueba la conexión y vuelve a intentarlo.");
     reintentar.hidden = false;
   }
 }
@@ -146,9 +147,9 @@ const probarMedia = elemento("probar-media");
 predicciones.forEach((boton, i) => boton.addEventListener("click", () => {
   predicciones.forEach(opcion => opcion.setAttribute("aria-pressed", String(opcion === boton)));
   elemento("explicacion-media").textContent = [
-    "La suma sí sube, de 16 a 20. Para la media también cambia el divisor. Ahora divides entre tres viajes.",
-    "Se mantendría si el DL810 hubiera tardado 8 minutos. Sus 4 minutos quedan por debajo de la media.",
-    "Exacto. El viaje más corto baja la media de 8 a 6,67 minutos, aunque la suma suba a 20.",
+    trad("The total rises from 16 to 20 minutes. For the average, you now divide by three flights instead of two.", "La suma sí sube, de 16 a 20. Para la media también cambia el divisor. Ahora divides entre tres viajes."),
+    trad("The average would stay the same if DL810 had taken 8 minutes. Its 4 minutes bring the average down.", "Se mantendría si el DL810 hubiera tardado 8 minutos. Sus 4 minutos quedan por debajo de la media."),
+    trad("Correct. The shortest trip lowers the average from 8 to 6.67 minutes, although the sum rises to 20.", "Exacto. El viaje más corto baja la media de 8 a 6,67 minutos, aunque la suma suba a 20."),
   ][i];
   probarMedia.hidden = false;
 }));
@@ -187,9 +188,9 @@ function mostrarCopia(paso: number) {
     fila.querySelector("b")!.textContent = tiempos.reduce((a, b) => a + b, 0) + " min";
   });
   elemento("estado-copia").textContent = [
-    "Ambas lecturas suman los mismos dos viajes. Prueba a corregir el primero.",
-    "El primer viaje pasa de 10 a 14 min. La vista suma 20 min y la copia todavía muestra 16.",
-    "Se vuelve a calcular la copia con el origen corregido. Ambas lecturas suman 20 min.",
+    trad("The view and the copy show the same total for the two departures. Try correcting the first row.", "Ambas lecturas suman los mismos dos viajes. Prueba a corregir el primero."),
+    trad("The first ground time changes from 10 to 14 min. The view now shows 20 min, while the copy still shows 16.", "El primer viaje pasa de 10 a 14 min. La vista suma 20 min y la copia todavía muestra 16."),
+    trad("The copy now uses the corrected data. Both totals are 20 min.", "Se vuelve a calcular la copia con el origen corregido. Ambas lecturas suman 20 min."),
   ][paso];
 }
 momentos.forEach((boton, i) => boton.addEventListener("click", () => mostrarCopia(i)));
