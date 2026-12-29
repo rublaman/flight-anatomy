@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 
-SALIDA = Path(__file__).resolve().parents[1] / "src" / "orden.json"
+SALIDA = Path(__file__).resolve().parents[1] / "src" / "datos/capturas/orden.json"
 LOTE = 491_520  # 30 días × 16.384 filas, cuatro grupos en el escritor de referencia.
 FILTROS = {"fecha": "fecha = DATE '2026-09-18'", "id": "id = 18"}
 LIMITES = """

@@ -9,7 +9,7 @@ from textwrap import dedent
 import duckdb
 
 
-SALIDA = Path(__file__).resolve().parents[1] / "src" / "laboratorio-ducklake.json"
+SALIDA = Path(__file__).resolve().parents[1] / "src" / "datos/capturas/laboratorio-ducklake.json"
 CSV = """id,mes,vuelo,minutos
 1,2026-09,DL752,10
 2,2026-09,DL810,4

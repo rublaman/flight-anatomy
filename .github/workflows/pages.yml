@@ -35,6 +35,14 @@ jobs:
       - run: npm --prefix web ci
       - run: npm --prefix web run check:data
       - run: npm --prefix web run build
+      - name: Instalar Chromium para Playwright
+        if: runner.os == 'Linux'
+        working-directory: web
+        run: npm exec -- playwright install --with-deps chromium
+      - name: Verificar la web compilada en Chromium
+        if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: npm --prefix web run check:browser
       - uses: actions/upload-pages-artifact@v4
         if: runner.os == 'Linux' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         with:

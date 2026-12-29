@@ -9,7 +9,7 @@ class CapturaMantenimiento(unittest.TestCase):
         web = Path(__file__).resolve().parents[1] / "web"
         grabar = runpy.run_path(str(web / "scripts" / "capturar-mantenimiento.py"))["grabar"]
         captura = grabar()
-        publicada = json.loads((web / "src" / "mantenimiento.json").read_text(encoding="utf-8"))
+        publicada = json.loads((web / "src" / "datos/capturas/mantenimiento.json").read_text(encoding="utf-8"))
         # La compilación de la extensión puede variar entre Windows y Linux.
         for clave in ("duckdb", "ducklake", "casos"):
             self.assertEqual(captura[clave], publicada[clave])

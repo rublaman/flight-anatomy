@@ -350,7 +350,7 @@ ORDER BY v.dof;</code></pre>
                 <p>La entrega mensual se incorpora al repositorio después de exportarla en local. El flujo valida pushes y pull requests. El despliegue de <code>web/dist</code> se inicia manualmente desde la rama principal y depende de la validación.</p>
                 <p>Durante la visita, Pages sirve tanto las páginas como el worker y los archivos del mes. El coste objetivo de infraestructura es 0 €/mes, con el cálculo de las consultas en el dispositivo del visitante.</p>
               </article>
-              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/.github/workflows/pages.yml">Workflow de Pages</a><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/scripts/paridad.mjs">Script de paridad</a></p>
+              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/.github/workflows/pages.yml">Workflow de Pages</a><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/tests/paridad.mjs">Script de paridad</a></p>
             </section>
 
             <section id="consultas" class="arquitectura-etapa" aria-labelledby="consultas-titulo" tabindex="-1">
@@ -382,7 +382,7 @@ ORDER BY v.dof;</code></pre>
                 <h3>Qué mide la consola SQL</h3>
                 <p>La consola separa la inicialización de Wasm, la descarga y verificación del Parquet, y el tiempo del SQL con el archivo registrado. <code>EXPLAIN (ANALYZE, FORMAT JSON)</code> ejecuta la consulta y devuelve el árbol medido de operadores.</p>
               </article>
-              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/src/datos.ts">Cliente DuckDB-Wasm</a></p>
+              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/src/vuelos/datos.ts">Cliente DuckDB-Wasm</a></p>
             </section>
 
             <section id="interfaz" class="arquitectura-etapa" aria-labelledby="interfaz-titulo" tabindex="-1">
@@ -406,7 +406,7 @@ ORDER BY v.dof;</code></pre>
                   <li>Si falla Plotly, la tabla conserva los tiempos y el acceso por teclado a los hitos.</li>
                 </ul>
               </article>
-              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/src/main.ts">Código del comparador</a><a href="%BASE_URL%caso/#comparar" data-comparador>Abrir el comparador</a></p>
+              <p class="etapa-enlaces"><a href="https://github.com/rublaman/flight-anatomy/blob/HEAD/web/src/paginas/caso/caso.ts">Código del comparador</a><a href="%BASE_URL%caso/#comparar" data-comparador>Abrir el comparador</a></p>
             </section>
 
             <nav id="arquitectura-pasos" class="arquitectura-pasos" aria-label="Ir a otra etapa" hidden>
@@ -598,6 +598,6 @@ ORDER BY v.dof;</code></pre>
       <p class="sr-only" role="status" id="arquitectura-copia"></p>
     </main>
     <footer><!-- pie --></footer>
-    <script type="module" src="/src/arquitectura.ts"></script>
+    <script type="module" src="/src/paginas/arquitectura/arquitectura.ts"></script>
   </body>
 </html>

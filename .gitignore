@@ -3,6 +3,8 @@
 __pycache__/
 node_modules/
 /web/dist/
+# Archivos de prácticas locales. Las entregas en web/public/datos sí se versionan.
+/web/*.parquet
 /output/
 /.playwright-cli/
 

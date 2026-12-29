@@ -116,7 +116,7 @@ def contrastar(con, carpeta, muestra):
 
 
 def validar_sql_web(con, csv_bts, metar, ventana):
-    sql = WEB / "src/sql"
+    sql = WEB / "src/sql/fuentes"
     con.execute((sql / "raw-bts.sql").read_text(encoding="utf-8"), {
         "bts": str(csv_bts), "origen": ventana.origen, "destino": ventana.destino,
         "inicio": ventana.inicio, "fin": ventana.fin,
@@ -191,8 +191,8 @@ def capturar(periodo):
 
 
 if __name__ == "__main__":
-    periodos = json.loads((WEB / "src/periodos.json").read_bytes())
+    periodos = json.loads((WEB / "src/datos/periodos.json").read_bytes())
     datos = [capturar(p) for p in periodos["entregas"]]
-    (WEB / "src/raw-ejemplos.json").write_text(
+    (WEB / "src/datos/piloto/raw-ejemplos.json").write_text(
         json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n",
     )

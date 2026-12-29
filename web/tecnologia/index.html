@@ -515,19 +515,19 @@ GROUP BY tienda;</code></pre>
               <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span>Al <a href="https://ducklake.select/docs/stable/duckdb/maintenance/expire_snapshots">expirar un snapshot</a> se pierde el acceso a esa versión de todo el lago. La <a href="https://ducklake.select/docs/stable/duckdb/maintenance/cleanup_of_files">limpieza física</a> llega después. Hay que respaldar juntos el catálogo y los archivos retenidos.</td>
             </tr>
             <tr>
-              <th scope="row"><a href="https://iceberg.apache.org/spec/"><img src="../src/marcas/iceberg.png" alt="" width="36" height="36">Apache Iceberg</a></th>
+              <th scope="row"><a href="https://iceberg.apache.org/spec/"><img src="../src/recursos/marcas/iceberg.png" alt="" width="36" height="36">Apache Iceberg</a></th>
               <td><span class="criterio" aria-hidden="true">Escritura y publicación</span>El escritor prepara archivos y manifiestos. Publica el cambio al sustituir de forma atómica la referencia a los metadatos de la tabla.</td>
               <td><span class="criterio" aria-hidden="true">Lectura y esquema</span>El lector sigue el snapshot hasta los manifiestos de datos y borrados. Cada campo tiene un identificador propio, lo que permite <a href="https://iceberg.apache.org/docs/latest/evolution/">añadir columnas sin reescribir los datos</a>.</td>
               <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span>Reorganizar manifiestos cuesta escrituras y puede reducir los que se consultan. Al <a href="https://iceberg.apache.org/docs/latest/maintenance/">expirar snapshots</a>, los archivos compartidos siguen ocupando espacio mientras otra versión los necesite.</td>
             </tr>
             <tr>
-              <th scope="row"><a href="https://github.com/delta-io/delta/blob/master/PROTOCOL.md"><img src="../src/marcas/delta-lake.svg" alt="" width="36" height="36">Delta Lake</a></th>
+              <th scope="row"><a href="https://github.com/delta-io/delta/blob/master/PROTOCOL.md"><img src="../src/recursos/marcas/delta-lake.svg" alt="" width="36" height="36">Delta Lake</a></th>
               <td><span class="criterio" aria-hidden="true">Escritura y publicación</span>En el modo basado en archivos, el escritor puede sustituir un Parquet. Una entrada JSON numerada en <code>_delta_log</code> publica las altas y bajas de archivos.</td>
               <td><span class="criterio" aria-hidden="true">Lectura y esquema</span>El lector reconstruye el estado desde un punto de control y las acciones posteriores, o desde el inicio. El registro incluye el esquema actualizado al <a href="https://docs.delta.io/delta-batch/#add-columns">añadir la columna</a>.</td>
               <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span>Los puntos de control acortan la lectura del registro. Los plazos de retención del registro y los datos pueden diferir. Si <a href="https://docs.delta.io/delta-utility/"><code>VACUUM</code></a> retira el Parquet anterior, pierdes la lectura histórica aunque conserves el registro.</td>
             </tr>
             <tr>
-              <th scope="row"><a href="https://hudi.apache.org/docs/table_types/"><img class="marca-hudi" src="../src/marcas/hudi.ico" alt="" width="36" height="36">Apache Hudi</a></th>
+              <th scope="row"><a href="https://hudi.apache.org/docs/table_types/"><img class="marca-hudi" src="../src/recursos/marcas/hudi.ico" alt="" width="36" height="36">Apache Hudi</a></th>
               <td><span class="criterio" aria-hidden="true">Escritura y publicación</span><em>Copy on Write</em> reescribe la base afectada. <em>Merge on Read</em> puede guardar cambios aparte. La <a href="https://hudi.apache.org/docs/timeline/">cronología</a> marca la operación como completada.</td>
               <td><span class="criterio" aria-hidden="true">Lectura y esquema</span>La consulta del snapshot lee las bases y combina los cambios pendientes cuando los hay. Ambos modos admiten <a href="https://hudi.apache.org/docs/schema_evolution/">añadir un campo opcional al final</a> sin reordenar los anteriores.</td>
               <td><span class="criterio" aria-hidden="true">Mantenimiento y coste</span><em>Merge on Read</em> traslada parte del trabajo a la lectura y la compactación. Ajusta la <a href="https://hudi.apache.org/docs/cleaning/">limpieza de versiones de archivo</a> para cubrir el informe y las consultas largas en curso.</td>
@@ -1017,6 +1017,6 @@ SELECT id, vuelo, minutos FROM origen.main.salidas;</code></pre>
     </div>
   </main>
   <footer><!-- pie --></footer>
-  <script type="module" src="/src/tecnologia.ts"></script>
+  <script type="module" src="/src/paginas/tecnologia/tecnologia.ts"></script>
 </body>
 </html>

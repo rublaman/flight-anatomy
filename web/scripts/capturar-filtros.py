@@ -24,7 +24,7 @@ def operadores(nodos):
 
 
 def capturar(con):
-    perfil = json.loads((SRC / "perfil-lago.json").read_text(encoding="utf-8"))
+    perfil = json.loads((SRC / "datos/piloto/perfil-lago.json").read_text(encoding="utf-8"))
     snapshot = perfil["snapshot"]
     if snapshot != 13:
         raise ValueError("Revisa los filtros y la distribución de rutas antes de cambiar de snapshot")
@@ -83,4 +83,4 @@ def capturar(con):
 if __name__ == "__main__":
     with duckdb.connect() as conexion:
         resultado = capturar(conexion)
-    (SRC / "filtros-lago.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (SRC / "datos/piloto/filtros-lago.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
