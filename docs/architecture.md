@@ -316,6 +316,8 @@ La prueba del piloto en Edge cubrió la comparación inicial, el intercambio, un
 
 ## 7. Evolución propuesta
 
+La [hoja de ruta de los talleres](hoja-de-ruta.md) organiza las ampliaciones didácticas de DuckDB, DuckLake y Athena. El [informe de investigación](informe-duckdb-ducklake-athena.md) reúne las fuentes y los ensayos reproducibles.
+
 ### Prioridad 1 · Mantener la evidencia BTS si falla ADS-B
 
 **Resuelta en la fase 2.** Se comprobó en Edge la ausencia en agosto y, en septiembre, la espera, el error HTTP 503, una huella incorrecta y la recuperación tras reintentar. El siguiente diagnóstico describe el comportamiento anterior.
