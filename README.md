@@ -21,7 +21,7 @@
 ### DuckDB · Query files and read execution plans
 
 - Run SQL directly on CSV and Parquet files. Filter rows with `WHERE`, group them with `GROUP BY` and [combine two tables with `JOIN`](https://rublaman.github.io/flight-anatomy/tecnologia/#f3).
-- [Read a query plan](https://rublaman.github.io/flight-anatomy/tecnologia/#motor) to see which columns DuckDB reads, which filters it applies and how many rows each step returns.
+- [Follow DL752 through a query plan](https://rublaman.github.io/flight-anatomy/tecnologia/?consulta=fases#motor). Toggle the dates, compare estimated and actual rows, and inspect the optimized SQL recorded in DuckDB 2.0.1.
 
 ### DuckLake · Version tables and reproduce results
 
@@ -37,8 +37,14 @@
 | [9 SQL exercises](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-sql) | Filter rows, group flights and spot duplicate IDs. | Live SQL |
 | [6 DL752 exercises](https://rublaman.github.io/flight-anatomy/caso/#duckdb) | Measure three flight phases with `date_diff`. | Live SQL |
 | [DuckDB and Parquet](https://rublaman.github.io/flight-anatomy/tecnologia/#practicas) | Compare `COUNT(*)` with `COUNT(tierra_salida_us)` by flight status. | Live SQL |
-| [DuckLake snapshots](https://rublaman.github.io/flight-anatomy/laboratorio/#f4) | Find the old and corrected values on disk. | Saved results |
+| [DuckLake snapshots](https://rublaman.github.io/flight-anatomy/laboratorio/#f4) | Compare three totals and choose the corrected Parquet export. | Saved results |
+| [Incremental updates](https://rublaman.github.io/flight-anatomy/laboratorio/#incremental) | Replay a change twice and recover from missing history. | Simulation |
 | [DuckLake filters](https://rublaman.github.io/flight-anatomy/tecnologia/#filtros-lago) | Compare files read with `AND` and `OR`. | Saved results |
+| [Data engineering](https://rublaman.github.io/flight-anatomy/laboratorio/#avisos) | Validate JSON alerts, audit a correction and recover a report after compaction. | Native recordings |
+| [Similar flights](https://rublaman.github.io/flight-anatomy/laboratorio/#similares) | Rank September flights by the three phase durations with NEAREST. | Native recording |
+| [Athena simulator](https://rublaman.github.io/flight-anatomy/arquitectura/#athena) | Follow the DL752 filter from the browser to S3 and Glue. | Simulation |
+| [Athena calculator](https://rublaman.github.io/flight-anatomy/arquitectura/#coste-athena) | Estimate compute separately from storage and requests without calling AWS. | Simulation |
+| [Architecture experiments](https://rublaman.github.io/flight-anatomy/arquitectura/#frozen) | Test Frozen DuckLake compatibility, compare two Quack clients and rebuild both months with dbt. | Local recordings |
 | [Batch validation](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-cargas) | Find a bad row and decide whether to roll back. | Simulation |
 | [**DuckDB 2.0**](#local-exercises) | Inspect optimized SQL with `EXPLAIN (SQL)`. | Local |
 | [**DuckLake 1.1**](#ducklake-lab) | Recover a previous total with `AT (VERSION => 1)`. | Local |
@@ -195,9 +201,26 @@ If PowerShell blocks `npm.ps1`, use `npm.cmd`. If `npm ci` reports `EPERM` while
 </details>
 
 <details>
+<summary>Repeat the three optional architecture experiments</summary>
+
+After installing the web dependencies, run these commands from the repository root in PowerShell with Python 3.13. The [experiments](experimentos/pyproject.toml) have their own lockfile. The first run downloads packages, Chromium and official extensions. The experiments use temporary copies of the published files. They require neither AWS nor the working catalog.
+
+~~~powershell
+npm --prefix web exec -- playwright install chromium
+uv sync --project experimentos --locked --no-python-downloads --python (Get-Command python).Source
+uv run --project experimentos --locked --no-python-downloads python experimentos/ensayos.py
+~~~
+
+Append `--solo frozen`, `--solo quack` or `--solo dbt` for one experiment. Only `--guardar` replaces the selected recordings in `web/public/capturas` and their hashes in `web/src/datos/capturas/arquitecturas.json`. Review both changes together. The [test protocol](docs/architecture.md#experimentos-locales-de-arquitectura) explains why the Frozen DuckLake run stops before benchmarking.
+
+</details>
+
+<details>
 <summary><a name="verify-or-regenerate-the-data"></a>Verify the data, build the site and test the browser flow</summary>
 
 Install the web dependencies first. The pipeline and parity check require Python 3.13 and uv.
+
+For the optional architecture experiments, `check:data` checks the saved recordings against the published inputs and SQL. It does not start the test servers or install dbt.
 
 ~~~sh
 uv sync --locked --no-python-downloads
@@ -206,9 +229,9 @@ npm --prefix web run check:data
 npm --prefix web run build
 ~~~
 
-`check:data` runs the same queries on the same Parquet files in native DuckDB and DuckDB-Wasm. The build writes to `web/dist`. The [Pages workflow](.github/workflows/pages.yml) checks Linux and Windows on pull requests and branch runs. A push to `main` or a manual run from `main` deploys the Linux build after both checks pass.
+`check:data` runs the same queries on the same Parquet files in native DuckDB and DuckDB-Wasm. It also checks the [lab recordings](web/scripts/generar-laboratorio.py) and the [native experiments](web/scripts/capturar-ingenieria.py) in isolation. The first run needs internet access to install the DuckLake extension. The build writes to `web/dist`. The [Pages workflow](.github/workflows/pages.yml) checks Linux and Windows on pull requests and branch runs. A push to `main` or a manual run from `main` deploys the Linux build after both checks pass.
 
-After building, run the four browser checks from the repository root. `check:browser` starts Vite preview on a free local port, tests the build and shuts down the server. CI runs these checks on Linux before uploading the Pages artifact. The SQL exercises need access to `extensions.duckdb.org` for the Parquet extension.
+After building, run the browser checks from the repository root. `check:browser` starts Vite preview on a free local port, tests the build and shuts down the server. CI runs these checks on Linux before uploading the Pages artifact. The SQL exercises need access to `extensions.duckdb.org` for the Parquet extension.
 
 Add `--with-deps` to the install command if Chromium needs system libraries on Linux. To use an installed Edge or Chrome, set `PLAYWRIGHT_CHANNEL` to `msedge` or `chrome`.
 
@@ -268,7 +291,7 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 ### DuckDB · Consultar archivos e interpretar planes de ejecución
 
 - Ejecutarás SQL directamente sobre archivos CSV y Parquet. Filtrarás filas con `WHERE`, las agruparás con `GROUP BY` y [combinarás dos tablas con `JOIN`](https://rublaman.github.io/flight-anatomy/tecnologia/#f3).
-- [Interpretarás el plan de una consulta](https://rublaman.github.io/flight-anatomy/tecnologia/#motor) para saber qué columnas lee DuckDB, qué filtros aplica y cuántas filas devuelve cada paso.
+- [Seguirás el DL752 en el plan de una consulta](https://rublaman.github.io/flight-anatomy/tecnologia/?consulta=fases#motor). Cambiarás las fechas, compararás las filas estimadas con las devueltas y verás el SQL optimizado que se grabó en DuckDB 2.0.1.
 
 ### DuckLake · Versionar tablas y reproducir resultados
 
@@ -284,8 +307,14 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
 | [9 ejercicios de SQL](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-sql) | Filtra filas, agrupa vuelos y detecta ID repetidos. | SQL en vivo |
 | [6 ejercicios del DL752](https://rublaman.github.io/flight-anatomy/caso/#duckdb) | Mide las tres fases del vuelo con `date_diff`. | SQL en vivo |
 | [DuckDB y Parquet](https://rublaman.github.io/flight-anatomy/tecnologia/#practicas) | Compara `COUNT(*)` con `COUNT(tierra_salida_us)` por estado del vuelo. | SQL en vivo |
-| [Snapshots de DuckLake](https://rublaman.github.io/flight-anatomy/laboratorio/#f4) | Localiza en disco el valor original y el corregido. | Captura |
+| [Snapshots de DuckLake](https://rublaman.github.io/flight-anatomy/laboratorio/#f4) | Compara tres totales y elige qué Parquet compartir. | Captura |
+| [Cambios incrementales](https://rublaman.github.io/flight-anatomy/laboratorio/#incremental) | Repite un cambio y recupera la copia si falta historial. | Simulación |
 | [Filtros de DuckLake](https://rublaman.github.io/flight-anatomy/tecnologia/#filtros-lago) | Compara los archivos leídos con `AND` y `OR`. | Captura |
+| [Ingeniería de datos](https://rublaman.github.io/flight-anatomy/laboratorio/#avisos) | Valida avisos JSON, audita una corrección y recupera un informe tras compactar. | Capturas nativas |
+| [Vuelos similares](https://rublaman.github.io/flight-anatomy/laboratorio/#similares) | Ordena los vuelos de septiembre por las tres duraciones con NEAREST. | Captura nativa |
+| [Simulador de Athena](https://rublaman.github.io/flight-anatomy/arquitectura/#athena) | Sigue el filtro del DL752 desde el navegador hasta S3 y Glue. | Simulación |
+| [Calculadora de Athena](https://rublaman.github.io/flight-anatomy/arquitectura/#coste-athena) | Estima el cómputo por separado del almacenamiento y las solicitudes sin llamar a AWS. | Simulación |
+| [Experimentos de arquitectura](https://rublaman.github.io/flight-anatomy/arquitectura/#frozen) | Comprueba la compatibilidad de Frozen DuckLake, compara dos clientes Quack y reconstruye los dos meses con dbt. | Capturas locales |
 | [Validación de lotes](https://rublaman.github.io/flight-anatomy/laboratorio/#practicar-cargas) | Busca una fila errónea y decide si revertir la carga. | Simulación |
 | [**DuckDB 2.0**](#prácticas-en-local) | Examina el SQL optimizado con `EXPLAIN (SQL)`. | Local |
 | [**DuckLake 1.1**](#practica-ducklake) | Recupera un total anterior con `AT (VERSION => 1)`. | Local |
@@ -442,9 +471,26 @@ Si PowerShell bloquea `npm.ps1`, usa `npm.cmd`. Si `npm ci` devuelve `EPERM` al 
 </details>
 
 <details>
+<summary>Repetir los tres experimentos opcionales de arquitectura</summary>
+
+Con las dependencias de la web instaladas, ejecuta desde la raíz en PowerShell con Python 3.13. El [proyecto aislado](experimentos/pyproject.toml) tiene su propio lockfile. La primera ejecución necesita descargar los paquetes, Chromium y las extensiones oficiales. No usa AWS ni el catálogo de trabajo.
+
+~~~powershell
+npm --prefix web exec -- playwright install chromium
+uv sync --project experimentos --locked --no-python-downloads --python (Get-Command python).Source
+uv run --project experimentos --locked --no-python-downloads python experimentos/ensayos.py
+~~~
+
+Usa `--solo frozen`, `--solo quack` o `--solo dbt` para repetir un ensayo. Por defecto se comprueban los resultados en carpetas temporales. Con `--guardar` también se regeneran las capturas correspondientes de `web/public/capturas` y sus huellas en `web/src/datos/capturas/arquitecturas.json`. Revisa ambos cambios juntos. El [protocolo y los límites](docs/architecture.md#experimentos-locales-de-arquitectura) explican por qué el ensayo de Frozen DuckLake termina al detectar la incompatibilidad.
+
+</details>
+
+<details>
 <summary><a name="comprueba-o-regenera-los-datos"></a>Verifica los datos, compila la web y prueba el recorrido en el navegador</summary>
 
 Instala primero las dependencias de la web. La carga de datos y la prueba de paridad requieren Python 3.13 y uv.
+
+Para los experimentos opcionales de arquitectura, `check:data` contrasta las capturas guardadas con las entradas publicadas y el SQL. No inicia los servidores de ensayo ni instala dbt.
 
 ~~~sh
 uv sync --locked --no-python-downloads
@@ -453,9 +499,9 @@ npm --prefix web run check:data
 npm --prefix web run build
 ~~~
 
-`check:data` ejecuta las mismas consultas sobre los mismos Parquet en DuckDB nativo y DuckDB-Wasm. La compilación queda en `web/dist`. El [workflow de Pages](.github/workflows/pages.yml) comprueba Linux y Windows en pull requests y en las ejecuciones de cualquier rama. Cada push a `main` y cada ejecución manual desde `main` publican la compilación de Linux cuando pasan ambas comprobaciones.
+`check:data` ejecuta las mismas consultas sobre los mismos Parquet en DuckDB nativo y DuckDB-Wasm. También verifica las [capturas del Laboratorio](web/scripts/generar-laboratorio.py) y los [ensayos nativos](web/scripts/capturar-ingenieria.py) en entornos aislados. La primera ejecución necesita conexión a internet para instalar la extensión DuckLake. La compilación queda en `web/dist`. El [workflow de Pages](.github/workflows/pages.yml) comprueba Linux y Windows en pull requests y en las ejecuciones de cualquier rama. Cada push a `main` y cada ejecución manual desde `main` publican la compilación de Linux cuando pasan ambas comprobaciones.
 
-Después de compilar, ejecuta las cuatro pruebas de navegador desde la raíz del repositorio. `check:browser` inicia Vite preview en un puerto local libre, prueba la compilación y cierra el servidor. El flujo de CI las ejecuta en Linux antes de subir el artefacto de Pages. Los ejercicios SQL necesitan acceso a `extensions.duckdb.org` para cargar la extensión Parquet.
+Después de compilar, ejecuta las pruebas de navegador desde la raíz del repositorio. `check:browser` inicia Vite preview en un puerto local libre, prueba la compilación y cierra el servidor. El flujo de CI las ejecuta en Linux antes de subir el artefacto de Pages. Los ejercicios SQL necesitan acceso a `extensions.duckdb.org` para cargar la extensión Parquet.
 
 Si en Linux faltan bibliotecas del sistema para Chromium, añade `--with-deps` al comando de instalación. Para usar Edge o Chrome ya instalados, define `PLAYWRIGHT_CHANNEL` con el valor `msedge` o `chrome`.
 

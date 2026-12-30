@@ -244,11 +244,18 @@ WHERE id = 1;</code></pre>
             </div>
           </section>
         </div>
+        <p><a href="#avisos">{{Inspect incoming alerts with VARIANT and audit a correction||Inspeccionar avisos con VARIANT y auditar una corrección}}</a></p>
         <div class="paso-guia">
           <span>{{The simulator shows which version is saved. In the recording, you'll see what happens to the previous row when you correct its minutes.||El simulador muestra qué versión se guarda. En la grabación verás qué pasa con la fila anterior cuando corriges sus minutos.}}</span>
           <a href="#f4">{{Follow a correction||Seguir una corrección}}</a>
         </div>
       </section>
+
+      <section id="avisos" hidden class="lab-seccion ingenieria" aria-labelledby="avisos-titulo"></section>
+      <section id="auditoria" hidden class="lab-seccion ingenieria" aria-labelledby="auditoria-titulo"></section>
+      <section id="esquema" hidden class="lab-seccion ingenieria" aria-labelledby="esquema-titulo"></section>
+      <section id="compactacion" hidden class="lab-seccion ingenieria" aria-labelledby="compactacion-titulo"></section>
+      <section id="similares" hidden class="lab-seccion ingenieria" aria-labelledby="similares-titulo"></section>
 
       <section id="f7" hidden class="lab-seccion puertas" aria-labelledby="titulo-f7">
         <div class="lab-intro">
@@ -281,10 +288,16 @@ WHERE id = 1;</code></pre>
       <section id="m7" hidden class="lab-seccion puertas" aria-labelledby="titulo-m7">
         <div class="lab-intro">
           <p>{{Intermediate level · 9 min · Conceptual simulation inspired by <a href="https://docs.starlake.ai/qod/operating/branching">QoD</a>||Nivel medio · 9 min · Simulación conceptual inspirada en <a href="https://docs.starlake.ai/qod/operating/branching">QoD</a>}}</p>
-          <h2 id="titulo-m7">{{Which gate should the team see?||¿Qué puerta debe ver el equipo?}}</h2>
-          <p>{{Start with “Prioritize Operations”. Select each ID, compare the two sources and explain which gate to keep. Select “Review decisions”, then simulate approval and publication. Compare “Current query” with “Previous report”. What else needs to happen for the new assignments to appear in an export?||Empieza con «Priorizar Operaciones». Selecciona cada ID, compara las dos fuentes y justifica qué puerta conservas. Pulsa «Revisar decisiones» y simula la publicación. Compara «Consulta actual» con «Informe anterior». ¿Qué necesitas hacer para que las puertas aparezcan en una nueva exportación?}}</p>
+          <h2 id="titulo-m7">1 · {{Which gate should the team see?||¿Qué puerta debe ver el equipo?}}</h2>
+          <p>{{Start with “Prioritize Operations”. Choose a gate for each ID and explain why. Select “Review decisions”, then “Simulate another alert”. Review again before publishing or cancel the proposal. If you publish, compare “Current query” with “Previous report”. How would you update the export?||Empieza con «Priorizar Operaciones». Elige una puerta por ID y explica por qué. Pulsa «Revisar decisiones» y después «Simular otro aviso». Vuelve a revisar antes de publicar o cancela la propuesta. Si publicas, compara «Consulta actual» con «Informe anterior». ¿Cómo actualizarías la exportación?}}</p>
           <p>{{Start from the <a href="#f7">gate draft</a> in an independent copy. Both departures are fictional. Planning uses an old reference and Operations receives a verified alert while preparing the proposal. If both sources change the same gate and disagree, apply the chosen resolution policy.||Partimos del <a href="#f7">borrador de puertas</a> en una copia independiente. Las dos salidas son ficticias. Planificación usa una referencia antigua y Operaciones recibe un aviso verificado mientras se prepara la propuesta. Si ambas fuentes cambian la misma puerta y discrepan, aplica la política elegida.}}</p>
         </div>
+        <h3>2 · {{Predict a race||Predice qué pasará}}</h3>
+        <p>{{3.5 · Independent simulation. After reviewing, simulate another alert before publishing. The new Operations gate takes effect immediately.||3.5 · Simulación independiente. Tras revisar, simula otro aviso antes de publicar. La nueva puerta de Operaciones entra en vigor en ese instante.}}</p>
+        <label>{{Can the old review still be published?||¿Se podrá publicar la revisión anterior?}}
+          <select id="prediccion-m7"><option value="">{{Choose…||Elige…}}</option><option value="no">No</option><option value="si">{{Yes||Sí}}</option></select>
+        </label>
+        <h3>3 · {{Compare sources||Compara las fuentes}}</h3>
         <div id="lineas-m7"></div>
         <div class="lab-acciones">
           <label>{{Scenario||Escenario}}
@@ -295,6 +308,7 @@ WHERE id = 1;</code></pre>
         </div>
         <div id="tabla-m7"></div>
         <p id="detalle-m7" role="status"></p>
+        <h3>4 · {{Review and simulate publication||Revisa y simula la publicación}}</h3>
         <form id="revision-m7">
           <label>{{Why did you choose those gates?||¿Por qué eliges esas puertas?}}
             <textarea required maxlength="300" id="motivo-m7" rows="2" placeholder="{{Name the source for each decision||Indica qué fuente respalda cada decisión}}"></textarea>
@@ -302,11 +316,13 @@ WHERE id = 1;</code></pre>
           <div class="lab-acciones">
             <button class="primary" id="revisar-m7">{{Review decisions||Revisar decisiones}}</button>
             <button class="secondary" type="button" id="publicar-m7" disabled>{{Simulate approval and publication||Simular aprobación y publicación}}</button>
+            <button class="secondary" type="button" id="cancelar-m7">{{Cancel proposal||Cancelar propuesta}}</button>
             <button class="secondary" type="button" id="reiniciar-m7">{{Reset review||Reiniciar revisión}}</button>
           </div>
         </form>
         <p role="status" id="respuesta-m7"></p>
-        <h3>{{What does someone see when they open the report?||¿Qué ve quien abre el informe?}}</h3>
+        <p id="version-m7" role="status"></p>
+        <h3>5 · {{What does someone see when they open the report?||¿Qué ve quien abre el informe?}}</h3>
         <div class="lab-acciones">
           <label>{{Data source||Lectura}}
             <select id="lectura-m7"><option>{{Current query||Consulta actual}}</option><option>{{Previous report||Informe anterior}}</option><option hidden>{{New export||Exportación nueva}}</option></select>
@@ -317,6 +333,19 @@ WHERE id = 1;</code></pre>
         <details><summary>{{Hint and solution · Resolve each cell||Pista y solución · Cómo decidir por celda}}</summary>
           <p>{{If only one source changes a gate, keep that change. If both propose the same gate, there’s no conflict. In the first scenario, accept A12 and keep C09 because of the verified alert. B04 would fill the blank but contradict the alert. Try simulating another alert after review and before publication.||Si solo cambia una parte, conserva su cambio. Si ambas eligen lo mismo, coinciden. En el caso inicial acepta A12 y conserva C09 por el aviso verificado. B04 también completa la fila, pero contradice el aviso. Prueba otro aviso después de revisar y antes de publicar.}}</p>
         </details>
+        <h3>6 · {{Who decides?||¿Quién decide?}}</h3>
+        <p>{{Compare this human decision with <a href="%BASE_URL%tecnologia/?conflicto=archivo#concurrencia">two deletes in the same file</a>. DuckLake checks transaction compatibility. The team decides which alert to trust.||Contrasta la decisión humana con <a href="%BASE_URL%tecnologia/?conflicto=archivo#concurrencia">dos borrados en un mismo archivo</a>. DuckLake comprueba la compatibilidad de las transacciones. El equipo decide qué aviso merece confianza.}}</p>
+        <form id="cierre-m7">
+          <label>{{Without hints · A colleague commits a change while you review. Both gates still look the same. What now?||Sin pistas · Alguien confirma un cambio mientras revisas. Las dos puertas parecen iguales. ¿Qué haces?}}
+            <select id="variante-m7" required><option value="">{{Choose…||Elige…}}</option><option value="publicar">{{Publish using the old review||Publicar con la revisión anterior}}</option><option value="leer">{{Read the new version and review again||Leer la nueva versión y volver a revisar}}</option></select>
+          </label>
+          <label>{{For self-review, name the versions, the confirmed gate and the limit of automatic retries. Justify your answer.||Para tu revisión, indica las versiones, la puerta confirmada y el límite del reintento automático. Justifica tu respuesta.}}
+            <textarea id="conclusion-m7" rows="2" required maxlength="300"></textarea>
+          </label>
+          <button class="secondary">{{Check interpretation||Comprobar interpretación}}</button>
+          <p id="resultado-m7" role="status"></p>
+        </form>
+        <p><a href="#similares">{{Find similar flights using NEAREST||Buscar vuelos similares con NEAREST}}</a></p>
         <h3>{{From copy to report||De la copia al informe}}</h3>
         <p>{{A <strong>snapshot</strong> gives you a fixed version to read. A <strong>data branch</strong> lets you make changes separately from that version. The <strong>proposal</strong> collects the changes. During <strong>review</strong>, you compare each proposed value with the original and current values.||El <strong>snapshot</strong> fija una versión de lectura. Una <strong>rama de datos</strong> permite escribir por separado a partir de esa base. La <strong>propuesta</strong> reúne los cambios. La <strong>revisión</strong> compara cada celda con la base y el estado vigente.}}</p>
         <p>{{A <strong>transaction</strong> commits all changes together or rolls them all back. In this simulation, <strong>publishing</strong> makes the approved result visible to the query. <strong>Exporting</strong> saves a fixed copy. The pilot commits changes to a route and month locally and publishes the web export separately.||Una <strong>transacción</strong> confirma todos los cambios juntos o los deshace. Aquí simulamos la <strong>publicación</strong> al hacer visible el resultado aprobado en la consulta. La <strong>exportación</strong> crea una copia fija. En el piloto se confirma una ventana local y se publica la entrega web por separado.}}</p>

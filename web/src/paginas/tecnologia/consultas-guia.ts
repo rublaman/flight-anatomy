@@ -6,7 +6,7 @@ import { tablaLaboratorio } from "../../ui/tabla";
 import { flujoSql } from "../../duckdb/flujo-sql";
 import { alTerminarConsulta } from "../../duckdb/editor-sql";
 import par from "../../sql/guia/guia-par.sql?raw";
-import fases from "../../sql/guia/guia-fases.sql?raw";
+import { practicaMotor } from "./practica-motor";
 import cobertura from "../../sql/guia/guia-cobertura.sql?raw";
 import metar from "../../sql/guia/guia-metar.sql?raw";
 import vector from "../../sql/guia/guia-vector.sql?raw";
@@ -23,12 +23,10 @@ const preguntas = {
     plan: trad("Open the Parquet scan. Which columns and filters does it use? A column can appear in a filter without appearing in the result.", "Abre la lectura de Parquet. Busca las columnas que necesita y los filtros que aplica. Una columna puede intervenir en un filtro aunque no aparezca en la tabla de resultados."),
   },
   fases: {
-    sql: fases,
-    operacion: trad("Calculate", "Calcular"),
+    operacion: trad("Filter", "Filtrar"),
     objetivo: trad("Compare the three phase durations with the gate-to-gate total and the arrival delay.", "Compara las tres fases del viaje con el total y el retraso respecto al horario."),
-    pista: trad("For each flight, add the times at JFK, in the air and at LAX. Check the total. Subtract the September 18 total from the September 25 total. How does that difference compare with each flight’s arrival delay?", "Suma salida, aire y llegada en cada fila y comprueba el total. Resta el total del día 18 al del 25. Compara la diferencia con retraso, que mide cuántos minutos antes o después de lo previsto llegó cada viaje."),
-    lectura: trad("419 − 322 = 97 extra minutes from gate to gate. On September 25, DL752 arrived 49 minutes late. The −5 for September 18 means the flight arrived five minutes early. Arrival delays use each flight’s own schedule.", "419 − 322 = 97 minutos más de viaje. La llegada del 25 fue 49 minutos más tarde de lo previsto. El −5 del día 18 significa que llegó cinco minutos antes. Cada cifra usa una referencia distinta."),
-    plan: trad("Look for projections, the steps that choose or calculate columns. When asking for more columns, new expressions appear, even if the same two dates are selected.", "Busca las proyecciones, los pasos que eligen o calculan columnas. Al pedir más columnas aparecen nuevas expresiones, aunque se seleccionen las mismas dos fechas."),
+    pista: trad("WHERE keeps DL and 752. Toggle the dates to add or remove just the condition on dof. ORDER BY keeps the flights in date order.",
+      "WHERE conserva DL y 752. La casilla añade o quita solo la condición sobre dof. ORDER BY mantiene los viajes en orden de fecha."),
   },
   cobertura: {
     sql: cobertura,
@@ -136,6 +134,7 @@ export function montarConsultas() {
   const estado = elemento("guia-estado");
   const panel = elemento("sql-plan");
   const salida = elemento("guia-tabla");
+  let muestraVisible = "";
   const lectura = elemento("guia-lectura");
   const vectores = elemento("vectores");
   let viernes: Fila[] = [];
@@ -143,16 +142,20 @@ export function montarConsultas() {
     boton.addEventListener("click", () => dibujarVectores(viernes, Number(boton.dataset.desde)));
   }
   let seleccion: Pregunta = "par";
+  const practica = practicaMotor(datos, () => elegir("fases"));
+  const consulta = () => seleccion === "fases" ? practica.sql() : preguntas[seleccion].sql;
+  const controles = [...opciones, ejecutar, medir, elemento<HTMLInputElement>("fases-fechas"),
+    elemento<HTMLButtonElement>("fases-restaurar")];
   function elegir(clave: Pregunta) {
     seleccion = clave;
+    practica.mostrar(clave === "fases");
     for (const boton of opciones) {
       const activa = boton.dataset.consulta === clave;
       boton.setAttribute("aria-pressed", String(activa));
     }
-    const { sql, pista, operacion, objetivo } = preguntas[clave];
+    const { pista, operacion, objetivo } = preguntas[clave];
     const codigo = elemento("guia-sql");
-    // Las cinco consultas son fijas. El resaltado conserva el texto que se copia.
-    const lineas = sql.trim().split(/\r?\n/).map(linea => {
+    const lineas = consulta().trim().split(/\r?\n/).map(linea => {
       const tramo = nodo("span");
       resaltarSql(tramo, linea);
       return tramo;
@@ -172,57 +175,67 @@ export function montarConsultas() {
       for (const linea of lineas) {
         const origen = linea.textContent.includes("read_parquet");
         const salida = /^(SELECT| {7}|ORDER BY)/.test(linea.textContent);
-        const operacion = clave === "fases" ? linea.textContent.includes("60000000")
-          : /^(WHERE|GROUP BY|JOIN|  USING|  AND)/.test(linea.textContent);
+        const operacion = /^(WHERE|GROUP BY|JOIN|  USING|  AND)/.test(linea.textContent);
         linea.classList.toggle("linea-activa", [origen, operacion, salida][paso]);
       }
     });
     vectores.hidden = panel.hidden = lectura.hidden = true;
     salida.replaceChildren();
+    muestraVisible = "";
     estado.textContent = trad("The query uses real data from September 2026.", "La consulta usa los datos reales de septiembre de 2026.");
   }
   async function consultar(plan: boolean) {
-    const pregunta = preguntas[seleccion];
     const accion = plan ? medir : ejecutar;
     const conFoco = document.activeElement === accion;
-    for (const boton of [...opciones, ejecutar, medir]) boton.disabled = true;
-    vectores.hidden = panel.hidden = lectura.hidden = true;
-    salida.replaceChildren();
+    for (const boton of controles) boton.disabled = true;
+    lectura.hidden = true;
+    if (seleccion !== "fases") panel.hidden = true;
     flujo.limpiar();
     estado.textContent = trad("Preparing files and running the query in DuckDB-Wasm…", "Preparando los archivos y ejecutando la consulta en DuckDB-Wasm…");
     try {
       const motor = await datos();
-      const resultado = await motor.ejemplo(pregunta.sql, plan, seleccion === "metar");
+      const resultado = await motor.ejemplo(consulta(), plan, seleccion === "metar");
       if (resultado.tipo === "plan") {
-        panel.hidden = false;
-        mostrarPlan(resultado.plan);
+        if (seleccion === "fases") practica.medir(resultado.plan);
+        else {
+          panel.hidden = false;
+          mostrarPlan(resultado.plan);
+        }
         flujo.plan();
-        estado.textContent = trad("Plan measured with EXPLAIN ANALYZE. You can inspect it below.", "Plan medido con EXPLAIN ANALYZE. Puedes inspeccionarlo debajo.");
-        lectura.textContent = pregunta.plan;
+        estado.textContent = muestraVisible + trad("Live profile measured with EXPLAIN ANALYZE in DuckDB-Wasm.", "Perfil en vivo medido con EXPLAIN ANALYZE en DuckDB-Wasm.");
+        if (seleccion !== "fases") lectura.textContent = preguntas[seleccion].plan;
       } else {
         if (seleccion === "vector") {
           viernes = resultado.muestra;
           dibujarVectores(viernes, 18);
           vectores.hidden = false;
         } else {
-          salida.append(tabla(resultado.muestra, trad("Query result", "Resultado de la consulta")));
+          salida.replaceChildren(tabla(resultado.muestra, trad("Query result", "Resultado de la consulta")));
+          if (seleccion === "fases") practica.registrar(resultado.totalFilas, resultado.muestra);
         }
-        estado.textContent = resultado.totalFilas + trad(" Rows returned by DuckDB-Wasm.", " filas devueltas por DuckDB-Wasm.");
+        const muestra = resultado.muestra.length < resultado.totalFilas
+          ? resultado.muestra.length + trad(" of ", " de ") : "";
+        estado.textContent = muestra + resultado.totalFilas + trad(" rows returned by DuckDB-Wasm.", " filas devueltas por DuckDB-Wasm.");
+        muestraVisible = muestra ? estado.textContent + " " : "";
         flujo.filas(resultado.totalFilas, Object.keys(resultado.muestra[0] ?? {}));
-        lectura.textContent = pregunta.lectura;
+        if (seleccion !== "fases") lectura.textContent = preguntas[seleccion].lectura;
       }
-      lectura.hidden = false;
+      lectura.hidden = seleccion === "fases";
     } catch (error) {
       flujo.error();
-      panel.hidden = true;
       estado.textContent = trad("Couldn’t query the published files. Check your connection and try again. ", "No se pudo consultar la entrega. Revisa la conexión y vuelve a intentarlo. ") + String(error);
     } finally {
-      for (const boton of [...opciones, ejecutar, medir]) boton.disabled = false;
+      for (const boton of controles) boton.disabled = false;
       if (conFoco && document.activeElement === document.body) accion.focus({ preventScroll: true });
     }
   }
   opciones.forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.consulta === seleccion) return;
     elegir(b.dataset.consulta as Pregunta);
+    const url = new URL(location.href);
+    if (seleccion === "fases") url.searchParams.set("consulta", seleccion);
+    else url.searchParams.delete("consulta");
+    history.replaceState(history.state, "", url);
   }));
   ejecutar.addEventListener("click", () => consultar(false));
   medir.addEventListener("click", () => consultar(true));
@@ -239,7 +252,7 @@ export function montarConsultas() {
     medir.focus({ preventScroll: true });
     void consultar(true);
   });
-  elegir("par");
+  elegir(new URLSearchParams(location.search).get("consulta") === "fases" ? "fases" : "par");
 }
 
 export function montarProyeccion() {

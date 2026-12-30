@@ -2,11 +2,13 @@ import { trad, ingles, regionIdioma, traducirHtml } from "../idioma";
 import { elemento, nodo } from "../ui/formato";
 import panel from "./plan.html?raw";
 
-type Operador = {
+export type Operador = {
   operator_name: string;
   operator_type: string;
   operator_cardinality?: number;
   operator_rows_scanned?: number;
+  row_groups_scanned?: number;
+  total_row_groups_to_scan?: number;
   operator_timing?: number;
   extra_info?: Record<string, unknown>;
   children?: Operador[];
@@ -41,7 +43,6 @@ const etiquetas: Partial<Record<string, string>> = {
   Filters: trad("Scan filters", "Filtros de lectura"),
   Expression: trad("Filter expression", "Expresión del filtro"),
   "Order By": trad("Sort keys", "Claves de ordenación"),
-  "Estimated Cardinality": trad("Estimated rows", "Filas estimadas"),
   "Total Files Read": trad("Files read", "Archivos leídos"),
   "Join Type": trad("Join type", "Tipo de cruce"),
   Conditions: trad("Conditions", "Condiciones"),
@@ -87,13 +88,19 @@ function ficha(operador: Operador, nombre: string) {
     metricas.append(grupo);
   }
 
-  if (operador.operator_cardinality !== undefined) metrica(trad("Output rows", "Filas de salida"), numero.format(operador.operator_cardinality));
-  if (operador.operator_timing !== undefined) metrica(trad("Operator time", "Tiempo del operador"), tiempo(operador.operator_timing));
-  if (operador.operator_type === "TABLE_SCAN" && operador.operator_rows_scanned !== undefined) {
-    metrica(trad("Rows examined", "Filas examinadas"), numero.format(operador.operator_rows_scanned));
+  const sinDato = trad("No data", "Sin dato");
+  const estimacion = operador.extra_info?.["Estimated Cardinality"];
+  metrica(trad("Estimated rows", "Filas estimadas"), estimacion == null || estimacion === "" ? sinDato : String(estimacion));
+  metrica(trad("Output rows", "Filas de salida"), operador.operator_cardinality == null ? sinDato : numero.format(operador.operator_cardinality));
+  metrica(trad("Operator time", "Tiempo del operador"), operador.operator_timing == null ? sinDato : tiempo(operador.operator_timing));
+  if (operador.operator_type === "TABLE_SCAN") {
+    metrica(trad("Scan counter", "Contador de lectura"), operador.operator_rows_scanned == null ? sinDato : numero.format(operador.operator_rows_scanned));
+    metrica(trad("Row groups scanned", "Grupos de filas leídos"), operador.row_groups_scanned == null ? sinDato :
+      numero.format(operador.row_groups_scanned) + (operador.total_row_groups_to_scan == null ? "" : " / " + numero.format(operador.total_row_groups_to_scan)));
   }
 
   for (const [clave, valor] of Object.entries(operador.extra_info ?? {})) {
+    if (clave === "Estimated Cardinality") continue;
     const grupo = nodo("div");
     const detalle = nodo("dd");
     const texto = Array.isArray(valor) ? valor.join("\n") : typeof valor === "string" ? valor : JSON.stringify(valor);
@@ -106,11 +113,21 @@ function ficha(operador: Operador, nombre: string) {
     grupo.append(nodo("dt", etiquetas[clave] ?? clave), detalle);
     medidas.append(grupo);
   }
-  return [titulo, codigo, metricas, medidas];
+  const salida = operador.operator_cardinality;
+  const piezas = [titulo, codigo, metricas];
+  if (estimacion != null && estimacion !== "" && salida != null && Number(estimacion) !== salida) {
+    piezas.push(nodo("p", ingles
+      ? `DuckDB expected ${estimacion} rows. This step actually passed ${numero.format(salida)} on.`
+      : `DuckDB esperaba ${estimacion} filas. Este paso entregó ${numero.format(salida)} en esta ejecución.`, "nota"));
+  }
+  return [...piezas, medidas];
 }
 
-export function mostrarPlan(fuente: string) {
+export function mostrarPlan(fuente: string, captura?: { operadores: Operador[]; version: string }) {
   elemento("sql-plan").innerHTML = traducirHtml(panel, ingles);
+  elemento("plan-titulo").textContent = captura
+    ? trad("Native profile · DuckDB ", "Perfil nativo grabado · DuckDB ") + captura.version
+    : trad("Live profile · DuckDB-Wasm", "Perfil en vivo · DuckDB-Wasm");
   const grafo = elemento("plan-grafo");
   const visual = elemento("plan-visual");
   const inspector = elemento("plan-inspector");
@@ -125,7 +142,7 @@ export function mostrarPlan(fuente: string) {
 
   try {
     const perfil = JSON.parse(fuente) as { children?: Operador[] };
-    operadores = (perfil.children ?? []).flatMap((operador) => operador.operator_type === "EXPLAIN_ANALYZE"
+    operadores = captura?.operadores ?? (perfil.children ?? []).flatMap((operador) => operador.operator_type === "EXPLAIN_ANALYZE"
       ? operador.children ?? [] : [operador]);
   } catch { /* La salida de DuckDB sigue disponible en el desplegable. */ }
 
@@ -159,11 +176,11 @@ export function mostrarPlan(fuente: string) {
       const etiqueta = nodo("span", undefined, "plan-etiqueta");
       etiqueta.append(nodo("strong", nombre), nodo("code", codigo));
       const datos = nodo("span", undefined, "plan-cifra");
-      if (operador.operator_cardinality !== undefined) {
+      if (operador.operator_cardinality != null) {
         datos.append(nodo("strong", numero.format(operador.operator_cardinality)
           + (operador.operator_cardinality === 1 ? trad(" row", " fila") : trad(" rows", " filas"))));
       }
-      if (operador.operator_timing !== undefined) datos.append(nodo("span", tiempo(operador.operator_timing)));
+      if (operador.operator_timing != null) datos.append(nodo("span", tiempo(operador.operator_timing)));
       boton.append(icono, etiqueta, datos);
       boton.addEventListener("click", () => {
         activo?.setAttribute("aria-pressed", "false");

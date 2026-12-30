@@ -385,6 +385,33 @@ article.lectura-tecnica { display: grid; gap: 12px var(--columnas); }
 .consulta-viva, .preguntas { min-width: 0; }
 .preguntas p:last-child, .consulta-viva p:last-of-type { margin-bottom: 0; }
 #guia-tabla:not(:empty) { margin-top: 12px; }
+#guia-tabla .lab-tabla-scroll { max-height: 18rem; }
+#guia-tabla th { position: sticky; top: 0; }
+.fases-bloque { grid-column: 1/-1; min-width: 0; padding: var(--pad); border-top: 1px solid var(--line); }
+.fases-bloque .tec-opciones { margin: 14px 0 0; gap: 8px; }
+.fases-bloque [aria-pressed=true] { border-color: var(--a); color: var(--a); box-shadow: inset 0 0 0 1px var(--a); }
+.fases-bloque form { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 20px; }
+.fases-bloque p, #fases-guardado { color: var(--muted); line-height: 1.55; }
+#fases-guardado:not(:empty) { display: block; margin-top: 10px; }
+.fases-bloque p:empty, #fases-acierto:empty { display: none; }
+#fases-inicio h4, #fases-ejecutar h4, .fases-bloque h4 { font-size: 1.15rem; }
+#fases-ejecutar h4, #fases-inicio h4:last-of-type { margin-top: 22px; }
+#tecnologia .cuaderno label { margin: 10px 0 14px; }
+#tecnologia .cuaderno .fases-filtro { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 4px 0 10px; cursor: pointer; }
+#fases-fechas { width: 20px; height: 20px; accent-color: var(--a); }
+.cuaderno :is(input[type=number], textarea, select) { display: block; font: inherit; font-weight: 500; margin-top: 6px; min-height: 44px; padding: 8px; color: var(--ink); background: var(--surface); border-radius: 6px; border: 1px solid var(--control); }
+.cuaderno input[type=number] { width: min(100%, 8rem); font-variant-numeric: tabular-nums; }
+.cuaderno textarea { width: min(100%, var(--lectura)); resize: vertical; }
+.cuaderno select { white-space: normal; padding-right: 22px; }
+.fases-tramos { display: flex; flex-wrap: wrap; gap: 0 22px; }
+#fases-optimizado pre { max-height: 24rem; overflow: auto; }
+#fases-recuentos, #fases-origen { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#fases-recuentos { color: var(--a); font-weight: 650; }
+#fases-hitos td { font-variant-numeric: tabular-nums; }
+#fases-hitos tbody tr:nth-child(5) td { border-top: 2px solid var(--control); }
+@media (max-width: 430px) {
+  #fases-hitos :is(th, td) { font-size: .82rem; padding-inline: 4px; }
+}
 #guia-estado { font-size: .93rem; overflow-wrap: anywhere; }
 #guia-lectura, #tecnologia #sql-plan { grid-column: 1/-1; }
 #guia-lectura { margin: 0; padding: 20px var(--pad); max-width: none; background: var(--a-light); border-radius: 0 0 12px 12px; }

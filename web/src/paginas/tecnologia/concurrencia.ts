@@ -46,7 +46,7 @@ export function montarConcurrencia() {
       caso.desenlace,
     ][paso] + trad(" New query · ", " Nueva lectura · ") + lectura + ".";
   }
-  let escenario = 0;
+  let escenario = new URLSearchParams(location.search).get("conflicto") === "archivo" ? 1 : 0;
   let momento = 2;
   casos.forEach((boton, i) => boton.onclick = () => { escenario = i; dibujar(escenario, momento); });
   pasos.forEach((boton, i) => boton.onclick = () => { momento = i; dibujar(escenario, momento); });

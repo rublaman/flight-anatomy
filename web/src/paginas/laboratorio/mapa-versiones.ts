@@ -13,7 +13,7 @@ function inventario(version: number) {
       posiciones.some(p => p === pos) ? [] : [{
         id: Number(id), vuelo, minutos: Number(minutos), datos, pos,
       }]));
-  return { version, filas, ficheros: archivos.length, columnas: tabla?.columnas.length ?? 0 };
+  return { version, filas, archivos, ficheros: archivos.length, columnas: tabla?.columnas.length ?? 0 };
 }
 
 type Inventario = ReturnType<typeof inventario>;
@@ -89,6 +89,12 @@ export function mapaVersiones(panel: HTMLElement, a: number, b: number) {
       const diferencia = (y?.minutos ?? 0) - (x?.minutos ?? 0);
       const rotulo = "ID " + id + " · " + (x ?? y).vuelo + trad(" · Change of ", " · Variación de ") + (diferencia > 0 ? "+" : "") + diferencia + " min";
       detalle.replaceChildren(nodo("strong", rotulo), nodo("span", explicar(x, y)));
+      if (x && y && x.minutos !== y.minutos) {
+        const baja = destino.archivos.find(ar => ar.datos === x.datos && ar.posiciones.some(p => p === x.pos));
+        if (baja) detalle.append(nodo("span", `V${b} · ${baja.borrados} ` +
+          trad("excludes ", "excluye ") + `${x.datos} · pos. ${x.pos}. ` +
+          trad("Read ", "Se lee ") + `${y.datos} · pos. ${y.pos}.`));
+      }
     }
     grafico.querySelectorAll<HTMLElement>("[data-fila]").forEach(f =>
       f.classList.toggle("elegida", f.dataset.fila === String(id)));

@@ -8,6 +8,7 @@
 | Modificar una página | El HTML de [web/](../web/) define la URL. Cada página tiene su módulo en [web/src/paginas/](../web/src/paginas/). Por ejemplo, [caso/index.html](../web/caso/index.html) carga [caso.ts](../web/src/paginas/caso/caso.ts). |
 | Cambiar una consulta del navegador | [web/src/sql/](../web/src/sql/) agrupa las consultas por uso. [web/tests/paridad.mjs](../web/tests/paridad.mjs) lee los mismos archivos que la aplicación para contrastar resultados entre motores. |
 | Regenerar material didáctico | [web/scripts/](../web/scripts/) contiene los generadores de capturas. [scripts/capturar_raw.py](../scripts/capturar_raw.py) contrasta las muestras de originales con las entregas. |
+| Repetir Frozen DuckLake, Quack o dbt | [experimentos/ensayos.py](../experimentos/ensayos.py) usa su propio [entorno bloqueado](../experimentos/uv.lock) y copias temporales. [Protocolo y límites](architecture.md#experimentos-locales-de-arquitectura). |
 | Verificar cambios | [tests/](../tests/) cubre la carga, las reglas y el mantenimiento. [web/tests/](../web/tests/) contiene la paridad y los recorridos de navegador. Consulta los [comandos del README](../README.md#verify-or-regenerate-the-data). |
 
 ## Datos y procedencia
@@ -19,6 +20,7 @@
 | [datos/piloto/](../web/src/datos/piloto/) | Extracto UTC de los dos DL752, muestras de originales y mediciones del lago real. |
 | [datos/practicas/](../web/src/datos/practicas/) | Enunciados, casos de comprobación y CSV de equipajes para practicar SQL. |
 | [datos/capturas/](../web/src/datos/capturas/) | Resultados grabados en entornos de práctica, incluida la corrección simulada del DL752. |
+| [web/public/capturas/](../web/public/capturas/) | Perfiles, ensayos y Parquet ficticio de V3 que la web solicita bajo demanda. Sus huellas se guardan en `web/src/datos/capturas/`. |
 | `output/` y `web/dist/` | Resultados locales de ensayo y compilación generada, respectivamente. Ambos quedan fuera de Git. |
 
 ## Módulos compartidos de la web

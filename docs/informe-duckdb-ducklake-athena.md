@@ -76,7 +76,7 @@ with TemporaryDirectory() as d, duckdb.connect() as con:
 
 En esta ejecución el archivo anterior sigue en disco. La lectura directa ignora qué fila quedó invalidada. El resultado físico depende del almacenamiento y del mantenimiento. **30 es el resultado de este ensayo**, no una regla de DuckLake. Los identificadores de versión pertenecen a cada catálogo y difieren de los de la captura F4.
 
-**Visualización propuesta.** Tres botones cambian la lectura. Al seleccionar el ID 1, se iluminan sus valores y el registro que invalida el 10. Un contador separa filas físicas y viajes visibles. Para aprobar, el lector debe recuperar 16, justificar 20 y descartar 30 para el informe actual.
+**Práctica [F4](http://127.0.0.1:5173/flight-anatomy/laboratorio/?lang=es#f4).** Elige la lectura y sigue el ID 1. Compara los archivos y las posiciones para justificar por qué se excluye el 10 y se conserva el 14. En este catálogo la corrección pasa de V2 a V3. El DL752 de septiembre suma 20 minutos dentro de una exportación de cinco salidas que suman 44 minutos.
 
 **Reto de ingeniería.** [`table_changes`](https://ducklake.select/docs/stable/duckdb/advanced_features/data_change_feed) incluye ambos extremos. Para avanzar de 1 a 2 se pide el intervalo 2…2. Resta la imagen anterior y suma la nueva. Debe salir 16 − 10 + 14 = 20. Si vuelves a recibir el mismo lote, comprueba el último snapshot aplicado antes de sumar. Contrasta el resultado con [`AT (VERSION => 2)`](https://ducklake.select/docs/stable/duckdb/usage/time_travel). Al expirar historial puede perderse la posibilidad de reconstruir cambios.
 
@@ -102,7 +102,7 @@ ORDER BY dof;
 | 25 de septiembre | 105 | 306 | 8 | 419 min |
 | Día 25 menos día 18 | +92 | +7 | −2 | **+97 min** |
 
-**Visualización propuesta.** Alternar «Estimación» y «Ejecución» sobre los mismos pasos del plan. Permitir retirar el filtro de fechas y predecir el recuento. Enlazar cada columna con su fase. Etiquetar el plan 2.0.1 como captura nativa y la consulta compatible como SQL en vivo. El criterio de éxito es explicar por qué 34 no es el recuento observado y por qué 97 mide duración adicional entre viajes, no retraso respecto al horario ni causa meteorológica.
+**Práctica [Motor](http://127.0.0.1:5173/flight-anatomy/tecnologia/?lang=es&consulta=fases#motor).** La consulta de la guía proyecta el día, las tres duraciones en minutos, el total y el retraso. Retira y repón las fechas. Compara la estimación y la salida del mismo operador en el perfil en vivo o en la captura nativa. Explica por qué el filtro de la captura estima 34 filas y devuelve 2. Contrasta los 97 minutos de duración adicional con los retrasos de llegada de cada viaje.
 
 ## Taller 3 · El mismo informe en Athena · 15 minutos
 
@@ -115,7 +115,7 @@ ORDER BY dof;
 | Catálogo DuckLake local | Incompatible. Volver a la exportación. |
 | `read_parquet('s3://…/vuelos.parquet')` | Consulta directa en un único nodo de ejecución. |
 | Tabla Hive con Parquet en Glue o tabla Iceberg compatible, incluida v3 | Un `SELECT` apto puede repartirse entre varios nodos. Registrar la tabla no garantiza que se distribuya. |
-| La misma consulta con `ASOF JOIN` para buscar la observación anterior | Un solo nodo bajo las reglas actuales, incluso con tablas registradas. |
+| [Consulta con `ASOF JOIN`](../web/src/sql/guia/guia-athena-asof.sql) para buscar el DL752 anterior a cada viernes | Un solo nodo bajo las reglas actuales, incluso con tablas registradas. En el control local se obtienen el 17 y el 24 de septiembre. |
 
 Fuentes de AWS sobre [formatos](https://docs.aws.amazon.com/athena/latest/ug/duckdb-data-formats.html) y [ejecución distribuida](https://docs.aws.amazon.com/athena/latest/ug/duckdb-query-execution.html). Para optar a varios nodos, el máximo de DPU debe ser al menos 8 o quedar sin fijar. [DuckDB Scales](https://duckdb.org/2026/12/01/duckdb-scales) es la tecnología distribuida anunciada en diciembre. Quack resuelve la conexión cliente-servidor.
 
@@ -135,7 +135,7 @@ FROM read_parquet('web/public/datos/vuelos.parquet');
 | [Septiembre](../web/public/datos/manifest.json) | 7 | 874 | 869 / 869 / 869 |
 | [Agosto](../web/public/datos/2026-08/manifest.json) | 13 | 916 | 876 / 876 / 876 |
 
-**Visualización propuesta.** Alternar archivo, tabla y unión. El lector predice si la ejecución puede repartirse. Después distingue filas, bytes leídos y consumo de cómputo. En la web solo se simula. Como ejemplo, 8 000 DPU·ms a 0,35 USD por DPU·h equivalen a unos 0,00078 USD de cómputo. Es una ilustración de la [tarifa de AWS](https://aws.amazon.com/athena/pricing/), no el precio medido del DL752.
+**Práctica [Athena](http://127.0.0.1:5173/flight-anatomy/arquitectura/?lang=es#athena).** Alterna archivo, tabla y unión. Predice si la ejecución puede repartirse. Después distingue filas, bytes leídos y consumo de cómputo. La web simula el recorrido. Con una [tarifa ilustrativa](https://aws.amazon.com/athena/pricing/) de 0,35 USD por DPU·h, 8 000 DPU·ms equivalen a unos 0,00078 USD de cómputo. El coste real del DL752 sigue sin medir.
 
 **Si se hace una prueba real**, elegir una [región de la preview](https://docs.aws.amazon.com/athena/latest/ug/duckdb-availability.html), por ejemplo Irlanda, y usar S3 en la [misma región](https://docs.aws.amazon.com/athena/latest/ug/duckdb-considerations-limitations.html). Grupo de trabajo aislado, permisos mínimos y sin credenciales en Pages. Registrar fecha, región, motor efectivo, hash, consulta, tiempo y `DpuConsumedInMillis` de `GetQueryExecution`. Dividir el consumo entre 3 600 000 y multiplicarlo por la tarifa regional. `DpuCount` es el pico. [El corte por bytes no se aplica](https://docs.aws.amazon.com/athena/latest/ug/duckdb-usage-and-costs.html). Limitar DPU y vigilar tiempo y gastos asociados, incluidos S3 y Glue. Eliminar los recursos del ensayo al terminar. Con un archivo de vuelos de **20 235 bytes** en septiembre interesa validar portabilidad. Para estudiar escalado haría falta otra carga.
 
@@ -201,4 +201,4 @@ Son casos publicados por sus protagonistas, anuncios y una prueba de terceros. P
 
 - Verificados los SHA-256 y recuentos de los cinco Parquet de ambos manifiestos. Las dos consultas de septiembre dieron los mismos valores en DuckDB **2.0.1** y DuckDB-Wasm **1.32.0** con motor **1.4.3** en Node. El plan se midió en nativo. `npm --prefix web run check:data` pasó en ambos meses, variantes `mvp` y `eh`.
 - El taller 1 se ejecutó en un catálogo temporal con DuckLake **1.1**, extensión `08089b16dc`, sin guardar filas en el catálogo. Las cifras del caso real proceden de BTS. Los partes de IEM son observaciones y las subfases derivadas de adsb.lol son estimaciones bajo ODbL 1.0. [Procedencia y licencias](../README.md).
-- Las pantallas son propuestas. No se han ejecutado consultas en AWS, probado Frozen DuckLake en este navegador ni medido aprendizajes de usuarios. La primera evaluación sería pedir a alguien que elija el archivo correcto para Athena y justifique su respuesta sin consultar la solución.
+- La [fase 5](hoja-de-ruta.md#fase-5--evaluar-otras-arquitecturas) incorpora ensayos locales de Frozen DuckLake, Quack y dbt. La [prueba de compatibilidad](architecture.md#experimentos-locales-de-arquitectura) con Wasm se detuvo al abrir el archivo de metadatos, antes de medir rendimiento. No se ejecutaron consultas en AWS ni se evaluó el aprendizaje con participantes.

@@ -1,0 +1,93 @@
+{
+  "escenario": "quack",
+  "fecha": "2026-12-30T21:07:41.322896+00:00",
+  "python": "3.13.17",
+  "duckdb": "2.0.1",
+  "entradas": [
+    {
+      "mes": "2026-09",
+      "carpeta": "",
+      "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+      "snapshot": 7,
+      "archivos": {
+        "vuelos.parquet": "8c98de31743a3ae0d6f7eb06464e26d244d433585c1eea17e09cf4db4d0fe929"
+      }
+    }
+  ],
+  "extension": "3bc63c01f8",
+  "casos": [
+    {
+      "sql": "SELECT count(*) AS vuelos, sum(salida)::BIGINT AS minutos, max(salida)::BIGINT AS mayor\nFROM (\nSELECT day(dof) AS dia,\n       tierra_salida_us / 60000000 AS salida,\n       aire_us / 60000000 AS aire,\n       tierra_llegada_us / 60000000 AS llegada,\n       total_reportado_min AS total,\n       retraso_llegada_min AS retraso\nFROM vuelos\nWHERE aerolinea = 'DL' AND numero = '752'\n  AND dof IN (DATE '2026-09-18', DATE '2026-09-25')\nORDER BY dof\n) par",
+      "local": [
+        [
+          2,
+          118,
+          105
+        ]
+      ],
+      "clientes": [
+        {
+          "filas": [
+            [
+              2,
+              118,
+              105
+            ]
+          ],
+          "solicitudes": 2,
+          "envio": 668,
+          "recibido": 250
+        },
+        {
+          "filas": [
+            [
+              2,
+              118,
+              105
+            ]
+          ],
+          "solicitudes": 2,
+          "envio": 668,
+          "recibido": 250
+        }
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS vuelos, sum(salida)::BIGINT AS minutos, max(salida)::BIGINT AS mayor\nFROM (\nSELECT day(dof) AS dia,\n       tierra_salida_us / 60000000 AS salida,\n       aire_us / 60000000 AS aire,\n       tierra_llegada_us / 60000000 AS llegada,\n       total_reportado_min AS total,\n       retraso_llegada_min AS retraso\nFROM vuelos\nWHERE aerolinea = 'DL' AND numero = '752'\nORDER BY dof\n) par",
+      "local": [
+        [
+          30,
+          1086,
+          105
+        ]
+      ],
+      "clientes": [
+        {
+          "filas": [
+            [
+              30,
+              1086,
+              105
+            ]
+          ],
+          "solicitudes": 2,
+          "envio": 615,
+          "recibido": 249
+        },
+        {
+          "filas": [
+            [
+              30,
+              1086,
+              105
+            ]
+          ],
+          "solicitudes": 2,
+          "envio": 615,
+          "recibido": 249
+        }
+      ]
+    }
+  ],
+  "cerrado": true
+}

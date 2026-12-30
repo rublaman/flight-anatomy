@@ -195,6 +195,7 @@
             <div><dt>{{On your computer||En tu equipo}}</dt><dd>{{Open a CSV or Parquet file in the DuckDB CLI to inspect a new dataset. With ||Abre un CSV o Parquet desde la consola para explorar una entrega. Con }}<a href="https://duckdb.org/docs/2.0/clients/python/overview">Python</a>{{ you can automate checks and save the result to disk. If you need the history, add a || puedes automatizar las comprobaciones y guardar el resultado en disco. Si necesitas el historial, añade un }}<a href="#local">{{local DuckLake catalog||catálogo local de DuckLake}}</a>.</dd></div>
             <div><dt>{{In the browser||En el navegador}}</dt><dd>{{Here <a href="https://duckdb.org/docs/2.0/clients/wasm/overview">DuckDB-Wasm</a> runs SQL in a background <em>worker</em>. Each visitor downloads the Parquet files for the selected month. The pilot's catalog remains on the device that prepares the data.||Aquí <a href="https://duckdb.org/docs/2.0/clients/wasm/overview">DuckDB-Wasm</a> ejecuta SQL en segundo plano, en un <em>worker</em>. Cada visitante descarga los Parquet de la entrega elegida. El catálogo del piloto permanece en el equipo que prepara los datos.}}
               <p>{{What if you wanted to query many routes from the same table? With ||¿Y si quisieras consultar muchas rutas desde la misma tabla? Con }}<a href="https://ducklake.select/2025/10/24/frozen-ducklake/">Frozen DuckLake</a>{{ you can publish a read-only catalog and the files it points to. || puedes publicar un catálogo de solo lectura y los archivos a los que apunta. }}<a href="https://duckdb.org/2026/12/15/accessmrf-browser-healthcare-prices">AccessMRF</a>{{ uses this design with DuckDB-Wasm. To update the data, publish a new version of the catalog.|| usa este diseño con DuckDB-Wasm. Para actualizar los datos publica una nueva versión del catálogo.}}</p>
+              <p>{{Our pinned browser engine could not open the metadata file in our copy.||El motor del navegador de este piloto no pudo abrir el archivo de metadatos de nuestra copia.}} <a href="%BASE_URL%arquitectura/#frozen">{{Inspect the compatibility test||Ver la prueba de compatibilidad}}</a>.</p>
             </dd></div>
             <div>
               <dt>{{In AWS Lambda||En AWS Lambda}}</dt>
@@ -539,6 +540,7 @@ GROUP BY tienda;</code></pre>
           <div class="pie-esquema">
             <small>{{Illustration based on real flight times. We didn’t benchmark these engines.||Esquema didáctico con horarios reales. No se han cronometrado estos motores.}}</small>
             <a href="#motor">{{Test SQL in DuckDB-Wasm||Probar el SQL en DuckDB-Wasm}}</a>
+            <a href="%BASE_URL%arquitectura/#athena">{{Simulate Athena||Simular Athena}}</a>
           </div>
         </figure>
         <p>{{<strong>Where the query can save time.</strong> For both Fridays, only <a href="#parquet">4 out of 25 columns</a> are needed. The engine filters by date, airline, and flight number and converts duration to minutes. With local files, the query never has to cross the network. On this website, there's an initial download of the full Parquet file.||<strong>Qué puede ahorrar tiempo.</strong> Para los dos viernes bastan <a href="#parquet">4 de las 25 columnas</a>. El motor filtra por fecha, aerolínea y número de vuelo y convierte la duración a minutos. Con el archivo local se evita además el viaje de la consulta por la red. En esta web hay una descarga inicial del Parquet completo.}}</p>
@@ -718,6 +720,7 @@ GROUP BY tienda;</code></pre>
           <dt><a href="https://ducklake.select/docs/stable/duckdb/maintenance/rewrite_data_files">{{Apply deletions||Aplicar borrados}}</a></dt>
           <dd>{{DuckLake rewrites a file with many deleted rows, keeping only active rows. Later queries have fewer deletions to check.||Archivo con muchas filas excluidas → nuevo archivo con las filas vigentes. Las consultas futuras tienen menos exclusiones que comprobar.}}</dd>
         </dl>
+        <p><a href="%BASE_URL%laboratorio/#esquema">{{Add a weather column to a copy of M4||Añadir una columna meteorológica en una copia de M4}}</a> · <a href="%BASE_URL%laboratorio/#compactacion">{{Compare files after compaction||Comparar archivos tras compactar}}</a></p>
         <p>{{Both operations read and write data. Previous files may still occupy space while another version needs them. <a href="#m6">Check which versions you can remove</a>.||Ambas operaciones leen y escriben datos. Los archivos anteriores pueden seguir ocupando espacio mientras otra versión los necesite. <a href="#m6">Comprueba qué versiones puedes retirar</a>.}}</p>
       </section>
 
@@ -725,6 +728,7 @@ GROUP BY tienda;</code></pre>
         <p>{{Intermediate · 10 min · Simulation||Nivel medio · 10 min · Simulación}}</p>
         <h2 id="titulo-m6">{{How much history could we lose?||¿Qué historia podemos perder?}}</h2>
         <div id="simulador-m6"></div>
+        <p><a href="%BASE_URL%laboratorio/#compactacion">{{Replay a native expiration dry run||Reproducir una previsión nativa de expiración}}</a></p>
         <p>{{Now you can ||Ahora puedes }}<a href="#practicas">{{apply filters to real flights||aplicar los filtros a vuelos reales}}</a>{{. For another exercise, open the Lab to ||. Como ampliación, en el Laboratorio puedes }}<a href="%BASE_URL%laboratorio/#f7">{{review a gate proposal||revisar una propuesta de puertas}}</a>.</p>
       </section>
 
@@ -748,8 +752,22 @@ GROUP BY tienda;</code></pre>
               <a href="#f3">{{Join flights and milestones to find wind speeds||Del viento a la unión de vuelos e hitos}}</a>
             </div>
             <div class="consulta-viva">
+              <div id="fases-inicio" hidden>
+                <h4>{{1 · Find DL752 in September||1 · Localiza el DL752 en septiembre}}</h4>
+                <p>{{Each of the 874 BTS rows represents one scheduled JFK → LAX flight. DuckDB-Wasm runs the SQL below on the full September 2026 file.||Cada una de las 874 filas de BTS representa una operación prevista de JFK → LAX. DuckDB-Wasm ejecuta este SQL sobre el archivo completo de septiembre de 2026.}}</p>
+                <label class="fases-campo">{{2 · Predict the row count for DL752 without dates||2 · Predice cuántas filas del DL752 quedarán sin las fechas}}
+                  <input id="fases-prediccion" type="number" min="0" max="874" inputmode="numeric">
+                </label>
+                <p id="fases-acierto" role="status" class="pista"></p>
+                <h4>{{3 · Change the WHERE clause||3 · Cambia la condición WHERE}}</h4>
+                <label class="fases-filtro"><input type="checkbox" id="fases-fechas" checked> {{Only September 18 and 25||Solo el 18 y el 25 de septiembre}}</label>
+              </div>
               <pre tabindex="0" aria-label="{{SQL query||Consulta SQL}}"><code id="guia-sql"></code></pre>
               <div id="guia-pista" class="secuencia-breve"></div>
+              <div id="fases-ejecutar" hidden>
+                <h4>{{4 · Run both versions||4 · Ejecuta las dos versiones}}</h4>
+                <p>{{Run the query, remove the dates and run again. Put the dates back and check the result once more.||Ejecuta la consulta, quita las fechas y vuelve a ejecutar. Repón las fechas y comprueba otra vez el resultado.}}</p>
+              </div>
               <div class="acciones-sql">
                 <button type="button" id="guia-ejecutar" class="ejecutar-sql">{{Run SQL||Ejecutar SQL}}</button>
                 <button type="button" id="guia-plan" class="secondary">{{Profile query||Medir el plan}}</button>
@@ -757,6 +775,21 @@ GROUP BY tienda;</code></pre>
               </div>
               <p id="guia-estado" role="status"></p>
               <div id="guia-tabla"></div>
+            </div>
+            <div class="fases-bloque" id="fases-vistas" hidden>
+              <h4>{{Follow the filters||Sigue los filtros}}</h4>
+              <div class="tec-opciones" role="group" aria-label="{{Query views||Vistas de la consulta}}">
+                <button class="secondary" data-vista="sql">{{Original SQL||SQL original}}</button>
+                <button class="secondary" data-vista="reescritura">{{Optimized SQL · recording||SQL optimizado · captura}}</button>
+                <button class="secondary" data-vista="nativo">{{Native plan · recording||Plan nativo · captura}}</button>
+                <button class="secondary" data-vista="wasm" hidden>{{Last live plan||Último plan en vivo}}</button>
+              </div>
+              <p id="fases-origen" role="status"></p>
+              <div id="fases-optimizado" hidden>
+                <p>{{<a href="https://duckdb.org/docs/2.0/sql/statements/profiling#explain-sql">EXPLAIN (SQL)</a> renders the optimized logical plan without executing the query. Find DL and 752 next to the file scan. With dates, look for the second WHERE and how IN becomes OR. We ran both forms separately and checked names, types and ordered rows.||<a href="https://duckdb.org/docs/2.0/sql/statements/profiling#explain-sql">EXPLAIN (SQL)</a> traduce el plan lógico optimizado a SQL sin ejecutar la consulta. Busca DL y 752 junto a la lectura. Con fechas, localiza el segundo WHERE y cómo IN se convierte en OR. Ejecutamos ambas formas por separado y comprobamos nombres, tipos y filas en orden.}}</p>
+                <pre tabindex="0" class="bloque-sql"><code id="fases-sql"></code></pre>
+              </div>
+              <p id="fases-plan" hidden>{{In the physical plan, open READ_PARQUET to find aerolinea and numero. If dof is optional there, follow the arrow to FILTER to see where the dates are enforced. Compare estimated and output rows within each operator. <a href="https://duckdb.org/docs/2.0/dev/metrics">Scan counters and timings</a> can differ across engines. Filtering doesn't reduce the full file download needed for verification.||En el plan físico, abre READ_PARQUET y busca aerolinea y numero. Si dof figura como opcional, sigue la flecha hasta FILTER para ver dónde se exigen las fechas. Compara estimación y salida dentro de cada operador. Los <a href="https://duckdb.org/docs/2.0/dev/metrics">contadores de lectura y tiempos</a> pueden variar entre motores. Filtrar no reduce la descarga del archivo completo que se necesita para verificarlo.}}</p>
             </div>
             <figure id="vectores" hidden>
               <figcaption>{{Four Fridays in one batch||Un bloque de cuatro viernes}}</figcaption>
@@ -771,6 +804,64 @@ GROUP BY tienda;</code></pre>
             </figure>
             <div id="sql-plan" class="plan-marco" aria-labelledby="plan-titulo" hidden></div>
             <p id="guia-lectura" class="pista" hidden></p>
+            <div class="fases-bloque" id="fases-cierre" hidden>
+              <h4>{{5 · Check against all flights and eight milestones||5 · Contrasta con el mes completo y los ocho hitos}}</h4>
+              <label>{{A filter estimates 34 rows and passes 2 to the next operator. Which count did the profile observe?||Un filtro estima 34 filas y entrega 2 al siguiente operador. ¿Qué recuento observó el perfilador?}}
+                <select id="fases-observadas">
+                  <option value="">{{Choose…||Elige…}}</option>
+                  <option>34</option><option>2</option>
+                </select>
+              </label>
+              <p id="fases-contraste-plan" role="status"></p>
+              <p id="fases-recuentos"></p>
+              <button class="secondary" id="fases-verificar">{{Check counts and timestamps||Verificar recuentos y relojes}}</button>
+              <p id="fases-prueba" role="status"></p>
+              <div id="fases-hitos"></div>
+              <form id="fases-informe" hidden>
+                <h4>{{6 · What do the 97 minutes measure?||6 · ¿Qué miden los 97 minutos?}}</h4>
+                <p>{{For each phase, subtract A (18th) from B (25th) in minutes. Keep the sign.||Resta A (día 18) a B (día 25) en minutos para cada fase. Conserva el signo.}}</p>
+                <div class="fases-tramos">
+                  <label>{{Before takeoff||Antes de despegar}}<input required type="number" id="fases-salida"></label>
+                  <label>{{In the air||En el aire}}<input required type="number" id="fases-aire"></label>
+                  <label>{{After landing||Tras aterrizar}}<input required type="number" id="fases-llegada"></label>
+                </div>
+                <label>{{Which calculation explains +97?||¿Qué cálculo explica los +97?}}
+                  <select required id="fases-significado">
+                    <option value="">{{Choose…||Elige…}}</option>
+                    <option value="horario">{{B’s arrival vs. its schedule||Llegada de B respecto a su horario}}</option>
+                    <option value="duracion">{{B’s duration minus A’s duration||Duración de B menos duración de A}}</option>
+                    <option value="retrasos">{{B’s delay minus A’s delay||Retraso de B menos retraso de A}}</option>
+                  </select>
+                </label>
+                <label>{{What do the clocks and weather reports establish?||¿Qué prueban los relojes y los partes meteorológicos?}}
+                  <select required id="fases-limite">
+                    <option value="">{{Choose…||Elige…}}</option>
+                    <option value="causa">{{Wind caused the extra time||El viento causó la espera}}</option>
+                    <option value="contexto">{{The times and conditions are known. The cause is uncertain.||Conocemos tiempos y condiciones. La causa es incierta.}}</option>
+                  </select>
+                </label>
+                <button class="ejecutar-sql">{{Check conclusion||Comprobar conclusión}}</button>
+                <p class="pista" id="fases-interpretacion" role="status"></p>
+              </form>
+              <form id="fases-variante" hidden>
+                <h4>{{Try without a hint||Prueba sin pista}}</h4>
+                <label>{{Reverse the flights. How many more or fewer minutes did A take than B?||Invierte los viajes. ¿Cuántos minutos más o menos duró A que B?}}
+                  <input type="number" required id="fases-inversa">
+                </label>
+                <label>{{Justify your answer with both rows. Review your own explanation.||Justifícalo con las dos filas. Revisa tú mismo la explicación.}}
+                  <textarea id="fases-razon" rows="2" required></textarea>
+                </label>
+                <button class="secondary">{{Check the number||Comprobar la cifra}}</button>
+                <p class="pista" role="status" id="fases-revision"></p>
+              </form>
+              <div class="tec-opciones">
+                <button class="secondary" id="fases-restaurar">{{Reset this exercise||Restaurar esta práctica}}</button>
+                <a href="%BASE_URL%laboratorio/#similares">{{Find similar flights · NEAREST||Buscar vuelos similares · NEAREST}}</a>
+                <a href="%BASE_URL%laboratorio/#f4">{{Choose a corrected export · F4||Elegir una exportación corregida · F4}}</a>
+                <a href="%BASE_URL%caso/#informe-m8">{{Back to the comparison report · M8||Volver al informe de la pareja · M8}}</a>
+              </div>
+              <small id="fases-guardado"></small>
+            </div>
           </div>
           <div class="paso-guia">
             <span>{{Now calculate the 13 and 105 minutes yourself using the gate departure and takeoff times.||Si has localizado los 13 y 105 minutos, ya puedes calcularlos tú a partir de las horas de puerta y despegue.}}</span>

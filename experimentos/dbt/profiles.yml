@@ -1,0 +1,7 @@
+piloto:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: piloto.duckdb
+      threads: 1

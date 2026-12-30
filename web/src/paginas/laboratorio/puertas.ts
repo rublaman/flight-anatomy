@@ -106,6 +106,13 @@ export function montarPuertas(filas: (string | number | null)[][]) {
   const publicar = elemento<HTMLButtonElement>("publicar-m7");
   const exportar = elemento<HTMLButtonElement>("exportar-m7");
   const aviso = elemento<HTMLButtonElement>("aviso-m7");
+  const cancelar = elemento<HTMLButtonElement>("cancelar-m7");
+  const prevision = elemento<HTMLSelectElement>("prediccion-m7");
+  const variante = elemento<HTMLSelectElement>("variante-m7");
+  const conclusion = elemento<HTMLTextAreaElement>("conclusion-m7");
+  const resultadoFinal = elemento("resultado-m7");
+  let version = 7;
+  let obsoleta = 0;
   const revisar = elemento<HTMLButtonElement>("revisar-m7");
   const respuesta = elemento("respuesta-m7");
   const controles = new Map<number, HTMLSelectElement>();
@@ -119,16 +126,42 @@ export function montarPuertas(filas: (string | number | null)[][]) {
   const claveM7 = "flight-anatomy-puertas-m7-v1";
   function guardarBorrador() {
     guardarEstadoLocal(claveM7, {
+      version, obsoleta, prediccion: prevision.value, variante: variante.value, conclusion: conclusion.value,
       escenario: escenario.value, aviso: actual[6], motivo: motivo.value,
       decisiones: Object.fromEntries([...controles].map(([id, control]) => [id, control.value])),
     });
   }
+
+  function versiones() {
+    const acierto = prevision.value === "no";
+    const contraste = !prevision.value ? "" : acierto ? trad("Prediction confirmed. ", "Predicción correcta. ") :
+      trad("Check the two version numbers. ", "Compara los dos números de versión. ");
+    elemento("version-m7").textContent =
+      (obsoleta ? contraste + trad("Stale review · v", "Revisión obsoleta · v") + obsoleta + " → v" + (obsoleta + 1) + ". " : "") +
+      trad("Operations · v", "Operaciones · v") + version + " · ID 6 → " + actual[6] +
+      (publicada ? trad(" · Published v", " · Publicada v") + (version + 1) : "");
+  }
+
+  for (const campo of [prevision, variante, conclusion]) campo.oninput = () => {
+    guardarBorrador();
+    if (campo !== prevision || !prevision.value) resultadoFinal.textContent = "";
+    versiones();
+  };
+  elemento("cierre-m7").onsubmit = evento => {
+    evento.preventDefault();
+    resultadoFinal.textContent = !obsoleta || !prevision.value ?
+      trad("Predict, review, then simulate another alert before publishing.", "Predice, revisa y simula otro aviso antes de publicar.") :
+      variante.value === "leer" && conclusion.value.trim() ?
+        trad("Correct. A new review must use the current version. Check your written justification.", "Correcto. La nueva revisión debe partir de la versión vigente. Revisa tu justificación escrita.") :
+        trad("Check which version the reviewer saw.", "Comprueba qué versión vio quien revisaba.");
+  };
 
   function conflicto(id: number) {
     return propuesta[id] !== base[id] && actual[id] !== base[id] && propuesta[id] !== actual[id];
   }
 
   function lectura() {
+    versiones();
     const datos = [publicada ?? actual, informe, nueva][vista.selectedIndex] ?? actual;
     elemento("salida-m7").replaceChildren(
       barra(trad("Proposal", "Propuesta"), propuesta),
@@ -211,6 +244,14 @@ export function montarPuertas(filas: (string | number | null)[][]) {
   }
 
   function iniciar(borrador?: Record<string, unknown>) {
+    version = typeof borrador?.version === "number" && Number.isSafeInteger(borrador.version) && borrador.version >= 7 ? borrador.version : borrador?.aviso === "D02" ? 8 : 7;
+    obsoleta = typeof borrador?.obsoleta === "number" && borrador.obsoleta >= 7 && borrador.obsoleta < version ? borrador.obsoleta : 0;
+    prevision.value = typeof borrador?.prediccion === "string" ? borrador.prediccion : "";
+    variante.value = typeof borrador?.variante === "string" ? borrador.variante : "";
+    conclusion.value = typeof borrador?.conclusion === "string" ? borrador.conclusion.slice(0, 300) : "";
+    resultadoFinal.textContent = "";
+    cancelar.disabled = false;
+    revisar.textContent = trad("Review decisions", "Revisar decisiones");
     propuesta = { ...referencia, 6: escenario.value === "igual" ? "C09" : "B04" };
     actual = { ...base, 6: borrador?.aviso === "D02" ? "D02" : "C09" };
     motivo.value = typeof borrador?.motivo === "string" ? borrador.motivo.slice(0, 300) : "";
@@ -239,11 +280,23 @@ export function montarPuertas(filas: (string | number | null)[][]) {
     const cuerpo = elemento("tabla-m7").querySelector("tbody")!;
     cuerpo.prepend(cuerpo.lastElementChild!);
   };
+  cancelar.onclick = () => {
+    motivo.value = "";
+    invalidar(trad("Proposal cancelled. Operations keeps ", "Propuesta cancelada. Operaciones conserva ") + actual[6] + ".");
+    comparar();
+    guardarBorrador();
+  };
   aviso.onclick = () => {
+    obsoleta = revision?.base ?? obsoleta;
+    version++;
+    variante.value = conclusion.value = resultadoFinal.textContent = "";
     actual[6] = actual[6] === "C09" ? "D02" : "C09";
     motivo.value = "";
     seleccionado = 6;
-    invalidar(trad("Operations has changed the gate to ", "Operaciones ha cambiado la puerta a ") + actual[6] + trad(". The previous review is out of date. Compare again.", ". La revisión anterior ya no vale. Compara de nuevo."));
+    revisar.textContent = trad("Retry review", "Reintentar revisión");
+    invalidar(trad("Operations has changed the gate to ", "Operaciones ha cambiado la puerta a ") + actual[6] +
+      (revision ? trad(". The previous review is out of date. Compare again.", ". La revisión anterior ya no vale. Compara de nuevo.")
+        : trad(". Compare sources before reviewing.", ". Compara las fuentes antes de revisar.")));
     comparar();
     guardarBorrador();
   };
@@ -266,7 +319,8 @@ export function montarPuertas(filas: (string | number | null)[][]) {
       }
     }
     if (!motivo.value.trim()) return invalidar(trad("Explain which source supports your choice.", "Explica qué fuente respalda tu elección."));
-    revision = { proponente: trad("Planning", "Planificación"), revisor: trad("You", "Tú"), base: 6, motivo: motivo.value.trim(), resultado };
+    revision = { proponente: trad("Planning", "Planificación"), revisor: trad("You", "Tú"), base: version, motivo: motivo.value.trim(), resultado };
+    revisar.textContent = trad("Review decisions", "Revisar decisiones");
     publicar.disabled = false;
     respuesta.textContent = conflicto(6)
       ? trad("Both proposals reach 100% coverage. The first lists ", "Las dos propuestas cubren el 100 %. La inicial contiene ") + propuesta[6] + trad(", but the alert confirms ", ", pero el aviso confirma ") + resultado[6] + "."
@@ -274,7 +328,8 @@ export function montarPuertas(filas: (string | number | null)[][]) {
     lectura();
   };
   publicar.onclick = () => {
-    if (!revision) return;
+    if (!revision || revision.base !== version) return;
+    cancelar.disabled = true;
     publicada = revision.resultado;
     for (const control of controles.values()) control.disabled = true;
     aviso.disabled = revisar.disabled = publicar.disabled = motivo.disabled = true;

@@ -1,7 +1,10 @@
 """Captura operaciones reales en un catálogo DuckLake temporal para la guía web."""
 
+import argparse
+import hashlib
 import json
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from textwrap import dedent
@@ -10,6 +13,9 @@ import duckdb
 
 
 SALIDA = Path(__file__).resolve().parents[1] / "src" / "datos/capturas/laboratorio-ducklake.json"
+PUBLICO = Path(__file__).resolve().parents[1] / "public"
+HISTORIAL = PUBLICO / "capturas/historial.json"
+EXPORTACION = HISTORIAL.with_name("salidas-v3.parquet")
 CSV = """id,mes,vuelo,minutos
 1,2026-09,DL752,10
 2,2026-09,DL810,4
@@ -83,8 +89,37 @@ ORDER BY v, c.column_order;"""
     }
 
 
+def huella(datos):
+    return hashlib.sha256(datos).hexdigest()
+
+
+def firma(objeto):
+    return huella(json.dumps(objeto, ensure_ascii=False, separators=(",", ":")).encode())
+
+
+def publicar(con, referencias, versiones):
+    lecturas = []
+    rutas = [datos for datos, _ in referencias]
+    for version, fisica, esperado in [(2, False, 16), (3, False, 20), (3, True, 30)]:
+        origen = "read_parquet(?)" if fisica else f"lago.salidas AT (VERSION => {version})"
+        sql = f"SELECT sum(minutos) AS minutos\nFROM {origen}\nWHERE mes = '2026-09' AND vuelo = 'DL752';"
+        total, = con.execute(sql, [rutas] if fisica else []).fetchone()
+        if total != esperado:
+            raise ValueError(f"Lectura inesperada de {origen}")
+        parametros = [[a["datos"] for a in versiones[3]["archivos"]]] if fisica else []
+        lecturas.append(dict(version=version, fisica=fisica, sql=sql, parametros=parametros, total=total))
+    if con.execute("SELECT sum(minutos) FROM read_parquet(?)", [rutas]).fetchone() != (54,):
+        raise ValueError("Total físico inesperado en V3")
+    sql = """COPY (SELECT * FROM lago.salidas AT (VERSION => 3) ORDER BY id)
+TO 'salidas-v3.parquet' (FORMAT PARQUET);"""
+    con.execute(sql)
+    if resultado(con, "FROM read_parquet('salidas-v3.parquet') ORDER BY id") != versiones[3]["tabla"]:
+        raise ValueError("La exportación de V3 no conserva todas las salidas")
+    return lecturas, sql
+
+
 def grabar():
-    Path("salidas.csv").write_text(CSV, encoding="utf-8")
+    Path("salidas.csv").write_text(CSV, encoding="utf-8", newline="\n")
     with duckdb.connect() as con:
         # Mantiene estable el orden físico de las filas en la captura de compactación.
         con.execute("SET threads = 1")
@@ -92,6 +127,8 @@ def grabar():
         con.execute("LOAD ducklake")
         con.execute(ADJUNTAR)
         nombres = {}
+        cambios = []
+        huellas = {"salidas.csv": huella(Path("salidas.csv").read_bytes())}
         versiones = {}
         operaciones = []
 
@@ -101,9 +138,11 @@ def grabar():
                 # Los nombres físicos incluyen UUID. Usamos alias estables en la interfaz.
                 contador = 1 + sum(previo == tipo for _, previo in nombres)
                 nombres[clave] = f"{tipo}-{contador:02}.parquet"
+                huellas[nombres[clave]] = huella(Path(ruta).read_bytes())
             return nombres[clave]
 
         def capturar():
+            nonlocal lecturas, exportar
             version, = con.execute("SELECT max(snapshot_id) FROM lago.snapshots()").fetchone()
             if version in versiones:
                 return version
@@ -129,7 +168,24 @@ def grabar():
                         "contenido": crudo,
                         "posiciones": posiciones,
                     })
+                archivos.sort(key=lambda ar: ar["datos"])
+                visibles = []
+                for ar in archivos:
+                    for pos, fila in enumerate(ar["contenido"]["filas"]):
+                        if pos not in ar["posiciones"]:
+                            campos = dict(zip(ar["contenido"]["columnas"], fila, strict=True))
+                            visibles.append(tuple(campos.get(c) for c in tabla["columnas"]))
+                visibles.sort()
+                if visibles != tabla["filas"] or len({f[0] for f in visibles}) != len(visibles):
+                    raise ValueError(f"Filas o posiciones incompatibles en V{version}")
             versiones[version] = {"tabla": tabla, "archivos": archivos}
+            if version == 3:
+                lecturas, exportar = publicar(con, referencias, versiones)
+            if 2 <= version <= 5:
+                sql = f"""SELECT snapshot_id, change_type, rowid, id, mes, vuelo, minutos
+FROM lago.table_changes('salidas', {version}, {version})
+ORDER BY id, change_type DESC;"""
+                cambios.append(dict(version=version, sql=sql, **resultado(con, sql)))
             return version
 
         def paso(clave, sql, *, rollback=False, salida_sql=None):
@@ -151,6 +207,7 @@ def grabar():
             entrega = resultado(con, salida_sql) if salida_sql else None
             operaciones.append(dict(clave=clave, sql=sql, antes=antes, despues=despues, entrega=entrega))
 
+        lecturas, exportar = None, None
         paso("cargar", f"""
             -- Preparar una tabla temporal con tipos fijados de antemano.
             CREATE TEMP TABLE entrada AS
@@ -187,6 +244,17 @@ def grabar():
               (1, '2026-09', 'DL752', 14),
               (6, '2026-09', 'DL810', 3);
         """ + VALIDAR + "COMMIT;")
+        # Contrastar los intervalos solicitables con la concatenación de capturas unitarias.
+        for inicio in range(2, 6):
+            for fin in range(inicio + 1, 6):
+                intervalo = con.execute("""
+                    SELECT snapshot_id, change_type, rowid, id, mes, vuelo, minutos
+                    FROM lago.table_changes('salidas', ?, ?)
+                    ORDER BY snapshot_id, id, change_type DESC
+                """, [inicio, fin]).fetchall()
+                esperado = [f for c in cambios if inicio <= c["version"] <= fin for f in c["filas"]]
+                if intervalo != esperado:
+                    raise ValueError(f"No coinciden los cambios de V{inicio} a V{fin}")
         paso("evolucionar", """
             ALTER TABLE lago.salidas ADD COLUMN puerta VARCHAR;
         """)
@@ -209,20 +277,65 @@ def grabar():
                 historica = resultado(con, f"FROM lago.salidas AT (VERSION => {version}) ORDER BY id")
                 if historica != captura["tabla"]:
                     raise RuntimeError(f"El snapshot {version} cambió tras compactar")
-        return {
+        base = {
             "duckdb": duckdb.__version__, "ducklake": "1.1", "csv": CSV,
             "preparacion": "INSTALL ducklake;\nLOAD ducklake;\n" + ADJUNTAR,
             "versiones": versiones, "operaciones": operaciones,
-        }, metadatos(con, versiones)
+        }
+        meta = metadatos(con, versiones)
+        parquet = Path(EXPORTACION.name).read_bytes()
+        historial = dict(
+            escenario="laboratorio/salidas/2026-09/DL752", catalogo="laboratorio",
+            tabla="main.salidas", duckdb=base["duckdb"], ducklake=base["ducklake"],
+            extension=meta["extension"], fecha=datetime.now(UTC).isoformat(),
+            entrada=firma(base), archivos=huellas, lecturas=lecturas, cambios=cambios,
+            exportacion=dict(snapshot=3, sql=exportar, sha256=huella(parquet)),
+        )
+        return base, meta, historial, parquet
+
+
+def comprobar(base, meta, historial):
+    guardada = json.loads(HISTORIAL.read_text(encoding="utf-8"))
+    meta["historial"] = firma(guardada)
+    for ruta, datos in [(SALIDA, base), (SALIDA.with_name("metadatos.json"), meta)]:
+        if firma(json.loads(ruta.read_text(encoding="utf-8"))) != firma(datos):
+            raise ValueError(f"Captura incompatible: {ruta.name}")
+    datetime.fromisoformat(guardada["fecha"])
+    # Los borrados incluyen rutas con UUID nuevos. Sus referencias y posiciones se
+    # verifican en la captura base. El CSV y los Parquet de datos sí son reproducibles.
+    for nombre in historial["archivos"]:
+        if nombre.startswith("borrados-"):
+            historial["archivos"][nombre] = guardada["archivos"][nombre]
+    historial["fecha"] = guardada["fecha"]
+    if huella(EXPORTACION.read_bytes()) != guardada["exportacion"]["sha256"]:
+        raise ValueError("La huella del archivo compartido no coincide")
+    if firma(guardada) != firma(historial):
+        raise ValueError("La evidencia de F4/M4 no coincide con la ejecución nativa")
+    with duckdb.connect() as con:
+        filas = resultado(con, "FROM read_parquet(?) ORDER BY id", [str(EXPORTACION)])
+        if filas != base["versiones"][3]["tabla"]:
+            raise ValueError("El archivo compartido no reproduce V3")
+    print(f"DuckDB {base['duckdb']} / DuckLake {base['ducklake']} ({meta['extension']}) · "
+          "V2, V3, Parquet: 16, 20, 30 · exportación V3 y cambios V2…V5 verificados")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--comprobar", action="store_true")
+    args = parser.parse_args()
     directorio = Path.cwd()
     with TemporaryDirectory(prefix="laboratorio-ducklake-") as temporal:
         try:
             os.chdir(temporal)
-            captura, catalogo = grabar()
+            captura, catalogo, historial, parquet = grabar()
         finally:
             os.chdir(directorio)
-    for ruta, datos in [(SALIDA, captura), (SALIDA.with_name("metadatos.json"), catalogo)]:
+    if args.comprobar:
+        comprobar(captura, catalogo, historial)
+        raise SystemExit
+    HISTORIAL.parent.mkdir(exist_ok=True)
+    EXPORTACION.write_bytes(parquet)
+    catalogo["historial"] = firma(historial)
+    for ruta, datos in [(SALIDA, captura), (SALIDA.with_name("metadatos.json"), catalogo),
+                        (HISTORIAL, historial)]:
         ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

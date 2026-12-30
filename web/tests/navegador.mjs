@@ -6,7 +6,7 @@ import { preview } from "vite";
 const servidor = await preview({ preview: { host: "127.0.0.1", port: 0, open: false } });
 try {
   const base = servidor.resolvedUrls.local[0];
-  for (const prueba of ["idioma", "recorrido", "guia", "puertas", "diagramas"]) {
+  for (const prueba of ["motor", "historial", "ingenieria", "athena", "experimentos", "idioma", "recorrido", "guia", "puertas", "diagramas"]) {
     console.log("Comprobando", prueba, "en", base);
     const proceso = spawn(process.execPath, [`tests/revisar-${prueba}.cjs`], {
       env: { ...process.env, BASE_URL: base },

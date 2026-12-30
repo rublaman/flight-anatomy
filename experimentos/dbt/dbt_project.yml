@@ -1,0 +1,6 @@
+name: piloto
+version: '1.0'
+profile: piloto
+models:
+  piloto:
+    +materialized: table

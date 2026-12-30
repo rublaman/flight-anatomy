@@ -81,11 +81,13 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     const sql = (nombre) => readFile(new URL(`../src/sql/laboratorio/lab-${nombre}.sql`, import.meta.url), "utf8");
     const [ingesta, validar, fases, cambio] = await Promise.all(["ingesta", "validar", "fases", "corregir"].map(sql));
     const rutaCsv = fileURLToPath(fuente).replaceAll("'", "''");
+    const exportacion = new URL("../public/capturas/salidas-v3.parquet", import.meta.url);
+    const rutaV3 = fileURLToPath(exportacion).replaceAll("'", "''");
     function comparar(sentencia) {
         const resultado = conexion.query(sentencia);
         const filas = resultado.toArray().map((fila) => resultado.schema.fields.map(({ name }) =>
             typeof fila[name] === "bigint" ? Number(fila[name]) : fila[name]));
-        consultas.push([sentencia.replace("'dl752.csv'", `'${rutaCsv}'`), []]);
+        consultas.push([sentencia.replace("'dl752.csv'", `'${rutaCsv}'`).replace("'salidas-v3.parquet'", `'${rutaV3}'`), []]);
         wasm.push(filas);
         return filas;
     }
@@ -97,7 +99,26 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     assert.deepEqual(comparar(`SELECT motor = version(), salidas FROM (${version})`), [[true, 874]]);
     assert.equal(comparar(await inicio("muestra")).length, 5);
     assert.deepEqual(comparar(await guia("par")), [["2026-09-18", 13], ["2026-09-25", 105]]);
-    assert.deepEqual(comparar(await guia("fases")), [[18, 13, 299, 10, 322, -5], [25, 105, 306, 8, 419, 49]]);
+    const referenciaAthena = JSON.parse(await readFile(new URL("../src/datos/practicas/athena.json", import.meta.url), "utf8"));
+    const septiembre = JSON.parse(await readFile(new URL("../public/datos/manifest.json", import.meta.url), "utf8"));
+    assert.equal(septiembre.id_catalogo, referenciaAthena.catalogo);
+    assert.equal(septiembre.snapshots.id, referenciaAthena.snapshot);
+    assert.equal(septiembre.archivos["vuelos.parquet"].sha256, referenciaAthena.sha256);
+    assert.equal((await readFile(new URL("../public/datos/vuelos.parquet", import.meta.url))).length, referenciaAthena.bytes);
+    assert.deepEqual(comparar(await guia("athena-mes")), [referenciaAthena.mes]);
+    assert.deepEqual(comparar(await guia("athena")), referenciaAthena.dl752);
+    assert.deepEqual(referenciaAthena.anteriores, ["2026-09-17", "2026-09-24"]);
+    assert.deepEqual(comparar(await guia("athena-asof")),
+        referenciaAthena.dl752.map(([fecha, salida], i) => [fecha, salida, referenciaAthena.anteriores[i]]));
+    const par = await guia("fases");
+    const mes = await guia("fases-mes");
+    assert.equal(par.replace(/^  AND dof IN .*\r?\n/m, ""), mes);
+    const pareja = [[18, 13, 299, 10, 322, -5], [25, 105, 306, 8, 419, 49]];
+    assert.deepEqual(comparar(par), pareja);
+    const viajes = comparar(mes);
+    assert.deepEqual(viajes.map(f => f[0]), Array.from({ length: 30 }, (_, i) => i + 1));
+    assert.deepEqual([viajes[17], viajes[24]], pareja);
+    assert.deepEqual(comparar(par), pareja);
     assert.deepEqual(comparar(await guia("cobertura")),
         [["cancelado", 4, 0], ["completado", 869, 869], ["desviado", 1, 0]]);
     assert.deepEqual(comparar(await guia("metar")), [[18, "2129", 7, null], [25, "2218", 26, 38]]);
@@ -168,6 +189,11 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     const posterior = practica.versiones[3].tabla.filas;
     assert.deepEqual(anterior.filter((f, i) => f[3] !== posterior[i][3]), [[1, "2026-09", "DL752", 10]]);
     assert.equal(posterior[0][3], 14);
+    db.registerFileBuffer("salidas-v3.parquet", new Uint8Array(await readFile(exportacion)));
+    assert.deepEqual(comparar("FROM read_parquet('salidas-v3.parquet') ORDER BY id"), posterior);
+    assert.deepEqual(comparar(`SELECT sum(minutos)::BIGINT,
+        (sum(minutos) FILTER (WHERE mes = '2026-09' AND vuelo = 'DL752'))::BIGINT
+        FROM read_parquet('salidas-v3.parquet')`), [[44, 20]]);
     // Las capturas nativas son independientes de las consultas en Wasm.
     const meta = JSON.parse(await readFile(new URL("../src/datos/capturas/metadatos.json", import.meta.url), "utf8"));
     assert.deepEqual(meta.cambios.map(c => [c.tipo, c.id, c.minutos]),
@@ -461,10 +487,67 @@ async function comprobarModulos(ruta, mes) {
     for (const variante of ["mvp", "eh"]) await comprobar(ruta, mes, variante);
 }
 
+// Sin ejecutar servidores ni instalar dbt en el entorno de Pages.
+async function comprobarExperimentos() {
+    const leer = async ruta => (await readFile(join(raiz, ruta), "utf8")).replaceAll("\r\n", "\n");
+    const sellos = JSON.parse(await leer("web/src/datos/capturas/arquitecturas.json"));
+    for (const id of ["frozen", "quack", "dbt"]) {
+        const texto = await leer(`web/public/capturas/${id}.json`);
+        assert.equal(createHash("sha256").update(texto).digest("hex"), sellos[id], id);
+        const d = JSON.parse(texto);
+        assert.equal(d.escenario, id);
+        assert.deepEqual(d.entradas.map(e => e.mes), id === "dbt" ? ["2026-08", "2026-09"] : ["2026-09"]);
+        for (const e of d.entradas) {
+            assert.equal(e.carpeta, e.mes === "2026-08" ? "2026-08/" : "");
+            const m = JSON.parse(await leer(`web/public/datos/${e.carpeta}manifest.json`));
+            assert.equal(m.id_catalogo, e.catalogo);
+            assert.equal(m.snapshots.id, e.snapshot);
+            const archivos = id === "dbt" ? ["hitos.parquet", "vuelos.parquet"] : ["vuelos.parquet"];
+            assert.deepEqual(Object.keys(e.archivos).sort(), archivos);
+            for (const nombre of archivos) assert.equal(m.archivos[nombre].sha256, e.archivos[nombre]);
+        }
+        if (id === "frozen") {
+            assert.equal(d.wasm, PACKAGE_VERSION);
+            assert.match(d.error, /version number 999.*between 64 and 67/);
+            assert(d.rangos.some(([a, b]) => a >= 0 && b >= a && b - a + 1 < d.bytes));
+            assert.deepEqual([d.paridad, d.medianaFriaMs, d.medianaCalienteMs], [null, null, null]);
+        } else if (id === "quack") {
+            assert.equal(d.cerrado, true);
+            assert.deepEqual(d.casos.map(c => c.local), [[[2, 118, 105]], [[30, 1086, 105]]]);
+            for (const [i, caso] of d.casos.entries()) {
+                const sql = await leer(`web/src/sql/guia/guia-fases${i ? "-mes" : ""}.sql`);
+                assert(caso.sql.includes(sql.trim().replace(/;$/, "").replace("read_parquet('vuelos.parquet')", "vuelos")));
+                assert.equal(caso.clientes.length, 2);
+                for (const c of caso.clientes) {
+                    assert.deepEqual(c.filas, caso.local);
+                    assert(c.solicitudes >= 2 && c.envio > 0 && c.recibido > 0);
+                }
+            }
+        } else {
+            assert.deepEqual(d.errores, { clave_repetida: 1, hito_huerfano: 1 });
+            assert.deepEqual(d.inicial, d.repeticion);
+            for (const [tipo, nombres] of [["models", ["preparacion", "hitos", "duraciones"]],
+                ["tests", ["clave_repetida", "hito_huerfano", "paridad"]]]) {
+                for (const nombre of nombres) {
+                    const sql = await leer(`experimentos/dbt/${tipo}/${nombre}.sql`);
+                    assert.equal(d.sql[nombre].trim(), sql.trim(), nombre);
+                }
+            }
+        }
+    }
+    console.log("Frozen, Quack y dbt · huellas, entradas y controles de las capturas verificados");
+}
+
 const ruta = process.argv[2];
 if (ruta) {
     await comprobarModulos(resolve(ruta));
 } else {
+    await comprobarExperimentos();
+    for (const script of ["capturar-motor", "generar-laboratorio", "capturar-ingenieria"]) {
+        const captura = spawnSync("uv", ["run", "--locked", "--no-python-downloads", "python",
+            "-X", "utf8", `web/scripts/${script}.py`, "--comprobar"], { cwd: raiz, stdio: "inherit" });
+        assert.equal(captura.status, 0, `Capturas nativas de ${script}`);
+    }
     const { predeterminado, entregas } = JSON.parse(await readFile(new URL("../src/datos/periodos.json", import.meta.url), "utf8"));
     const meses = new Set(entregas.map(({ mes }) => mes));
     assert.equal(predeterminado, "2026-09");
