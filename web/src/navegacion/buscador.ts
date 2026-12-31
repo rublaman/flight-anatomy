@@ -8,6 +8,7 @@ type Destino = { destino: string; pagina: string; titulo: string; icono: IconoGu
 // El índice del caso se construye en su propia página. Aquí se incluyen también
 // sus accesos directos, los de la portada y las prácticas dentro de un capítulo.
 const accesos: [string, string, string, IconoGuia][] = [
+  ["tecnologia/?consulta=fases#motor", trad("DuckDB and DuckLake", "DuckDB y DuckLake"), trad("Was DL752 97 minutes late? SQL and query profile", "¿Son 97 minutos de retraso? SQL y perfil del DL752"), "sql"],
   ["#dos-vuelos", trad("Home", "Inicio"), trad("Compare the two Fridays at minute 80", "Comparar los dos viernes en el minuto 80"), "reloj"],
   ["caso/#comparar", trad("DL752 case study", "Caso DL752"), trad("Compare flights in August or September", "Comparador de vuelos de agosto y septiembre"), "barras"],
   ["#datos", trad("Home", "Inicio"), trad("The three phases and the 97 minutes", "Los tres tramos y los 97 minutos"), "vuelo"],
@@ -27,6 +28,7 @@ const accesos: [string, string, string, IconoGuia][] = [
   ["laboratorio/#m1", trad("Lab", "Laboratorio"), trad("Compare a view and a copy", "Comparar una vista y una copia"), "comparar"],
   ["laboratorio/#f2", trad("Lab", "Laboratorio"), trad("Preserve leading zeros in codes", "Conservar los ceros de los códigos"), "archivo"],
   ["laboratorio/#m2", trad("Lab", "Laboratorio"), trad("Detect conflicts between two submissions", "Detectar conflictos entre dos envíos"), "validar"],
+  ["laboratorio/#incremental", trad("Lab", "Laboratorio"), trad("Apply incremental changes with table_changes", "Aplicar cambios incrementales con table_changes"), "historial"],
   ["tecnologia/#migracion-sql", trad("DuckDB and DuckLake", "DuckDB y DuckLake"), trad("Convert minutes to seconds with lambda in SQL", "Convertir minutos a segundos con lambda en SQL"), "sql"],
   ["tecnologia/#grupos-parquet", trad("DuckDB and DuckLake", "DuckDB y DuckLake"), trad("Parquet row groups, file size and query time on S3", "Grupos de filas en Parquet, tamaño y tiempo en S3"), "barras"],
   ["tecnologia/#f5", trad("DuckDB and DuckLake", "DuckDB y DuckLake"), trad("Filter row groups in Parquet", "Filtrar grupos de filas en Parquet"), "filtro"],
@@ -40,6 +42,7 @@ const accesos: [string, string, string, IconoGuia][] = [
 ];
 
 const pistas: Record<string, string> = {
+  "tecnologia/?consulta=fases#motor": trad("1.1 · Optimizer and EXPLAIN (SQL). 1.2 · Profiler, estimated and output rows.", "1.1 · Optimizador y EXPLAIN (SQL). 1.2 · Perfilador, estimación y filas de salida."),
   "#originales": trad("BTS reports flight times. IEM collects METAR weather reports. ADS-B provides aircraft positions.", "BTS publica horarios. IEM recoge partes METAR del tiempo. ADS-B aporta posiciones."),
   "#datos": trad("Milestones divide time at JFK, in the air, and at LAX. Duration and delay measure different things.", "Los hitos separan el tiempo en JFK, en el aire y en LAX. La duración y el retraso miden cosas distintas."),
   "#recorrido": trad("UTC is the common time reference for New York and Los Angeles.", "UTC es la referencia horaria común para Nueva York y Los Ángeles."),
@@ -66,8 +69,22 @@ const pistas: Record<string, string> = {
   "tecnologia/#local": trad("Set up a catalog with DuckDB, PostgreSQL, or SQLite.", "Configura un catálogo con DuckDB, PostgreSQL o SQLite."),
   "arquitectura/#mapa": trad("Track data from BTS to GitHub Pages and the browser.", "Sigue los datos desde BTS hasta GitHub Pages y el navegador."),
   "arquitectura/#entrega": trad("The manifest identifies the version, sources, and SHA-256 hashes of the files.", "El manifiesto identifica la versión, las fuentes y las huellas SHA-256 de los archivos."),
+  "arquitectura/#athena": trad("4.1 · DuckLake, S3, Glue and ASOF JOIN. Local or distributed execution.", "4.1 · DuckLake, S3, Glue y ASOF JOIN. Ejecución local o distribuida."),
+  "arquitectura/#coste-athena": trad("4.2 · Compute cost in USD from DpuConsumedInMillis. Peak DpuCount.", "4.2 · Coste de cómputo en USD con DpuConsumedInMillis. Pico DpuCount."),
+  "arquitectura/#ensayo-athena": trad("4.3 · Check September parity before testing Athena.", "4.3 · Verificar la paridad de septiembre antes de probar Athena."),
+  "arquitectura/#frozen": trad("5.1 · Read-only catalog, Wasm, HTTP range requests.", "5.1 · Catálogo congelado de solo lectura, Wasm y rangos HTTP."),
+  "arquitectura/#quack": trad("5.2 · Local server, aggregation and network transfers.", "5.2 · Servidor local, agregación y transferencia por red."),
+  "arquitectura/#dbt": trad("5.3 · dbt-duckdb dependencies, duplicates and orphan milestones.", "5.3 · Dependencias de dbt-duckdb, duplicados e hitos huérfanos."),
   "arquitectura/#cobertura": trad("Compare operations, milestones, and trips with the three phases measured.", "Compara operaciones, hitos y viajes con los tres tramos medidos."),
   "laboratorio/#sql-libre": trad("Edit the CSV and compare COUNT(*) with COUNT(DISTINCT vuelo) in the browser.", "Edita el CSV y compara COUNT(*) con COUNT(DISTINCT vuelo) en el navegador."),
+  "laboratorio/#historial-practicas": trad("2.1 · Explore versions. 2.2 · Compare three totals and choose a Parquet export.", "2.1 · Explorar versiones. 2.2 · Comparar tres totales y elegir qué Parquet publicar."),
+  "laboratorio/#incremental": trad("2.3 · Retry, skip versions and recover missing history.", "2.3 · Reintentos, saltos de versión y recuperación del historial."),
+  "laboratorio/#avisos": trad("3.1 · VARIANT, JSON and missing fields.", "3.1 · VARIANT, JSON y campos ausentes."),
+  "laboratorio/#auditoria": trad("3.2 · MERGE, trigger and rollback.", "3.2 · MERGE, trigger y reversión."),
+  "laboratorio/#esquema": trad("3.3 · Schema evolution, NULL and calm wind.", "3.3 · Evolución de esquema, NULL y viento en calma."),
+  "laboratorio/#compactacion": trad("3.4 · Compaction, expiration and cleanup.", "3.4 · Compactación, expiración y limpieza."),
+  "laboratorio/#m7": trad("3.5 · Concurrent changes and stale gate reviews.", "3.5 · Concurrencia y revisión de puertas obsoleta."),
+  "laboratorio/#similares": trad("3.6 · NEAREST JOIN with three durations.", "3.6 · NEAREST JOIN con tres duraciones."),
   "laboratorio/#practicar-cargas": trad("Simulate batch validation, duplicates, and rollback.", "Simula la validación de un lote, los duplicados y la vuelta atrás con rollback."),
   "caso/#horarios": trad("Compare local time and UTC for all four BTS events.", "Compara la hora local y UTC en los cuatro relojes de BTS."),
   "caso/#comparar": trad("Investigate durations, ADS-B estimates, and METAR reports.", "Investiga las duraciones, las estimaciones ADS-B y los partes METAR."),
@@ -130,7 +147,12 @@ export function montarBuscador(capitulos: Destino[], origenReto: boolean) {
   function buscar() {
     const termino = normalizar(campo.value.trim()).replace(/^(?:que es (?:un |una |el |la )?|what is (?:a |an |the )?)/, "").trim();
     const palabras = termino.split(/\s+/);
-    const relevancia = (item: Destino) => item.destino.endsWith("#" + termino) ? 2 : Number(normalizar(item.titulo).includes(termino));
+    function relevancia(item: Destino) {
+      if (item.destino.endsWith("#" + termino)) return 3;
+      if (normalizar(item.titulo).includes(termino)) return 2;
+      // «DuckLake 1.1» debe priorizar la versión sobre la práctica 1.1 de la misma página.
+      return Number(normalizar(pistas[item.destino] ?? "").includes(termino));
+    }
     const resultados = termino
       ? entradas.filter(item => palabras.every(p => item.texto.includes(p)))
           .sort((a, b) => relevancia(b) - relevancia(a))

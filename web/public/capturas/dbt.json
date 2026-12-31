@@ -1,0 +1,84 @@
+{
+  "escenario": "dbt",
+  "fecha": "2026-12-30T21:07:42.440184+00:00",
+  "python": "3.13.17",
+  "duckdb": "2.0.1",
+  "entradas": [
+    {
+      "mes": "2026-08",
+      "carpeta": "2026-08/",
+      "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+      "snapshot": 13,
+      "archivos": {
+        "vuelos.parquet": "d3ba0ae069f705616bc1ebbe42418e0b0641a82e11dd59c486e4d90cd7300234",
+        "hitos.parquet": "134b83f5a57379ac8f6501eb10cc9c7b8965c17b5dda4631be299c3205c55c3f"
+      }
+    },
+    {
+      "mes": "2026-09",
+      "carpeta": "",
+      "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+      "snapshot": 7,
+      "archivos": {
+        "vuelos.parquet": "8c98de31743a3ae0d6f7eb06464e26d244d433585c1eea17e09cf4db4d0fe929",
+        "hitos.parquet": "24ea1cf02c15c7c0eef0d2eeccaf4e4bccd8af3f276ad529e6279937b6f82a45"
+      }
+    }
+  ],
+  "adaptador": "1.12.0",
+  "core": "1.12.8",
+  "grafo": {
+    "duraciones": [
+      "hitos",
+      "preparacion"
+    ],
+    "hitos": [
+      "preparacion"
+    ],
+    "preparacion": []
+  },
+  "inicial": [
+    [
+      "2026-08",
+      916,
+      876,
+      876,
+      876
+    ],
+    [
+      "2026-09",
+      874,
+      869,
+      869,
+      869
+    ]
+  ],
+  "errores": {
+    "clave_repetida": 1,
+    "hito_huerfano": 1
+  },
+  "repeticion": [
+    [
+      "2026-08",
+      916,
+      876,
+      876,
+      876
+    ],
+    [
+      "2026-09",
+      874,
+      869,
+      869,
+      869
+    ]
+  ],
+  "sql": {
+    "duraciones": "with relojes as (\n    select id_vuelo,\n           max(instante_utc_us) filter (tipo_hito = 'salida_puerta') as salida,\n           max(instante_utc_us) filter (tipo_hito = 'despegue') as despegue,\n           max(instante_utc_us) filter (tipo_hito = 'aterrizaje') as aterrizaje,\n           max(instante_utc_us) filter (tipo_hito = 'llegada_puerta') as llegada\n    from {{ ref('hitos') }}\n    group by id_vuelo\n)\nselect id_vuelo, dof,\n       case when estado_tierra_salida = 'ok' then despegue - salida end as tierra_salida_us,\n       case when estado_aire = 'ok' then aterrizaje - despegue end as aire_us,\n       case when estado_tierra_llegada = 'ok' then llegada - aterrizaje end as tierra_llegada_us\nfrom {{ ref('preparacion') }}\nleft join relojes using (id_vuelo)",
+    "hitos": "-- Conservar también los huérfanos para que los detecte la prueba.\nselect h.id_vuelo, h.tipo_hito, h.instante_utc_us, v.dof\nfrom origen_hitos h\nleft join {{ ref('preparacion') }} v using (id_vuelo)",
+    "preparacion": "select id_vuelo, dof, estado_operacion,\n       estado_tierra_salida, estado_aire, estado_tierra_llegada\nfrom origen_vuelos",
+    "clave_repetida": "select id_vuelo\nfrom {{ ref('preparacion') }}\ngroup by id_vuelo\nhaving count(*) > 1 or id_vuelo is null",
+    "hito_huerfano": "select h.id_vuelo, h.tipo_hito\nfrom {{ ref('hitos') }} h\nanti join {{ ref('preparacion') }} v using (id_vuelo)",
+    "paridad": "with esperado as (\n    select id_vuelo, dof, tierra_salida_us, aire_us, tierra_llegada_us\n    from origen_vuelos\n), calculado as (\n    select * from {{ ref('duraciones') }}\n)\n(select * from esperado except all select * from calculado)\nunion all\n(select * from calculado except all select * from esperado)"
+  }
+}

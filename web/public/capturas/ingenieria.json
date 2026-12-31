@@ -1,0 +1,671 @@
+{
+  "escenario": "ingenieria/2026-09",
+  "fecha": "2026-12-30T18:34:32.120354+00:00",
+  "duckdb": "2.0.1",
+  "avisos": {
+    "catalogo": ":memory:",
+    "snapshot": null,
+    "sql": "CREATE TABLE originales (n INTEGER PRIMARY KEY, aviso VARCHAR);\nINSERT INTO originales SELECT ordinality, aviso\nFROM unnest(?::VARCHAR[]) WITH ORDINALITY AS t(aviso, ordinality);\nCREATE VIEW tipados AS\nWITH campos AS (SELECT n, aviso, aviso::JSON::VARIANT AS v FROM originales)\nSELECT n, aviso, variant_typeof(v.id) AS tipo_id,\n       variant_typeof(v.minutos) AS tipo_min,\n       CASE WHEN tipo_id = 'UINT64' THEN try_cast(v.id AS INTEGER) END AS id,\n       CASE WHEN tipo_min = 'UINT64' THEN try_cast(v.minutos AS INTEGER) END AS minutos,\n       CASE WHEN id IS NULL OR id <= 0 THEN 'id'\n            WHEN v.minutos IS NULL THEN 'NULL'\n            WHEN minutos IS NULL THEN 'tipo'\n            ELSE 'OK' END AS estado\nFROM campos;\nCREATE VIEW rechazos AS SELECT * FROM tipados WHERE estado <> 'OK';\nCREATE VIEW validos AS SELECT * FROM tipados WHERE estado = 'OK';\nSELECT * FROM tipados ORDER BY n;",
+    "parametros": [
+      [
+        "{\"id\":1,\"minutos\":14,\"puerta\":\"A12\"}",
+        "{\"id\":2,\"minutos\":0}",
+        "{\"id\":3,\"motivo\":\"WX\"}",
+        "{\"id\":4,\"minutos\":\"0\"}",
+        "{\"id\":\"5\",\"minutos\":6}",
+        "{\"id\":1,\"minutos\":12,\"puerta\":\"B04\"}"
+      ]
+    ],
+    "filas": [
+      [
+        1,
+        "{\"id\":1,\"minutos\":14,\"puerta\":\"A12\"}",
+        "UINT64",
+        "UINT64",
+        1,
+        14,
+        "OK"
+      ],
+      [
+        2,
+        "{\"id\":2,\"minutos\":0}",
+        "UINT64",
+        "UINT64",
+        2,
+        0,
+        "OK"
+      ],
+      [
+        3,
+        "{\"id\":3,\"motivo\":\"WX\"}",
+        "UINT64",
+        "VARIANT_NULL",
+        3,
+        null,
+        "NULL"
+      ],
+      [
+        4,
+        "{\"id\":4,\"minutos\":\"0\"}",
+        "UINT64",
+        "VARCHAR",
+        4,
+        null,
+        "tipo"
+      ],
+      [
+        5,
+        "{\"id\":\"5\",\"minutos\":6}",
+        "VARCHAR",
+        "UINT64",
+        null,
+        6,
+        "id"
+      ],
+      [
+        6,
+        "{\"id\":1,\"minutos\":12,\"puerta\":\"B04\"}",
+        "UINT64",
+        "UINT64",
+        1,
+        12,
+        "OK"
+      ]
+    ],
+    "auditoria": {
+      "sql": [
+        "CREATE TABLE salidas (id INTEGER PRIMARY KEY, minutos INTEGER);\nINSERT INTO salidas VALUES (1, 10);\nCREATE TABLE cambios (id INTEGER, antes INTEGER, despues INTEGER);\nCREATE TRIGGER registrar AFTER UPDATE ON salidas\nREFERENCING OLD TABLE AS o NEW TABLE AS n\nFOR EACH STATEMENT INSERT INTO cambios\nSELECT n.id, o.minutos, n.minutos FROM o JOIN n USING (id);\nCREATE TABLE candidata (id INTEGER PRIMARY KEY, minutos INTEGER);\nINSERT INTO candidata FROM salidas;",
+        "CREATE OR REPLACE TEMP TABLE lote AS\nSELECT id, minutos FROM unnest(?::INTEGER[]) WITH ORDINALITY AS t(n, pos)\nJOIN validos USING (n) ORDER BY pos;",
+        "SELECT id, count(*) FROM lote GROUP BY id HAVING count(*) > 1;",
+        "MERGE INTO candidata c USING lote l ON c.id = l.id\nWHEN MATCHED THEN UPDATE SET minutos = l.minutos;\nUPDATE salidas AS s SET minutos = c.minutos\nFROM candidata c WHERE s.id = c.id AND s.minutos <> c.minutos;",
+        "SELECT s.id, s.minutos, a.antes, a.despues\nFROM salidas s LEFT JOIN cambios a USING (id) ORDER BY s.id;"
+      ],
+      "casos": [
+        {
+          "orden": [
+            1,
+            6
+          ],
+          "fin": "ROLLBACK",
+          "duplicados": [
+            [
+              1,
+              2
+            ]
+          ],
+          "durante": [
+            [
+              1,
+              10,
+              null,
+              null
+            ]
+          ],
+          "despues": [
+            [
+              1,
+              10,
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "orden": [
+            6,
+            1
+          ],
+          "fin": "ROLLBACK",
+          "duplicados": [
+            [
+              1,
+              2
+            ]
+          ],
+          "durante": [
+            [
+              1,
+              10,
+              null,
+              null
+            ]
+          ],
+          "despues": [
+            [
+              1,
+              10,
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "orden": [
+            1
+          ],
+          "fin": "ROLLBACK",
+          "duplicados": [],
+          "durante": [
+            [
+              1,
+              14,
+              10,
+              14
+            ]
+          ],
+          "despues": [
+            [
+              1,
+              10,
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "orden": [
+            1
+          ],
+          "fin": "COMMIT",
+          "duplicados": [],
+          "durante": [
+            [
+              1,
+              14,
+              10,
+              14
+            ]
+          ],
+          "despues": [
+            [
+              1,
+              14,
+              10,
+              14
+            ]
+          ]
+        },
+        {
+          "orden": [
+            1
+          ],
+          "fin": "COMMIT",
+          "duplicados": [],
+          "durante": [
+            [
+              1,
+              14,
+              10,
+              14
+            ]
+          ],
+          "despues": [
+            [
+              1,
+              14,
+              10,
+              14
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "copia": {
+    "ducklake": "1.1",
+    "extension": "08089b16dc",
+    "catalogo": "copia",
+    "entrada": "fe75a82f0aac022a5e454807fb8d5ae5107142da75b004622287f576b7b081e7",
+    "sql": [
+      "CREATE TEMP TABLE entrada (id INTEGER PRIMARY KEY, mes VARCHAR, vuelo VARCHAR, minutos INTEGER);",
+      "INSERT INTO entrada VALUES (?, ?, ?, ?);",
+      "ATTACH 'ducklake:ensayo.duckdb' AS copia\n(DATA_PATH 'datos/', DUCKLAKE_VERSION '1.1', DATA_INLINING_ROW_LIMIT 0);\nBEGIN;\nCREATE TABLE copia.salidas (id INTEGER, mes VARCHAR, vuelo VARCHAR, minutos INTEGER);\nINSERT INTO copia.salidas SELECT * FROM entrada WHERE mes = '2026-08';\nCOMMIT;\nINSERT INTO copia.salidas SELECT * FROM entrada WHERE mes = '2026-09';",
+      "ALTER TABLE copia.salidas ADD COLUMN viento_kt INTEGER;",
+      "UPDATE copia.salidas SET viento_kt = 0 WHERE id = 1;",
+      "CALL ducklake_merge_adjacent_files('copia', 'salidas');",
+      "SELECT data_file, delete_file FROM ducklake_list_files(\n    'copia', 'salidas', snapshot_version => ?);",
+      "SELECT snapshot_id FROM ducklake_expire_snapshots('copia', versions => [2], dry_run => true);"
+    ],
+    "parametros": [
+      [
+        1,
+        "2026-09",
+        "DL752",
+        14
+      ],
+      [
+        4,
+        "2026-08",
+        "DL810",
+        8
+      ],
+      [
+        5,
+        "2026-08",
+        "DL752",
+        12
+      ],
+      [
+        6,
+        "2026-09",
+        "DL810",
+        3
+      ]
+    ],
+    "archivos": {
+      "F1": "a13c5e27835610a2da83c2e2fd3ac506af1c27cffc40d4043cb8eff905f87d35",
+      "F2": "324212667e468b265b2ab8558c11fc76cca3fd783e44b481bfc7638c2e2395da",
+      "F3": "666485ea085264a3ca223d3b66d9733ef4fb44d47105969821b309bcf7f4cfef",
+      "F4": "692c86a971cda8c8a718ece511e1d8100ce7e78b6ef185d710008701a80a1e5f",
+      "F5": "4b17ffcf07302d2401c4362ee07bf4d8e3b2c7ef27d960aa40ebe099b8978cda"
+    },
+    "versiones": [
+      {
+        "version": 2,
+        "sql": "SELECT * FROM copia.salidas AT (VERSION => 2) ORDER BY id;",
+        "columnas": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "mes",
+            "VARCHAR"
+          ],
+          [
+            "vuelo",
+            "VARCHAR"
+          ],
+          [
+            "minutos",
+            "INTEGER"
+          ]
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12
+          ],
+          [
+            6,
+            "2026-09",
+            "DL810",
+            3
+          ]
+        ],
+        "archivos": [
+          [
+            "F1",
+            null
+          ],
+          [
+            "F2",
+            null
+          ]
+        ]
+      },
+      {
+        "version": 3,
+        "sql": "SELECT * FROM copia.salidas AT (VERSION => 3) ORDER BY id;",
+        "columnas": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "mes",
+            "VARCHAR"
+          ],
+          [
+            "vuelo",
+            "VARCHAR"
+          ],
+          [
+            "minutos",
+            "INTEGER"
+          ],
+          [
+            "viento_kt",
+            "INTEGER"
+          ]
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14,
+            null
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8,
+            null
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12,
+            null
+          ],
+          [
+            6,
+            "2026-09",
+            "DL810",
+            3,
+            null
+          ]
+        ],
+        "archivos": [
+          [
+            "F1",
+            null
+          ],
+          [
+            "F2",
+            null
+          ]
+        ]
+      },
+      {
+        "version": 4,
+        "sql": "SELECT * FROM copia.salidas AT (VERSION => 4) ORDER BY id;",
+        "columnas": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "mes",
+            "VARCHAR"
+          ],
+          [
+            "vuelo",
+            "VARCHAR"
+          ],
+          [
+            "minutos",
+            "INTEGER"
+          ],
+          [
+            "viento_kt",
+            "INTEGER"
+          ]
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14,
+            0
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8,
+            null
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12,
+            null
+          ],
+          [
+            6,
+            "2026-09",
+            "DL810",
+            3,
+            null
+          ]
+        ],
+        "archivos": [
+          [
+            "F1",
+            "F4"
+          ],
+          [
+            "F2",
+            null
+          ],
+          [
+            "F3",
+            null
+          ]
+        ]
+      },
+      {
+        "version": 5,
+        "sql": "SELECT * FROM copia.salidas AT (VERSION => 5) ORDER BY id;",
+        "columnas": [
+          [
+            "id",
+            "INTEGER"
+          ],
+          [
+            "mes",
+            "VARCHAR"
+          ],
+          [
+            "vuelo",
+            "VARCHAR"
+          ],
+          [
+            "minutos",
+            "INTEGER"
+          ],
+          [
+            "viento_kt",
+            "INTEGER"
+          ]
+        ],
+        "filas": [
+          [
+            1,
+            "2026-09",
+            "DL752",
+            14,
+            0
+          ],
+          [
+            4,
+            "2026-08",
+            "DL810",
+            8,
+            null
+          ],
+          [
+            5,
+            "2026-08",
+            "DL752",
+            12,
+            null
+          ],
+          [
+            6,
+            "2026-09",
+            "DL810",
+            3,
+            null
+          ]
+        ],
+        "archivos": [
+          [
+            "F1",
+            "F4"
+          ],
+          [
+            "F5",
+            null
+          ]
+        ]
+      }
+    ],
+    "prevision": [
+      2
+    ],
+    "relectura": [
+      [
+        [
+          "F1",
+          null
+        ],
+        [
+          "F5",
+          null
+        ]
+      ],
+      [
+        [
+          "F1",
+          null
+        ],
+        [
+          "F5",
+          null
+        ]
+      ],
+      [
+        [
+          "F1",
+          "F4"
+        ],
+        [
+          "F5",
+          null
+        ]
+      ],
+      [
+        [
+          "F1",
+          "F4"
+        ],
+        [
+          "F5",
+          null
+        ]
+      ]
+    ]
+  },
+  "similares": {
+    "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+    "snapshot": 7,
+    "sha256": "8c98de31743a3ae0d6f7eb06464e26d244d433585c1eea17e09cf4db4d0fe929",
+    "elegibles": 869,
+    "sql": "CREATE TEMP VIEW elegibles AS\nSELECT id_vuelo, day(dof) AS dia, aerolinea || numero AS vuelo,\n       tierra_salida_us AS s, aire_us AS a, tierra_llegada_us AS l\nFROM read_parquet('vuelos.parquet')\nWHERE origen = 'JFK' AND destino = 'LAX'\n  AND dof >= DATE '2026-09-01' AND dof < DATE '2026-10-01'\n  AND tierra_salida_us IS NOT NULL AND aire_us IS NOT NULL\n  AND tierra_llegada_us IS NOT NULL;\nWITH objetivo AS (\n  SELECT * FROM elegibles WHERE vuelo = 'DL752' AND dia = ?\n), candidatos AS (\n  SELECT *, row_number() OVER (ORDER BY id_vuelo) AS orden,\n         count(*) OVER () + 1 AS escala\n  FROM elegibles WHERE id_vuelo <> (SELECT id_vuelo FROM objetivo)\n)\nSELECT c.id_vuelo, c.dia, c.vuelo, c.s, c.a, c.l,\n       abs(o.s-c.s) AS salida, abs(o.a-c.a) AS aire, abs(o.l-c.l) AS llegada\nFROM objetivo o INNER JOIN candidatos c NEAREST 3\nBY DISTANCE ((abs(o.s-c.s) + abs(o.a-c.a) + abs(o.l-c.l)) * c.escala + c.orden)\nORDER BY salida + aire + llegada, c.id_vuelo;",
+    "casos": [
+      {
+        "dia": 18,
+        "objetivo": [
+          "bts/2026-09-18/19790/752/JFK/LAX/2035",
+          18,
+          "DL752",
+          780000000,
+          17940000000,
+          600000000
+        ],
+        "vecinos": [
+          [
+            "bts/2026-09-30/20409/423/JFK/LAX/1059",
+            30,
+            "B6423",
+            720000000,
+            18000000000,
+            540000000,
+            60000000,
+            60000000,
+            60000000
+          ],
+          [
+            "bts/2026-09-08/19790/713/JFK/LAX/0800",
+            8,
+            "DL713",
+            900000000,
+            17820000000,
+            540000000,
+            120000000,
+            120000000,
+            60000000
+          ],
+          [
+            "bts/2026-09-09/19790/742/JFK/LAX/0700",
+            9,
+            "DL742",
+            1020000000,
+            18000000000,
+            600000000,
+            240000000,
+            60000000,
+            0
+          ]
+        ]
+      },
+      {
+        "dia": 25,
+        "objetivo": [
+          "bts/2026-09-25/19790/752/JFK/LAX/2035",
+          25,
+          "DL752",
+          6300000000,
+          18360000000,
+          480000000
+        ],
+        "vecinos": [
+          [
+            "bts/2026-09-03/19805/300/JFK/LAX/2130",
+            3,
+            "AA300",
+            5640000000,
+            18960000000,
+            420000000,
+            660000000,
+            600000000,
+            60000000
+          ],
+          [
+            "bts/2026-09-13/19790/713/JFK/LAX/0800",
+            13,
+            "DL713",
+            7020000000,
+            18660000000,
+            900000000,
+            720000000,
+            300000000,
+            420000000
+          ],
+          [
+            "bts/2026-09-25/20409/1223/JFK/LAX/2040",
+            25,
+            "B61223",
+            5520000000,
+            19200000000,
+            480000000,
+            780000000,
+            840000000,
+            0
+          ]
+        ]
+      }
+    ]
+  }
+}

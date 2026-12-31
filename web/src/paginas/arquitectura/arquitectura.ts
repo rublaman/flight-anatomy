@@ -1,5 +1,7 @@
 import { trad, ingles, regionIdioma } from "../../idioma";
 import { montarCobertura } from "./cobertura";
+import { montarAthena } from "./athena";
+import { montarExperimentos } from "./experimentos";
 import { mostrarRaw, estadoRaw, type FuenteRaw } from "./raw";
 import "@fontsource-variable/instrument-sans";
 import "../../estilos/estilo.css";
@@ -30,6 +32,8 @@ type Manifiesto = {
 
 montarGuia();
 montarTema();
+montarAthena();
+montarExperimentos();
 
 
 const mapa = elemento("arquitectura-mapa");
@@ -193,10 +197,12 @@ ATTACH 'ducklake:data/lake/catalog.duckdb' AS lago
 }
 
 const selectorSnapshot = elemento<HTMLSelectElement>("arquitectura-snapshot");
+const solicitado = Number(new URLSearchParams(location.search).get("snapshot"));
+const inicial = perfil.modelos.find(m => m.snapshot === solicitado)?.snapshot ?? perfil.snapshot;
 for (const { snapshot } of perfil.modelos) {
   const opcion = nodo("option", "Snapshot " + snapshot);
   opcion.value = String(snapshot);
-  opcion.selected = snapshot === perfil.snapshot;
+  opcion.selected = snapshot === inicial;
   selectorSnapshot.append(opcion);
 }
 

@@ -1,0 +1,41 @@
+{
+  "escenario": "frozen",
+  "fecha": "2026-12-30T21:07:39.351399+00:00",
+  "python": "3.13.17",
+  "duckdb": "2.0.1",
+  "entradas": [
+    {
+      "mes": "2026-09",
+      "carpeta": "",
+      "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+      "snapshot": 7,
+      "archivos": {
+        "vuelos.parquet": "8c98de31743a3ae0d6f7eb06464e26d244d433585c1eea17e09cf4db4d0fe929"
+      }
+    }
+  ],
+  "sql": "ATTACH 'ducklake:copia.duckdb' AS copia\n(DATA_PATH 'datos/', DUCKLAKE_VERSION '1.1', DATA_INLINING_ROW_LIMIT 0);\nCREATE TABLE copia.vuelos AS FROM read_parquet('2026-09-vuelos.parquet');\nDETACH copia;",
+  "extension": "08089b16dc",
+  "formato": "1.1",
+  "snapshot": 1,
+  "archivos": {
+    "copia.duckdb": "a9352ff36ea5e67b3f10291134e1d9bdfc3467b0086f4e4e2ac63924a85bc083",
+    "datos/main/vuelos/ducklake-01a2c8c7-af8b-7d34-b58b-acb210975c61.parquet": "4a17c8f7eb52d1fea67a9eca5420bd4578bd2ecda3c937a68160563b9c7bccfc"
+  },
+  "motor": "v1.4.3",
+  "ducklake": "de813ff",
+  "sqlWasm": "ATTACH 'ducklake:<base>/copia.duckdb' AS copia (READ_ONLY)",
+  "error": "IO Error: Failed to attach DuckLake MetaData \"__ducklake_metadata_copia\" at path + \"<base>/copia.duckdb\"Trying to read a database file with version number 999, but we can only read versions between 64 and 67.",
+  "navegador": "161.0.8219.4",
+  "wasm": "1.32.0",
+  "rangos": [
+    [
+      0,
+      16383
+    ]
+  ],
+  "bytes": 3682304,
+  "paridad": null,
+  "medianaFriaMs": null,
+  "medianaCalienteMs": null
+}

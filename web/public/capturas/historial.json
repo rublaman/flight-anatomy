@@ -1,0 +1,197 @@
+{
+  "escenario": "laboratorio/salidas/2026-09/DL752",
+  "catalogo": "laboratorio",
+  "tabla": "main.salidas",
+  "duckdb": "2.0.1",
+  "ducklake": "1.1",
+  "extension": "08089b16dc",
+  "fecha": "2026-12-30T12:24:40.383837+00:00",
+  "entrada": "fe75a82f0aac022a5e454807fb8d5ae5107142da75b004622287f576b7b081e7",
+  "archivos": {
+    "salidas.csv": "489d5f0c5e118087f5e6f7e943cab807152679432a40fb9fbcb9a312161488b1",
+    "datos-01.parquet": "a6cb68817049960137e100d11f512ce1a3337d07e8d26ba073176773366e110d",
+    "datos-02.parquet": "324212667e468b265b2ab8558c11fc76cca3fd783e44b481bfc7638c2e2395da",
+    "borrados-01.parquet": "a94ffbb0c5e5b458d77cc8a78a8f982c1d5114cf8b1f97f9c174c757422b5b69",
+    "datos-03.parquet": "8fb95daabf727f497139b2a1790d4e39bf2e95949c6fbf1fe6f14bf9643c84d1",
+    "borrados-02.parquet": "d40f745318e72229ea2c9e38cf7534bebc2c77a53fec4dd635f51e80c22a5ab7",
+    "datos-04.parquet": "a13c5e27835610a2da83c2e2fd3ac506af1c27cffc40d4043cb8eff905f87d35",
+    "datos-05.parquet": "a9c0ebb0ff7c49f898222ab3b31113de1ebb6c9fa907cb84d0239c972ec17bca"
+  },
+  "lecturas": [
+    {
+      "version": 2,
+      "fisica": false,
+      "sql": "SELECT sum(minutos) AS minutos\nFROM lago.salidas AT (VERSION => 2)\nWHERE mes = '2026-09' AND vuelo = 'DL752';",
+      "parametros": [],
+      "total": 16
+    },
+    {
+      "version": 3,
+      "fisica": false,
+      "sql": "SELECT sum(minutos) AS minutos\nFROM lago.salidas AT (VERSION => 3)\nWHERE mes = '2026-09' AND vuelo = 'DL752';",
+      "parametros": [],
+      "total": 20
+    },
+    {
+      "version": 3,
+      "fisica": true,
+      "sql": "SELECT sum(minutos) AS minutos\nFROM read_parquet(?)\nWHERE mes = '2026-09' AND vuelo = 'DL752';",
+      "parametros": [
+        [
+          "datos-01.parquet",
+          "datos-02.parquet",
+          "datos-03.parquet"
+        ]
+      ],
+      "total": 30
+    }
+  ],
+  "cambios": [
+    {
+      "version": 2,
+      "sql": "SELECT snapshot_id, change_type, rowid, id, mes, vuelo, minutos\nFROM lago.table_changes('salidas', 2, 2)\nORDER BY id, change_type DESC;",
+      "columnas": [
+        "snapshot_id",
+        "change_type",
+        "rowid",
+        "id",
+        "mes",
+        "vuelo",
+        "minutos"
+      ],
+      "filas": [
+        [
+          2,
+          "insert",
+          3,
+          4,
+          "2026-08",
+          "DL810",
+          8
+        ],
+        [
+          2,
+          "insert",
+          4,
+          5,
+          "2026-08",
+          "DL752",
+          12
+        ]
+      ]
+    },
+    {
+      "version": 3,
+      "sql": "SELECT snapshot_id, change_type, rowid, id, mes, vuelo, minutos\nFROM lago.table_changes('salidas', 3, 3)\nORDER BY id, change_type DESC;",
+      "columnas": [
+        "snapshot_id",
+        "change_type",
+        "rowid",
+        "id",
+        "mes",
+        "vuelo",
+        "minutos"
+      ],
+      "filas": [
+        [
+          3,
+          "update_preimage",
+          0,
+          1,
+          "2026-09",
+          "DL752",
+          10
+        ],
+        [
+          3,
+          "update_postimage",
+          0,
+          1,
+          "2026-09",
+          "DL752",
+          14
+        ]
+      ]
+    },
+    {
+      "version": 4,
+      "sql": "SELECT snapshot_id, change_type, rowid, id, mes, vuelo, minutos\nFROM lago.table_changes('salidas', 4, 4)\nORDER BY id, change_type DESC;",
+      "columnas": [
+        "snapshot_id",
+        "change_type",
+        "rowid",
+        "id",
+        "mes",
+        "vuelo",
+        "minutos"
+      ],
+      "filas": [
+        [
+          4,
+          "delete",
+          1,
+          2,
+          "2026-09",
+          "DL810",
+          4
+        ]
+      ]
+    },
+    {
+      "version": 5,
+      "sql": "SELECT snapshot_id, change_type, rowid, id, mes, vuelo, minutos\nFROM lago.table_changes('salidas', 5, 5)\nORDER BY id, change_type DESC;",
+      "columnas": [
+        "snapshot_id",
+        "change_type",
+        "rowid",
+        "id",
+        "mes",
+        "vuelo",
+        "minutos"
+      ],
+      "filas": [
+        [
+          5,
+          "insert",
+          6,
+          1,
+          "2026-09",
+          "DL752",
+          14
+        ],
+        [
+          5,
+          "delete",
+          0,
+          1,
+          "2026-09",
+          "DL752",
+          14
+        ],
+        [
+          5,
+          "delete",
+          2,
+          3,
+          "2026-09",
+          "DL752",
+          6
+        ],
+        [
+          5,
+          "insert",
+          7,
+          6,
+          "2026-09",
+          "DL810",
+          3
+        ]
+      ]
+    }
+  ],
+  "exportacion": {
+    "snapshot": 3,
+    "sql": "COPY (SELECT * FROM lago.salidas AT (VERSION => 3) ORDER BY id)\nTO 'salidas-v3.parquet' (FORMAT PARQUET);",
+    "sha256": "3a05b1befd88018f084899bc18d355567e5015a51137eb2726e9b36535be1a06"
+  }
+}

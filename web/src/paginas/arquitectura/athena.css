@@ -1,0 +1,48 @@
+.taller-athena { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.taller-athena header strong { display: block; margin-bottom: 10px; color: var(--a); }
+.taller-athena form, .taller-athena fieldset:not([hidden]), .athena-entradas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+}
+.taller-athena fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+.taller-athena h3 { margin-top: 10px; }
+.taller-athena h3:first-child { margin: 0; }
+.taller-athena label { display: grid; gap: 6px; min-width: 0; grid-template-columns: minmax(0, 1fr); font-size: .94rem; font-weight: 650; }
+.taller-athena :is(select, input, textarea) { width: 100%; font-size: 1rem; font-weight: 500; min-width: 0; }
+.taller-athena :is(input, textarea) { font-family: inherit; padding: 9px; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 6px; min-height: 44px; }
+.taller-athena :disabled:is(select, input) { color: var(--muted); background: var(--inset); }
+.athena-entradas { margin-top: 6px; padding: clamp(12px, 2vw, 22px); background: var(--panel-control); border: 1px solid var(--panel-linea); border-radius: 8px; }
+.athena-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 14px 20px; align-items: end; }
+.athena-campos p { grid-column: 1 / -1; }
+.athena-entradas > div:last-child { color: var(--muted); font-size: .9rem; }
+.taller-athena pre { white-space: pre-wrap; font: .85rem/1.55 var(--mono); color: var(--ink); margin: 10px 0 0; }
+.taller-athena .lab-codigo { padding: 12px; background: var(--surface); border-radius: 6px; }
+.taller-athena .lab-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.taller-athena .ruta-motor { --color-ruta: var(--a); }
+.taller-athena [role=status]:empty { display: none; }
+.taller-athena form > [role=status]:not(:empty) { border-left: 4px solid var(--a); background: var(--a-light); padding: 12px 16px; }
+.taller-athena form > [data-estado=error]:not(:empty) { border-color: var(--error); background: var(--error-suave); }
+.taller-athena form > [data-estado=correcto]:not(:empty) { border-color: var(--exito); background: var(--exito-suave); }
+.taller-athena summary { color: var(--a); font-weight: 650; padding-block: 10px; }
+.taller-athena details > *, #ensayo-datos > * { margin-bottom: 12px; }
+#coste-athena-salida dl { margin-block: 12px; }
+#coste-athena-salida dd { font-variant-numeric: tabular-nums; text-align: right; }
+#athena-salida[hidden] { display: none; }
+#athena-salida { margin-block: 0; }
+@container (width < 35rem) {
+  #athena-salida .ruta-motor { grid-template-rows: auto; grid-row: auto; }
+}
+
+.experimento [id$="-salida"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.experimento .lab-fila-conflicto { background: var(--a-light); font-weight: 720; }
+.experimento .lab-tabla-scroll :is(td, th) { white-space: normal; overflow-wrap: normal; }
+.experimento .athena-campos { grid-template-columns: minmax(0, 1fr); }
+@media (width < 35rem) {
+  .experimento .lab-tabla-scroll :is(td, th) { padding: 7px 4px; font-size: .79rem; }
+}

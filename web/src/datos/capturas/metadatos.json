@@ -222,5 +222,6 @@
   "internas": [
     "_ducklake_internal_row_id",
     "_ducklake_internal_snapshot_id"
-  ]
+  ],
+  "historial": "eff2ca8ebea0f13c1f937620efcf093829ddc711d94618a9c56c2a03d7f22799"
 }

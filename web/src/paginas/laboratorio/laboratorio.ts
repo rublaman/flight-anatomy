@@ -4,6 +4,7 @@ import "../../estilos/estilo.css";
 import "../../estilos/laboratorio.css";
 import { montarPuertas } from "./puertas";
 import { mapaVersiones } from "./mapa-versiones";
+import { montarIngenieria } from "./ingenieria";
 import { montarHistorial } from "./historial";
 import { abrirPractica } from "./primeros";
 import "../../taller/laboratorio-vuelo.css";
@@ -22,7 +23,7 @@ const operaciones = {
   cargar: {
     titulo: trad("Load the CSV", "Cargar el CSV"),
     accion: trad("Commit the first load", "Confirmar la primera carga"),
-    descripcion: trad("A temporary table lets you prepare data before publishing it. DuckDB infers the types for the three departures and then stores the rows in the lake.", "Una tabla temporal te permite preparar los datos antes de publicarlos. DuckDB fija los tipos de las tres salidas y luego guarda las filas en el lago."),
+    descripcion: trad("The CSV reader uses the column types declared in the SQL. A temporary table holds the three departures before they enter the lake.", "El lector del CSV usa los tipos de columna declarados en el SQL. Una tabla temporal guarda las tres salidas antes de cargarlas en el lago."),
     resultado: trad("Snapshot 1 contains three departures. Open \"Catalog\" and find the Parquet file that contains them.", "El snapshot 1 contiene tres salidas. Abre «Catálogo» y busca el Parquet donde se guardaron."),
   },
   anadir: {
@@ -65,7 +66,7 @@ const operaciones = {
     titulo: trad("Compact files", "Compactar archivos"),
     accion: trad("Group the Parquet files", "Agrupar los Parquet"),
     descripcion: trad("Small batches can leave many Parquet files. Compacting groups the files so queries have to open fewer of them.", "Los lotes pequeños pueden dejar muchos Parquet. Compactar agrupa los archivos para que las consultas tengan que abrir menos."),
-    resultado: trad("The four departures now fit in a single Parquet file. The recorded inventory for snapshot 6 still shows the two original files.", "Las cuatro salidas caben ahora en un Parquet. En el catálogo del snapshot 6 todavía puedes inspeccionar los dos archivos anteriores."),
+    resultado: trad("The four departures now fit in a single Parquet file. The original V6 recording shows two files. Reading V6 again after compaction uses one file and returns the same rows.", "Las cuatro salidas caben ahora en un Parquet. La captura original de V6 muestra dos archivos. Al releer V6 tras compactar se usa un archivo y se recuperan las mismas filas."),
   },
   exportar: {
     titulo: trad("Export a version", "Exportar una versión"),
@@ -286,6 +287,7 @@ if (periodo) {
   }
 }
 montarHistorial();
+montarIngenieria();
 montarGuia();
 montarTema();
 montarMotor();
@@ -331,7 +333,7 @@ function mostrarSeccion(enfocar = false) {
     seccion.hidden = seccion !== actual;
   }
   if (destino === "prestaciones") elemento(destino).scrollIntoView();
-  else if (id === "f4" || id === "m4") {
+  else if (id === "f4" || id === "m4" || id === "incremental") {
     elemento(id).scrollIntoView();
     if (enfocar) elemento(id).focus({ preventScroll: true });
   }

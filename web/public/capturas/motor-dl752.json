@@ -1,0 +1,248 @@
+{
+  "origen": {
+    "escenario": "JFK-LAX/2026-09/DL752",
+    "duckdb": "v2.0.1",
+    "catalogo": "1f1b4b6b-4685-4281-86c2-2c15582a40ff",
+    "snapshot": 7,
+    "sha256": "8c98de31743a3ae0d6f7eb06464e26d244d433585c1eea17e09cf4db4d0fe929"
+  },
+  "fecha": "2026-12-30T12:01:39.932147+00:00",
+  "par": {
+    "sql": "SELECT day(dof) AS dia,\n       tierra_salida_us / 60000000 AS salida,\n       aire_us / 60000000 AS aire,\n       tierra_llegada_us / 60000000 AS llegada,\n       total_reportado_min AS total,\n       retraso_llegada_min AS retraso\nFROM read_parquet('vuelos.parquet')\nWHERE aerolinea = 'DL' AND numero = '752'\n  AND dof IN (DATE '2026-09-18', DATE '2026-09-25')\nORDER BY dof;",
+    "parametros": {
+      "aerolinea": "DL",
+      "numero": "752",
+      "dias": [
+        18,
+        25
+      ]
+    },
+    "reescritura": "SELECT\n    r4.c0 AS dia,\n    r4.c1 AS salida,\n    r4.c2 AS aire,\n    r4.c3 AS llegada,\n    r4.c4 AS total,\n    r4.c5 AS retraso\nFROM (\n        SELECT\n            \"system\".main.\"day\"(r1.c0) AS c0,\n            \"system\".main.\"/\"(CAST(r1.c1 AS DOUBLE), CAST(60000000.0 AS DOUBLE)) AS c1,\n            \"system\".main.\"/\"(CAST(r1.c2 AS DOUBLE), CAST(60000000.0 AS DOUBLE)) AS c2,\n            \"system\".main.\"/\"(CAST(r1.c3 AS DOUBLE), CAST(60000000.0 AS DOUBLE)) AS c3,\n            r1.c4 AS c4,\n            r1.c5 AS c5,\n            r1.c0 AS c6\n        FROM (\n                SELECT\n                    r0.column1 AS c0,\n                    r0.column19 AS c1,\n                    r0.column21 AS c2,\n                    r0.column23 AS c3,\n                    r0.column18 AS c4,\n                    r0.column10 AS c5\n                FROM \"system\".main.read_parquet(CAST('vuelos.parquet' AS VARCHAR)) AS r0(\n                    column0,\n                    column1,\n                    column2,\n                    column3,\n                    column4,\n                    column5,\n                    column6,\n                    column7,\n                    column8,\n                    column9,\n                    column10,\n                    column11,\n                    column12,\n                    column13,\n                    column14,\n                    column15,\n                    column16,\n                    column17,\n                    column18,\n                    column19,\n                    column20,\n                    column21,\n                    column22,\n                    column23,\n                    column24)\n                WHERE ((r0.column4 = CAST('DL' AS VARCHAR)) AND (r0.column5 = CAST('752' AS VARCHAR)))\n            ) AS r1(c0, c1, c2, c3, c4, c5)\n        WHERE ((r1.c0 = CAST('2026-09-18' AS DATE)) OR (r1.c0 = CAST('2026-09-25' AS DATE)))\n    ) AS r4(c0, c1, c2, c3, c4, c5, c6)\nORDER BY r4.c6 ASC NULLS LAST",
+    "perfil": "{\n    \"io\": {\n        \"total_bytes_read\": 28665,\n        \"total_bytes_written\": 0,\n        \"total_read_operations\": 5,\n        \"total_read_time\": 0.000034,\n        \"total_write_operations\": 0,\n        \"total_write_time\": 0.0\n    },\n    \"operator\": [\n        {\n            \"extra_info\": {},\n            \"intermediate_rows\": 0,\n            \"intermediate_size_bytes\": 0,\n            \"name\": \"RESULT_COLLECTOR\",\n            \"timing\": 0.0,\n            \"type\": \"RESULT_COLLECTOR\",\n            \"children\": [\n                {\n                    \"extra_info\": {},\n                    \"intermediate_rows\": 0,\n                    \"intermediate_size_bytes\": 0,\n                    \"name\": \"EXPLAIN_ANALYZE\",\n                    \"timing\": 1e-7,\n                    \"type\": \"EXPLAIN_ANALYZE\",\n                    \"children\": [\n                        {\n                            \"extra_info\": {\n                                \"Projections\": [\n                                    \"CAST(#0 AS BIGINT)\",\n                                    \"#1\",\n                                    \"#2\",\n                                    \"#3\",\n                                    \"__internal_decompress_integral_integer(#4, 313)\",\n                                    \"CAST(#5 AS INTEGER)\"\n                                ],\n                                \"Estimated Cardinality\": \"34\"\n                            },\n                            \"intermediate_rows\": 2,\n                            \"intermediate_size_bytes\": 80,\n                            \"name\": \"PROJECTION\",\n                            \"timing\": 0.0000021,\n                            \"type\": \"PROJECTION\",\n                            \"children\": [\n                                {\n                                    \"extra_info\": {\n                                        \"Order By\": \"#6 ASC\",\n                                        \"Estimated Cardinality\": \"34\"\n                                    },\n                                    \"intermediate_rows\": 2,\n                                    \"intermediate_size_bytes\": 56,\n                                    \"name\": \"ORDER_BY\",\n                                    \"timing\": 0.000041,\n                                    \"type\": \"ORDER_BY\",\n                                    \"children\": [\n                                        {\n                                            \"extra_info\": {\n                                                \"Projections\": [\n                                                    \"CAST(#0 AS TINYINT)\",\n                                                    \"#1\",\n                                                    \"#2\",\n                                                    \"#3\",\n                                                    \"__internal_compress_integral_utinyint(#4, 313)\",\n                                                    \"CAST(#5 AS SMALLINT)\",\n                                                    \"#6\"\n                                                ],\n                                                \"Estimated Cardinality\": \"34\"\n                                            },\n                                            \"intermediate_rows\": 2,\n                                            \"intermediate_size_bytes\": 64,\n                                            \"name\": \"PROJECTION\",\n                                            \"timing\": 0.000003,\n                                            \"type\": \"PROJECTION\",\n                                            \"children\": [\n                                                {\n                                                    \"extra_info\": {\n                                                        \"Projections\": [\n                                                            \"dia\",\n                                                            \"salida\",\n                                                            \"aire\",\n                                                            \"llegada\",\n                                                            \"total\",\n                                                            \"retraso\",\n                                                            \"dof\"\n                                                        ],\n                                                        \"Estimated Cardinality\": \"34\"\n                                                    },\n                                                    \"intermediate_rows\": 2,\n                                                    \"intermediate_size_bytes\": 88,\n                                                    \"name\": \"PROJECTION\",\n                                                    \"timing\": 0.0000057,\n                                                    \"type\": \"PROJECTION\",\n                                                    \"children\": [\n                                                        {\n                                                            \"extra_info\": {\n                                                                \"Expression\": \"((dof = '2026-09-18'::DATE) OR (dof = '2026-09-25'::DATE))\",\n                                                                \"Estimated Cardinality\": \"34\"\n                                                            },\n                                                            \"intermediate_rows\": 2,\n                                                            \"intermediate_size_bytes\": 72,\n                                                            \"name\": \"FILTER\",\n                                                            \"timing\": 0.0000183,\n                                                            \"type\": \"FILTER\",\n                                                            \"children\": [\n                                                                {\n                                                                    \"bytes_scanned\": 6241,\n                                                                    \"extra_info\": {\n                                                                        \"Function\": \"READ_PARQUET\",\n                                                                        \"Projections\": [\n                                                                            \"dof\",\n                                                                            \"tierra_salida_us\",\n                                                                            \"aire_us\",\n                                                                            \"tierra_llegada_us\",\n                                                                            \"total_reportado_min\",\n                                                                            \"retraso_llegada_min\"\n                                                                        ],\n                                                                        \"Filters\": [\n                                                                            \"(aerolinea = 'DL')\",\n                                                                            \"(numero = '752')\",\n                                                                            \"optional: (dof IN ('2026-09-18'::DATE, '2026-09-25'::DATE))\"\n                                                                        ],\n                                                                        \"Estimated Cardinality\": \"174\",\n                                                                        \"Total Files Read\": \"1\",\n                                                                        \"Filename(s)\": \"vuelos.parquet\"\n                                                                    },\n                                                                    \"intermediate_rows\": 30,\n                                                                    \"intermediate_size_bytes\": 1160,\n                                                                    \"name\": \"READ_PARQUET\",\n                                                                    \"row_groups_scanned\": 1,\n                                                                    \"rows_scanned\": 30,\n                                                                    \"timing\": 0.00046160000000000005,\n                                                                    \"total_row_groups_to_scan\": 1,\n                                                                    \"type\": \"TABLE_SCAN\"\n                                                                }\n                                                            ]\n                                                        }\n                                                    ]\n                                                }\n                                            ]\n                                        }\n                                    ]\n                                }\n                            ]\n                        }\n                    ]\n                }\n            ]\n        }\n    ],\n    \"optimizer\": {\n        \"aggregate_function_rewriter\": 0.0000039,\n        \"aggregate_reuse\": 0.0000036,\n        \"build_side_probe_side\": 0.0000017,\n        \"column_lifetime\": 0.000009,\n        \"common_aggregate\": 9e-7,\n        \"common_subexpressions\": 0.0000073,\n        \"common_subplan\": 0.0000047,\n        \"cte_filter_pusher\": 5e-7,\n        \"cte_inlining\": 3e-7,\n        \"deliminator\": 6e-7,\n        \"duplicate_groups\": 0.0000051,\n        \"empty_result_pullup\": 3e-7,\n        \"expression_rewriter\": 0.0000809,\n        \"filter_pullup\": 5e-7,\n        \"filter_pushdown\": 0.0000301,\n        \"grouping_sets\": 0.0000012,\n        \"in_clause\": 0.0000032,\n        \"join_elimination\": 0.0000024,\n        \"join_filter_pushdown\": 0.0000019,\n        \"join_order\": 0.0000745,\n        \"late_materialization\": 7e-7,\n        \"limit_pushdown\": 2e-7,\n        \"outer_join_simplification\": 0.0000044,\n        \"partial_aggregate_pushdown\": 0.0000013,\n        \"partitioned_execution\": 3e-7,\n        \"projection_placement\": 0.0000469,\n        \"projection_pullup\": 0.0000036,\n        \"redundant_order_keys\": 4e-7,\n        \"regex_range\": 3e-7,\n        \"reorder_filter\": 0.0000025,\n        \"row_group_pruner\": 3e-7,\n        \"row_number_rewriter\": 3e-7,\n        \"sampling_pushdown\": 2e-7,\n        \"scalar_fn_pushdown\": 0.0000033,\n        \"self_join_aggregate\": 6e-7,\n        \"statistics_propagation\": 0.0001168,\n        \"top_n\": 2e-7,\n        \"top_n_window_elimination\": 0.0000017,\n        \"total_time\": 0.0004953,\n        \"type_pushdown\": 0.000004,\n        \"unnest_rewriter\": 3e-7,\n        \"unused_columns\": 0.0000198,\n        \"window_self_join\": 4e-7\n    },\n    \"physical_planner\": {\n        \"column_binding\": 0.0000062,\n        \"create_plan\": 0.000016,\n        \"resolve_types\": 6e-7,\n        \"total_time\": 0.0000277\n    },\n    \"planner\": {\n        \"binding_time\": 0.0005817,\n        \"total_time\": 0.0006527\n    },\n    \"query\": {\n        \"cpu_time\": 0.0005318,\n        \"sql\": \"EXPLAIN (ANALYZE, FORMAT JSON)\\nSELECT day(dof) AS dia,\\n       tierra_salida_us / 60000000 AS salida,\\n       aire_us / 60000000 AS aire,\\n       tierra_llegada_us / 60000000 AS llegada,\\n       total_reportado_min AS total,\\n       retraso_llegada_min AS retraso\\nFROM read_parquet('vuelos.parquet')\\nWHERE aerolinea = 'DL' AND numero = '752'\\n  AND dof IN (DATE '2026-09-18', DATE '2026-09-25')\\nORDER BY dof;\",\n        \"total_bytes_scanned\": 6241,\n        \"total_intermediate_rows\": 40,\n        \"total_intermediate_size_bytes\": 1520,\n        \"total_row_groups_scanned\": 1,\n        \"total_row_groups_to_scan\": 1,\n        \"total_rows_scanned\": 30,\n        \"total_time\": 0.0026419\n    },\n    \"system\": {\n        \"blocked_thread_time\": 0.001274,\n        \"peak_buffer_memory\": 827616,\n        \"peak_streaming_buffer_size\": 0,\n        \"peak_temp_dir_size\": 0,\n        \"total_bytes_spilled\": 0,\n        \"total_memory_allocated\": 524288\n    }\n}",
+    "operadores": [
+      {
+        "operator_name": "PROJECTION",
+        "operator_type": "PROJECTION",
+        "operator_cardinality": 2,
+        "operator_timing": 2.1e-06,
+        "extra_info": {
+          "Projections": [
+            "CAST(#0 AS BIGINT)",
+            "#1",
+            "#2",
+            "#3",
+            "__internal_decompress_integral_integer(#4, 313)",
+            "CAST(#5 AS INTEGER)"
+          ],
+          "Estimated Cardinality": "34"
+        },
+        "children": [
+          {
+            "operator_name": "ORDER_BY",
+            "operator_type": "ORDER_BY",
+            "operator_cardinality": 2,
+            "operator_timing": 4.1e-05,
+            "extra_info": {
+              "Order By": "#6 ASC",
+              "Estimated Cardinality": "34"
+            },
+            "children": [
+              {
+                "operator_name": "PROJECTION",
+                "operator_type": "PROJECTION",
+                "operator_cardinality": 2,
+                "operator_timing": 3e-06,
+                "extra_info": {
+                  "Projections": [
+                    "CAST(#0 AS TINYINT)",
+                    "#1",
+                    "#2",
+                    "#3",
+                    "__internal_compress_integral_utinyint(#4, 313)",
+                    "CAST(#5 AS SMALLINT)",
+                    "#6"
+                  ],
+                  "Estimated Cardinality": "34"
+                },
+                "children": [
+                  {
+                    "operator_name": "PROJECTION",
+                    "operator_type": "PROJECTION",
+                    "operator_cardinality": 2,
+                    "operator_timing": 5.7e-06,
+                    "extra_info": {
+                      "Projections": [
+                        "dia",
+                        "salida",
+                        "aire",
+                        "llegada",
+                        "total",
+                        "retraso",
+                        "dof"
+                      ],
+                      "Estimated Cardinality": "34"
+                    },
+                    "children": [
+                      {
+                        "operator_name": "FILTER",
+                        "operator_type": "FILTER",
+                        "operator_cardinality": 2,
+                        "operator_timing": 1.83e-05,
+                        "extra_info": {
+                          "Expression": "((dof = '2026-09-18'::DATE) OR (dof = '2026-09-25'::DATE))",
+                          "Estimated Cardinality": "34"
+                        },
+                        "children": [
+                          {
+                            "operator_name": "READ_PARQUET",
+                            "operator_type": "TABLE_SCAN",
+                            "operator_cardinality": 30,
+                            "operator_timing": 0.00046160000000000005,
+                            "operator_rows_scanned": 30,
+                            "row_groups_scanned": 1,
+                            "total_row_groups_to_scan": 1,
+                            "extra_info": {
+                              "Function": "READ_PARQUET",
+                              "Projections": [
+                                "dof",
+                                "tierra_salida_us",
+                                "aire_us",
+                                "tierra_llegada_us",
+                                "total_reportado_min",
+                                "retraso_llegada_min"
+                              ],
+                              "Filters": [
+                                "(aerolinea = 'DL')",
+                                "(numero = '752')",
+                                "optional: (dof IN ('2026-09-18'::DATE, '2026-09-25'::DATE))"
+                              ],
+                              "Estimated Cardinality": "174",
+                              "Total Files Read": "1",
+                              "Filename(s)": "vuelos.parquet"
+                            },
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mes": {
+    "sql": "SELECT day(dof) AS dia,\n       tierra_salida_us / 60000000 AS salida,\n       aire_us / 60000000 AS aire,\n       tierra_llegada_us / 60000000 AS llegada,\n       total_reportado_min AS total,\n       retraso_llegada_min AS retraso\nFROM read_parquet('vuelos.parquet')\nWHERE aerolinea = 'DL' AND numero = '752'\nORDER BY dof;",
+    "parametros": {
+      "aerolinea": "DL",
+      "numero": "752",
+      "dias": []
+    },
+    "reescritura": "SELECT\n    r3.c0 AS dia,\n    r3.c1 AS salida,\n    r3.c2 AS aire,\n    r3.c3 AS llegada,\n    r3.c4 AS total,\n    r3.c5 AS retraso\nFROM (\n        SELECT\n            \"system\".main.\"day\"(r0.column1) AS c0,\n            \"system\".main.\"/\"(CAST(r0.column19 AS DOUBLE), CAST(60000000.0 AS DOUBLE)) AS c1,\n            \"system\".main.\"/\"(CAST(r0.column21 AS DOUBLE), CAST(60000000.0 AS DOUBLE)) AS c2,\n            \"system\".main.\"/\"(CAST(r0.column23 AS DOUBLE), CAST(60000000.0 AS DOUBLE)) AS c3,\n            r0.column18 AS c4,\n            r0.column10 AS c5,\n            r0.column1 AS c6\n        FROM \"system\".main.read_parquet(CAST('vuelos.parquet' AS VARCHAR)) AS r0(\n            column0,\n            column1,\n            column2,\n            column3,\n            column4,\n            column5,\n            column6,\n            column7,\n            column8,\n            column9,\n            column10,\n            column11,\n            column12,\n            column13,\n            column14,\n            column15,\n            column16,\n            column17,\n            column18,\n            column19,\n            column20,\n            column21,\n            column22,\n            column23,\n            column24)\n        WHERE ((r0.column4 = CAST('DL' AS VARCHAR)) AND (r0.column5 = CAST('752' AS VARCHAR)))\n    ) AS r3(c0, c1, c2, c3, c4, c5, c6)\nORDER BY r3.c6 ASC NULLS LAST",
+    "perfil": "{\n    \"io\": {\n        \"total_bytes_read\": 28585,\n        \"total_bytes_written\": 0,\n        \"total_read_operations\": 4,\n        \"total_read_time\": 0.000035,\n        \"total_write_operations\": 0,\n        \"total_write_time\": 0.0\n    },\n    \"operator\": [\n        {\n            \"extra_info\": {},\n            \"intermediate_rows\": 0,\n            \"intermediate_size_bytes\": 0,\n            \"name\": \"RESULT_COLLECTOR\",\n            \"timing\": 0.0,\n            \"type\": \"RESULT_COLLECTOR\",\n            \"children\": [\n                {\n                    \"extra_info\": {},\n                    \"intermediate_rows\": 0,\n                    \"intermediate_size_bytes\": 0,\n                    \"name\": \"EXPLAIN_ANALYZE\",\n                    \"timing\": 0.0,\n                    \"type\": \"EXPLAIN_ANALYZE\",\n                    \"children\": [\n                        {\n                            \"extra_info\": {\n                                \"Projections\": [\n                                    \"CAST(#0 AS BIGINT)\",\n                                    \"#1\",\n                                    \"#2\",\n                                    \"#3\",\n                                    \"__internal_decompress_integral_integer(#4, 313)\",\n                                    \"CAST(#5 AS INTEGER)\"\n                                ],\n                                \"Estimated Cardinality\": \"174\"\n                            },\n                            \"intermediate_rows\": 30,\n                            \"intermediate_size_bytes\": 2480,\n                            \"name\": \"PROJECTION\",\n                            \"timing\": 0.0000046,\n                            \"type\": \"PROJECTION\",\n                            \"children\": [\n                                {\n                                    \"extra_info\": {\n                                        \"Order By\": \"#6 ASC\",\n                                        \"Estimated Cardinality\": \"174\"\n                                    },\n                                    \"intermediate_rows\": 30,\n                                    \"intermediate_size_bytes\": 2120,\n                                    \"name\": \"ORDER_BY\",\n                                    \"timing\": 0.0000869,\n                                    \"type\": \"ORDER_BY\",\n                                    \"children\": [\n                                        {\n                                            \"extra_info\": {\n                                                \"Projections\": [\n                                                    \"CAST(#0 AS TINYINT)\",\n                                                    \"#1\",\n                                                    \"#2\",\n                                                    \"#3\",\n                                                    \"__internal_compress_integral_utinyint(#4, 313)\",\n                                                    \"CAST(#5 AS SMALLINT)\",\n                                                    \"#6\"\n                                                ],\n                                                \"Estimated Cardinality\": \"174\"\n                                            },\n                                            \"intermediate_rows\": 30,\n                                            \"intermediate_size_bytes\": 2000,\n                                            \"name\": \"PROJECTION\",\n                                            \"timing\": 0.0000042,\n                                            \"type\": \"PROJECTION\",\n                                            \"children\": [\n                                                {\n                                                    \"extra_info\": {\n                                                        \"Projections\": [\n                                                            \"dia\",\n                                                            \"salida\",\n                                                            \"aire\",\n                                                            \"llegada\",\n                                                            \"total\",\n                                                            \"retraso\",\n                                                            \"dof\"\n                                                        ],\n                                                        \"Estimated Cardinality\": \"174\"\n                                                    },\n                                                    \"intermediate_rows\": 30,\n                                                    \"intermediate_size_bytes\": 2136,\n                                                    \"name\": \"PROJECTION\",\n                                                    \"timing\": 0.0000182,\n                                                    \"type\": \"PROJECTION\",\n                                                    \"children\": [\n                                                        {\n                                                            \"bytes_scanned\": 6241,\n                                                            \"extra_info\": {\n                                                                \"Function\": \"READ_PARQUET\",\n                                                                \"Projections\": [\n                                                                    \"dof\",\n                                                                    \"tierra_salida_us\",\n                                                                    \"aire_us\",\n                                                                    \"tierra_llegada_us\",\n                                                                    \"total_reportado_min\",\n                                                                    \"retraso_llegada_min\"\n                                                                ],\n                                                                \"Filters\": [\n                                                                    \"(aerolinea = 'DL')\",\n                                                                    \"(numero = '752')\"\n                                                                ],\n                                                                \"Estimated Cardinality\": \"174\",\n                                                                \"Total Files Read\": \"1\",\n                                                                \"Filename(s)\": \"vuelos.parquet\"\n                                                            },\n                                                            \"intermediate_rows\": 30,\n                                                            \"intermediate_size_bytes\": 1160,\n                                                            \"name\": \"READ_PARQUET\",\n                                                            \"row_groups_scanned\": 1,\n                                                            \"rows_scanned\": 30,\n                                                            \"timing\": 0.0005062000000000002,\n                                                            \"total_row_groups_to_scan\": 1,\n                                                            \"type\": \"TABLE_SCAN\"\n                                                        }\n                                                    ]\n                                                }\n                                            ]\n                                        }\n                                    ]\n                                }\n                            ]\n                        }\n                    ]\n                }\n            ]\n        }\n    ],\n    \"optimizer\": {\n        \"aggregate_function_rewriter\": 0.0000039,\n        \"aggregate_reuse\": 0.0000034,\n        \"build_side_probe_side\": 0.0000018,\n        \"column_lifetime\": 0.0000079,\n        \"common_aggregate\": 8e-7,\n        \"common_subexpressions\": 0.0000069,\n        \"common_subplan\": 0.000008,\n        \"cte_filter_pusher\": 3e-7,\n        \"cte_inlining\": 3e-7,\n        \"deliminator\": 8e-7,\n        \"duplicate_groups\": 0.0000046,\n        \"empty_result_pullup\": 2e-7,\n        \"expression_rewriter\": 0.000072,\n        \"filter_pullup\": 5e-7,\n        \"filter_pushdown\": 0.0000232,\n        \"grouping_sets\": 0.000001,\n        \"in_clause\": 0.0000011,\n        \"join_elimination\": 0.0000022,\n        \"join_filter_pushdown\": 0.0000014,\n        \"join_order\": 0.0000729,\n        \"late_materialization\": 8e-7,\n        \"limit_pushdown\": 1e-7,\n        \"outer_join_simplification\": 0.0000039,\n        \"partial_aggregate_pushdown\": 0.0000011,\n        \"partitioned_execution\": 3e-7,\n        \"projection_placement\": 0.0000362,\n        \"projection_pullup\": 0.0000026,\n        \"redundant_order_keys\": 4e-7,\n        \"regex_range\": 2e-7,\n        \"reorder_filter\": 0.0000013,\n        \"row_group_pruner\": 3e-7,\n        \"row_number_rewriter\": 3e-7,\n        \"sampling_pushdown\": 2e-7,\n        \"scalar_fn_pushdown\": 0.0000026,\n        \"self_join_aggregate\": 6e-7,\n        \"statistics_propagation\": 0.0001108,\n        \"top_n\": 1e-7,\n        \"top_n_window_elimination\": 0.0000016,\n        \"total_time\": 0.0004487,\n        \"type_pushdown\": 0.0000034,\n        \"unnest_rewriter\": 3e-7,\n        \"unused_columns\": 0.0000169,\n        \"window_self_join\": 5e-7\n    },\n    \"physical_planner\": {\n        \"column_binding\": 0.0000054,\n        \"create_plan\": 0.0000098,\n        \"resolve_types\": 5e-7,\n        \"total_time\": 0.0000199\n    },\n    \"planner\": {\n        \"binding_time\": 0.0006564,\n        \"total_time\": 0.0007291\n    },\n    \"query\": {\n        \"cpu_time\": 0.0006201000000000002,\n        \"sql\": \"EXPLAIN (ANALYZE, FORMAT JSON)\\nSELECT day(dof) AS dia,\\n       tierra_salida_us / 60000000 AS salida,\\n       aire_us / 60000000 AS aire,\\n       tierra_llegada_us / 60000000 AS llegada,\\n       total_reportado_min AS total,\\n       retraso_llegada_min AS retraso\\nFROM read_parquet('vuelos.parquet')\\nWHERE aerolinea = 'DL' AND numero = '752'\\nORDER BY dof;\",\n        \"total_bytes_scanned\": 6241,\n        \"total_intermediate_rows\": 150,\n        \"total_intermediate_size_bytes\": 9896,\n        \"total_row_groups_scanned\": 1,\n        \"total_row_groups_to_scan\": 1,\n        \"total_rows_scanned\": 30,\n        \"total_time\": 0.0028201\n    },\n    \"system\": {\n        \"blocked_thread_time\": 0.000873,\n        \"peak_buffer_memory\": 813480,\n        \"peak_streaming_buffer_size\": 0,\n        \"peak_temp_dir_size\": 0,\n        \"total_bytes_spilled\": 0,\n        \"total_memory_allocated\": 524288\n    }\n}",
+    "operadores": [
+      {
+        "operator_name": "PROJECTION",
+        "operator_type": "PROJECTION",
+        "operator_cardinality": 30,
+        "operator_timing": 4.6e-06,
+        "extra_info": {
+          "Projections": [
+            "CAST(#0 AS BIGINT)",
+            "#1",
+            "#2",
+            "#3",
+            "__internal_decompress_integral_integer(#4, 313)",
+            "CAST(#5 AS INTEGER)"
+          ],
+          "Estimated Cardinality": "174"
+        },
+        "children": [
+          {
+            "operator_name": "ORDER_BY",
+            "operator_type": "ORDER_BY",
+            "operator_cardinality": 30,
+            "operator_timing": 8.69e-05,
+            "extra_info": {
+              "Order By": "#6 ASC",
+              "Estimated Cardinality": "174"
+            },
+            "children": [
+              {
+                "operator_name": "PROJECTION",
+                "operator_type": "PROJECTION",
+                "operator_cardinality": 30,
+                "operator_timing": 4.2e-06,
+                "extra_info": {
+                  "Projections": [
+                    "CAST(#0 AS TINYINT)",
+                    "#1",
+                    "#2",
+                    "#3",
+                    "__internal_compress_integral_utinyint(#4, 313)",
+                    "CAST(#5 AS SMALLINT)",
+                    "#6"
+                  ],
+                  "Estimated Cardinality": "174"
+                },
+                "children": [
+                  {
+                    "operator_name": "PROJECTION",
+                    "operator_type": "PROJECTION",
+                    "operator_cardinality": 30,
+                    "operator_timing": 1.82e-05,
+                    "extra_info": {
+                      "Projections": [
+                        "dia",
+                        "salida",
+                        "aire",
+                        "llegada",
+                        "total",
+                        "retraso",
+                        "dof"
+                      ],
+                      "Estimated Cardinality": "174"
+                    },
+                    "children": [
+                      {
+                        "operator_name": "READ_PARQUET",
+                        "operator_type": "TABLE_SCAN",
+                        "operator_cardinality": 30,
+                        "operator_timing": 0.0005062000000000002,
+                        "operator_rows_scanned": 30,
+                        "row_groups_scanned": 1,
+                        "total_row_groups_to_scan": 1,
+                        "extra_info": {
+                          "Function": "READ_PARQUET",
+                          "Projections": [
+                            "dof",
+                            "tierra_salida_us",
+                            "aire_us",
+                            "tierra_llegada_us",
+                            "total_reportado_min",
+                            "retraso_llegada_min"
+                          ],
+                          "Filters": [
+                            "(aerolinea = 'DL')",
+                            "(numero = '752')"
+                          ],
+                          "Estimated Cardinality": "174",
+                          "Total Files Read": "1",
+                          "Filename(s)": "vuelos.parquet"
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

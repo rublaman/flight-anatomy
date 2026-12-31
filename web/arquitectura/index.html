@@ -427,8 +427,80 @@ ORDER BY v.dof;</code></pre>
               </details>
             </div>
             <p class="etapa-enlaces"><a id="entrega-manifiesto" href="%BASE_URL%datos/manifest.json">{{Open the manifest||Abrir el manifiesto}}</a><a href="#raw">{{Examine September sources||Examinar las fuentes de septiembre}}</a><a href="#cobertura">{{Calculate coverage||Calcular la cobertura}}</a><a href="%BASE_URL%caso/#comparar" data-comparador>{{Compare this month||Comparar este mes}}</a></p>
+            <p class="etapa-enlaces"><a href="#athena">{{Simulate a query in Athena||Simular una consulta en Athena}}</a><a href="#coste-athena">{{Estimate compute costs||Estimar el coste de cómputo}}</a></p>
           </aside>
         </div>
+
+        <section id="athena" class="guia-arquitectura taller-athena" aria-labelledby="athena-titulo" tabindex="-1">
+          <header>
+            <strong>4.1 · {{Simulation||Simulación}}</strong>
+            <h2 id="athena-titulo">1 · {{Where is DL752 filtered?||¿Dónde se filtra el DL752?}}</h2>
+            <p>{{One BTS operation per row. Follow the September 18 and 25 flights from JFK to LAX. This example always uses September 2026, snapshot 7, even if you change the map.||Una operación BTS por fila. Sigue los vuelos del 18 y 25 de septiembre de JFK a LAX. El ejemplo usa siempre septiembre de 2026, snapshot 7, aunque cambies el mapa.}}</p>
+            <p>{{No AWS connection, credentials or charges.||Sin conexión a AWS, credenciales ni cargos.}}</p>
+            <p class="nota">DuckDB · <a href="https://docs.aws.amazon.com/athena/latest/ug/use-duckdb.html">Athena preview</a> · 2026-12-30</p>
+            <p class="nota"><a href="%BASE_URL%tecnologia/#motores">{{Compare engines||Comparar motores}}</a> · <a href="%BASE_URL%laboratorio/#f4">{{Choose a snapshot||Elegir un snapshot}}</a></p>
+          </header>
+          <form id="athena-form"></form>
+        </section>
+
+        <section id="coste-athena" class="guia-arquitectura taller-athena" aria-labelledby="coste-athena-titulo" tabindex="-1">
+          <header>
+            <strong>4.2 · {{Simulation||Simulación}}</strong>
+            <h2 id="coste-athena-titulo">1 · {{What does one run cost?||¿Cuánto cuesta una ejecución?}}</h2>
+            <p>{{A DPU measures processing capacity. Here each run consumes the same amount of DPU time. Use fictional statistics and an illustrative regional rate in USD.||Una DPU mide capacidad de proceso. Aquí cada ejecución consume el mismo tiempo de DPU. Usa estadísticas ficticias y una tarifa regional ilustrativa en USD.}}</p>
+            <p>{{This calculator runs offline. We have no AWS measurements for DL752.||La calculadora funciona sin contactar con AWS. No tenemos mediciones de AWS del DL752.}}</p>
+            <p class="nota">Athena preview · 2026-12-30<br><a href="https://docs.aws.amazon.com/athena/latest/ug/duckdb-usage-and-costs.html">GetQueryExecution</a> · <a href="https://aws.amazon.com/athena/pricing/">{{Pricing||Precios}}</a></p>
+          </header>
+          <form id="coste-athena-form"></form>
+        </section>
+
+        <section id="ensayo-athena" class="guia-arquitectura taller-athena" aria-labelledby="ensayo-athena-titulo" tabindex="-1">
+          <header>
+            <strong>4.3 · {{Optional||Opcional}}</strong>
+            <h2 id="ensayo-athena-titulo">{{Prepare an external test||Preparar un ensayo externo}}</h2>
+          </header>
+          <details>
+            <summary>{{Check the local reference and prepare a test record||Verificar la referencia local y preparar una ficha de ensayo}}</summary>
+            <p>{{This step only checks the published September files. A real test requires local parity and an agreed budget first. It can incur charges and must take place outside Pages.||Este paso solo verifica los archivos publicados de septiembre. La prueba real requiere paridad local y un presupuesto acordado. Puede generar cargos y se hace fuera de Pages.}}</p>
+            <button type="button" class="secondary" id="ensayo-verificar">{{Check manifest and Parquet||Verificar manifiesto y Parquet}}</button>
+            <p id="ensayo-estado" role="status"></p>
+            <div id="ensayo-datos" hidden>
+              <p>{{Compare counts and exact dates and durations in microseconds. Equal totals can hide different flights.||Contrasta recuentos, fechas y duraciones exactas en microsegundos. Dos totales iguales pueden ocultar vuelos distintos.}}</p>
+              <div id="ensayo-sql"></div>
+              <p>{{Use the same file in S3 and a Glue table pointing to it. Choose a supported region for both the workgroup and bucket, isolate access and limit DPUs. The byte cutoff does not apply. Monitor runtime and related costs, record differences and remove test resources and results.||Usa el mismo archivo en S3 y una tabla de Glue que lo represente. Elige una región admitida para el grupo de trabajo y el bucket, aísla los permisos y limita las DPU. El corte por bytes no se aplica. Vigila el tiempo y los gastos asociados, anota diferencias y retira recursos y resultados de prueba.}}</p>
+              <a id="ensayo-ficha" download="athena-dl752-2026-09.txt">{{Download blank AWS test record||Descargar ficha de ensayo en AWS sin rellenar}}</a>
+            </div>
+            <p class="nota"><a href="https://docs.aws.amazon.com/athena/latest/ug/duckdb-availability.html">{{Regions||Regiones}}</a> · <a href="https://docs.aws.amazon.com/athena/latest/ug/duckdb-considerations-limitations.html">{{Limitations||Limitaciones}}</a> · <a href="https://docs.aws.amazon.com/athena/latest/ug/duckdb-usage-and-costs.html">{{Usage||Consumo}}</a></p>
+          </details>
+        </section>
+
+        <section id="frozen" class="guia-arquitectura taller-athena experimento" aria-labelledby="frozen-titulo" tabindex="-1">
+          <header>
+            <strong>5.1 · {{Browser recording||Captura de navegador}}</strong>
+            <h2 id="frozen-titulo">1 · {{Can we open a frozen catalog?||¿Podemos abrir un catálogo congelado?}}</h2>
+            <p>{{Pages serves a manifest and Parquet files. Could a read-only DuckLake copy replace them? We copied all 874 JFK → LAX operations from September 2026, one BTS operation per row.||Pages sirve un manifiesto y archivos Parquet. ¿Podría sustituirlos una copia de DuckLake de solo lectura? Copiamos las 874 operaciones de JFK → LAX de septiembre de 2026, una operación BTS por fila.}}</p>
+            <p class="nota"><a href="%BASE_URL%laboratorio/#f4">{{Choose the export||Elegir la entrega}}</a> · <a href="https://ducklake.select/2025/10/24/frozen-ducklake/">Frozen DuckLake</a> · <a href="https://github.com/duckdb/duckdb-wasm/blob/v1.32.0/README.md">Wasm 1.32.0</a></p>
+          </header>
+          <form id="frozen-form"></form>
+        </section>
+        <section id="quack" class="guia-arquitectura taller-athena experimento" aria-labelledby="quack-titulo" tabindex="-1">
+          <header>
+            <strong>5.2 · {{Local recording||Captura local}}</strong>
+            <h2 id="quack-titulo">1 · {{Who sums the minutes?||¿Quién suma los minutos?}}</h2>
+            <p>{{Each DL752 row records one operation in September. Compare DuckDB on the same machine with two independent clients asking a Quack server for the total before takeoff at JFK. This page replays the exchange.||Cada fila del DL752 representa una operación de septiembre. Compara DuckDB local con dos clientes independientes que piden a un servidor Quack del mismo equipo el total antes de despegar en JFK. Aquí se reproduce el intercambio.}}</p>
+            <p class="nota"><a href="%BASE_URL%tecnologia/?consulta=fases#motor">{{Run the original SQL||Ejecutar el SQL original}}</a> · <a href="https://duckdb.org/docs/2.0/quack/overview">Quack · DuckDB 2.0</a></p>
+          </header>
+          <form id="quack-form"></form>
+        </section>
+        <section id="dbt" class="guia-arquitectura taller-athena experimento" aria-labelledby="dbt-titulo" tabindex="-1">
+          <header>
+            <strong>5.3 · {{Local recording||Captura local}}</strong>
+            <h2 id="dbt-titulo">1 · {{Can dbt rebuild both months?||¿Puede dbt reconstruir los dos meses?}}</h2>
+            <p>{{Each operation has four milestone rows, even when a BTS timestamp is missing. dbt runs SQL models in DuckDB over isolated copies of both exports. We alter two output tables, then rebuild them from the intact inputs.||Cada operación tiene cuatro filas de hitos, incluso cuando falta una hora BTS. dbt ejecuta modelos SQL en DuckDB sobre copias aisladas de las dos entregas. Alteramos dos tablas de salida y las reconstruimos desde las entradas intactas.}}</p>
+            <p class="nota"><a href="%BASE_URL%laboratorio/#auditoria">{{Audit a correction||Auditar una corrección}}</a> · <a href="https://github.com/duckdb/dbt-duckdb">dbt-duckdb</a></p>
+          </header>
+          <form id="dbt-form"></form>
+        </section>
 
         <section id="raw" aria-labelledby="raw-titulo" tabindex="-1">
           <header class="raw-cabecera">
