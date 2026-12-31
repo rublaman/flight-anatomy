@@ -467,6 +467,112 @@ details.etapa-detalle {
 }
 
 #prueba { padding-bottom: var(--capitulo); }
+#ruta-reto {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grupo);
+  margin-top: var(--grupo);
+}
+#ruta-reto a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 12px;
+  border-top: 3px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+#ruta-reto a:hover strong { text-decoration: underline; }
+#ruta-reto a:has([data-completo=true]) { border-color: var(--exito); }
+#ruta-reto span { color: var(--muted); font-size: .9rem; }
+#ruta-reto [data-completo=true] { color: var(--exito); }
+#prueba :is(h1,h2,h3) { text-wrap: balance; letter-spacing: -.025em; }
+#prueba .cabecera-etapa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.cabecera-etapa span, #items-test legend span { color: var(--muted); font-size: .9rem; font-weight: 620; }
+#prueba #cotejo-reto table { border-collapse: collapse; }
+#prueba #cotejo-reto thead th { text-align: left; }
+#prueba :is(#cotejo-reto, #filtro-compuesto, #contexto-mes) thead { background: var(--inset); color: var(--muted); }
+#prueba :is(#cotejo-reto, #filtro-compuesto, #contexto-mes) tbody tr { border-bottom: 1px solid var(--line); }
+#prueba .escenarios-reto section { display: flex; flex-direction: column; }
+#prueba .escenarios-reto section > label { margin-top: auto; }
+#prueba #preguntas table :is(td, th) { padding-inline: 0; }
+#prueba #preguntas legend { line-height: 1.45; }
+#prueba #preguntas label { line-height: 1.4; }
+.ensayo-reto, #balance-reto {
+  margin: 0;
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--inset);
+  border-radius: 8px;
+}
+.escenarios-reto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--grupo);
+}
+.escenarios-reto section, .escenario-reto {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#prueba :is(.escenarios-reto, .escenario-reto) h3 { margin: 0 0 6px; padding: 0; border: 0; }
+.escenarios-reto table { margin-block: 12px; overflow-wrap: anywhere; }
+#predicciones-filtro table { table-layout: fixed; }
+#prueba .dato-revisado { background: var(--accent-subtle); color: var(--accent-ink); font-weight: 700; }
+#prueba #preguntas td { text-align: right; font-variant-numeric: tabular-nums; }
+#preguntas th { font-weight: 500; }
+#cotejo-reto caption { text-align: left; padding-bottom: 8px; }
+#prueba #cotejo-reto p { margin-block: 10px 0; }
+@media (max-width: 430px) {
+  #prueba #cotejo-reto table { font-size: .79rem; }
+  #prueba #cotejo-reto :is(th,td) { padding-inline: 1px; }
+}
+#prueba table tr.coincide { background: var(--exito-suave); color: var(--exito); font-weight: 700; }
+#prueba tr.descartada { color: var(--muted); }
+#predicciones-filtro tr.descartada td:first-child { text-decoration: line-through; }
+#predicciones-filtro :is(td,th):last-child { text-align: right; }
+.escenarios-reto section > label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+}
+.escenarios-reto section > label + p { margin-top: 8px; }
+.ensayo-reto > select, .ensayo-reto p, #preguntas fieldset p, #cotejo-reto table { margin-top: 12px; }
+#cotejo-reto label { display: block; margin-block: 12px 6px; }
+#prueba #cotejo-reto :is(th,td) { padding-inline: 0; }
+#balance-reto figcaption, #suma-reto { font-weight: 700; }
+#barras-reto { margin-block: 12px; }
+#barras-reto > div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(4rem, 1fr) 4ch;
+  gap: 10px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+#barras-reto strong { text-align: right; }
+#barras-reto span + span { position: relative; height: 36px; }
+#barras-reto span + span::before { content: ""; position: absolute; inset: 0 50% 0 auto; border-left: 1px solid var(--muted); }
+#barras-reto i { position: absolute; top: 9px; height: 18px; }
+#barras-reto .menos { right: 50%; background: var(--a); }
+#barras-reto .mas { left: 50%; background: var(--b); }
+#prueba #preguntas fieldset { padding-top: 6px; }
+#preguntas legend { padding-right: 1rem; }
+@media (max-width: 760px) {
+  #ruta-reto { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+  #barras-reto > div { grid-template-columns: 1fr 1fr 4ch; }
+}
 #prueba form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -476,29 +582,84 @@ details.etapa-detalle {
   scroll-margin-block-start: 0;
 }
 #prueba form > * { min-width: 0; }
+#prueba .autonomia {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: var(--grupo);
+  padding: clamp(14px, 2vw, 26px);
+  border-radius: 8px;
+  background: var(--inset);
+}
+#prueba .autonomia h3 { margin: 0; border: 0; padding: 0; }
+.autonomia > button { grid-column: 2; grid-row: 1 / 3; }
+.autonomia > div { grid-column: 1 / -1; min-width: 0; }
+#prueba .autonomia form { padding: 0; margin-top: 12px; gap: 12px; }
+.autonomia label { display: grid; justify-items: start; gap: 8px; font-weight: 650; }
+.autonomia input[type=text] {
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  padding: 8px;
+  width: min(100%, 20rem);
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+}
+.autonomia :is(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin: 0; }
+.autonomia pre { padding: 12px; background: var(--surface); border-radius: 6px; width: fit-content; }
+#competencias { margin-top: var(--capitulo); }
+#resultados-autonomos { list-style: none; padding: 0; margin-block: 20px; }
+#resultados-autonomos li {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr .9fr 1.4fr;
+  align-items: baseline;
+  gap: 8px 16px;
+  border-top: 1px solid var(--line);
+  padding-block: 16px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  #prueba .autonomia, #resultados-autonomos li { grid-template-columns: minmax(0, 1fr); }
+  .autonomia > button { grid-area: auto; }
+}
 #prueba form > .paso-guia { margin-top: 0; }
 #prueba h2 { font-size: clamp(1.55rem, 2.4vw, 2rem); margin-bottom: 4px; }
 #prueba > p { margin-top: 12px; line-height: 1.6; color: var(--muted); }
 #prueba h1 + p { font-size: var(--texto-intro); }
-.avance-reto {
+#prueba .avance-reto {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px var(--grupo);
-  max-width: 46rem;
-  margin-top: var(--grupo);
+  gap: 16px var(--grupo);
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--surface);
 }
-.avance-reto a { display: inline-flex; justify-self: end; align-items: center; gap: 12px; min-height: 44px; font-weight: 660; }
-.avance-reto a::after { content: ""; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
-#prueba .avance-reto + p { font-size: .93rem; }
-#prueba #prueba-sql { margin-top: var(--grupo); }
-@media (max-width: 550px) {
-  .avance-reto { grid-template-columns: minmax(0, 1fr); padding-bottom: 4px; }
-  .avance-reto a { justify-self: start; }
+#prueba #detalle-avance { font-size: .94rem; }
+#detalle-avance summary { width: fit-content; color: var(--a); }
+#detalle-avance #ruta-reto { margin: 4px 0 8px; }
+#prueba #prueba-sql { margin-top: 16px; }
+#prueba-sql > p code { white-space: nowrap; }
+#prueba > form { gap: 18px; margin-top: var(--apertura); padding-top: var(--grupo); }
+#prueba > form > .cabecera-etapa + p { margin-top: -6px; }
+#prueba .reto-consulta { align-items: start; }
+#prueba .reto-editor { gap: 12px; }
+#prueba select { text-overflow: ellipsis; }
+#prueba :is(input,textarea,select) { accent-color: var(--a); caret-color: var(--ink); }
+#prueba :is(input,textarea,select,button,summary,a):focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 3px;
+}
+@media (max-width: 620px) {
+  #prueba .avance-reto { grid-template-columns: minmax(0,1fr); gap: 14px; padding: 14px; }
+  #prueba > form { gap: 16px; padding-top: 20px; }
+  #prueba .cabecera-etapa { flex-direction: column; }
+  #prueba h1 { font-size: 2rem; }
 }
 .reto-editor > label[for="consulta-final"], .reto-muestra label { font-weight: 720; }
 .reto-editor details { border-top: 1px solid var(--line); }
-.reto-editor details:not([hidden]) + details { margin-top: -16px; }
+.reto-editor details:not([hidden]) + details { margin-top: -12px; }
 .reto-editor details[open] { padding-bottom: 12px; }
 .reto-consulta { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: var(--grupo) var(--columnas); }
 .reto-editor, .reto-muestra { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; }
@@ -513,10 +674,8 @@ details.etapa-detalle {
 .reloj-respuestas label { display: grid; gap: var(--campo); }
 @media (max-width: 860px) {
   .reto-consulta { grid-template-columns: minmax(0,1fr); }
-  #prueba-sql .reto-muestra { grid-template-columns: minmax(0, 1fr) minmax(210px, 32%); align-items: start; }
 }
 @media (max-width: 660px) {
-  #prueba-sql .reto-muestra { grid-template-columns: minmax(0,1fr); }
   .reto-editor .ejecutar-sql { width: 100%; }
 }
 #prueba p { max-width: var(--lectura); line-height: 1.6; }
@@ -525,9 +684,53 @@ details.etapa-detalle {
 #conclusion-reto { padding: 12px; background: var(--surface); color: var(--ink); font: inherit; width: 100%; resize: vertical; border: 1px solid var(--control); border-radius: 6px; }
 #conclusion-reto::placeholder { color: var(--muted); }
 #prueba input[type=number] { width: 10ch; font: inherit; padding: 8px; background: var(--surface); border: 1px solid var(--control); border-radius: 6px; color: var(--ink); }
-#preguntas { display: grid; gap: var(--grupo); }
+#prueba :is(#preguntas, #predicciones-fases) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 16px;
+}
+#prueba :is(#preguntas, #predicciones-fases) section { padding: 14px; }
+#prueba #predicciones-fases label { grid-template-columns: 1fr; }
+#prueba :is(#filtro-compuesto, #contexto-mes) { display: grid; gap: 16px; }
+#prueba :is(#filtro-compuesto, #contexto-mes) caption { text-align: left; padding-bottom: 8px; }
+#prueba :is(#filtro-compuesto, #contexto-mes) table { font-variant-numeric: tabular-nums; }
+#prueba :is(#filtro-compuesto, #contexto-mes) .dato-revisado { background: var(--accent-subtle); color: var(--accent-ink); }
+#prueba #contexto-mes .par-selectores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+@media (max-width: 500px) {
+  #prueba :is(#filtro-compuesto, #contexto-mes) { padding: 10px; }
+  #prueba :is(#filtro-compuesto, #contexto-mes) :is(td, th) { padding-inline: 1px; font-size: .79rem; }
+}
+#prueba #preguntas label { padding-inline: 4px; }
+#items-test section { border-top: 1px solid var(--line); padding-block: 24px; }
+#items-test section:last-child { border-bottom: 1px solid var(--line); }
+#prueba #items-test fieldset { display: flow-root; padding: 0; }
+#items-test legend {
+  float: left;
+  width: 48%;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+#items-test legend span { display: block; margin-bottom: 8px; color: var(--a); }
+.opciones-test { margin-left: 53%; display: grid; gap: 8px; }
+#prueba .opciones-test label {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-weight: 550;
+}
+#prueba .opciones-test label:has(:checked) { background: var(--a-light); border-color: var(--a); }
+#prueba .opciones-test label:hover:has(:enabled) { border-color: var(--a); }
+#prueba .opciones-test label:has(:disabled) { cursor: default; }
+#items-test .veredicto { margin-block: 18px 8px; }
+#prueba #nota-test { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+#nota-test:empty { display: none; }
+@media (max-width: 760px) {
+  #items-test legend { float: none; width: 100%; font-size: 1rem; }
+  .opciones-test { margin: 14px 0 0; }
+}
 #prueba fieldset { border: 0; padding: var(--campo) 0 0; margin: 0; min-width: 0; }
-#prueba legend { font-weight: 680; }
+#prueba legend { font-weight: 680; padding: 0; }
 #prueba fieldset label {
   display: flex;
   gap: 12px;
@@ -540,6 +743,9 @@ details.etapa-detalle {
   border-radius: 6px;
 }
 #prueba fieldset label:hover { background: var(--inset); }
+#prueba #practica-recuentos label { display: grid; padding: 0; gap: var(--campo); }
+#repaso-recuentos { margin-top: var(--grupo); }
+#prueba #practica-recuentos { margin-top: 0; }
 #prueba fieldset label:has(:checked) { background: var(--a-light); color: var(--a); }
 #prueba input[type=radio] { flex: none; width: 18px; height: 18px; }
 #prueba :is([role=status],fieldset p,summary) { font-weight: 650; color: var(--a); }

@@ -10,6 +10,8 @@ export interface Progreso {
   entrega?: string;
   numeros?: string[];
   calculado?: boolean;
+  testGuiaCorregido?: boolean;
+  ordenTest?: number;
 }
 
 export function montarProgreso() {
@@ -46,7 +48,7 @@ export function montarProgreso() {
   }
   function anotar(evento: Event) {
     const campo = evento.target as Campo;
-    if (!campo.matches("input,textarea,select")) return;
+    if (!campo.matches("input,textarea,select") || campo.closest(".autonomia")) return;
     estado.campos[campo.id || campo.name] = campo.value;
     guardar();
   }
