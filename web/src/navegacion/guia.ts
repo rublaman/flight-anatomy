@@ -51,7 +51,8 @@ const secciones: Record<string, Capitulo[]> = {
   ],
   "otro-vuelo/": [
     ["prueba-sql", trad("1. Filter with SQL", "1. Filtrar con SQL"), "filtro"], ["practica-reloj", trad("Practice crossing midnight", "Practicar con horarios"), "reloj"], ["prueba-vuelos", trad("2. Investigate flights", "2. Investigar vuelos"), "buscar"],
-    ["prueba-historia", trad("3. Retrieve an earlier version", "3. Recuperar una versión"), "historial"], ["prueba-conceptos", trad("4. Choose a tool", "4. Elegir herramienta"), "capas"], ["prueba-fin", trad("Report", "Informe"), "archivo"],
+    ["prueba-historia", trad("3. Retrieve an earlier version", "3. Recuperar una versión"), "historial"], ["prueba-conceptos", trad("4. Choose a tool", "4. Elegir herramienta"), "capas"],
+    ["test-motores", trad("DuckDB and DuckLake quiz", "Test de DuckDB y DuckLake"), "libro"], ["prueba-fin", trad("Report", "Informe"), "archivo"],
   ],
 };
 // Un mismo orden para el menú, el recorrido de portada y el final de cada página.

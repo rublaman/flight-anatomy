@@ -1,4 +1,5 @@
 import { trad, ingles } from "../../idioma";
+import { compararMes } from "./ampliacion";
 import type { Vuelo, Hito } from "../../vuelos/datos";
 import { alTerminarConsulta } from "../../duckdb/editor-sql";
 import type { Marcar, Sesion } from "./progreso";
@@ -39,7 +40,7 @@ function diagnostico(error: unknown) {
   return trad("Check your SELECT query. ", "Revisa la consulta de lectura. ") + texto.slice(0, 180);
 }
 
-export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
+export async function montarInvestigacion(marcar: Marcar, sesion: Sesion, repasar: () => void) {
   const { estado: memoria, guardar } = sesion;
   const campos = memoria.campos;
   const preparar = elemento<HTMLButtonElement>("preparar-par");
@@ -76,7 +77,78 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
   let revision = 0;
   let solucion: { totales: number[]; cambios: number[]; tramos: string[]; evidencia: string; filas: string[][] } | undefined;
 
+  const prevision = elemento<HTMLSelectElement>("prevision-par");
+  const contraste = elemento("contraste-par");
+  const balance = elemento("balance-reto");
+  function contrastar() {
+    contraste.replaceChildren();
+    const relojes = elemento("relojes-par").children;
+    for (const [i, fila] of Array.from(relojes).entries()) {
+      fila.classList.toggle("coincide", Boolean(prevision.value) && (i === 0 || i === relojes.length - 1));
+    }
+    if (!solucion || !prevision.value) return;
+    const [a, b] = solucion.totales;
+    const acierto = Number(prevision.value) === Math.sign(b - a);
+    mostrarVeredicto(contraste, acierto ? "correcto" : "revisar",
+      acierto ? trad("Your prediction holds", "Tu predicción se cumple") : trad("Check the two totals", "Revisa los dos totales"),
+      trad("Subtract gate departure from gate arrival using the full UTC dates.", "Resta la salida de puerta a la llegada a puerta con las fechas UTC completas.") +
+      " A · " + a + " min. B · " + b + " min.");
+  }
+
+  function compararFases(tramos: string[], valores: number[][], restaurar: boolean) {
+    const tarjetas = tramos.map((tramo, i) => {
+      const [a, b] = valores[i];
+      const tarjeta = nodo("section");
+      const titulo = nodo("h3", tramo);
+      titulo.id = "tramo-reto-" + i;
+      tarjeta.setAttribute("aria-labelledby", titulo.id);
+      const tabla = nodo("table");
+      tabla.setAttribute("aria-labelledby", titulo.id);
+      const cabecera = tabla.createTHead().insertRow();
+      for (const nombre of [trad("Flight", "Viaje"), trad("Minutes", "Minutos"), trad("Time", "Tiempo")]) {
+        cabecera.append(nodo("th", nombre));
+      }
+      const cuerpo = tabla.createTBody();
+      const filas = [fila("A", [String(a), "—"]), fila("B", [String(b), "—"])];
+      cuerpo.append(...filas);
+      const etiqueta = nodo("label", trad("How did B compare with A?", "¿Cómo cambió B respecto a A?"));
+      const eleccion = nodo("select");
+      eleccion.id = "prevision-fase-" + i;
+      eleccion.add(new Option(trad("Choose", "Elige"), ""));
+      eleccion.add(new Option(trad("Less time", "Duró menos"), "-1"));
+      eleccion.add(new Option(trad("Same time", "Duró igual"), "0"));
+      eleccion.add(new Option(trad("More time", "Duró más"), "1"));
+      eleccion.value = restaurar ? campos[eleccion.id] ?? "" : "";
+      campos[eleccion.id] = eleccion.value;
+      etiqueta.append(eleccion);
+      const nota = nodo("p");
+      nota.setAttribute("role", "status");
+      tarjeta.append(titulo, tabla, etiqueta, nota);
+      function comparar() {
+        nota.replaceChildren();
+        const respondida = eleccion.value !== "";
+        filas.forEach((fila, j) => {
+          const mayor = valores[i][j] === Math.max(a, b);
+          fila.classList.toggle("coincide", respondida && mayor);
+          fila.cells[2].textContent = !respondida ? "—" : a === b ? trad("Equal", "Igual") :
+            mayor ? trad("Longer", "Mayor") : trad("Shorter", "Menor");
+        });
+        if (!respondida) return;
+        const bien = Number(eleccion.value) === Math.sign(b - a);
+        const resta = "B − A = " + b + " − " + a + " = " + (b > a ? "+" : "") + (b - a) + " min";
+        mostrarVeredicto(nota, bien ? "correcto" : "revisar",
+          bien ? trad("Correct", "Correcto") : trad("Check the sign", "Revisa el signo"), resta);
+      }
+      eleccion.addEventListener("change", comparar);
+      comparar();
+      return tarjeta;
+    });
+    elemento("predicciones-fases").replaceChildren(...tarjetas);
+    guardar();
+  }
+  prevision.addEventListener("change", contrastar);
   function invalidar() {
+    balance.hidden = true;
     respuesta.textContent = "";
     ver.hidden = true;
     marcar("vuelos", false);
@@ -123,7 +195,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
     elemento<HTMLDetailsElement>("ayuda-par").open = false;
     if (!restaurar) {
       invalidarCalculo();
-      for (const control of [diferencia, fase, delta, sentido, evidenciaReto, conclusion]) campos[control.id] = control.value = "";
+      for (const control of [prevision, diferencia, fase, delta, sentido, evidenciaReto, conclusion]) campos[control.id] = control.value = "";
     }
     const par = selectores.map((s) => opciones[s.selectedIndex]);
     for (const [i, selector] of selectores.entries()) {
@@ -157,6 +229,14 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       const cambios = valores.map(([a, b]) => b - a);
       const tramos = fases.map((f) => f.etiqueta);
       solucion = { totales, cambios, tramos, evidencia, filas };
+      const muestra = [...new Set([...par, ...opciones, ...vuelos])].slice(0, 8);
+      compararMes(muestra.map(v => ({
+        vuelo: numero(v),
+        dia: dia(v),
+        tiempos: fases.map(({ fase }) => minutos(BigInt(v[`${fase}_us`]!))),
+      })), sesion, restaurar);
+      compararFases(tramos, valores, restaurar);
+      contrastar();
       const total = totales[1] - totales[0];
       const sentidoTotal = total > 0 ? trad("B took longer than A.", "B tardó más que A.") : total < 0 ? trad("B took less time than A.", "B tardó menos que A.") : trad("Both flights took the same amount of time.", "Ambos duraron lo mismo.");
       const mayor = Math.max(...cambios.map(Math.abs));
@@ -334,10 +414,25 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       : evidenciaReto.value !== "tiempos" ? trad("Timestamps measure intervals. You need more evidence to identify a cause or tell whether the plane stopped.", "Los relojes miden intervalos. Para atribuir una causa o identificar una parada necesitas otras observaciones.")
       : conclusion.value.trim().length < 20 ? trad("Describe what changed and what the evidence can tell you. Write at least 20 characters.", "Incluye en tu explicación el cambio y el límite de la evidencia. Escribe al menos 20 caracteres.") : "";
     if (pista) {
+      repasar();
       invalidar();
       mostrarVeredicto(respuesta, "revisar", trad("Refine the interpretation", "Afina la interpretación"), pista);
       return;
     }
+    const firmado = (minutos: number) => (minutos > 0 ? "+" : "") + minutos;
+    elemento("barras-reto").replaceChildren(...cambios.map((valor, i) => {
+      const linea = nodo("div");
+      const eje = nodo("span");
+      const barra = nodo("i");
+      barra.style.width = 50 * Math.abs(valor) / (mayor || 1) + "%";
+      barra.className = valor < 0 ? "menos" : "mas";
+      eje.append(barra);
+      linea.append(nodo("span", tramos[i]), eje, nodo("strong", firmado(valor)));
+      return linea;
+    }));
+    const desglose = cambios.map((valor, i) => i === 0 ? String(valor) : (valor < 0 ? "− " : "+ ") + Math.abs(valor)).join(" ") + " = " + firmado(total) + " min";
+    elemento("suma-reto").textContent = desglose;
+    balance.hidden = false;
     const cambioTexto = (cambio > 0 ? "+" : "") + cambio + " min.";
     const resumen = ingles
       ? `Gate to gate · A took ${a} min and B took ${b} min. B − A = ${total} min. Largest absolute change · ${tramos[indice]} · ${cambioTexto}`
@@ -362,6 +457,7 @@ export async function montarInvestigacion(marcar: Marcar, sesion: Sesion) {
       trad("-- Available dates\n", "-- Fechas disponibles\n") + sentencia(fechas.value),
       trad("-- Minutes before takeoff, in the air, and after landing\n", "-- Minutos antes de despegar, en el aire y tras aterrizar\n") + sentencia(calculo.value),
       solucion.evidencia, resumen,
+      ...tramos.map((nombre, i) => nombre + " · B − A = " + firmado(cambios[i]) + " min"),
       sentido.selectedOptions[0].textContent + trad(". The four timestamps tell us how long each phase took. We need other evidence to identify the cause.", ". Los cuatro relojes permiten saber cuánto duró cada tramo. La causa requiere otras pruebas."),
       trad("Your interpretation\n", "Interpretación del visitante\n") + conclusion.value.trim(),
       trad("Compare flights\n", "Comparar los viajes\n") + ver.href,

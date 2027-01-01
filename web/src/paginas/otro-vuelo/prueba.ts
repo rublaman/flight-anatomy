@@ -2,6 +2,9 @@ import { trad, ingles } from "../../idioma";
 import { elemento, nodo } from "../../ui/formato";
 import { montarProgreso, type Marcar, type Sesion } from "./progreso";
 import { montarInvestigacion } from "./investigacion";
+import { montarEvaluacion } from "./evaluacion";
+import { montarFiltroCompuesto } from "./ampliacion";
+import { montarTest } from "./test-motores";
 import { alTerminarConsulta, mensajeSql, montarEditorSql } from "../../duckdb/editor-sql";
 import { mostrarVeredicto } from "../../ui/veredicto";
 import { montarMedidor } from "../../ui/medidor";
@@ -13,37 +16,78 @@ import prepararTaller from "../../sql/laboratorio/taller.sql?raw";
 const casos = muestras.map(caso => ingles ? { ...caso, ...caso.en } : caso);
 const preguntas = [
   {
+    titulo: trad("Run the analysis", "Ejecutar el análisis"),
+    datos: [
+      [trad("Data files", "Archivos"), "vuelos.parquet"],
+      [trad("Calculation", "Cálculo"), "SELECT …"],
+      [trad("Table version", "Versión de tabla"), "Snapshot"],
+    ],
+    foco: 1,
     texto: trad("Which tool runs the SQL that calculates durations for hundreds of flights?", "¿Qué ejecuta el SQL para calcular las duraciones de cientos de vuelos?"),
     opciones: ["Parquet", "DuckDB", "DuckLake"], correcta: 1,
+    pistas: [
+      trad("Parquet describes how the records are stored. What reads them and runs the calculation?", "Parquet describe cómo se guardan los registros. ¿Qué los lee y ejecuta el cálculo?"),
+      "",
+      trad("DuckLake tracks table versions. Which engine ran your filter in part 1?", "DuckLake registra las versiones de la tabla. ¿Qué motor ejecutó tu filtro en la parte 1?"),
+    ],
     explicacion: trad("DuckDB runs the query. Parquet is the file format, and DuckLake tracks which data belongs to each version of a table.", "DuckDB ejecuta la pregunta escrita en SQL. Parquet organiza los datos en archivos y DuckLake registra qué datos pertenecen a cada versión de la tabla."),
   },
   {
-    texto: trad("In the recorded DL752 example, snapshot 1 shows a takeoff time of 02:18 UTC. Snapshot 2 moves it to 01:58. How would you reproduce the original report and keep the correction?", "En la grabación del DL752 real, la versión 1 muestra el despegue a las 02:18 UTC y la versión 2 lo adelanta a las 01:58. ¿Cómo repetirías el primer informe conservando la corrección?"),
-    opciones: [trad("Query DuckLake snapshot 1", "Consultar el snapshot 1 de DuckLake"), trad("Swap A and B", "Intercambiar A y B"), trad("Delete the corrected file", "Borrar el archivo corregido")], correcta: 0,
+    titulo: trad("Reproduce a result", "Reproducir un resultado"),
+    datos: [
+      [trad("Original takeoff", "Despegue original"), "V1 · 02:18 UTC"],
+      [trad("Corrected takeoff", "Despegue corregido"), "V2 · 01:58 UTC"],
+    ],
+    foco: 0,
+    texto: trad("How can you reproduce the first recorded DL752 report and keep the correction?", "¿Cómo repetirías el primer informe de la grabación del DL752 conservando la corrección?"),
+    opciones: [trad("Read the first snapshot", "Consultar la primera versión"), trad("Reverse the flight order", "Invertir los vuelos comparados"), trad("Delete the corrected file", "Borrar el archivo corregido")], correcta: 0,
+    pistas: [
+      "",
+      trad("Swapping A and B changes the sign of the difference. Where was the original time recorded?", "Invertir A y B cambia el signo de la diferencia. ¿Dónde quedó registrada la hora original?"),
+      trad("The correction must remain available. How did you read the earlier report in part 3?", "La corrección debe seguir disponible. ¿Cómo leíste el informe anterior en la parte 3?"),
+    ],
     explicacion: trad("The catalog retains both versions. Reading snapshot 1 retrieves 02:18 UTC. Version 2 remains available with the corrected time.", "El catálogo conserva ambas versiones. Leer el snapshot 1 recupera las 02:18 UTC. La versión 2 sigue disponible con la hora corregida."),
   },
   {
-    texto: trad("The flight comparison shows 105 minutes on the ground at JFK. In a temporary table in the browser, you move takeoff 15 minutes earlier, commit the change, and reload the page. What happens?", "El comparador marca 105 minutos en tierra en JFK. En una tabla temporal del navegador adelantas el despegue 15 minutos, confirmas y recargas la página. ¿Qué ocurre?"),
-    opciones: [trad("The flight comparison changes to 90 minutes", "El comparador pasa a 90 min"), trad("The recording changes to 90 minutes", "La grabación cambia a 90 min"), trad("The copy is lost and the flight comparison stays at 105 minutes", "La copia se pierde y el comparador sigue en 105 min")], correcta: 2,
+    titulo: trad("Identify what persists", "Identificar qué se conserva"),
+    datos: [
+      [trad("Published JFK time", "Tiempo publicado en JFK"), "105 min"],
+      [trad("Temporary copy", "Copia temporal"), "105 − 15 min"],
+      [trad("Recorded example", "Ejemplo grabado"), "105 − 20 min"],
+    ],
+    foco: 0,
+    texto: trad("You move takeoff 15 minutes earlier in a temporary table and commit. What happens when you reload?", "Adelantas el despegue 15 minutos en la tabla temporal y confirmas el cambio. ¿Qué ocurre al recargar?"),
+    opciones: [trad("The comparison shows 90 minutes", "El comparador muestra 90 minutos"), trad("The recording shows 90 minutes", "La grabación muestra 90 minutos"), trad("The comparison shows 105 minutes", "El comparador muestra 105 minutos")], correcta: 2,
+    pistas: [
+      trad("Which files does the comparison read when the page loads again?", "¿Qué archivos lee el comparador cuando vuelves a cargar la página?"),
+      trad("The recording was made before your edit. Which table received the change?", "La grabación se hizo antes de tu edición. ¿Qué tabla recibió el cambio?"),
+      "",
+    ],
     explicacion: trad("The temporary table exists only in memory. A summary may remain in the tab. The recording still shows takeoff 20 minutes earlier, and the published files are unchanged.", "La tabla de la simulación vive en memoria. En la pestaña puede quedar un resumen. La grabación mantiene su adelanto de 20 minutos y los archivos publicados siguen intactos."),
   },
 ];
 
 const etapas = [
-  { id: "sql", titulo: trad("1. Filter by departure day", "1. Filtrar por día") },
-  { id: "vuelos", titulo: trad("2. Investigate two flights", "2. Investigar dos viajes") },
-  { id: "historia", titulo: trad("3. Retrieve an earlier version", "3. Recuperar una versión") },
-  { id: "conceptos", titulo: trad("4. Choose the tool", "4. Elegir la herramienta") },
+  { id: "sql", titulo: trad("1. Filter by departure day", "1. Filtrar por día"), logro: trad("4 samples passed", "4 muestras superadas") },
+  { id: "vuelos", titulo: trad("2. Investigate two flights", "2. Investigar dos viajes"), logro: trad("3 phases verified", "3 fases verificadas") },
+  { id: "historia", titulo: trad("3. Retrieve an earlier version", "3. Recuperar una versión"), logro: trad("2 totals verified", "2 totales verificados") },
+  { id: "conceptos", titulo: trad("4. Defend your decisions", "4. Defender tus decisiones"), logro: trad("3 decisions verified", "3 decisiones verificadas") },
 ];
 
 export function montarPrueba() {
   const sesion = montarProgreso();
+  const repasar = montarEvaluacion();
   for (const boton of elemento("prueba").querySelectorAll<HTMLButtonElement>(".ver-solucion")) {
     const solucion = elemento(boton.getAttribute("aria-controls")!);
-    boton.addEventListener("click", () => {
-      solucion.hidden = !solucion.hidden;
+    function mostrar(visible: boolean) {
+      solucion.hidden = !visible;
       boton.setAttribute("aria-expanded", String(!solucion.hidden));
       boton.textContent = solucion.hidden ? trad("View solution", "Ver solución") : trad("Hide solution", "Ocultar solución");
+    }
+    boton.addEventListener("click", () => mostrar(Boolean(solucion.hidden)));
+    const pista = boton.closest("details");
+    pista?.addEventListener("toggle", () => {
+      if (!pista.open) mostrar(false);
     });
   }
   const partes = new Map(Object.entries(sesion.estado.partes).filter(([id]) => id !== "vuelos"));
@@ -51,14 +95,19 @@ export function montarPrueba() {
   const descarga = elemento<HTMLAnchorElement>("descargar-reto");
   const medirAvance = montarMedidor("progreso-reto", "cuenta-reto");
   const continuar = elemento<HTMLAnchorElement>("continuar-reto");
-  const pasos = etapas.map(({ id }) => {
+  const pasos = etapas.map(({ id, titulo, logro }) => {
+    const acceso = nodo("a");
+    acceso.href = "#prueba-" + id;
+    const situacion = nodo("span");
+    acceso.append(nodo("strong", titulo), situacion);
+    elemento("ruta-reto").append(acceso);
     const avance = nodo("div", undefined, "paso-guia");
     const estado = nodo("span");
     const enlace = nodo("a");
     avance.hidden = true;
     avance.append(estado, enlace);
     elemento("prueba-" + id).append(avance);
-    return { id, avance, estado, enlace };
+    return { id, avance, estado, enlace, situacion, logro };
   });
   function marcar(parte: string, acierto: boolean, contenido = "") {
     if (acierto) {
@@ -83,8 +132,10 @@ export function montarPrueba() {
     const destino = pendientes.length ? "#prueba-" + pendientes[0].id : "#prueba-fin";
     continuar.href = destino;
     continuar.textContent = pendientes[0]?.titulo ?? trad("Review and download the report", "Revisar y descargar el informe");
-    for (const { id, avance, estado, enlace } of pasos) {
+    for (const { id, avance, estado, enlace, situacion, logro } of pasos) {
       avance.hidden = !partes.has(id);
+      situacion.dataset.completo = String(!avance.hidden);
+      situacion.textContent = avance.hidden ? trad("Pending", "Pendiente") : "✓ " + logro;
       estado.textContent = progreso;
       enlace.href = destino;
       enlace.textContent = continuar.textContent;
@@ -116,6 +167,61 @@ export function montarPrueba() {
   const boton = formulario.querySelector("button")!;
   const resultados = elemento("casos-sql");
   const muestras = elemento<HTMLDetailsElement>("detalle-muestras");
+  const previsiones = casos.map((caso, i) => {
+    const escenario = nodo("section");
+    const titulo = nodo("h3", caso.nombre);
+    titulo.id = "escenario-filtro-" + i;
+    escenario.setAttribute("aria-labelledby", titulo.id);
+    const tabla = nodo("table");
+    tabla.setAttribute("aria-labelledby", titulo.id);
+    const cabecera = tabla.createTHead().insertRow();
+    for (const nombre of ["vuelo", "dia", trad("Filter", "Filtro")]) {
+      const campo = nodo("th", nombre);
+      campo.scope = "col";
+      cabecera.append(campo);
+    }
+    const cuerpo = tabla.createTBody();
+    const filas = caso.filas.map(([vuelo, dia]) => {
+      const fila = cuerpo.insertRow();
+      fila.append(nodo("td", String(vuelo)), nodo("td", String(dia)), nodo("td"));
+      return { fila, cumple: dia === 18 };
+    });
+    const etiqueta = nodo("label", trad("How many rows have dia = 18?", "¿Cuántas filas cumplen dia = 18?"));
+    const cantidad = nodo("select");
+    cantidad.id = "prevision-filtro-" + i;
+    cantidad.add(new Option(trad("Choose", "Elige"), ""));
+    const unidades = (n: number) => n + (n === 1 ? trad(" row", " fila") : trad(" rows", " filas"));
+    for (let n = 0; n <= filas.length; n++) cantidad.add(new Option(unidades(n), String(n)));
+    etiqueta.append(cantidad);
+    const nota = nodo("p");
+    nota.setAttribute("role", "status");
+    escenario.append(titulo, nodo("p", caso.descripcion), tabla, etiqueta, nota);
+    elemento("predicciones-filtro").append(escenario);
+    function comprobar() {
+      const respondida = cantidad.value !== "";
+      for (const { fila, cumple } of filas) {
+        fila.classList.toggle("coincide", respondida && cumple);
+        fila.classList.toggle("descartada", respondida && !cumple);
+        fila.cells[2].textContent = !respondida ? "—" : cumple ? trad("✓ Keep", "✓ Pasa") : trad("× Skip", "× Fuera");
+      }
+      nota.replaceChildren();
+      if (!respondida) return;
+      const total = caso.esperado.length;
+      const bien = Number(cantidad.value) === total;
+      mostrarVeredicto(nota, bien ? "correcto" : "revisar",
+        (bien ? trad("Correct · ", "Correcto · ") : trad("Result · ", "Resultado · ")) + unidades(total),
+        caso.explicacion);
+    }
+    cantidad.addEventListener("change", () => {
+      comprobar();
+      resumirFiltro();
+    });
+    return { comprobar, cantidad };
+  });
+  function resumirFiltro() {
+    const total = previsiones.filter(({ cantidad }, i) => cantidad.value === String(casos[i].esperado.length)).length;
+    elemento("lectura-filtro").textContent = total + trad(" of 4 predictions correct.", " de 4 predicciones correctas.");
+  }
   function reiniciarSql() {
     muestras.open = false;
     muestras.hidden = true;
@@ -158,6 +264,7 @@ export function montarPrueba() {
             (tabla.numRows > filas.length ? "…" : "") + (correcto ? "." : trad(". We expected ", ". Esperamos ") + (esperado.join(", ") || trad("zero rows", "cero filas")) + ".")));
           resultados.append(detalle);
           if (!correcto) {
+            repasar("sql");
             muestras.open = true;
             mostrarVeredicto(respuesta, "revisar", trad("Adjust the query", "Ajusta la consulta"),
               columnas.length !== 2 ? trad("Return only the flight number and the day, in that order.", "Devuelve únicamente el número de vuelo y el día, en ese orden.") : caso.pista);
@@ -195,12 +302,48 @@ export function montarPrueba() {
       pista || trad("Flight B spent 5 fewer minutes on the ground before takeoff. Use the same order, B − A, to compare the real flights in part 2.", "B tardó 5 minutos menos que A desde la salida de la puerta hasta el despegue. Usa el mismo orden, B − A, para comparar los viajes reales de la parte 2."));
   });
 
+  const recuentos = elemento("practica-recuentos");
+  const respuestaRecuentos = elemento("respuesta-recuentos");
+  recuentos.addEventListener("input", () => respuestaRecuentos.replaceChildren());
+  recuentos.addEventListener("submit", evento => {
+    evento.preventDefault();
+    const [filasNull, medidasNull, filasCero, medidasCero] = Array.from(
+      recuentos.querySelectorAll("input"), campo => campo.valueAsNumber,
+    );
+    let pista = "";
+    if (filasNull !== 2 || filasCero !== 2) {
+      pista = trad("Count the rows for A and B. Does changing a cell remove a departure?", "Cuenta las filas de A y B. ¿Cambiar una celda elimina una salida?");
+    } else if (medidasNull !== 1) {
+      pista = trad("In the first pair, which trip has a known duration?", "En la primera pareja, ¿de qué viaje conoces la duración?");
+    } else if (medidasCero !== 2) {
+      pista = trad("Zero is a recorded duration. Count every known value, including zero.", "El cero es una duración registrada. Cuenta cada valor conocido, incluido el cero.");
+    }
+    mostrarVeredicto(respuestaRecuentos, pista ? "revisar" : "correcto",
+      pista ? trad("Try again", "Vuelve a intentarlo") : trad("Both predictions verified", "Ambas predicciones comprobadas"),
+      pista || trad("COUNT(*) gives 2 both times. COUNT(minutos) rises from 1 to 2. With NULL you cannot calculate B − A. For the real flights, check that both have all three durations.",
+        "COUNT(*) da 2 en ambos casos. COUNT(minutos) pasa de 1 a 2. Con NULL no puedes calcular B − A. Para los vuelos reales, comprueba que ambos tengan las tres duraciones."));
+  });
+
   const conceptos = elemento<HTMLFormElement>("prueba-conceptos");
   elemento("solucion-conceptos").append(...preguntas.map(({ correcta, opciones, explicacion }) =>
     nodo("li", opciones[correcta] + ". " + explicacion)));
-  const grupos = preguntas.map(({ texto, opciones }, i) => {
+  const grupos = preguntas.map(({ titulo, datos, foco, texto, opciones, correcta, explicacion, pistas }, i) => {
+    const tarjeta = nodo("section");
+    const encabezado = nodo("h3", titulo);
+    encabezado.id = "decision-" + i;
+    tarjeta.setAttribute("aria-labelledby", encabezado.id);
+    const tabla = nodo("table");
+    tabla.setAttribute("aria-labelledby", encabezado.id);
+    const cuerpo = tabla.createTBody();
+    for (const [nombre, valor] of datos) {
+      const fila = cuerpo.insertRow();
+      const rotulo = nodo("th", nombre);
+      rotulo.scope = "row";
+      fila.append(rotulo, nodo("td", valor));
+    }
     const grupo = nodo("fieldset");
     grupo.append(nodo("legend", texto));
+    tarjeta.append(encabezado, tabla, grupo);
     for (const [j, opcion] of opciones.entries()) {
       const etiqueta = nodo("label");
       const radio = nodo("input");
@@ -212,39 +355,55 @@ export function montarPrueba() {
       grupo.append(etiqueta);
     }
     const nota = nodo("p");
+    nota.setAttribute("role", "status");
     grupo.append(nota);
+    function revisar() {
+      const marcada = grupo.querySelector<HTMLInputElement>(":checked");
+      if (!marcada) return false;
+      const seleccion = Number(marcada.value);
+      const bien = seleccion === correcta;
+      const clave = cuerpo.rows[foco];
+      clave.className = bien ? "coincide" : "dato-revisado";
+      clave.cells[0].textContent = (bien ? "✓ " : "→ ") + datos[foco][0];
+      mostrarVeredicto(nota, bien ? "correcto" : "revisar",
+        bien ? trad("Correct", "Correcto") : trad("Try again", "Vuelve a intentarlo"),
+        bien ? explicacion : pistas[seleccion]);
+      return bien;
+    }
     grupo.addEventListener("change", () => {
-      nota.textContent = elemento("respuesta-conceptos").textContent = "";
+      elemento("respuesta-conceptos").replaceChildren();
+      if (!revisar()) repasar("conceptos");
       marcar("conceptos", false);
     });
-    elemento("preguntas").append(grupo);
-    return { grupo, nota };
+    elemento("preguntas").append(tarjeta);
+    return revisar;
   });
   conceptos.addEventListener("submit", (evento) => {
     evento.preventDefault();
-    let aciertos = 0;
-    grupos.forEach(({ grupo, nota }, i) => {
-      const pregunta = preguntas[i];
-      const bien = grupo.querySelector<HTMLInputElement>(":checked")?.value === String(pregunta.correcta);
-      if (bien) aciertos++;
-      nota.textContent = (bien ? trad("Correct. ", "Correcto. ") : trad("Try again. ", "Inténtalo de nuevo. ")) + pregunta.explicacion;
-    });
+    const aciertos = grupos.filter(revisar => revisar()).length;
     const completo = aciertos === preguntas.length;
     mostrarVeredicto(elemento("respuesta-conceptos"), completo ? "correcto" : "revisar",
       completo ? trad("Decisions verified", "Decisiones comprobadas") : trad("Review the explanations", "Revisa las explicaciones"),
       aciertos + trad(" of ", " de ") + preguntas.length + trad(" correct answers.", " respuestas correctas."));
     marcar("conceptos", aciertos === preguntas.length,
-      preguntas.map((p) => p.texto + "\n" + p.opciones[p.correcta]).join("\n\n"));
+      preguntas.map(p => [
+        p.titulo, ...p.datos.map(fila => fila.join(" · ")), p.texto, p.opciones[p.correcta], p.explicacion,
+      ].join("\n")).join("\n\n"));
   });
+  montarFiltroCompuesto();
+  montarTest(sesion);
   sesion.recuperar();
+  previsiones.forEach(prevision => prevision.comprobar());
+  resumirFiltro();
   montarEditorSql(sql, boton);
   montarEditorSql(elemento("sql-fechas"), elemento("consultar-fechas"));
   montarEditorSql(elemento("sql-fases"), elemento("consultar-fases"));
   if (partes.has("sql")) respuesta.textContent = trad("Query verified in all four samples. You can run it again.", "Consulta comprobada en las cuatro muestras. Puedes volver a ejecutarla.");
   if (partes.has("conceptos")) conceptos.requestSubmit();
-  montarHistorial(marcar, sesion);
+  else grupos.forEach(revisar => revisar());
+  montarHistorial(marcar, sesion, () => repasar("historia"));
   actualizarInforme();
-  void montarInvestigacion(marcar, sesion).then(() => {
+  void montarInvestigacion(marcar, sesion, () => repasar("vuelos")).then(() => {
     const destino = location.hash.slice(1);
     if (destino === "prueba-fin" || destino === "interpretar") {
       const ancla = elemento(destino);
@@ -255,17 +414,14 @@ export function montarPrueba() {
   });
 }
 
-function montarHistorial(marcar: Marcar, sesion: Sesion) {
+function montarHistorial(marcar: Marcar, sesion: Sesion, repasar: () => void) {
   const selector = elemento<HTMLSelectElement>("version-reto");
   const historial = grabacion.versiones;
-  const vistas = new Set<number>(sesion.estado.versiones);
+
   const respuesta = elemento("respuesta-historia");
   const campos = ["id-cambio", "antes-lago", "ahora-lago", "id-estable", "total-antes", "total-ahora"].map((id) => elemento<HTMLInputElement>(id));
   function mostrar() {
     const version = Number(selector.value) as 2 | 3;
-    vistas.add(version);
-    sesion.estado.versiones = [...vistas];
-    sesion.guardar();
     elemento("sql-historia").textContent = "SELECT * FROM lago.salidas AT (VERSION => " + version + ") ORDER BY id;";
     elemento("filas-historia").replaceChildren(...historial[version].tabla.filas.map((fila) => {
       const tr = nodo("tr");
@@ -282,6 +438,53 @@ function montarHistorial(marcar: Marcar, sesion: Sesion) {
   function leer(version: 2 | 3, id: number) {
     return historial[version].tabla.filas.find((fila) => fila[0] === id)?.[3];
   }
+  const alcance = elemento<HTMLSelectElement>("alcance-reto");
+  function cotejar() {
+    const porMes = ["mes", "ambos"].includes(alcance.value);
+    const porVuelo = ["vuelo", "ambos"].includes(alcance.value);
+    const seleccion = Boolean(alcance.value);
+    const lectura = elemento("lectura-alcance");
+    lectura.replaceChildren();
+    const cambio = elemento("lectura-cambio");
+    cambio.replaceChildren();
+    let incluidas = 0;
+    elemento("pares-historia").replaceChildren(...historial[2].tabla.filas.map(([id, mes, vuelo, antes]) => {
+      const fila = nodo("tr");
+      const ahora = leer(3, Number(id));
+      const entra = (!porMes || mes === "2026-09") && (!porVuelo || vuelo === "DL752");
+      const marca = nodo("td", "—");
+      if (seleccion) {
+        if (entra) incluidas++;
+        fila.className = entra ? "coincide" : "descartada";
+        marca.textContent = entra ? trad("✓ Add", "✓ Suma") : trad("× Skip", "× Fuera");
+      }
+      fila.append(nodo("th", String(id)), nodo("td", String(vuelo)), nodo("td", String(mes).slice(5)),
+        nodo("td", String(antes)), nodo("td", String(ahora)), marca);
+      if (Number(id) === campos[0].valueAsNumber) {
+        const distinto = antes !== ahora;
+        fila.cells[3].className = fila.cells[4].className = "dato-revisado";
+        mostrarVeredicto(cambio, distinto ? "correcto" : "revisar",
+          "ID " + id + " · " + antes + " → " + ahora + " min",
+          distinto ? trad("This departure changed. Read V2 first, then V3.", "Esta salida cambió. Lee primero V2 y después V3.") :
+            trad("Both versions show the same time. Look for different values.", "Las dos versiones muestran los mismos minutos. Busca valores distintos."));
+      }
+      return fila;
+    }));
+    if (campos[0].value && !cambio.hasChildNodes()) {
+      mostrarVeredicto(cambio, "revisar", trad("Unknown ID", "ID desconocido"),
+        trad("Choose an ID from the first column.", "Elige un ID de la primera columna."));
+    }
+    if (!seleccion) return;
+    const pista = !porMes && !porVuelo ? trad("This includes August and other flights.", "Has incluido agosto y otros vuelos.")
+      : !porMes ? trad("ID 5 is in August. Check the month too.", "El ID 5 es de agosto. Filtra también por mes.")
+      : !porVuelo ? trad("ID 2 belongs to DL810. Check the flight number too.", "El ID 2 corresponde al DL810. Filtra también por vuelo.")
+      : trad("Only September DL752 departures remain in the sum. Add V2 and V3 separately.", "Solo suman los DL752 de septiembre. Suma por separado V2 y V3.");
+    mostrarVeredicto(lectura, porMes && porVuelo ? "correcto" : "revisar",
+      incluidas + trad(" departures selected", " salidas seleccionadas"), pista);
+  }
+  alcance.addEventListener("change", cotejar);
+  campos[0].addEventListener("input", cotejar);
+  cotejar();
   function sumar(version: 2 | 3) {
     return historial[version].tabla.filas.reduce((total, f) =>
       f[1] === "2026-09" && f[2] === "DL752" ? total + Number(f[3]) : total, 0);
@@ -298,14 +501,14 @@ function montarHistorial(marcar: Marcar, sesion: Sesion) {
     evento.preventDefault();
     const [id, antes, ahora, estable, previo, actual] = campos.map((campo) => campo.valueAsNumber);
     let pista = "";
-    if (vistas.size < 2) pista = trad("Also check the previous report and follow the same ID in both states.", "Consulta también el informe anterior y sigue el mismo ID en los dos estados.");
-    else if (leer(2, id) === leer(3, id)) pista = trad("Find an ID whose ground time changed between snapshots 2 and 3.", "Busca un ID que tenga minutos distintos entre la versión 2 y la 3.");
+    if (leer(2, id) === leer(3, id)) pista = trad("Find an ID whose ground time changed between snapshots 2 and 3.", "Busca un ID que tenga minutos distintos entre la versión 2 y la 3.");
     else if (antes !== leer(2, id) || ahora !== leer(3, id)) pista = trad("You found the right row. Compare its minutes in the previous and current snapshots.", "Has encontrado el registro. Compara los minutos de ese ID en el orden anterior y actual.");
     else if (leer(2, estable) === undefined || leer(2, estable) !== leer(3, estable)) pista = trad("You found the correction. Now find an ID whose minutes stayed the same.", "La corrección es correcta. Busca otro ID que conserve sus minutos.");
     else if (previo !== sumar(2) || actual !== sumar(3)) pista = trad("Keep only rows for month 2026-09 and flight DL752. Add up the minutes separately for each snapshot.", "Filtra las filas que cumplen a la vez mes 2026-09 y vuelo DL752. Suma sus minutos por separado en cada versión.");
     const resumen = trad("ID ", "El ID ") + id + trad(" went from ", " pasó de ") + antes + trad(" to ", " a ") + ahora + trad(" minutes. ID ", " minutos. El ID ") + estable +
       trad(" stayed at ", " conserva sus ") + leer(2, estable) + trad(" minutes. Reading the earlier snapshot lets you reproduce the report without undoing the correction.", " minutos. Consultar el snapshot anterior permite repetir el informe sin deshacer la corrección.") +
       trad("\nDL752 in September · ", "\nDL752 de septiembre · ") + previo + trad(" min in snapshot 2 and ", " min en el snapshot 2 y ") + actual + trad(" min in snapshot 3.", " min en el snapshot 3.");
+    if (pista) repasar();
     marcar("historia", !pista, resumen);
     mostrarVeredicto(respuesta, pista ? "revisar" : "correcto",
       pista ? trad("Review the snapshots", "Revisa los snapshots") : trad("Change verified", "Cambio reconstruido"), pista || resumen);

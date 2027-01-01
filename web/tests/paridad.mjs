@@ -178,6 +178,7 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
         const consulta = (sql) => comparar(preparar + "SELECT * FROM (" + sql + ") AS respuesta ORDER BY 1, 2;");
         const ordenar = (filas) => [...filas].sort((a, b) => a[0].localeCompare(b[0]));
         const referencia = ordenar(caso.esperado);
+        assert.deepEqual(comparar(preparar + "SELECT vuelo, dia FROM vuelos;"), caso.filas, caso.nombre);
         assert.deepEqual(ordenar(consulta("SELECT vuelo, dia FROM vuelos WHERE dia = 18")), referencia);
         assert.deepEqual(ordenar(consulta("FROM vuelos SELECT vuelo, dia WHERE 18 = dia")), referencia);
         if (i === 1) assert.notDeepEqual(consulta("SELECT vuelo, dia FROM vuelos LIMIT 1"), referencia);
