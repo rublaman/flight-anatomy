@@ -16,6 +16,8 @@
   <a href="#run-locally">Setup</a>
 </p>
 
+[![The Learn DuckDB and DuckLake homepage shows DL752 taking off from New York. Open the timeline to compare the two flights at minute 80.](docs/readme/dl752-homepage-en.webp)](https://rublaman.github.io/flight-anatomy/?lang=en#dos-vuelos)
+
 ## What you'll learn
 
 ### DuckDB · Query files and read execution plans
@@ -56,8 +58,6 @@ The browser runs **DuckDB 1.4.3** inside DuckDB-Wasm 1.32.0. [Check the engine v
 ### Where the 97 minutes came from
 
 On September 25, 2026, Delta flight DL752 took 97 minutes longer gate to gate than on September 18. **How much of that difference was in the air?**
-
-[![The Learn DuckDB and DuckLake homepage shows DL752 taking off from New York. Open the timeline to compare the two flights at minute 80.](docs/readme/dl752-homepage-en.webp)](https://rublaman.github.io/flight-anatomy/?lang=en#dos-vuelos)
 
 Open the [DL752 workshop](https://rublaman.github.io/flight-anatomy/caso/?lang=en#duckdb) and select **4. Complete the three phases**. Each flight has [four UTC timestamps](web/src/datos/piloto/dl752.csv). The starter query measures time before takeoff and in the air. Add a third duration, `final`, from landing (`aterrizaje`) to gate arrival (`llegada`). Press **Run SQL**.
 
@@ -288,6 +288,8 @@ uv run --locked --no-python-downloads python scripts/buscar_docs.py ducklake "sn
   <a href="#ejecuta-la-web-en-local">Instalación</a>
 </p>
 
+[![La portada Aprende DuckDB y DuckLake muestra el despegue del DL752 desde Nueva York. Abre el reloj para comparar los dos vuelos en el minuto 80.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/?lang=es#dos-vuelos)
+
 ## Qué vas a aprender
 
 ### DuckDB · Consultar archivos e interpretar planes de ejecución
@@ -328,8 +330,6 @@ El navegador ejecuta **DuckDB 1.4.3** dentro de DuckDB-Wasm 1.32.0. [Comprueba l
 ### De dónde salen los 97 minutos
 
 El 25 de septiembre de 2026, el vuelo DL752 de Delta tardó 97 minutos más de puerta a puerta que el día 18. **¿Cuántos de esos minutos de más pasó en el aire?**
-
-[![La portada Aprende DuckDB y DuckLake muestra el despegue del DL752 desde Nueva York. Abre el reloj para comparar los dos vuelos en el minuto 80.](docs/readme/dl752-homepage.webp)](https://rublaman.github.io/flight-anatomy/?lang=es#dos-vuelos)
 
 Abre el [taller del DL752](https://rublaman.github.io/flight-anatomy/caso/?lang=es#duckdb) y elige **4. Completar las tres fases**. Cada vuelo tiene [cuatro horarios en UTC](web/src/datos/piloto/dl752.csv). La consulta inicial mide el tiempo antes del despegue y en el aire. Añade una tercera duración, `final`, desde el `aterrizaje` hasta la `llegada` a la puerta. Pulsa **Ejecutar SQL**.
 
