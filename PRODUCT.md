@@ -1,58 +1,220 @@
 # Anatomía de un vuelo
 
 ## Propósito y público objetivo
-Anatomía de un vuelo es un proyecto educativo interactivo para aprender DuckDB y DuckLake con datos reales de aviación. El lector aprende a consultar archivos con SQL, interpretar resultados y reproducir informes después de corregir los datos. El proyecto también sirve como portfolio de ingeniería de datos, con decisiones técnicas, código y resultados verificables.
 
-## Plataforma y límites
-Web estática con TypeScript, Vite, DuckDB-Wasm y Plotly. Python, SQL, DuckDB y DuckLake preparan los datos fuera del navegador. Se conservan las ventanas, licencias y reglas de AGENTS.md y docs/architecture.md. Las prácticas distinguen la publicación, la copia temporal y las grabaciones. Mantener el acceso por teclado y la lectura en móvil.
+Anatomía de un vuelo es una web interactiva para **aprender SQL y trabajar con DuckDB y su ecosistema**. Quien empieza puede ejecutar su primera consulta en el navegador con **DuckDB-Wasm**. Quien ya conoce SQL puede investigar cómo funciona el motor, cómo se versionan las tablas con **DuckLake** y cómo se publica un resultado reproducible.
+
+Los vuelos reales sirven de caso práctico. El viernes 25 de septiembre de 2026, el DL752 tardó 97 minutos más que el viernes anterior. ¿Cuántos de esos minutos transcurrieron en el aire? El lector lo investiga con SQL en DuckDB-Wasm. Después, una corrección ficticia permite comprobar cómo recuperar el informe original con DuckLake.
+
+El proyecto también sirve como portafolio de ingeniería de datos. Quien lo evalúa puede seguir una cifra desde los archivos originales hasta el gráfico, revisar el código y reproducir los resultados.
+
+## Objetivos de aprendizaje
+
+- En **SQL**, leer y escribir consultas para filtrar y agrupar filas, unir vuelos con sus hitos, calcular duraciones y distinguir un cero de un valor ausente (`NULL`).
+- Con **DuckDB**, consultar archivos CSV y Parquet, interpretar el plan de ejecución y reproducir un análisis en local desde la consola o con Python.
+- Con **DuckDB-Wasm**, la versión de DuckDB para WebAssembly, ejecutar SQL en el navegador y seguir los datos desde la descarga del Parquet hasta el gráfico. Identificar qué calcula el motor en segundo plano, qué conserva la sesión y qué sucede al recargar la página.
+- Con **DuckLake**, entender cómo el catálogo relaciona cada versión de una tabla con sus archivos. En la práctica local, usar la extensión de DuckLake en DuckDB para crear una tabla, corregir un dato y recuperar la versión anterior.
+
+### Cómo se conectan las herramientas
+
+El lector aprende a elegir qué parte del trabajo hacer en local y cuál llevar al navegador. En el piloto, Python coordina la preparación con DuckDB nativo. La extensión de DuckLake permite consultar una versión concreta de las tablas y exportarla a Parquet. DuckDB-Wasm consulta esos archivos con SQL y la interfaz representa los resultados.
+
+Para elegir entre alternativas, el lector compara DuckDB, SQLite y PostgreSQL como bases de datos para el catálogo. Las [prácticas de Arquitectura](#arquitectura) amplían el recorrido con capturas de Frozen DuckLake, Quack y dbt y con simulaciones de Athena. El objetivo es justificar cada decisión según la cobertura, el coste, el rendimiento y los límites de la evidencia.
+
+## Alcance del piloto
+
+El comparador permite elegir dos operaciones reales de la **misma ruta dirigida y el mismo mes**, según la fecha local de salida de BTS. El piloto cubre Nueva York (JFK) → Los Ángeles (LAX) en agosto y septiembre de 2026. Abre con los vuelos DL752 del 18 de septiembre (A) y del 25 (B).
+
+Cuatro hitos delimitan tres fases. La tabla expresa las duraciones en minutos. Una diferencia **B − A** positiva indica que B tardó más.
+
+| Fase | Hitos de inicio y fin | A · 18 sep. | B · 25 sep. | B − A |
+| --- | --- | ---: | ---: | ---: |
+| Antes de despegar | Salida de puerta → despegue | 13 | 105 | +92 |
+| En el aire | Despegue → aterrizaje | 299 | 306 | +7 |
+| Tras aterrizar | Aterrizaje → llegada a puerta | 10 | 8 | −2 |
+| **Puerta a puerta** | **Salida de puerta → llegada a puerta** | **322** | **419** | **+97** |
+
+Solo **7 de los 97 minutos adicionales** transcurrieron en el aire. El retraso de llegada se mide frente al horario previsto de cada operación. El vuelo del día 25 llegó **49 minutos tarde**. Los [ocho horarios del ejemplo](web/src/datos/piloto/dl752.csv) están en UTC.
+
+## Principios del producto
+
+### Cómo interpretar una comparación
+
+Si B tarda más, el **comparador** destaca la fase con el mayor aumento. Si tarda menos, destaca la mayor reducción. En caso de empate destaca todas las fases que comparten ese valor. Si ambos viajes duran lo mismo, muestra las compensaciones o indica que las tres fases coinciden.
+
+En la [práctica M8](#ocho-parejas-de-prácticas) y el [reto final](#reto-final) se busca el **mayor cambio en valor absoluto** y se conserva el signo al explicarlo. Entre los DL752 del 2 (A) y el 19 (B) de septiembre, las diferencias fueron +24, +25 y −31 minutos. B tardó 18 minutos más. El mayor aumento se produjo en el aire (+25), pero el mayor cambio ocurrió tras aterrizar (−31).
+
+### Fuentes y límites de la evidencia
+
+| Fuente | Qué permite afirmar |
+| --- | --- |
+| BTS | Los horarios previstos y los hitos registrados permiten medir retrasos y duraciones. |
+| ADS-B de adsb.lol | Las posiciones permiten estimar el movimiento durante los intervalos cubiertos. Una laguna en la traza deja ese intervalo sin clasificar. |
+| Partes METAR de IEM | Las observaciones describen las condiciones en la estación y a la hora del parte. Por sí solas no demuestran la causa de una espera. |
+
+La entrega conserva todas las operaciones, incluidas cancelaciones y desvíos. Un vuelo es comparable si las tres fases son válidas. Cuando falta un tiempo, el comparador señala que la comparación de puerta a puerta está incompleta. Conserva los tiempos válidos y solo calcula B − A en las fases con ambas duraciones. Si falta una traza o un parte, se limita el contexto y se mantienen las duraciones calculadas con BTS.
+
+### Datos y ejecución
+
+Cada práctica identifica si usa operaciones reales o muestras ficticias, aunque compartan números de vuelo. También indica cómo se obtiene el resultado.
+
+| Modalidad | Qué ocurre |
+| --- | --- |
+| SQL en vivo | DuckDB-Wasm ejecuta la consulta en el navegador. |
+| Copia temporal | El lector modifica una tabla en memoria sin alterar la publicación. |
+| Captura o grabación | La web reproduce resultados obtenidos previamente en el entorno indicado. |
+| Simulación | El lector cambia las entradas de un modelo didáctico. Las estimaciones se distinguen de las mediciones. |
+| Ejecución local | La receta se reproduce en el equipo del lector. |
+
+Cada catálogo tiene su propio historial. El número de versión (*snapshot*) solo tiene sentido dentro de ese catálogo. Para reproducir un informe se necesita la versión con sus datos o la exportación verificada.
 
 ## Recorrido
-La web abre en inglés en la primera visita. El botón ES o EN junto al tema indica el idioma al que se puede cambiar. La elección se guarda en el navegador y es independiente del tema. Se conservan las rutas, los parámetros de comparación y los enlaces a capítulos. El buscador, los textos y los formatos de fechas y números siguen el idioma de la página. Los identificadores SQL, las muestras y los datos originales son comunes a ambos idiomas.
 
-Inicio, Desde cero, DuckDB y DuckLake, Caso DL752, Arquitectura, Laboratorio y Reto final. La portada, el menú y los enlaces entre páginas siguen ese orden. Las páginas interiores tienen un índice de capítulos. El caso reúne los seis pasos en una página continua. Su índice se genera a partir de las secciones y destaca la que se está leyendo. El laboratorio ofrece SQL libre y prácticas independientes.
+La portada, el menú y los enlaces de continuación siguen este orden. Cada página interior tiene un índice de capítulos y admite enlaces directos.
 
-La lupa y el atajo Ctrl o ⌘ + K permiten localizar capítulos, prácticas y conceptos desde cualquier página. El índice de búsqueda se construye en el navegador. El reto final muestra las cuatro partes y enlaza a la primera pendiente. Editar una respuesta evaluada invalida esa parte y retira la descarga hasta comprobarla de nuevo.
+[Inicio](#inicio) · [Desde cero](#desde-cero) · [DuckDB y DuckLake](#duckdb-y-ducklake) · [Caso DL752](#caso-dl752) · [Arquitectura](#arquitectura) · [Laboratorio](#laboratorio) · [Reto final](#reto-final)
 
-En el reto final se pueden predecir los recuentos de cuatro muestras y el sentido de la diferencia entre dos viajes. Tras calcular las fases con SQL, el lector predice el sentido del cambio en cada tramo y comprueba la resta B − A. Al verificar la investigación ve el desglose en un gráfico. Para reconstruir el informe ficticio, el lector puede cotejar las capturas de DuckLake por ID y filtrar por mes y vuelo. El cotejo mantiene visibles las salidas descartadas y señala los minutos del ID elegido. Las tres decisiones técnicas muestran los datos de partida, destacan la evidencia al responder y se confirman juntas. El informe incluye los cambios por fase y las explicaciones de las decisiones. Las predicciones y los repasos de medianoche y COUNT son opcionales.
+### Inicio
 
-Las partes 1 y 2 incluyen ampliaciones opcionales. En la primera se combina un filtro de vuelo, fecha y duración sobre 12 salidas ficticias con una segunda muestra de control en DuckDB. En la segunda se comparan las duraciones de puerta a puerta de A, B y seis viajes completos de septiembre. La muestra prioriza los números de vuelo elegidos y se completa con otras salidas de la ruta si hace falta. Los empates con B quedan fuera del recuento de viajes más rápidos.
+La acción principal abre el editor de SQL en vivo. Las cuatro consultas del Parquet de septiembre (snapshot 7) cuentan filas y duraciones registradas, muestran cinco salidas de ejemplo, agrupan las operaciones por estado y miden el tiempo hasta el despegue de los dos viernes.
 
-El test opcional intercala tres preguntas de DuckDB y tres de DuckLake. Al enviarlo muestra la puntuación por tema y explica cada respuesta con un enlace al ejemplo correspondiente de la guía de Tecnología. La pestaña conserva el intento y permite repetirlo cambiando el orden de las opciones.
+El reloj usa `dl752.csv`. Empieza en el minuto 80 y avanza por hitos o minuto a minuto. La resta entre puerta y despegue y su fuente BTS están a la vista para contrastarlas con el SQL. Cada fuente plantea una pregunta sobre su muestra.
 
-Cada parte ofrece casos ficticios aleatorios sin pistas. El lector empieza en Aplicación, baja un nivel al fallar y sube uno al acertar, entre Fundamentos y Transferencia. La evaluación muestra por competencia el nivel más alto superado, los aciertos y el próximo repaso. El navegador conserva estos resultados entre visitas. Un error en la práctica sin pistas programa un repaso por competencia y nivel. El primer repaso llega al día siguiente y los siguientes a los tres y siete días de cada acierto. Los fallos en el filtro, la interpretación de vuelos, los totales históricos o las decisiones guiadas también activan refuerzo. El informe sigue dependiendo de las cuatro partes guiadas.
+La portada enlaza con la corrección ficticia de 105 a 85 minutos, las simulaciones opcionales de Athena y el reto con informe descargable.
 
-Inicio presenta DuckDB y DuckLake con los 97 minutos del DL752 como pregunta de aplicación. El primer enlace lleva al editor de SQL en vivo. Las cuatro consultas conservan cada borrador y usan el Parquet real de septiembre exportado del snapshot 7. El primer recuento distingue filas y duraciones registradas. El último permite contrastar los dos viernes con el reloj. La corrección ficticia de 105 a 85 minutos se sigue en una grabación de otro catálogo. El itinerario incluye el informe descargable y dos simulaciones opcionales de Athena.
+### Desde cero
 
-El reloj de Inicio abre en el minuto 80. Se puede avanzar entre hitos o mover el reloj minuto a minuto. La comparación de puerta y despegue identifica BTS y muestra la resta sin desplegables. Las tres fuentes incluyen una pregunta sobre la muestra.
+Con tres salidas ficticias, el lector filtra filas, suma minutos a mano y comprueba el resultado con SQL. Distingue el recuento de viajes del de duraciones medidas, identifica qué datos dependen de la sesión y sigue una corrección.
 
-En el caso se puede destacar la hora local o UTC y cambiar de tramo. A identifica al día 18 y B al 25 en el ejemplo. El mapa de Arquitectura permite recorrer las siete etapas manualmente o en secuencia. Conserva el tramo y enlaza al gráfico. Al cambiar los vuelos en el comparador, el enlace conserva el mes, el orden A/B y la fase elegida. Los enlaces del informe siguen identificando la pareja original.
+### DuckDB y DuckLake
 
-Inicio, Horarios y el mapa calculan las duraciones con el extracto real `dl752.csv`. El comparador consulta los Parquet del mes. El taller opera sobre una copia temporal. Desde cero parte de tres filas ficticias. La guía técnica explica cómo DuckDB ejecuta una consulta y cómo DuckLake publica y reconstruye versiones. Compara los formatos de tabla y, por separado, los motores de consulta. La tienda y los vuelos sirven para poner a prueba esos conceptos. El proyecto usa DuckDB local como catálogo. PostgreSQL y SQLite se presentan como alternativas.
+Una consulta en vivo identifica el motor y cuenta las operaciones de septiembre. La guía presenta las novedades de DuckDB 2.0 y compara la ejecución local, en el navegador y en un servidor. AWS Lambda se incluye como ejemplo de arquitectura.
 
-La guía de DuckDB abre con una consulta en vivo que identifica el motor y cuenta las operaciones de septiembre. Explica las novedades de 2.0 y compara la ejecución local, en el navegador, en AWS Lambda y en un servidor. Lambda es un ejemplo de arquitectura. Los ejercicios de SQL en el navegador agrupan el código y los controles en un panel azul con borde. Las recetas para ejecutar en local se presentan por separado.
+- Desde el taller, **«¿Son 97 minutos de retraso?»** invita a predecir cuántos DL752 devuelve la consulta al retirar el filtro de fechas. La tabla sigue visible al alternar el filtro e inspeccionar el plan en vivo o las capturas nativas. El lector comprueba los recuentos y los ocho hitos, interpreta las tres diferencias y justifica qué cambia al invertir A y B. Puede restaurar el ejercicio y volver a M8.
+- El **simulador de lectura asíncrona** recorre cuatro grupos de Parquet con tres latencias. Muestra cuándo el hilo de trabajo procesa datos o espera y qué lecturas adelantan los hilos de E/S. El benchmark de DuckDB permite alternar tamaño y tiempo de consulta para seis disposiciones de los mismos datos en S3.
+- La guía explica cómo DuckLake publica y reconstruye **versiones de tablas**. Una matriz de rutas y meses muestra qué archivos se leen y cuántas operaciones se cuentan al combinar origen y fecha con `AND` u `OR`. Usa capturas nativas del snapshot 13 y enlaza al inventario de Arquitectura.
+- La comparación de **formatos de tabla** se presenta separada de la de **motores de consulta**. Para investigar el tiempo en JFK se puede cambiar de motor manteniendo el paso actual, desde los datos hasta el resultado. Las prácticas usan ventas y vuelos.
 
-Desde el taller del DL752 se puede abrir «¿Son 97 minutos de retraso?» en la guía. El lector predice cuántos vuelos quedan sin fechas, alterna el filtro y conserva la tabla al inspeccionar el plan en vivo o las capturas nativas. Comprueba los recuentos y los ocho hitos, interpreta las tres diferencias y justifica la comparación inversa. Puede restaurar la práctica por separado y volver al informe M8.
+### Caso DL752
 
-En el benchmark se alternan tamaño y tiempo de consulta para seis disposiciones de Parquet medidas por DuckDB en S3. En DuckLake, la matriz de rutas y meses muestra cómo cambian los archivos leídos y las operaciones contadas al combinar origen y fecha con AND u OR. Usa capturas nativas del snapshot 13 y enlaza con el inventario de Arquitectura.
+El índice se genera a partir de las secciones de una página continua y destaca el paso que se está leyendo.
 
-El reloj de los hilos simula la lectura de cuatro grupos de Parquet con tres latencias. Señala en qué pasos el hilo de trabajo procesa datos o carece de ellos y qué adelantan los hilos de E/S. En la comparativa de motores se sigue la pregunta por el tiempo en JFK a través de los datos, el cálculo y el resultado. Se puede cambiar de motor manteniendo el paso actual.
+1. En **Horarios** se exploran los cuatro hitos de cada vuelo en `dl752.csv`, por fase y en hora local o UTC.
+2. El **Taller SQL** reconstruye los 97 minutos en seis ejercicios. Cada ejecución recrea la tabla temporal con los dos vuelos del extracto. Desde aquí se accede al plan de consulta y a las uniones con los datos del mes.
+3. El **Comparador** consulta los Parquet del mes. Seleccionar una fase en la tabla o las barras de contribuciones actualiza los hitos BTS, el contexto METAR y las estimaciones ADS-B disponibles.
+4. La **Simulación** permite cambiar el despegue en una copia temporal, confirmar o deshacer la edición y probar la exportación a Parquet.
+5. En **Versiones**, una grabación independiente de DuckLake adelanta el despegue de las 02:18 a las 01:58 UTC. La corrección ficticia reduce de 105 a 85 los minutos en JFK. El comparador conserva los 105 publicados.
+6. La **Conclusión** distingue duración y retraso, explica los cambios por fase y señala qué causas quedan sin demostrar.
 
-Junto a la entrega de Arquitectura, dos simulaciones de Athena siguen el método de seis etapas. El lector predice dónde se filtran los dos DL752 de septiembre y comprueba qué se transfiere al cambiar el cliente, la fuente, la unión o el máximo de DPU. Después estima el coste de cómputo con una tarifa ilustrativa y distingue una medida pendiente de un consumo cero. Cada práctica conserva su propio borrador y pide justificar una variante sin pistas. El ensayo externo es opcional. La web únicamente verifica los archivos de septiembre y prepara una ficha descargable. No solicita credenciales ni ejecuta consultas en AWS.
+### Arquitectura
 
-Los tres experimentos opcionales de Arquitectura reproducen capturas locales. El lector comprueba si Wasm abre un catálogo congelado, sigue la suma de minutos del DL752 en dos clientes Quack y revisa cómo dbt reconstruye los dos meses tras detectar errores. En cada caso elige adoptar, aplazar o descartar la alternativa, justifica su decisión y la compara con la del piloto. La web conserva la entrega actual y las cuatro partes del reto final.
+El mapa sigue un tramo de `dl752.csv` en siete etapas que se pueden recorrer manualmente o en secuencia. Conecta las fuentes, DuckDB nativo, DuckLake, la exportación, GitHub Pages, DuckDB-Wasm y el gráfico. El enlace de vuelta conserva el tramo. La entrega mensual muestra archivos, manifiesto y cobertura, y enlaza con la simulación de retención (M6).
 
-Desde cero distingue el recuento de viajes del de duraciones medidas. En Laboratorio, Filas y archivos agrupa F1, M1, F2 y M2. El lector predice el resultado, ejecuta SQL en el navegador y puede restaurar una práctica sin borrar el trabajo de SQL libre. M2 simula la decisión de publicación con envíos ficticios.
+Las dos simulaciones opcionales de **Athena** siguen seis pasos. El lector plantea una pregunta, predice el resultado, cambia las entradas, ejecuta la simulación, comprueba la evidencia y justifica su conclusión con una variante sin pistas.
 
-La guía técnica incluye F3 y M3 junto a las consultas de vuelos. Desde el taller del caso se pueden explorar los ocho hitos del DL752 y corregir una unión en SQL. El editor guarda el borrador en la pestaña y contrasta septiembre con dos vuelos ficticios de igual duración.
+- En la primera localiza dónde se filtran los dos DL752 de septiembre y qué se transfiere al cambiar el cliente, la fuente, la unión o el máximo de unidades de procesamiento (DPU).
+- En la segunda estima el coste de cómputo con una tarifa ilustrativa y distingue una medición pendiente de un consumo cero.
 
-Desde el historial del Laboratorio se llega al ensayo de volcado (F6). La guía muestra el inventario de catálogo y Parquet junto a una única lectura lógica. Desde la entrega de Arquitectura se accede a la previsión de retención (M6). La dependencia del informe bloquea el plan de siete días en la simulación. El piloto conserva sus snapshots. Ambas prácticas recuperan la selección local y se pueden restablecer por separado.
+Para el ensayo externo opcional, la web verifica el manifiesto y `vuelos.parquet` de septiembre y prepara una ficha descargable. No solicita credenciales ni ejecuta consultas en AWS.
 
-La tabla y las barras de contribuciones del comparador actualizan las horas BTS, el parte METAR y las estimaciones ADS-B. El retraso se mide respecto al horario de cada operación. Arquitectura incluye F8 para comparar cobertura por operación o por hito. M8 usa la pareja seleccionada y conserva la conclusión en la pestaña. Se puede acceder desde el caso o desde el reto sin añadir una quinta parte obligatoria.
+La web reproduce capturas de tres **experimentos locales opcionales**. El lector comprueba si DuckDB-Wasm abre un catálogo congelado (Frozen DuckLake), sigue la suma de minutos del DL752 en dos clientes Quack y revisa cómo dbt reconstruye ambos meses tras detectar errores. Decide si adoptar, aplazar o descartar cada alternativa, justifica su decisión y la compara con la del piloto sin alterar la entrega.
 
-El Laboratorio permite seguir una salida ficticia y comparar dos versiones con capturas nativas (F4 y M4). En DuckDB y DuckLake, F5 contrasta predicciones con una consulta en el navegador y M5 aplica un filtro común a dos disposiciones de las mismas ventas. El modelo, el ensayo nativo y el perfil del lago se identifican por separado. Estas prácticas admiten acceso directo, restauración y progreso local.
+### Laboratorio
 
-En F4, el lector predice los totales del DL752 de septiembre, alterna entre dos versiones y los Parquet físicos, localiza la corrección por archivo y posición y decide qué exportar. Puede descargar las cinco salidas ficticias de V3 y contrastar los snapshots del piloto real. M4 conecta el mapa por ID con una simulación de consumo incremental. Permite repetir un cambio, saltar varias versiones y reconstruir la copia si falta historial. La predicción y la conclusión se evalúan por separado. Las variantes de V4 y V5 piden una justificación personal sin pistas.
+El laboratorio ofrece SQL libre, ejercicios guiados y prácticas independientes. «Filas y tipos» agrupa F1, M1, F2 y M2. «Validar un lote» permite simular una carga y acceder a F7. El historial enlaza con el ensayo de volcado de la guía (F6).
 
-Desde Cargar un lote se puede abrir F7 o ir directamente a M7 desde el índice. La simulación opcional usa puertas ficticias. El lector compara la propuesta con Operaciones, revisa por celda y distingue la consulta del informe anterior. El borrador se recupera localmente y cada nuevo aviso obliga a revisar de nuevo.
+En **Ingeniería de datos** se validan avisos ficticios, se audita una corrección y se comprueba qué conserva un informe al añadir una columna y compactar archivos. La búsqueda de vuelos similares compara cada DL752 del ejemplo con otros viajes completos de la ruta y el mes. Suma las diferencias absolutas de las tres fases para evitar compensaciones. Las prácticas usan capturas nativas y piden predecir, comprobar y justificar una variante sin pistas.
 
-En Ingeniería de datos, el lector valida avisos ficticios, audita una corrección y comprueba qué conserva un informe al añadir una columna y compactar archivos. M7 permite cancelar una propuesta obsoleta o revisarla de nuevo sin perder la última puerta confirmada. La búsqueda de vuelos similares compara las tres duraciones de cada DL752 con las de otras operaciones completas del mismo mes y ruta. Las prácticas distinguen la simulación de M7 de las capturas nativas y mantienen predicción, comprobación y justificación personal de una variante sin pistas.
+### Reto final
+
+El reto muestra el progreso y enlaza a la primera parte pendiente. **La descarga del informe requiere resolver cuatro partes guiadas.** Editar una respuesta evaluada invalida esa parte y retira la descarga hasta comprobarla de nuevo.
+
+1. **Filtrar con SQL** todas las salidas del día 18 y probar la misma consulta en cuatro muestras ficticias.
+2. **Investigar dos vuelos** comparables de septiembre de 2026, calcular las tres fases con SQL y explicar las diferencias B − A. La comprobación muestra el desglose en un gráfico.
+3. **Recuperar un total ficticio** con capturas de DuckLake. El cotejo por ID permite filtrar por mes y vuelo, mantiene visibles las filas excluidas y destaca los minutos del ID elegido.
+4. **Justificar tres decisiones** sobre qué ejecuta el SQL, cómo reproducir un resultado y qué se conserva tras una edición. Se muestran los datos de partida, se destaca la evidencia al responder y se confirman las tres decisiones juntas.
+
+El informe incluye consultas, fuentes, catálogo, versión, cambios por fase, conclusión, total histórico y decisiones razonadas.
+
+## Prácticas y evaluación
+
+### Ocho parejas de prácticas
+
+Las [16 prácticas](docs/practicas-duckdb-ducklake.md) se agrupan por tema y dificultad. **F** indica el nivel fácil y **M**, el medio. Tienen acceso directo y se pueden restaurar por separado sin borrar el trabajo de SQL libre.
+
+| Tema | Nivel fácil | Nivel medio |
+| --- | --- | --- |
+| Sesión · Laboratorio | **F1** · Predecir el número de filas y comprobarlo en el navegador. | **M1** · Comparar una vista con una copia tras cambiar los datos. |
+| Entrada · Laboratorio | **F2** · Conservar los ceros iniciales de un código de equipaje. | **M2** · Decidir si se publica un envío ficticio con registros repetidos o contradictorios. |
+| Uniones · DuckDB y DuckLake | **F3** · Relacionar dos vuelos de septiembre con sus ocho hitos. | **M3** · Corregir una unión que multiplica la suma y probar el SQL con dos vuelos ficticios de igual duración. |
+| Versiones · Laboratorio | **F4** · Predecir los totales ficticios del DL752 de septiembre y localizar la corrección por archivo y posición. | **M4** · Comparar versiones por ID y simular la actualización incremental de una copia. |
+| Lectura · DuckDB y DuckLake | **F5** · Predecir qué grupos de filas de Parquet se pueden descartar y contrastar el resultado con SQL en el navegador. | **M5** · Filtrar las mismas ventas con dos ordenaciones distintas. Distinguir modelo, ensayo nativo y perfil del lago. |
+| Mantenimiento · DuckDB y DuckLake | **F6** · Contrastar el inventario del catálogo y los Parquet con una sola lectura lógica durante el volcado. | **M6** · Simular la retención. El plan de siete días se bloquea porque dejaría fuera la versión necesaria para el informe. El piloto conserva sus snapshots. |
+| Revisión · Laboratorio | **F7** · Asignar puertas ficticias y distinguir el borrador de la exportación anterior. | **M7** · Contrastar cada celda con el aviso de Operaciones y distinguir la consulta actual del informe anterior. |
+| Evidencia | **F8** · En Arquitectura, comparar la cobertura por operación o por hito, en uno o ambos meses. | **M8** · Desde el caso o el reto, defender la comparación con dos filas. Requiere tres fases verificables en ambos vuelos. Es opcional. |
+
+En **F4**, el lector contrasta V2, V3 y los archivos físicos antes de decidir qué exportar. Puede descargar las cinco salidas de V3 y consultar por separado los snapshots del piloto. En **M4** puede repetir un cambio, saltar varias versiones o reconstruir la copia si falta historial. La predicción y la conclusión se evalúan por separado. Las variantes de V4 y V5 requieren una justificación personal sin pistas.
+
+La **simulación de M7** se abre también desde el índice. Cada aviso nuevo requiere revisar la propuesta. El lector puede cancelar una propuesta obsoleta o revisarla sin perder la última puerta confirmada. Al final justifica su decisión en una variante sin pistas.
+
+### Ampliaciones y repaso del reto
+
+El lector puede predecir los recuentos de las cuatro muestras y qué viaje duró más. Tras calcular las fases con SQL, puede anticipar el sentido de cada cambio y comprobar la resta B − A. Estas predicciones y los repasos de medianoche y `COUNT` son opcionales. Las dos primeras partes ofrecen ampliaciones independientes del informe.
+
+1. Combinar vuelo, fecha y duración sobre 12 salidas ficticias. DuckDB comprueba la consulta con una segunda muestra de control.
+2. Comparar A y B con otros seis viajes completos de septiembre. La muestra prioriza los números de vuelo elegidos y se completa con otras salidas de la ruta si hace falta. Los empates con B quedan fuera del recuento de viajes más rápidos.
+
+El **test opcional** intercala tres preguntas de DuckDB y tres de DuckLake. Muestra la puntuación por tema y explica cada respuesta con un enlace al ejemplo de la guía. Se puede repetir con las opciones en otro orden.
+
+La **evaluación opcional sin pistas** ofrece casos ficticios aleatorios para cada parte. El lector empieza en Aplicación, sube un nivel al acertar y baja uno al fallar, entre Fundamentos y Transferencia. Por competencia se muestran el nivel más alto superado, los aciertos sobre el total y el próximo repaso.
+
+Un error programa un repaso por competencia y nivel para el día siguiente. Un acierto en ese repaso programa el siguiente para tres días después. Tras otro acierto, el intervalo pasa a siete días. Los fallos en el filtro, la interpretación de vuelos, los totales históricos o las decisiones guiadas también activan refuerzo.
+
+### Qué se conserva
+
+| Alcance | Comportamiento |
+| --- | --- |
+| Página | Inicio recupera el borrador de cada consulta al alternar ejemplos o cambiar de idioma. La tabla de la simulación del caso se pierde al recargar o salir del caso. |
+| Pestaña | Puede quedar un resumen del cambio confirmado. Se conservan el borrador SQL de M3, la conclusión de M8, las respuestas del reto y el intento del test. |
+| Navegador entre visitas | Se guardan idioma y tema, progreso local de las prácticas, selecciones de F6 y M6, borradores de las simulaciones de puertas y de cada práctica de Athena, resultados por competencia y fechas de repaso. |
+
+Si cambia la entrega utilizada en la investigación, se conserva el SQL y se pide comprobar de nuevo las fechas y las duraciones.
+
+## Identidad visual y accesibilidad
+
+La web combina superficies neutras, texto en Instrument Sans y código monoespaciado con resaltado SQL. Los [estilos comunes](web/src/estilos/estilo.css) y el [tema visual](web/src/estilos/tema-motherduck.css) definen los tonos para los modos claro y oscuro.
+
+| Color | Uso |
+| --- | --- |
+| Amarillo | Acento de la identidad visual y acciones principales, como ejecutar SQL. |
+| Azul | Vuelo A en el reloj, las tablas, las leyendas y los gráficos. |
+| Naranja | Vuelo B en esos mismos componentes. |
+| Azul suave con borde | Paneles que agrupan código y controles en ejercicios SQL y ejemplos técnicos. Las recetas locales se presentan por separado. |
+| Verde, rojo y ámbar | Aciertos, errores y avisos, acompañados de una explicación escrita. |
+
+Al invertir la pareja, el azul sigue identificando a A y el naranja a B. Las letras, las fechas, los signos y las unidades permiten leer el resultado sin depender del color. Las etiquetas distinguen SQL en vivo, capturas y simulaciones.
+
+Ambos temas deben mantener el contraste, el foco visible, el acceso por teclado y la lectura en móvil. La tabla permite consultar las duraciones aunque falle el gráfico. El tema sigue al sistema hasta que el lector elige uno manualmente.
+
+## Idiomas y navegación
+
+La primera visita abre en inglés. El botón **ES** o **EN**, junto al selector de tema, indica el idioma de destino. El cambio conserva la ruta, los parámetros de comparación y el capítulo. La elección es independiente del tema. La búsqueda, los textos y los formatos de fechas y números siguen el idioma de la página. Los identificadores SQL, las muestras y los datos originales son comunes.
+
+La lupa y los atajos `Ctrl + K` o `⌘ + K` buscan capítulos, prácticas y conceptos desde cualquier página. El navegador construye el índice de búsqueda.
+
+En el comparador, la URL refleja el mes, el orden A/B y la fase activa. Al elegir otra pareja puede cambiar la fase destacada. Cuando se accede desde el reto, la investigación y sus enlaces conservan la selección original.
+
+## Plataforma y límites
+
+La web estática se publica en GitHub Pages bajo `/flight-anatomy/`, con un objetivo de infraestructura de **0 €/mes**. La interfaz usa TypeScript, Vite y Plotly. DuckDB-Wasm ejecuta SQL en un *worker* del navegador sobre archivos verificados.
+
+Python y SQL preparan los datos fuera del navegador. DuckDB es el motor de consultas. DuckLake define el formato de tabla y el catálogo registra qué archivos y filas pertenecen a cada versión. En el piloto, una base de datos DuckDB local aloja el catálogo. PostgreSQL y SQLite se presentan como alternativas. Los archivos Parquet contienen los datos de cada entrega.
+
+Cada exportación parte de un snapshot fijo. Los manifiestos de [agosto](web/public/datos/2026-08/manifest.json) y [septiembre](web/public/datos/manifest.json) identifican la ventana mensual, la procedencia, la cobertura y las huellas SHA-256. La web consulta esas entregas sin conectarse al catálogo del piloto. Se mantiene la atribución a BTS, IEM y adsb.lol y la licencia ODbL 1.0 de las trazas y sus derivados.
+
+## Documentación relacionada
+
+- [README](README.md) para ejecutar la web y reproducir los ejemplos.
+- [Arquitectura y contrato de exportación](docs/architecture.md) para consultar las reglas de cálculo, la evidencia y las validaciones.
+- [Almacenamiento y cargas](docs/datalake.md) para revisar el catálogo, las ventanas mensuales y la retención.
+- [Estructura del proyecto](docs/estructura.md) para localizar páginas, consultas, capturas y pruebas.
