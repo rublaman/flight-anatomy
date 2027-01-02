@@ -93,7 +93,7 @@ async function comprobarLaboratorio(db, conexion, porArchivo, consultas, wasm, t
     }
     const guia = (nombre) => readFile(new URL(`../src/sql/guia/guia-${nombre}.sql`, import.meta.url), "utf8");
     const inicio = (nombre) => readFile(new URL(`../src/sql/inicio/inicio-${nombre}.sql`, import.meta.url), "utf8");
-    assert.deepEqual(comparar(await inicio("contar")), [[874]]);
+    assert.deepEqual(comparar(await inicio("contar")), [[874, 869]]);
     // Los motores pueden tener versiones distintas. Cada uno debe identificarse y contar la misma entrega.
     const version = (await guia("version")).trim().replace(/;$/, "");
     assert.deepEqual(comparar(`SELECT motor = version(), salidas FROM (${version})`), [[true, 874]]);

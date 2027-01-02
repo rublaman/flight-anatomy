@@ -16,7 +16,7 @@ const horarios = [
 const posiciones = [[2255.72, 40.639858, -73.782440, "ground"], [2257.18, 40.639848, -73.782447, "ground"]];
 const fuentes = [
   {
-    titulo: trad("One flight per row", "Un viaje por fila"),
+    titulo: trad("One scheduled operation per row", "Una operación prevista por fila"),
     pregunta: trad("BTS compresses the monthly CSV into a ZIP. Commas separate values. What time did DL752 leave the gate on Sep 25? Look for DepTime.", "BTS comprime el CSV mensual en un ZIP. Las comas separan los valores. ¿A qué hora salió el DL752 de la puerta el día 25? Busca DepTime."),
     opciones: ["20:20", "20:33", "22:18"],
     respuestas: [
@@ -46,7 +46,7 @@ const fuentes = [
     filas: [["JFK", "2026-09-26 01:51", "26.00", "38.00", "-RA"]],
   },
   {
-    titulo: trad("A list of positions", "Una lista de posiciones"),
+    titulo: trad("One position per trace entry", "Una posición por registro de la traza"),
     pregunta: trad("In this JSON excerpt, trace contains two aircraft positions at JFK. What can you conclude from these two records?", "En este extracto JSON, trace contiene dos posiciones del avión en JFK. ¿Qué puedes afirmar a partir de esos dos registros?"),
     opciones: [trad("It was on the ground", "Estaba en tierra"), trad("It was in the air", "Estaba en el aire"), trad("It waited 105 min", "Esperó 105 min")],
     respuestas: [
@@ -160,10 +160,10 @@ opciones("dias-raw", recorrido);
 recorrido(1);
 
 const ejemplos = [
-  [contar, trad("Start with FROM to find the file. SELECT specifies the result, COUNT(*) counts the rows and AS names the count operaciones.", "Lee primero FROM para encontrar el archivo. SELECT pide un resultado, COUNT(*) cuenta las filas y AS llama operaciones a esa cifra."), trad("View five rows", "Ver cinco filas")],
-  [muestra, trad("ORDER BY sorts the departures and LIMIT 5 shows only the first five. Change 5 to 3 and run again.", "ORDER BY ordena las salidas y LIMIT 5 muestra solo las cinco primeras. Cambia el 5 por un 3 y vuelve a ejecutar."), trad("Compare the counts", "Comparar los recuentos")],
+  [contar, trad("Before you run the query, does every departure have a recorded time at JFK? COUNT(*) counts rows. COUNT(tierra_salida_us) counts recorded times from gate departure to takeoff.", "Antes de ejecutar, ¿crees que todas las salidas tienen un tiempo registrado en JFK? COUNT(*) cuenta filas. COUNT(tierra_salida_us) cuenta duraciones desde la puerta hasta el despegue."), trad("View five rows", "Ver cinco filas")],
+  [muestra, trad("ORDER BY sorts the departures and LIMIT 5 shows only the first five. Change 5 to 3 and run again.", "ORDER BY ordena las salidas y LIMIT 5 muestra solo las cinco primeras. Cambia el 5 por un 3 y vuelve a ejecutar."), trad("Compare counts by status", "Comparar recuentos por estado")],
   [cobertura, trad("GROUP BY groups flights by status. COUNT(*) counts every row. COUNT(tierra_salida_us) counts only flights with a recorded ground time at JFK.", "GROUP BY separa las operaciones por estado. COUNT(*) cuenta todas las filas y COUNT(tierra_salida_us) solo las que tienen duración en JFK."), trad("Measure the two DL752 flights", "Medir los dos DL752")],
-  [par, trad("WHERE selects the two Friday flights with flight number DL752. Dividing by 60 million converts microseconds to minutes.", "WHERE selecciona el DL752 de los dos viernes. Cada minuto contiene 60 millones de microsegundos. La división convierte los tiempos a minutos."), ""],
+  [par, trad("Which rows are the two Fridays? WHERE filters by airline, flight number and date. Divide by 60 million to convert microseconds to minutes.", "¿Qué filas corresponden a los dos viernes? WHERE filtra por compañía, número de vuelo y fecha. Divide entre 60 millones para pasar de microsegundos a minutos."), ""],
 ];
 const editor = elemento<HTMLTextAreaElement>("sql-inicio");
 const selector = elemento<HTMLSelectElement>("ejemplo-inicio");
@@ -226,6 +226,7 @@ ejecutar.onclick = async () => {
     return;
   }
   const terminar = alTerminarConsulta(ejecutar, editor);
+  let finVisible = resultado;
   ejecutar.disabled = selector.disabled = restaurar.disabled = editor.readOnly = true;
   estado.textContent = datos ? trad("Querying September…", "Consultando septiembre…") : trad("Starting DuckDB and verifying the September file…", "Iniciando DuckDB y verificando el archivo de septiembre…");
   try {
@@ -238,23 +239,39 @@ ejecutar.onclick = async () => {
     const [original, , paso] = ejemplos[selector.selectedIndex];
     // Los textarea normalizan los saltos de línea, también si Git descargó CRLF.
     if (sql === original.trim().replaceAll("\r\n", "\n").replace(/;$/, "")) {
-      if (original === contar) estado.textContent = (ingles ? `The airline schedules list ${filas[0][0]} departures for the month. The query returns that count in a single row.` : `Hay ${filas[0][0]} operaciones previstas. La única fila del resultado resume todo el mes.`);
+      if (original === contar) {
+        const [previstas, medidas] = filas[0];
+        const { cancelados, desviados, vuelos_comparables } = datos.manifiesto.recuentos;
+        estado.textContent = ingles
+          ? `Of ${previstas} scheduled departures, ${medidas} have a time at JFK. Counting the column skips missing values (NULL) but includes zero minutes.`
+          : `De ${previstas} salidas previstas, ${medidas} tienen duración en JFK. COUNT sobre la columna omite los valores ausentes (NULL) y sí cuenta los ceros.`;
+        const nota = nodo("p", ingles
+          ? `The file includes ${cancelados} cancellations and ${desviados} diversion with no time at JFK. The manifest also lists ${vuelos_comparables} comparable flights. That check requires all three phases to be valid (ok).`
+          : `El archivo conserva ${cancelados} cancelaciones y ${desviados} desvío sin duración en JFK. El manifiesto también registra ${vuelos_comparables} vuelos comparables. Esa comprobación exige los tres tramos válidos (ok).`);
+        const enlace = nodo("a", trad("Check coverage", "Comprobar la cobertura"));
+        enlace.href = import.meta.env.BASE_URL + "arquitectura/#cobertura";
+        nota.append(" ", enlace);
+        resultado.append(nota);
+      }
       if (original === muestra) estado.textContent = trad("Each row represents one scheduled departure. LIMIT restricts the number of rows you see without changing the file.", "Cada fila es una salida. LIMIT acorta el resultado y conserva el archivo completo.");
       if (original === cobertura) {
         const operaciones = filas.reduce((n, fila) => n + Number(fila[1]), 0);
         const medidas = filas.reduce((n, fila) => n + Number(fila[2]), 0);
-        estado.textContent = (ingles ? `We know the time on the ground at JFK for ${medidas} of the ${operaciones} scheduled flights. The other ${operaciones - medidas} rows are still in the file. A missing value doesn’t mean zero minutes.` : `Hay ${medidas} duraciones en JFK para ${operaciones} operaciones. Las otras ${operaciones - medidas} filas siguen en el archivo. Una duración ausente no equivale a cero minutos.`);
+        estado.textContent = ingles
+          ? `Compare the last two columns. Of ${operaciones} scheduled departures, ${medidas} have recorded times. The gap of ${operaciones - medidas} comes from cancellations and diversions.`
+          : `Compara las dos últimas columnas. Hay ${medidas} duraciones para ${operaciones} salidas previstas. Las ${operaciones - medidas} que faltan corresponden a cancelaciones y desvíos.`;
       }
       if (original === par && filas.length === 2) {
         const [a, b] = filas.map(fila => Number(fila[1]));
-        estado.textContent = (ingles ? `On September 25, the plane spent ${b} − ${a} = ${b - a} more minutes on the ground before takeoff, just as the clock showed.` : `De la puerta al despegue, ${b} − ${a} = ${b - a} minutos más el día 25. El resultado coincide con el reloj.`);
-        const taller = nodo("a", trad("Calculate the three phases in the workshop", "Calcular los tres tramos en el taller"));
-        taller.href = import.meta.env.BASE_URL + "caso/#duckdb";
-        resultado.append(taller);
+        finVisible = elemento("pregunta-versiones");
+        estado.textContent = ingles
+          ? `From gate to takeoff on September 25, the plane spent ${b} − ${a} = ${b - a} more minutes at JFK. How much of the 97-minute difference does that leave?`
+          : `De la puerta al despegue, el día 25 tardó ${b} − ${a} = ${b - a} minutos más en JFK. ¿Cuántos de los 97 minutos quedan por explicar?`;
       }
     }
     siguiente.textContent = paso;
     siguiente.hidden = !paso;
+    if (paso) finVisible = siguiente;
   } catch (error) {
     estado.textContent = datos ? mensajeSql(error, "vista-previa").mensaje : trad("Couldn’t load the September data. Check your connection and try again.", "No se pudo abrir septiembre. Comprueba la conexión y vuelve a ejecutar.");
     const detalle = nodo("details");
@@ -262,6 +279,6 @@ ejecutar.onclick = async () => {
     resultado.append(detalle);
   } finally {
     ejecutar.disabled = selector.disabled = restaurar.disabled = editor.readOnly = false;
-    terminar(resultado);
+    terminar(finVisible);
   }
 };

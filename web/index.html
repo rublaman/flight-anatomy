@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Learn DuckDB and DuckLake with hands-on SQL exercises. Find out which phases account for a 97-minute difference between two flights from New York to Los Angeles." data-es="Aprende DuckDB y DuckLake con ejemplos y ejercicios de SQL. Descubre en qué tramo dos vuelos de Nueva York a Los Ángeles acumularon 97 minutos de diferencia.">
-  <title data-es="DuckDB y DuckLake en aviación · Anatomía de un vuelo">DuckDB and DuckLake in aviation · Anatomy of a Flight</title>
+  <title data-es="Aprende DuckDB y DuckLake con SQL · Anatomía de un vuelo">Learn DuckDB and DuckLake with SQL · Anatomy of a Flight</title>
   <link rel="icon" type="image/svg+xml" href="/avion.svg">
   <!-- preferencias -->
 </head>
@@ -15,20 +15,80 @@
   <main id="inicio" tabindex="-1">
     <section class="portada" aria-labelledby="titular">
       <div class="frame portada-texto">
-        <h1 id="titular">{{Where did those<br> 97 minutes go?||¿Dónde se fueron<br> 97 minutos?}}</h1>
+        <h1 id="titular">{{Learn DuckDB <span>and DuckLake</span>||Aprende DuckDB <span>y DuckLake</span>}}</h1>
+        <p class="entradilla">{{Run SQL on Parquet files with DuckDB in your browser. Learn how to reproduce a report with DuckLake after the data changes.||Consulta archivos Parquet con SQL usando DuckDB en tu navegador. Aprende a repetir un informe con DuckLake tras corregir los datos.}}</p>
         <p class="ruta-portada">{{<strong>DL752</strong> New York (JFK)||<strong>DL752</strong> Nueva York (JFK)}} <span class="ruta-avion" aria-hidden="true"></span> {{Los Angeles (LAX)||Los Ángeles (LAX)}}</p>
-        <p class="entradilla">{{On September 25, 2026, Delta flight DL752 took 97 minutes longer than on September 18. How much of that extra time was spent on the ground?||El 25 de septiembre de 2026, el vuelo de Delta tardó 97 minutos más que el día 18. ¿Cuánto de ese tiempo pasó en tierra?}}</p>
+        <p class="pregunta-portada">{{A week later, the same flight took <strong>97 minutes longer</strong>. Which part of the trip accounts for the difference?||Una semana después, el mismo vuelo tardó <strong>97 minutos más</strong>. ¿En qué tramo apareció la diferencia?}}</p>
         <div class="portada-acciones">
-          <a class="hero-accion" id="ir-reloj" href="#dos-vuelos">{{Jump to minute 80||Ver el minuto 80}}</a>
-          <a href="%BASE_URL%aprende/">{{Learn SQL from scratch||SQL desde cero}}</a>
+          <a class="hero-accion" href="#primera-consulta">{{Try DuckDB in your browser||Probar DuckDB en el navegador}}</a>
+          <a href="%BASE_URL%aprende/">{{Learn SQL from scratch||Aprender SQL desde cero}}</a>
         </div>
+        <p class="requisitos">{{No installation or AWS account needed.||Sin instalar nada ni abrir una cuenta de AWS.}}</p>
       </div>
     </section>
 
-    <section class="frame cronica" id="dos-vuelos" aria-labelledby="cronica-titulo">
+    <section class="frame descubrimiento" id="primera-consulta" tabindex="-1" aria-labelledby="titulo-consulta">
+      <div class="leccion-sql">
+        <div>
+          <h2 id="titulo-consulta">{{Query a Parquet file with DuckDB||Consulta un Parquet con DuckDB}}</h2>
+          <p>{{The <code>vuelos.parquet</code> file has one row per scheduled JFK → LAX flight in September 2026. These real records come from an export of <strong>DuckLake snapshot 7</strong>.||En <code>vuelos.parquet</code> hay una fila por salida prevista de JFK a LAX en septiembre de 2026. Son datos reales exportados del <strong>snapshot 7 de DuckLake</strong>.}}</p>
+          <p id="ayuda-inicio"></p>
+          <a href="%BASE_URL%aprende/#vocabulario">{{How to read a SQL query||Cómo se lee una consulta SQL}}</a>
+          <p class="atajo-versiones">{{Already know SQL?||¿Ya sabes SQL?}} <a href="%BASE_URL%caso/#versiones">{{Compare two DuckLake snapshots||Compara dos versiones con DuckLake}}</a> · {{Recording of a fictional correction||Grabación de una corrección ficticia}}</p>
+        </div>
+        <div class="ejercicio-sql">
+          <label for="ejemplo-inicio">{{Live SQL · Choose a question||SQL en vivo · Elige una pregunta}}</label>
+          <select id="ejemplo-inicio">
+            <option>{{1. Does every row have a time?||1. ¿Hay tiempo en cada fila?}}</option>
+            <option>{{2. Which flights came first?||2. ¿Qué vuelos salieron primero?}}</option>
+            <option>{{3. Which times are missing?||3. ¿Qué tiempos faltan?}}</option>
+            <option>{{4. How long did DL752 wait?||4. ¿Cuánto tardó el DL752?}}</option>
+          </select>
+          <label for="sql-inicio">{{Editable SQL query||Consulta SQL editable}}</label>
+          <textarea id="sql-inicio" spellcheck="false" autocapitalize="off" rows="4" aria-describedby="ayuda-inicio"></textarea>
+          <div class="acciones-inicio">
+            <button class="ejecutar-sql" id="ejecutar-inicio">{{Run SQL||Ejecutar SQL}}</button>
+            <button class="secondary" id="restaurar-inicio">{{Restore query||Restaurar consulta}}</button>
+          </div>
+          <p role="status" aria-atomic="true" id="estado-inicio"></p>
+          <div id="resultado-inicio"></div>
+          <button type="button" class="secondary" id="siguiente-inicio" hidden></button>
+        </div>
+      </div>
+      <section id="versiones-inicio" aria-labelledby="pregunta-versiones">
+        <div>
+          <h3 id="pregunta-versiones">{{If we correct 105 minutes to 85 tomorrow, how would you reproduce yesterday’s report?||Si mañana corregimos 105 a 85 minutos, ¿cómo recuperarías el informe de ayer?}}</h3>
+          <p>{{The fourth query shows 105 minutes at JFK for the real September 25 flight. We recorded the fictional correction in a separate test catalog.||La cuarta consulta devuelve 105 minutos en JFK para el vuelo real del 25 de septiembre. Grabamos la corrección ficticia en un catálogo de prueba independiente.}}</p>
+        </div>
+        <div>
+          <p><strong>{{DuckLake recording · Test catalog||Grabación de DuckLake · Catálogo de prueba}}</strong></p>
+          <p>{{Each snapshot identifies a version of the data. Switch from 1 to 2, then back to 1. Moving takeoff 20 minutes earlier cuts the time at JFK from 105 to 85 minutes and increases time in the air from 306 to 326. The total stays at 419.||Cada snapshot identifica una versión de los datos. Pasa del 1 al 2 y vuelve al 1. Adelantar el despegue 20 minutos reduce la espera de 105 a 85 y aumenta el tiempo en el aire de 306 a 326. El total sigue en 419 minutos.}}</p>
+          <div class="acciones-datos">
+            <a href="%BASE_URL%caso/#versiones">{{Replay the change and recover 105 minutes||Reproducir el cambio y recuperar los 105 minutos}}</a>
+            <a href="%BASE_URL%tecnologia/#local">{{Create a catalog on your computer with fictional flights||Crear un catálogo en tu equipo con vuelos ficticios}}</a>
+          </div>
+        </div>
+      </section>
+      <p class="cierre-mes">{{Keep the query, the catalog ID and the snapshot with its data. If someone corrects an order after month-end, which version would you use to reproduce the sales report?||Guarda la consulta, el identificador del catálogo y el snapshot con sus datos. Si corriges un pedido después del cierre, ¿qué versión usarías para repetir el informe de ventas del mes?}}</p>
+      <details>
+        <summary>{{What does the browser read? What stays in the catalog?||¿Qué lee el navegador y qué queda en el catálogo?}}</summary>
+        <p>{{SQL is the language. In the first example, <code>FROM</code> names the file, <code>SELECT</code> specifies the counts and <code>AS</code> labels each column. DuckDB runs your SQL here via DuckDB-Wasm. This site downloads and verifies the entire <a href="https://duckdb.org/docs/1.4/data/parquet/overview">columnar Parquet file</a>.||SQL es el lenguaje. En el primer ejemplo, <code>FROM</code> indica el archivo, <code>SELECT</code> pide los recuentos y <code>AS</code> da nombre a cada columna. El motor DuckDB ejecuta el SQL aquí mediante DuckDB-Wasm. La web descarga y verifica el <a href="https://duckdb.org/docs/1.4/data/parquet/overview">archivo columnar Parquet</a> completo.}}</p>
+        <p>{{DuckLake defines the <a href="https://ducklake.select/docs/stable/specification/introduction">table format</a>. Locally, DuckDB uses the <a href="https://ducklake.select/docs/stable/duckdb/introduction">DuckLake extension</a> to read the SQL catalog. It records which files and rows belong to each version. To <a href="https://ducklake.select/docs/stable/duckdb/usage/time_travel">query an earlier version</a>, you need that snapshot and its data. The catalog stays on the computer that produced the export.||DuckLake define el <a href="https://ducklake.select/docs/stable/specification/introduction">formato de las tablas</a>. En local, DuckDB usa la <a href="https://ducklake.select/docs/stable/duckdb/introduction">extensión DuckLake</a> para leer el catálogo SQL. Allí se registra qué archivos y filas forman cada versión. Para <a href="https://ducklake.select/docs/stable/duckdb/usage/time_travel">consultar una versión anterior</a> necesitas ese snapshot y sus datos. El catálogo se queda en el equipo que generó la exportación.}}</p>
+        <div class="acciones-datos">
+          <a href="https://duckdb.org/docs/1.4/sql/functions/aggregates">{{How DuckDB 1.4 counts rows and values||Cómo cuenta filas y valores DuckDB 1.4}}</a>
+          <a href="%BASE_URL%laboratorio/#f4">{{Compare three totals · Recorded fictional departures||Comparar tres totales · Grabación con salidas ficticias}}</a>
+        </div>
+      </details>
+      <div class="paso-reloj">
+        <a id="ir-reloj" href="#dos-vuelos">{{Jump to minute 80||Ver el minuto 80}}</a>
+        <span>{{Check the query against the two real flights on the clock.||Contrasta la consulta con los dos vuelos reales del reloj.}}</span>
+      </div>
+    </section>
+
+    <section class="frame cronica" id="dos-vuelos" tabindex="-1" aria-labelledby="cronica-titulo">
       <div class="relato">
-        <h2 id="cronica-titulo">{{Two Fridays, one clock||Dos viernes, un mismo reloj}}</h2>
-        <p>{{Set the clock to zero as each plane leaves its gate at JFK. If both planes left at the same time, which would take off first?||El minuto cero es la salida de la puerta en JFK. Si los dos aviones salieran a la vez, ¿cuál despegaría primero?}}</p>
+        <h2 id="cronica-titulo">{{Check the chart with SQL||Comprueba con SQL los tiempos del gráfico}}</h2>
+        <p>{{Which phase do you think changed the most? The clock starts at the gate at JFK. It uses two rows from BTS in <code>dl752.csv</code>. The editor reads the same flights from the monthly Parquet file.||¿Qué tramo crees que cambió más? El reloj parte de la puerta de JFK y usa dos filas de BTS en <code>dl752.csv</code>. El editor lee los mismos vuelos en el Parquet del mes.}}</p>
         <div class="control-reloj">
           <output for="minutero" id="minuto" aria-live="off"></output>
           <button type="button" class="secondary" id="reproducir" aria-controls="minutero barras lectura">{{Play||Reproducir}}</button>
@@ -65,14 +125,15 @@
           <span>{{longer at JFK on September 25||más en JFK el día 25}}</span>
         </div>
         <div class="acciones-salida">
+          <a href="%BASE_URL%caso/#duckdb">{{Calculate all three phases with live SQL||Calcular los tres tramos con SQL en vivo}}</a>
           <a href="#datos">{{Find the other 5 minutes||Localizar los otros 5 minutos}}</a>
           <a href="%BASE_URL%caso/#horarios">{{See all four times for each flight||Ver los cuatro horarios de cada vuelo}}</a>
-          <a href="%BASE_URL%arquitectura/?mes=2026-09&amp;tramo=0#mapa">{{Trace the 105 minutes||Rastrear los 105 minutos}}</a>
+          <a href="#primera-consulta">{{Back to the editor||Volver al editor}}</a>
         </div>
       </section>
     </section>
 
-    <section class="frame datos-portada" id="datos" aria-labelledby="datos-titulo">
+    <section class="frame datos-portada" id="datos" tabindex="-1" aria-labelledby="datos-titulo">
       <div>
         <h2 id="datos-titulo">{{Where do the 97 minutes come from?||¿De dónde salen los 97 minutos?}}</h2>
         <p>{{<strong>Four timestamps define three phases.</strong> BTS records when the plane leaves the gate, takes off, lands and arrives at the next gate. Subtract consecutive timestamps to measure each phase. The last column compares the two Fridays.||<strong>Cuatro marcas de tiempo delimitan tres tramos.</strong> BTS registra cuándo el avión sale de la puerta, despega, aterriza y llega a la otra puerta. Resta dos marcas consecutivas para medir un tramo. La última columna compara los dos viernes.}}</p>
@@ -82,19 +143,16 @@
           <tbody id="fases-portada"></tbody>
           <tfoot id="total-portada"></tfoot>
         </table>
-        <p>{{<strong>Of the 97 extra minutes, 90 were on the ground.</strong> On September 25, the plane spent 92 more minutes at JFK, 2 fewer at LAX and 7 more in the air.||<strong>De los 97 minutos extra, 90 fueron en tierra.</strong> El día 25 el avión tardó 92 minutos más en JFK y recuperó 2 en LAX. Los otros 7 minutos los pasó en el aire.}}</p>
-        <details class="nota-portada">
-          <summary>{{Why did it arrive only 49 minutes late?||¿Por qué llegó solo 49 minutos tarde?}}</summary>
-          <p>{{The 97 minutes tell us how much longer one flight took than the other. Arrival delay compares the actual arrival time with the schedule for that flight. On September 25, DL752 was due at 23:43 and arrived at 00:32 the next day, 49 minutes late.||Los 97 minutos comparan la duración de dos viajes. Para medir el retraso comparamos la llegada del 25 con su propio horario. Estaba prevista a las 23:43 y llegó a las 00:32 del día siguiente, 49 minutos después.}}</p>
-        </details>
+        <p>{{<strong>Trip duration changed by 92 + 7 − 2 = 97 minutes.</strong> The extra 92 minutes at JFK and the 2 saved at LAX add up to 90 more minutes on the ground. The other 7 were in the air.||<strong>La duración cambió en 92 + 7 − 2 = 97 minutos.</strong> Los 92 de más en JFK y los 2 recuperados en LAX suman 90 minutos extra en tierra. Los otros 7 fueron en el aire.}}</p>
+        <p>{{<strong>Arrival delay was 49 minutes.</strong> Compare the September 25 flight with its own schedule at LAX. It was due at 23:43 and arrived at 00:32 the next day.||<strong>El retraso de llegada fue de 49 minutos.</strong> Compara el vuelo del 25 con su propio horario en LAX. Debía llegar a las 23:43 y llegó a las 00:32 del día siguiente.}}</p>
         <details class="nota-portada">
           <summary>{{How to read <code>dl752.csv</code>, the file behind the clock||Cómo leer el archivo del reloj, <code>dl752.csv</code>}}</summary>
           <p>{{The clock uses an extract from BTS with two rows, one per flight. Commas separate the values. The <code>dia</code> column gives the departure date in New York. The four timestamps use UTC, a common reference for both airports. At 20:33 on September 25 in New York, it was already 00:33 on September 26 in UTC.||El reloj usa un extracto de BTS con dos filas, una por viaje. Las comas separan los valores. La columna <code>dia</code> guarda la fecha de salida en Nueva York. Los cuatro horarios están en UTC, un reloj común para ambos aeropuertos. Cuando en JFK eran las 20:33 del día 25, en UTC ya eran las 00:33 del 26.}}</p>
           <a href="%BASE_URL%caso/?tramo=0&amp;utc=1#horarios">{{Compare local time and UTC||Comparar las horas locales y UTC}}</a>
         </details>
         <div class="acciones-datos">
-          <a class="hero-accion" href="#originales">{{Explore the sources||Explorar las fuentes}}</a>
-          <a href="%BASE_URL%caso/#duckdb">{{Calculate the phases with SQL||Calcular los tramos con SQL}}</a>
+          <a class="hero-accion" href="%BASE_URL%caso/#duckdb">{{Calculate the three phases with SQL||Calcular los tres tramos con SQL}}</a>
+          <a href="#originales">{{Explore the sources||Explorar las fuentes}}</a>
         </div>
       </div>
       <div>
@@ -111,13 +169,14 @@
           <dt>{{Was it due to wind?||¿Fue por el viento?}}</dt>
           <dd>{{The airport weather report (METAR) from <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa Environmental Mesonet (IEM)</a> recorded light rain and 38-knot gusts. The observation was taken 27 minutes before takeoff. On its own, it can’t tell us what caused the delay.||El parte meteorológico del aeropuerto (METAR) que recoge <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa Environmental Mesonet (IEM)</a> registró lluvia ligera y rachas de 38 nudos. Ese parte, de 27 minutos antes del despegue, por sí solo no explica la espera.}}</dd>
         </dl>
-        <a href="%BASE_URL%caso/#comparar">{{Examine the DL752 evidence||Examinar las evidencias del DL752}}</a>
+        <p>{{Try another pair of real flights. Pick two JFK → LAX departures in the same month, August or September 2026.||Prueba con otros dos vuelos reales de JFK a LAX. Elige ambos en el mismo mes, agosto o septiembre de 2026.}}</p>
+        <a href="%BASE_URL%caso/#comparar">{{Compare flights and check the evidence · Live SQL||Comparar vuelos y revisar las evidencias · SQL en vivo}}</a>
       </div>
     </section>
 
-    <section class="frame descubrimiento" id="originales" aria-labelledby="titulo-originales">
-      <h2 id="titulo-originales">{{Read the original files||Lee los archivos originales}}</h2>
-      <p>{{What does each row represent? Choose a source and use the sample to answer the question. Select “Fields” to see what the names mean.||Antes de hacer cálculos, identifica qué representa cada fila. Elige una fuente y responde con ayuda de la muestra. «Campos» explica cada nombre.}}</p>
+    <section class="frame descubrimiento" id="originales" tabindex="-1" aria-labelledby="titulo-originales">
+      <h2 id="titulo-originales">{{What does one row represent in each source?||¿Qué representa una fila en cada fuente?}}</h2>
+      <p>{{BTS records a scheduled flight, IEM a weather observation (METAR) and each ADS-B trace entry an aircraft position. Choose a real sample and use “Fields” to check your answer.||BTS registra una operación prevista, IEM una observación meteorológica (METAR) y cada registro de la traza ADS-B una posición del avión. Elige una muestra real y consulta «Campos» para comprobar tu respuesta.}}</p>
       <div class="opciones-inicio" id="fuentes-raw" role="group" aria-label="{{Data source||Fuente de datos}}">
         <button aria-pressed="true">{{BTS flight times||Horarios BTS}}</button>
         <button aria-pressed="false">{{IEM weather||Tiempo IEM}}</button>
@@ -143,15 +202,17 @@
           <p id="licencia-raw" hidden>{{Extract from adsb.lol under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.||Extracto de adsb.lol bajo <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.}}</p>
         </div>
       </div>
+      <p>{{What if you joined one flight to ten positions and then added up the minutes? You’d count the same duration ten times. Try a similar join with the actual flight milestones.||¿Qué pasaría si unieras un vuelo a diez posiciones y sumaras los minutos? Contarías diez veces la misma duración. Prueba una unión parecida con los hitos reales.}}</p>
       <div class="acciones-datos">
+        <a href="%BASE_URL%tecnologia/#f3">{{Join flights and milestones · Live SQL||Unir vuelos e hitos con JOIN · SQL en vivo}}</a>
         <a href="#recorrido">{{Trace the departure time to the chart||Seguir la hora de salida hasta el gráfico}}</a>
         <a href="%BASE_URL%datos/manifest.json">{{View September sources in JSON||Ver las fuentes de septiembre en JSON}}</a>
       </div>
     </section>
 
-    <section class="frame descubrimiento" id="recorrido" aria-labelledby="titulo-recorrido">
-      <h2 id="titulo-recorrido">{{From the source file to the bar chart||Del archivo a la barra del gráfico}}</h2>
-      <p>{{Choose a DL752 flight. Follow the gate departure time through the calculation to see how long the plane spent on the ground at JFK.||Elige una salida del DL752. Sigue la hora de la puerta hasta descubrir cuánto mide el primer tramo del viaje.}}</p>
+    <section class="frame descubrimiento" id="recorrido" tabindex="-1" aria-labelledby="titulo-recorrido">
+      <h2 id="titulo-recorrido">{{Normalize the times and trace the data||Normaliza las horas y sigue el dato}}</h2>
+      <p>{{Choose a DL752 departure. We interpret each of the four BTS times in the airport’s time zone, then convert to UTC. Can you spot where the date changes?||Elige una salida del DL752. Interpretamos cada una de las cuatro horas de BTS en la zona de su aeropuerto y la convertimos a UTC. ¿En qué paso cambia el día?}}</p>
       <div class="opciones-inicio" id="dias-raw" role="group" aria-label="{{JFK departure in September||Salida de JFK en septiembre}}">
         <button aria-pressed="false">{{A · September 18||A · 18 de septiembre}}</button>
         <button aria-pressed="true">{{B · September 25||B · 25 de septiembre}}</button>
@@ -159,56 +220,30 @@
       <ol id="ruta-dato" aria-live="polite"></ol>
       <div class="grafico-jfk" id="grafico-jfk"></div>
       <p id="conclusion-jfk"></p>
+      <p>{{Locally, Python and DuckDB link observations to flights and store durations in whole microseconds. The DuckLake extension writes the versioned tables. For September we exported the rows visible in snapshot 7 to Parquet.||En local, Python y DuckDB relacionan las observaciones con los vuelos y guardan las duraciones en microsegundos enteros. La extensión DuckLake escribe las tablas versionadas. Para septiembre exportamos a Parquet las filas visibles en el snapshot 7.}}</p>
       <div class="acciones-datos">
+        <a href="%BASE_URL%arquitectura/?mes=2026-09&amp;tramo=0#mapa">{{Trace this value to the published Parquet file||Ver cómo llega este dato al Parquet publicado}}</a>
         <a href="#dos-vuelos" id="volver-reloj">{{View takeoff on the clock||Ver el despegue en el reloj}}</a>
-        <a href="#primera-consulta">{{Run my first SQL query||Hacer mi primera consulta SQL}}</a>
       </div>
     </section>
 
-    <section class="frame descubrimiento" id="primera-consulta" aria-labelledby="titulo-consulta">
-      <div class="leccion-sql">
-        <div>
-          <h2 id="titulo-consulta">{{From two flights to all of September||De dos vuelos a todo septiembre}}</h2>
-          <p>{{The <code>vuelos.parquet</code> file has one row per scheduled departure from JFK to LAX, including cancellations. Parquet stores data by columns.||El archivo <code>vuelos.parquet</code> tiene una fila por salida prevista de JFK a LAX, incluidas las canceladas. Parquet guarda los datos por columnas.}}</p>
-          <p>{{<strong>SQL</strong> lets you ask questions about the data. Press "Run SQL" and <strong>DuckDB</strong> will calculate the answer in your browser.||<strong>SQL</strong> es el lenguaje de la pregunta. Pulsa «Ejecutar SQL» y <strong>DuckDB</strong> calculará la respuesta en tu navegador.}}</p>
-          <p id="ayuda-inicio"></p>
-          <a href="%BASE_URL%aprende/#vocabulario">{{How to read a query||Cómo se lee una consulta}}</a>
-        </div>
-        <div class="ejercicio-sql">
-          <label for="ejemplo-inicio">{{SQL exercise · Choose a question||Ejercicio de SQL · Elige una pregunta}}</label>
-          <select id="ejemplo-inicio">
-            <option>{{How many departures were scheduled?||¿Cuántas salidas estaban previstas?}}</option>
-            <option>{{What are the first five departures?||¿Cuáles son las cinco primeras salidas?}}</option>
-            <option>{{How many flights have a recorded ground time at JFK?||¿Cuántas salidas tienen tiempos en JFK?}}</option>
-            <option>{{How long was each DL752 flight on the ground at JFK?||¿Cuánto tardó en despegar cada DL752?}}</option>
-          </select>
-          <label for="sql-inicio">{{Editable SQL query||Consulta SQL editable}}</label>
-          <textarea id="sql-inicio" spellcheck="false" autocapitalize="off" rows="4" aria-describedby="ayuda-inicio"></textarea>
-          <div class="acciones-inicio">
-            <button class="ejecutar-sql" id="ejecutar-inicio">{{Run SQL||Ejecutar SQL}}</button>
-            <button class="secondary" id="restaurar-inicio">{{Restore query||Restaurar consulta}}</button>
-          </div>
-          <p role="status" id="estado-inicio"></p>
-          <div id="resultado-inicio"></div>
-          <button type="button" class="secondary" id="siguiente-inicio" hidden></button>
-        </div>
-      </div>
-      <details>
-        <summary>{{How was the file prepared and what is DuckLake for?||¿Cómo se preparó el archivo y para qué sirve DuckLake?}}</summary>
-        <p>{{Locally, Python and DuckDB read the originals, convert the times, and link each flight with its observations. The DuckLake catalog records which files belong to each version of the tables. This allows us to recover the version used in a report even if a flight is later corrected.||En local, Python y DuckDB leen los originales, convierten los horarios y relacionan cada vuelo con sus observaciones. El catálogo de DuckLake registra qué archivos pertenecen a cada versión de las tablas. Así podemos recuperar la versión usada en un informe aunque después se corrija un vuelo.}}</p>
-        <p>{{We exported snapshot 7 to Parquet files for September. DuckDB-Wasm queries those files in your browser. The catalog stays on the computer where we prepared the data.||Para septiembre exportamos la versión 7 a archivos Parquet. Aquí DuckDB-Wasm consulta esa publicación en tu navegador. El catálogo se queda en el equipo que preparó los datos.}}</p>
-        <a href="%BASE_URL%tecnologia/#ducklake">{{Explore versions in the guide||Explorar las versiones en la guía}}</a>
-      </details>
-    </section>
-    <section class="ingenieria" id="stack" aria-labelledby="stack-titulo">
+    <section class="ingenieria" id="stack" tabindex="-1" aria-labelledby="stack-titulo">
       <div class="frame">
         <div>
           <h2 id="stack-titulo">{{From your first query to your own report||De tu primera consulta a tu propio informe}}</h2>
-          <p>{{In <a href="%BASE_URL%aprende/">SQL basics</a>, you can check each result by hand using three fictional departures. The <code>minutos</code> column already gives the time on the ground at JFK. For the real flights, you’ll calculate it yourself with <code>despegue − salida</code>.||En <a href="%BASE_URL%aprende/">Desde cero</a> practicarás con tres salidas ficticias para poder comprobar cada resultado a mano. La columna <code>minutos</code> ya contiene el tiempo en tierra en JFK. En el caso real lo calcularás tú con <code>despegue − salida</code>.}}</p>
-          <p>{{In September there were 874 scheduled flights on this route. Four were canceled and one was diverted. For the final challenge, you can choose from the <a href="%BASE_URL%arquitectura/#cobertura">869 comparable flights</a>. The flight comparison also includes August 2026.||En septiembre hubo 874 operaciones en esta ruta. Cuatro se cancelaron y una se desvió. Para el reto final podrás elegir entre los <a href="%BASE_URL%arquitectura/#cobertura">869 viajes comparables</a>. El comparador también incluye agosto de 2026.}}</p>
-          <p>{{If you already know SQL, explore ||Si ya conoces SQL, explora }}<a href="%BASE_URL%tecnologia/#duckdb">{{the DuckDB engine||el motor de DuckDB}}</a>{{ and || y }}<a href="%BASE_URL%tecnologia/#ducklake">{{the DuckLake catalog||el catálogo de DuckLake}}</a>{{ or || o }}<a href="%BASE_URL%tecnologia/#decisiones">{{compare table formats||compara los formatos de tabla}}</a>.</p>
+          <p>{{Complete the four parts of the <a href="%BASE_URL%otro-vuelo/">final challenge</a> to <strong>download your report</strong> with the filters, flight comparison, historical total and reasons for your choices.||Completa las cuatro partes del <a href="%BASE_URL%otro-vuelo/">reto final</a> para <strong>descargar tu informe</strong> con el filtro, la comparación de vuelos, el total histórico y tus decisiones razonadas.}}</p>
+          <p>{{Already know SQL?||¿Ya sabes SQL?}} <a href="%BASE_URL%tecnologia/?consulta=fases#motor">{{View the live query plan||Ver el plan de consulta en vivo}}</a>{{. Toggle the dates to see why 30 real DL752 flights become two.||. Quita y vuelve a poner las fechas para ver por qué de 30 DL752 reales quedan dos.}}</p>
         </div>
         <ol class="etapas-portada" id="etapas-portada" aria-labelledby="stack-titulo"></ol>
+        <aside class="aws-inicio" aria-labelledby="titulo-aws">
+          <h3 id="titulo-aws">{{Optional · Where would SQL run in AWS?||Opcional · ¿Dónde se ejecutaría el SQL en AWS?}}</h3>
+          <p>{{Athena would run the query in AWS. Its <a href="https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions.html">DuckDB preview</a> can’t attach DuckLake. Export only the visible rows to Parquet and keep the history locally. Compare reading the file by its S3 path with using a table in <a href="https://docs.aws.amazon.com/athena/latest/ug/data-sources-glue.html">AWS Glue Data Catalog</a>.||Athena ejecutaría la consulta en AWS. Su <a href="https://docs.aws.amazon.com/athena/latest/ug/duckdb-functions.html">versión preliminar con DuckDB</a> no permite adjuntar DuckLake. Exporta a Parquet las filas visibles y conserva el historial en local. Compara dos accesos al archivo en S3, por ruta o mediante una tabla de <a href="https://docs.aws.amazon.com/athena/latest/ug/data-sources-glue.html">AWS Glue Data Catalog</a>.}}</p>
+          <p>{{Both exercises are simulations. They use the real DL752 example and fictional billing inputs, with no AWS connection or observed costs.||Las dos prácticas son simulaciones con el DL752 real y parámetros de coste ficticios. No hay conexión a AWS ni costes observados.}}</p>
+          <div class="acciones-datos">
+            <a href="%BASE_URL%arquitectura/#athena">{{Simulate a query in Athena||Simular la consulta en Athena}}</a>
+            <a href="%BASE_URL%arquitectura/#coste-athena">{{Estimate compute costs||Estimar el coste de cómputo}}</a>
+          </div>
+        </aside>
       </div>
     </section>
     <section class="frame autor" aria-labelledby="decisiones-portada">
@@ -220,15 +255,15 @@
       </article>
       <article>
         <h3>{{How can we correct September’s data without changing August’s?||¿Cómo se corrige solo septiembre?}}</h3>
-        <p>{{We group the changes for that route and that month into a transaction. If all checks pass, they are saved together. If any fail, the previous version is retained.||Agrupamos los cambios de esa ruta y ese mes en una transacción. Si todas las comprobaciones pasan, se guardan juntos. Si alguna falla, se conserva la versión anterior.}}</p>
-        <a href="%BASE_URL%laboratorio/#practicar-cargas">{{Trigger a duplicate in the lab||Provocar un duplicado en el laboratorio}}</a>
+        <p>{{We replace only that route and month in a DuckLake transaction. We check for duplicates before committing. If a check fails, we roll back and keep the previous version.||Sustituimos solo esa ruta y ese mes en una transacción de DuckLake. Comprobamos si hay duplicados antes de confirmar. Si falla un control, deshacemos la carga y conservamos la versión anterior.}}</p>
+        <a href="%BASE_URL%laboratorio/#practicar-cargas">{{Trigger a duplicate · Simulated batch||Provocar un duplicado · Carga simulada}}</a>
       </article>
       <article>
-        <h3>{{Where is the SQL executed?||¿Dónde se ejecuta el SQL?}}</h3>
-        <p>{{Your browser downloads the data in Parquet, a format that organizes data by columns. DuckDB-Wasm is the version of DuckDB that runs queries in your browser.||Tu navegador descarga los datos en Parquet, un formato que los organiza por columnas. DuckDB-Wasm es la versión de DuckDB que ejecuta las consultas en tu navegador.}}</p>
-        <a href="%BASE_URL%tecnologia/#parquet">{{See which columns a query needs||Medir las columnas que necesita una consulta}}</a>
+        <h3>{{Does selecting fewer columns reduce the download?||¿Se descarga menos al elegir menos columnas?}}</h3>
+        <p>{{Here DuckDB-Wasm reads a file the browser has already verified in full. Compare two live queries on the same real file and see which columns the engine needs.||Aquí DuckDB-Wasm lee un archivo que el navegador ya ha verificado entero. Compara dos consultas en vivo sobre el mismo archivo real y comprueba qué columnas necesita el motor.}}</p>
+        <a href="%BASE_URL%tecnologia/#parquet">{{Measure the columns read||Medir las columnas leídas}}</a>
       </article>
-      <div><a href="%BASE_URL%caso/#mesa">{{View the comparison SQL||Ver el SQL del comparador}}</a><a href="%BASE_URL%tecnologia/#catalogos">{{Set up a local lake||Montar un lago local}}</a></div>
+      <div><a href="%BASE_URL%caso/#mesa">{{View the live comparison SQL||Ver el SQL en vivo del comparador}}</a><a href="%BASE_URL%tecnologia/#local">{{Set up DuckLake on your computer||Montar DuckLake en tu equipo}}</a></div>
     </section>
   </main>
   <footer id="fuentes"><!-- pie --></footer>
