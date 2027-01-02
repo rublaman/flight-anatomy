@@ -24,9 +24,10 @@ async function probar(browser, width, height, colorScheme, ingles = false) {
     await page.goto(base + ruta);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("html").getAttribute("lang"), ingles ? "en" : "es");
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, ruta);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width, ruta);
   };
   const texto = (selector, fragmento) => el(selector).filter({ hasText: fragmento }).first().waitFor();
+  if (width >= 600) await page.setViewportSize({ width: 1280, height: 720 });
   await ir("");
   if (ingles) {
     assert.equal(await el(".brand").innerText(), "Anatomy of a Flight");
@@ -41,27 +42,51 @@ async function probar(browser, width, height, colorScheme, ingles = false) {
   assert.notEqual(await portada(), imagen);
   await el("#tema").press("Enter");
 
-  const minuto = el("#minutero");
-  assert.equal(await minuto.inputValue(), "80");
-  for (const [id, valor] of [["siguiente-hito", "105"], ["anterior-hito", "13"], ["volver-80", "80"]]) {
-    await el("#" + id).press("Enter");
-    assert.equal(await minuto.inputValue(), valor);
+  const titulo = ingles ? "Learn DuckDB and DuckLake" : "Aprende DuckDB y DuckLake";
+  assert.equal(await el("#titular").textContent(), titulo);
+  assert((await page.title()).startsWith(titulo));
+  assert.equal(await el("#sql-inicio").count(), 1);
+  assert.equal(await el("#ejemplo-inicio option").count(), 4);
+  if (width < 600) {
+    assert.equal(await el(".abrir-guia").getAttribute("aria-expanded"), "false");
+    assert(await el("#paginas").isHidden());
   }
-  await minuto.press("End");
-  assert.equal(await minuto.inputValue(), "419");
-  await minuto.press("Home");
-  assert.equal(await minuto.inputValue(), "0");
-  for (const [fuente, opcion, dato] of [[0, 1, "20:33"], [1, 1, ingles ? "38 knots" : "38 nudos"], [2, 0, "ground"]]) {
-    await el("#fuentes-raw button").nth(fuente).click();
-    await el("#respuestas-raw button").nth(opcion).click();
-    await texto("#respuesta-raw", dato);
+  const visible = async selector => {
+    const caja = await el(selector).boundingBox();
+    const ventana = page.viewportSize();
+    assert(caja && caja.x >= 0 && caja.x + caja.width <= ventana.width
+      && caja.y >= (await el(".masthead").boundingBox()).height
+      && caja.y + caja.height <= ventana.height, selector);
+  };
+  await visible("#titular");
+  await visible(".portada .hero-accion");
+  await visible(".portada a[href$='aprende/']");
+  await el(".portada .hero-accion").press("Enter");
+  await page.waitForURL(base + "#primera-consulta");
+  await el("#primera-consulta:focus").waitFor();
+  await visible("#sql-inicio");
+  await visible("#ejecutar-inicio");
+  assert.equal(motores.size, 0, "El salto al editor no debe iniciar DuckDB-Wasm");
+  await texto(".leccion-sql", "snapshot 7");
+  await texto("#pregunta-versiones", "85");
+  await texto("#versiones-inicio", ingles ? "recording" : "Grabación");
+  assert.deepEqual(await el("#etapas-portada a").evaluateAll(enlaces => enlaces.map(a => a.href)),
+    ["aprende/", "tecnologia/", "caso/#duckdb", "arquitectura/#mapa", "laboratorio/#sql-libre", "otro-vuelo/"].map(ruta => base + ruta));
+  for (const destino of ["caso/#versiones", "tecnologia/#local", "tecnologia/#f3", "tecnologia/?consulta=fases#motor",
+    "arquitectura/#athena", "arquitectura/#coste-athena"]) {
+    assert(await el(`main a[href$="/${destino}"]`).count(), destino);
   }
-  await el("#fuentes-raw button").first().click();
-  await el("#vistas-raw button").last().click();
-  await texto("#respuesta-raw", "20:33");
   await el("#sql-inicio").press("Control+Enter");
   await texto("#estado-inicio", "874");
-  await el("#siguiente-inicio").click();
+  assert.equal(motores.size, 1);
+  assert(await el("#sql-inicio").evaluate(e => e === document.activeElement));
+  assert.deepEqual(await el("#resultado-inicio td").allTextContents(), ["874", "869"]);
+  await texto("#estado-inicio", "NULL");
+  await texto("#resultado-inicio", ingles ? "4 cancellations" : "4 cancelaciones");
+  await texto("#resultado-inicio", ingles ? "1 diversion" : "1 desvío");
+  await visible("#siguiente-inicio");
+  await el("#siguiente-inicio").press("Enter");
+  assert(await el("#ejemplo-inicio").evaluate(e => e === document.activeElement));
   const borrador = (await el("#sql-inicio").inputValue()).replace("LIMIT 5", "LIMIT 3");
   await el("#sql-inicio").fill(borrador);
   await el("#ejecutar-inicio").click();
@@ -72,13 +97,54 @@ async function probar(browser, width, height, colorScheme, ingles = false) {
     await el("#ejecutar-inicio").click();
     await texto("#estado-inicio", esperado);
   }
+  assert.deepEqual(await el("#resultado-inicio td").allTextContents(), ["2026-09-18", "13", "2026-09-25", "105"]);
+  await visible("#pregunta-versiones");
+  await el("#sql-inicio").fill("SELECT 42 AS minutos;");
+  assert(await el("#siguiente-inicio").isHidden());
+  await el("#sql-inicio").press("Control+Enter");
+  await texto("#resultado-inicio td", "42");
+  assert.doesNotMatch(await el("#estado-inicio").innerText(), /92|105/);
   await el("#ejemplo-inicio").selectOption({ index: 1 });
+  assert.equal(await el("#sql-inicio").inputValue(), borrador);
+  await el("#ir-reloj").press("Enter");
+  await el("#dos-vuelos:focus").waitFor();
+  await visible("#cronica-titulo");
+  await el(".acciones-salida a[href='#primera-consulta']").press("Enter");
+  await el("#primera-consulta:focus").waitFor();
   assert.equal(await el("#sql-inicio").inputValue(), borrador);
   await el("#sql-inicio").fill("SELECT inexistente FROM 'vuelos.parquet';");
   await el("#ejecutar-inicio").click();
   await texto("#estado-inicio", ingles ? "column «inexistente»" : "columna «inexistente»");
-  await el("#restaurar-inicio").click();
+  assert.equal(await el("#resultado-inicio table").count(), 0);
+  await el("#restaurar-inicio").press("Enter");
+  assert(await el("#sql-inicio").evaluate(e => e === document.activeElement));
   assert.match(await el("#sql-inicio").inputValue(), /LIMIT 5/);
+
+  const minuto = el("#minutero");
+  assert.equal(await minuto.inputValue(), "80");
+  for (const [id, valor] of [["siguiente-hito", "105"], ["anterior-hito", "13"], ["volver-80", "80"]]) {
+    await el("#" + id).press("Enter");
+    assert.equal(await minuto.inputValue(), valor);
+  }
+  await minuto.press("End");
+  assert.equal(await minuto.inputValue(), "419");
+  await minuto.press("Home");
+  assert.equal(await minuto.inputValue(), "0");
+  await el("#ir-reloj").press("Enter");
+  assert.equal(await minuto.inputValue(), "80");
+  for (const [fuente, opcion, dato] of [[0, 1, "20:33"], [1, 1, ingles ? "38 knots" : "38 nudos"], [2, 0, "ground"]]) {
+    await el("#fuentes-raw button").nth(fuente).click();
+    await el("#respuestas-raw button").nth(opcion).click();
+    await texto("#respuesta-raw", dato);
+  }
+  await el("#fuentes-raw button").first().click();
+  await el("#vistas-raw button").last().click();
+  await texto("#respuesta-raw", "20:33");
+  for (const id of ["datos", "originales", "recorrido", "stack"]) {
+    await ir("#" + id);
+    await visible("#" + id + " h2");
+  }
+  if (width >= 600) await page.setViewportSize({ width, height });
 
   if (width < 600) await el(".abrir-busqueda").tap();
   else await page.keyboard.press("Control+k");

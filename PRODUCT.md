@@ -1,7 +1,7 @@
 # Anatomía de un vuelo
 
-## Propósito y usuarios
-Portfolio de ingeniería de datos. Una persona que empieza puede pasar de tres filas a justificar dos viajes reales. Quien evalúa la parte técnica puede revisar cómo se obtienen, versionan, exportan y consultan los datos.
+## Propósito y público objetivo
+Anatomía de un vuelo es un proyecto educativo interactivo para aprender DuckDB y DuckLake con datos reales de aviación. El lector aprende a consultar archivos con SQL, interpretar resultados y reproducir informes después de corregir los datos. El proyecto también sirve como portfolio de ingeniería de datos, con decisiones técnicas, código y resultados verificables.
 
 ## Plataforma y límites
 Web estática con TypeScript, Vite, DuckDB-Wasm y Plotly. Python, SQL, DuckDB y DuckLake preparan los datos fuera del navegador. Se conservan las ventanas, licencias y reglas de AGENTS.md y docs/architecture.md. Las prácticas distinguen la publicación, la copia temporal y las grabaciones. Mantener el acceso por teclado y la lectura en móvil.
@@ -21,7 +21,9 @@ El test opcional intercala tres preguntas de DuckDB y tres de DuckLake. Al envia
 
 Cada parte ofrece casos ficticios aleatorios sin pistas. El lector empieza en Aplicación, baja un nivel al fallar y sube uno al acertar, entre Fundamentos y Transferencia. La evaluación muestra por competencia el nivel más alto superado, los aciertos y el próximo repaso. El navegador conserva estos resultados entre visitas. Un error en la práctica sin pistas programa un repaso por competencia y nivel. El primer repaso llega al día siguiente y los siguientes a los tres y siete días de cada acierto. Los fallos en el filtro, la interpretación de vuelos, los totales históricos o las decisiones guiadas también activan refuerzo. El informe sigue dependiendo de las cuatro partes guiadas.
 
-El reloj de Inicio abre en el minuto 80. Se puede avanzar entre hitos o mover el reloj minuto a minuto. La comparación de puerta y despegue identifica BTS y muestra la resta sin desplegables. Las tres fuentes incluyen una pregunta sobre la muestra. Las cuatro consultas de septiembre conservan cada borrador mientras se cambia de pregunta en la página.
+Inicio presenta DuckDB y DuckLake con los 97 minutos del DL752 como pregunta de aplicación. El primer enlace lleva al editor de SQL en vivo. Las cuatro consultas conservan cada borrador y usan el Parquet real de septiembre exportado del snapshot 7. El primer recuento distingue filas y duraciones registradas. El último permite contrastar los dos viernes con el reloj. La corrección ficticia de 105 a 85 minutos se sigue en una grabación de otro catálogo. El itinerario incluye el informe descargable y dos simulaciones opcionales de Athena.
+
+El reloj de Inicio abre en el minuto 80. Se puede avanzar entre hitos o mover el reloj minuto a minuto. La comparación de puerta y despegue identifica BTS y muestra la resta sin desplegables. Las tres fuentes incluyen una pregunta sobre la muestra.
 
 En el caso se puede destacar la hora local o UTC y cambiar de tramo. A identifica al día 18 y B al 25 en el ejemplo. El mapa de Arquitectura permite recorrer las siete etapas manualmente o en secuencia. Conserva el tramo y enlaza al gráfico. Al cambiar los vuelos en el comparador, el enlace conserva el mes, el orden A/B y la fase elegida. Los enlaces del informe siguen identificando la pareja original.
 

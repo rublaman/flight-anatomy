@@ -56,30 +56,31 @@ const secciones: Record<string, Capitulo[]> = {
   ],
 };
 // Un mismo orden para el menú, el recorrido de portada y el final de cada página.
-const paginas: { ruta: string; nombre: string; icono: IconoGuia; accion?: string; objetivo?: string }[] = [
+const paginas: { ruta: string; nombre: string; icono: IconoGuia; accion?: string; objetivo?: string; capitulo?: string }[] = [
   { ruta: "", nombre: trad("Home", "Inicio"), icono: "inicio" },
   { ruta: "aprende/", nombre: trad("SQL basics", "Desde cero"), icono: "libro", accion: trad("Start from scratch", "Empezar desde cero"),
-    objetivo: trad("Filter three departures, sum the minutes, and recover the total before a correction.", "Filtra tres salidas, suma los minutos y recupera el total anterior a una corrección.") },
+    objetivo: trad("Filter three fictional departures and add up the minutes. Check your sum by hand and with live SQL.", "Filtra tres salidas ficticias y suma los minutos. Comprueba el total a mano y con SQL en vivo.") },
   { ruta: "tecnologia/", nombre: trad("DuckDB and DuckLake", "DuckDB y DuckLake"), icono: "datos", accion: trad("See how DuckDB and DuckLake work", "Ver cómo funcionan DuckDB y DuckLake"),
-    objetivo: trad("Try DuckDB, see what’s new in 2.0 and learn how to retrieve an earlier version with DuckLake.", "Prueba DuckDB, descubre qué cambia en 2.0 y aprende a recuperar una versión con DuckLake.") },
+    objetivo: trad("Read a live query plan for real flights. Compare recorded snapshots to see which rows changed.", "Lee el plan de una consulta en vivo sobre vuelos reales. Compara versiones grabadas e identifica qué filas cambiaron.") },
   { ruta: "caso/", nombre: trad("DL752 case study", "Caso DL752"), icono: "vuelo", accion: trad("Investigate DL752", "Investigar el DL752"),
-    objetivo: trad("Calculate the three phases in SQL and verify the 97-minute difference against actual flight times.", "Calcula los tres tramos con SQL y comprueba los 97 minutos con los horarios reales.") },
+    capitulo: "duckdb", objetivo: trad("Calculate three phases from real times with live SQL. Explain why 97 minutes and 49 minutes measure different things.", "Calcula tres tramos reales con SQL en vivo. Explica qué miden los 97 minutos y los 49.") },
   { ruta: "arquitectura/", nombre: trad("Architecture", "Arquitectura"), icono: "mapa", accion: trad("Walk through the architecture", "Recorrer la arquitectura"),
-    objetivo: trad("Follow the data from the original files to the chart in your browser.", "Sigue los datos desde los archivos originales hasta el gráfico que ves en el navegador.") },
+    capitulo: "mapa", objetivo: trad("Trace a real flight to its export. In the optional Athena simulation, identify where the filter runs.", "Sigue un vuelo real hasta su exportación. En la simulación opcional de Athena, localiza dónde se aplica el filtro.") },
   { ruta: "laboratorio/", nombre: trad("Lab", "Laboratorio"), icono: "laboratorio", accion: trad("Practice in the lab", "Practicar en el laboratorio"),
-    objetivo: trad("Write SQL, test a monthly load and resolve conflicting changes.", "Escribe SQL, pon a prueba la carga de un mes y resuelve dos cambios en conflicto.") },
+    objetivo: trad("Query real flights with live SQL. Spot duplicate IDs in a simulated batch and decide whether to publish it.", "Consulta vuelos reales con SQL en vivo. Detecta duplicados en una carga simulada y decide si publicarla.") },
   { ruta: "otro-vuelo/", nombre: trad("Final challenge", "Reto final"), icono: "meta", accion: trad("Solve the final challenge", "Resolver el reto final"),
-    objetivo: trad("Pick two other flights, compare their times and download your report.", "Elige otros dos viajes, contrasta sus horarios y descarga tu informe.") },
+    objetivo: trad("Filter rows with live SQL, compare two real flights and recover a fictional total from recorded snapshots. Justify your choices and download your report.", "Filtra con SQL en vivo, compara dos vuelos reales y recupera un total ficticio con capturas. Justifica tus decisiones y descarga el informe.") },
 ];
 
 function montarRecorrido(ruta: string, enlaces: HTMLAnchorElement[]) {
   const portada = document.getElementById("etapas-portada");
   if (portada) {
-    paginas.forEach(({ nombre, objetivo, icono }, i) => {
+    paginas.forEach(({ nombre, objetivo, icono, capitulo }, i) => {
       if (!objetivo) return;
       const paso = nodo("li");
       const enlace = nodo("a");
       enlace.href = enlaces[i].href;
+      if (capitulo) enlace.hash = capitulo;
       const titulo = nodo("strong", nombre);
       titulo.prepend(iconoGuia(icono));
       enlace.append(titulo, nodo("span", objetivo));
@@ -97,9 +98,9 @@ function montarRecorrido(ruta: string, enlaces: HTMLAnchorElement[]) {
     anterior.href = enlaces[i - 1].href;
     pie.append(anterior);
   } else {
-    const reloj = nodo("a", trad("Return to the DL752 clock", "Volver al reloj del DL752"));
-    reloj.href = "#dos-vuelos";
-    pie.append(reloj);
+    const editor = nodo("a", trad("Back to the live SQL editor", "Volver al editor de SQL en vivo"));
+    editor.href = "#primera-consulta";
+    pie.append(editor);
   }
   const siguiente = nodo("a", paginas[i + 1]?.accion ?? trad("Back to home", "Volver al inicio"), paginas[i + 1] ? "hero-accion" : undefined);
   if (paginas[i + 1]) siguiente.rel = "next";
