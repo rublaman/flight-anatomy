@@ -1,6 +1,6 @@
 # Cómo enseñar DuckDB, DuckLake y SQL en Tecnología
 
-**Revisión del 2 de enero de 2027** · [Guía publicada en español](https://rublaman.github.io/flight-anatomy/tecnologia/?lang=es) · Base local `edcfa25` · Rama `feature/informe-tecnologia`
+**Revisión del 2 de enero de 2027** · [Guía publicada en español](https://rublaman.github.io/flight-anatomy/tecnologia/?lang=es) · Base local `edcfa25`
 
 [Cómo continuar](#cómo-continuar) · [Plan de trabajo](#plan-de-trabajo) · [Propuestas](#propuestas) · [Datos para los gráficos](#datos-para-los-gráficos) · [Consultas reproducibles](#consultas-reproducibles) · [Referencias](#referencias) · [Registro de iteraciones](#registro-de-iteraciones)
 
@@ -14,15 +14,17 @@ En la revisión de la página publicada en español con Chromium, el índice ten
 
 ## Cómo continuar
 
+La rama `feature/informe-tecnologia` queda reservada para el informe. **Todas las propuestas de Tecnología, incluidos los gráficos interactivos, se desarrollarán en `feature/implementacion-tecnologia`.** Al empezar la primera propuesta, crea esa rama a partir de `feature/informe-tecnologia` para incluir el documento. En las siguientes iteraciones, retoma la rama de implementación y actualiza allí el estado de las propuestas y el registro junto con los cambios de la web.
+
 Cada propuesta tiene un identificador permanente de **T01 a T18**. El estado se mantiene en su fila. Para retomar el trabajo basta con indicar un identificador o una fase. Las fases agrupan temas y permiten trabajar por separado.
 
 **Prompt para una propuesta**
 
-> Continúa en la rama `feature/informe-tecnologia`. Lee `docs/informe-tecnologia.md` y desarrolla solo T01 en Tecnología. Revisa primero qué existe, reutiliza los componentes actuales y conserva los enlaces directos. Comprueba el criterio de la fila y las verificaciones aplicables. Actualiza el estado y el registro de iteraciones con lo probado y lo pendiente. Deja las demás propuestas como están.
+> Trabaja en `feature/implementacion-tecnologia`. Si todavía no existe, créala desde `feature/informe-tecnologia`. Lee `docs/informe-tecnologia.md` y desarrolla solo T01 en Tecnología. Revisa primero qué existe, reutiliza los componentes actuales y conserva los enlaces directos. Comprueba el criterio de la fila y las verificaciones aplicables. Actualiza el estado y el registro de iteraciones con lo probado y lo pendiente. Deja las demás propuestas como están.
 
 **Prompt para decidir el siguiente paso**
 
-> Lee `docs/informe-tecnologia.md` en la rama `feature/informe-tecnologia`. Contrasta el registro con la implementación actual. Resume qué está terminado, qué sigue pendiente de verificar y qué propuesta harías después. Solo analiza.
+> Lee `docs/informe-tecnologia.md` en `feature/implementacion-tecnologia`. Si aún no existe esa rama, consulta el informe inicial en `feature/informe-tecnologia`. Contrasta el registro con la implementación actual. Resume qué está terminado, qué sigue pendiente de verificar y qué propuesta harías después. Solo analiza.
 
 Cada propuesta puede estar **Pendiente**, **En curso**, **Por verificar**, **Verificada** o **Aplazada**. Si cambia una decisión, deja el motivo en el [registro](#registro-de-iteraciones). Los datos de la revisión inicial sirven como referencia para detectar diferencias cuando cambie la entrega.
 
