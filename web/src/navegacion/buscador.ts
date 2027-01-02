@@ -122,7 +122,7 @@ export function montarBuscador(capitulos: Destino[], origenReto: boolean) {
   abrir.title = trad("Search the guide (Ctrl or ⌘ + K)", "Buscar en la guía (Ctrl o ⌘ + K)");
   abrir.setAttribute("aria-label", trad("Search the guide", "Buscar en la guía"));
   abrir.append(iconoGuia("buscar"), nodo("span", trad("Search", "Buscar")));
-  elemento("idioma").before(abrir);
+  elemento("selector-idioma").before(abrir);
 
   const dialogo = nodo("dialog", undefined, "busqueda");
   dialogo.setAttribute("closedby", "any");

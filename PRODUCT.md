@@ -1,5 +1,11 @@
 # Anatomía de un vuelo
 
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
 ## Propósito y público objetivo
 
 Anatomía de un vuelo es una web interactiva para **aprender SQL y trabajar con DuckDB y su ecosistema**. Quien empieza puede ejecutar su primera consulta en el navegador con **DuckDB-Wasm**. Quien ya conoce SQL puede investigar cómo funciona el motor, cómo se versionan las tablas con **DuckLake** y cómo se publica un resultado reproducible.
@@ -198,7 +204,7 @@ Ambos temas deben mantener el contraste, el foco visible, el acceso por teclado 
 
 ## Idiomas y navegación
 
-La primera visita abre en inglés. El botón **ES** o **EN**, junto al selector de tema, indica el idioma de destino. El cambio conserva la ruta, los parámetros de comparación y el capítulo. La elección es independiente del tema. La búsqueda, los textos y los formatos de fechas y números siguen el idioma de la página. Los identificadores SQL, las muestras y los datos originales son comunes.
+La primera visita abre en inglés. El selector junto al tema muestra ambos idiomas y resalta el actual. En pantallas estrechas usa **EN** y **ES**. El cambio conserva la ruta, los parámetros de comparación y el capítulo. La elección es independiente del tema. La búsqueda, los textos y los formatos de fechas y números siguen el idioma de la página. Los identificadores SQL, las muestras y los datos originales son comunes.
 
 La lupa y los atajos `Ctrl + K` o `⌘ + K` buscan capítulos, prácticas y conceptos desde cualquier página. El navegador construye el índice de búsqueda.
 

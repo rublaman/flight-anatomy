@@ -7,7 +7,19 @@
       {{Anatomy of a Flight||Anatomía de un vuelo}}
     </a>
     <nav id="guia" aria-label="{{Pages||Páginas}}"></nav>
-    <button id="idioma" type="button" lang="{{es||en}}" aria-label="{{Cambiar a español||Switch to English}}" title="{{Español||English}}">{{ES||EN}}</button>
+    <div id="selector-idioma" role="group" aria-label="{{Language||Idioma}}">
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+      </svg>
+      <div class="idioma-opciones">
+        <span class="idioma-actual" lang="{{en||es}}" aria-current="true">
+          <span class="idioma-nombre">{{English||Español}}</span><span class="idioma-codigo">{{EN||ES}}</span>
+        </span>
+        <button id="idioma" type="button" lang="{{es||en}}" aria-label="{{Cambiar a español||Switch to English}}" title="{{Español||English}}">
+          <span><span class="idioma-nombre">{{Español||English}}</span><span class="idioma-codigo">{{ES||EN}}</span></span>
+        </button>
+      </div>
+    </div>
     <button id="tema" class="tema" type="button" aria-label="{{Dark mode||Modo oscuro}}" aria-pressed="false" title="{{Change theme||Cambiar tema}}">
       <span class="tema-icono" aria-hidden="true"></span>
     </button>
