@@ -31,8 +31,9 @@ async function probar(browser, width, height, colorScheme, ingles = false) {
   await ir("");
   if (ingles) {
     assert.equal(await el(".brand").innerText(), "Anatomy of a Flight");
-    assert.equal(await el("#idioma + #tema").count(), 1);
-    assert.equal(await el("#idioma").innerText(), "ES");
+    assert.equal(await el("#selector-idioma + #tema").count(), 1);
+    assert.equal(await el("#selector-idioma [aria-current=true]").getAttribute("lang"), "en");
+    assert.equal(await el("#idioma").getAttribute("lang"), "es");
   }
   assert(await page.evaluate(() => Array.from(document.fonts).some(fuente =>
     fuente.family === "Instrument Sans Variable" && fuente.status === "loaded")));
